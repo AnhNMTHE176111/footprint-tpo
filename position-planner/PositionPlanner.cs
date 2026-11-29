@@ -4,6 +4,7 @@
 //  Thanh nút góc dưới-trái: ▲ Long · ▼ Short · Xoá hết. Bấm Long/Short rồi bấm 3 lần trên chart: giá vào → SL → TP.
 //  Bấm vào hộp để chọn, giữ + kéo thân hộp để dời lệnh, chuột phải khi đang kéo = huỷ. Nét đứt = giá chạy từ nến chạm giá vào tới khi chạm SL/TP.
 //  Lệnh được lưu theo mã ở %LOCALAPPDATA%\PositionPlanner\<mã>.txt (tự chép từ thư mục VeLenh cũ nếu có).
+//  Phím tắt (khi chuột ở trên chart): Esc huỷ/bỏ chọn · Delete xoá lệnh đang chọn · Ctrl+Z hoàn tác.
 //  Không có ô Settings nào.
 // ============================================================================
 namespace PositionPlannerNs
@@ -13,6 +14,8 @@ namespace PositionPlannerNs
     using System.Drawing;
     using System.Drawing.Drawing2D;
     using System.IO;
+    using System.Runtime.InteropServices;
+    using System.Threading;
     using TradingPlatform.BusinessLayer;
     using TradingPlatform.BusinessLayer.Chart;
     using TradingPlatform.BusinessLayer.Native;
@@ -49,11 +52,84 @@ namespace PositionPlannerNs
         }
     }
 
+    /// <summary>Bắt phím toàn cục (WH_KEYBOARD_LL) trên luồng riêng có vòng message. SDK chart không có sự kiện phím.
+    /// onKey(vk, ctrl) chạy lúc nhấn phím; trả true = nuốt phím (cả lúc nhấn và lúc thả), Optimus không nhận.</summary>
+    internal sealed class KeyHook : IDisposable
+    {
+        private const int WH_KEYBOARD_LL = 13, WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105, WM_QUIT = 0x12;
+        private delegate IntPtr LowLevelProc(int nCode, IntPtr wParam, IntPtr lParam);
+        [StructLayout(LayoutKind.Sequential)] private struct KBDLLHOOKSTRUCT { public uint vkCode, scanCode, flags, time; public IntPtr dwExtraInfo; }
+        [StructLayout(LayoutKind.Sequential)] private struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam, lParam; public uint time; public int x, y; }
+        [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SetWindowsHookExW(int idHook, LowLevelProc fn, IntPtr hMod, uint threadId);
+        [DllImport("user32.dll")] private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+        [DllImport("user32.dll")] private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+        [DllImport("user32.dll")] private static extern int GetMessageW(out MSG msg, IntPtr hwnd, uint min, uint max);
+        [DllImport("user32.dll")] private static extern bool PostThreadMessageW(uint threadId, uint msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+        [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int vk);
+        [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
+        [DllImport("kernel32.dll")] private static extern IntPtr GetModuleHandleW(IntPtr name);
+
+        private readonly Func<int, bool, bool> _onKey;
+        private readonly HashSet<uint> _swallowed = new();
+        private readonly uint _pid = (uint)Environment.ProcessId;
+        private LowLevelProc _proc;      // giữ tham chiếu để GC không thu
+        private volatile uint _tid;
+
+        public KeyHook(Func<int, bool, bool> onKey)
+        {
+            _onKey = onKey;
+            var t = new Thread(Loop) { IsBackground = true, Name = "PositionPlanner keys" };
+            t.Start();
+        }
+
+        private void Loop()
+        {
+            _tid = GetCurrentThreadId();
+            _proc = Proc;
+            var hook = SetWindowsHookExW(WH_KEYBOARD_LL, _proc, GetModuleHandleW(IntPtr.Zero), 0);
+            if (hook == IntPtr.Zero) return;
+            try { while (GetMessageW(out _, IntPtr.Zero, 0, 0) > 0) { } }
+            finally { UnhookWindowsHookEx(hook); }
+        }
+
+        private IntPtr Proc(int nCode, IntPtr wParam, IntPtr lParam)
+        {
+            try
+            {
+                if (nCode >= 0)
+                {
+                    int msg = (int)wParam;
+                    var k = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
+                    if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)
+                    {
+                        if (_swallowed.Contains(k.vkCode)) return (IntPtr)1;          // giữ phím (lặp)
+                        GetWindowThreadProcessId(GetForegroundWindow(), out uint pid);
+                        if (pid == _pid)
+                        {
+                            bool ctrl = (GetAsyncKeyState(0x11) & 0x8000) != 0;
+                            if (_onKey((int)k.vkCode, ctrl)) { _swallowed.Add(k.vkCode); return (IntPtr)1; }
+                        }
+                    }
+                    else if ((msg == WM_KEYUP || msg == WM_SYSKEYUP) && _swallowed.Remove(k.vkCode)) return (IntPtr)1;
+                }
+            }
+            catch { }
+            return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+        }
+
+        public void Dispose() { var id = _tid; if (id != 0) PostThreadMessageW(id, WM_QUIT, IntPtr.Zero, IntPtr.Zero); }
+    }
+
     public class PositionPlanner : Indicator
     {
         private readonly object _lk = new();
         private readonly VlEditor _ed = new();
         private IChart _chart;
+        private KeyHook _keys;
+        private volatile bool _hover;                 // chuột đang ở trên chart này → phím tắt thuộc về chart này
+        private SynchronizationContext _ui;
         private string _file;
         private DateTime _fileStamp;      // lần ghi file đã biết (chart khác cùng mã ghi thì nạp lại)
 
@@ -92,12 +168,45 @@ namespace PositionPlannerNs
             if (ch == null || ReferenceEquals(ch, _chart)) return;
             Detach();
             _chart = ch;
+            _ui = SynchronizationContext.Current;
             ch.MouseDown += OnDown; ch.MouseMove += OnMove; ch.MouseUp += OnUp;
+            ch.MouseEnter += OnEnter; ch.MouseLeave += OnLeave;
+            try { _keys = new KeyHook(OnKey); } catch { _keys = null; }
         }
         private void Detach()
         {
-            var ch = _chart; _chart = null;
-            if (ch != null) try { ch.MouseDown -= OnDown; ch.MouseMove -= OnMove; ch.MouseUp -= OnUp; } catch { }
+            var ch = _chart; _chart = null; _hover = false;
+            try { _keys?.Dispose(); } catch { }
+            _keys = null;
+            if (ch != null) try { ch.MouseDown -= OnDown; ch.MouseMove -= OnMove; ch.MouseUp -= OnUp; ch.MouseEnter -= OnEnter; ch.MouseLeave -= OnLeave; } catch { }
+        }
+
+        private void OnEnter(object sender, ChartMouseNativeEventArgs e) => _hover = true;
+        private void OnLeave(object sender, ChartMouseNativeEventArgs e) => _hover = false;
+
+        /// <summary>Esc / Delete / Ctrl+Z như TradingView. Chỉ khi chuột đang ở trên chart này và công cụ có việc để làm,
+        /// nếu không thì để phím đi tiếp cho Optimus.</summary>
+        private bool OnKey(int vk, bool ctrl)
+        {
+            if (!_hover) return false;
+            VlKey k;
+            if (vk == 0x1B) k = VlKey.Esc;
+            else if (vk == 0x2E) k = VlKey.Delete;
+            else if (vk == 0x5A && ctrl) k = VlKey.Undo;
+            else return false;
+            bool used;
+            if (!Monitor.TryEnter(_lk, 50)) return false;      // không giữ phím lâu (hook toàn cục)
+            try { used = _ed.Key(k); if (used) SaveIfDirty(); }
+            finally { Monitor.Exit(_lk); }
+            if (used) RequestRedraw();
+            return used;
+        }
+
+        private void RequestRedraw()
+        {
+            var ch = _chart; if (ch == null) return;
+            void Do(object _) { try { ch.RedrawBuffer(); } catch { } }
+            if (_ui != null) _ui.Post(Do, null); else Do(null);
         }
 
         private void SaveIfDirty()
@@ -167,6 +276,7 @@ namespace PositionPlannerNs
                 lock (_lk)
                 {
                     // ngoài cửa sổ chính chỉ xử lý khi đang kéo/đặt lệnh (hover thì bỏ qua)
+                    _hover = true;
                     if ((e.Window == null || !e.Window.IsMainWindow) && _ed.Mode == VlMode.Idle) return;
                     r = _ed.Move(e.X, e.Y, m);
                 }

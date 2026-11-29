@@ -171,6 +171,7 @@ static class Tests
         Check(VlTrack.Run(L, bars).StartT == t, "nến đầu đã chạm giá vào: bắt đầu ngay T0");
 
         UxTests.Run();
+        KeyTests.Run();
         Console.WriteLine($"\n{_ok} OK, {_fail} FAIL");
         return _fail == 0 ? 0 : 1;
     }

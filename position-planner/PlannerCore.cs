@@ -90,6 +90,7 @@ namespace PositionPlannerNs
 
     public enum VlPart { None, Entry, Sl, Tp, Right, Close, Body }
     public enum VlMode { Idle, PlaceEntry, PlaceSl, PlaceTp, Drag }
+    public enum VlKey { Esc, Delete, Undo }
 
     public static class VlFmt
     {
@@ -173,7 +174,7 @@ namespace PositionPlannerNs
 
         public void SetItems(IEnumerable<VlPos> items)
         {
-            Items.Clear(); Items.AddRange(items);
+            Items.Clear(); Items.AddRange(items); _undo.Clear();
             foreach (var p in Items) if (p.Id >= _nextId) _nextId = p.Id + 1;
         }
 
@@ -246,8 +247,8 @@ namespace PositionPlannerNs
             foreach (var b in Buttons)
             {
                 if (!b.Box.Contains(x, y)) continue;
-                if (Mode == VlMode.Drag) EndDrag();
-                if (b.Key == "clear") { Cancel(); SelectedId = -1; if (Items.Count > 0) { Items.Clear(); Dirty = true; } }
+                if (Mode == VlMode.Drag) CommitDrag();
+                if (b.Key == "clear") { Cancel(); SelectedId = -1; if (Items.Count > 0) { PushUndo(); Items.Clear(); Dirty = true; } }
                 else { int s = b.Key == "long" ? 1 : -1; if (Mode == VlMode.PlaceEntry && PendingSide == s) Cancel(); else { Cancel(); PendingSide = s; Mode = VlMode.PlaceEntry; } }
                 return true;
             }
@@ -270,7 +271,7 @@ namespace PositionPlannerNs
                     return true;
                 case VlMode.PlaceTp:
                     Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, m.Price(y)));
-                    Items.Add(Draft); SelectedId = Draft.Id; Draft = null; Mode = VlMode.Idle; PendingSide = 0; Dirty = true;
+                    PushUndo(); Items.Add(Draft); SelectedId = Draft.Id; Draft = null; Mode = VlMode.Idle; PendingSide = 0; Dirty = true;
                     return true;
             }
             // Idle: lệnh đang chọn xét trước (điểm kéo, ✕), rồi thân hộp các lệnh khác (vẽ sau = trên cùng)
@@ -279,10 +280,10 @@ namespace PositionPlannerNs
                 var p = Items[i];
                 var part = HitTest(p, m, x, y, p.Id == SelectedId);
                 if (part == VlPart.None) continue;
-                if (part == VlPart.Close) { Items.RemoveAt(i); Dirty = true; SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; Redraw = true; return true; }
+                if (part == VlPart.Close) { PushUndo(); Items.RemoveAt(i); Dirty = true; SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; Redraw = true; return true; }
                 if (SelectedId != p.Id) { SelectedId = p.Id; Redraw = true; }
                 // thân hộp: bấm = chọn, giữ + kéo = dời cả lệnh
-                _drag = p; _dragPart = part; _orig = p.Clone(); _grabX = x; _grabDx = x - m.X(p.T0); _grabDx1 = x - m.X(p.T1); _grabPr = m.Price(y);
+                _drag = p; _dragPart = part; _orig = p.Clone(); _dragSnap = Snapshot(); _grabX = x; _grabDx = x - m.X(p.T0); _grabDx1 = x - m.X(p.T1); _grabPr = m.Price(y);
                 _grabDy = part switch { VlPart.Entry => y - m.Y(p.Entry), VlPart.Sl => y - m.Y(p.Sl), VlPart.Tp => y - m.Y(p.Tp), _ => 0f };
                 Mode = VlMode.Drag; capture = true;
                 return true;
@@ -371,11 +372,60 @@ namespace PositionPlannerNs
         public bool Up()
         {
             if (Mode != VlMode.Drag) return false;
-            EndDrag();
+            CommitDrag();
             return true;
         }
 
-        private void EndDrag() { Mode = VlMode.Idle; _drag = null; _orig = null; _dragPart = VlPart.None; }
+        /// <summary>Kết thúc kéo; lệnh có đổi thì ghi trạng thái trước khi kéo vào lịch sử hoàn tác.</summary>
+        private void CommitDrag()
+        {
+            if (_drag != null && _orig != null && !Same(_drag, _orig) && _dragSnap != null) PushSnap(_dragSnap);
+            EndDrag();
+        }
+        private void EndDrag() { Mode = VlMode.Idle; _drag = null; _orig = null; _dragSnap = null; _dragPart = VlPart.None; }
+
+        // ------------------------------------------------------------ hoàn tác + phím tắt (như TradingView)
+        public const int UndoMax = 100;
+        private readonly List<List<VlPos>> _undo = new();
+        private List<VlPos> _dragSnap;
+        public int UndoCount => _undo.Count;
+        private List<VlPos> Snapshot() { var l = new List<VlPos>(Items.Count); foreach (var p in Items) l.Add(p.Clone()); return l; }
+        private void PushUndo() => PushSnap(Snapshot());
+        private void PushSnap(List<VlPos> snap) { _undo.Add(snap); if (_undo.Count > UndoMax) _undo.RemoveAt(0); }
+
+        /// <summary>Phím tắt. Trả true = công cụ đã dùng phím (lớp dán nuốt phím, không cho Optimus xử lý).
+        /// Esc: huỷ đang đặt / huỷ đang kéo (về chỗ cũ) / bỏ chọn. Delete: xoá lệnh đang chọn. Ctrl+Z: hoàn tác thao tác cuối.</summary>
+        public bool Key(VlKey k)
+        {
+            switch (k)
+            {
+                case VlKey.Esc:
+                    if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl || Mode == VlMode.PlaceTp) { Cancel(); return true; }
+                    if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); return true; }
+                    if (SelectedId != -1) { SelectedId = -1; return true; }
+                    return false;
+                case VlKey.Delete:
+                {
+                    if (Mode != VlMode.Idle) return false;
+                    int i = Items.FindIndex(q => q.Id == SelectedId);
+                    if (i < 0) return false;
+                    PushUndo(); Items.RemoveAt(i); SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; Dirty = true;
+                    return true;
+                }
+                case VlKey.Undo:
+                {
+                    if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); return true; }
+                    if (Mode != VlMode.Idle) { Cancel(); return true; }      // đang đặt dở: Ctrl+Z bỏ lệnh đang đặt
+                    if (_undo.Count == 0) return false;
+                    var snap = _undo[_undo.Count - 1]; _undo.RemoveAt(_undo.Count - 1);
+                    Items.Clear(); Items.AddRange(snap);
+                    if (Items.FindIndex(q => q.Id == SelectedId) < 0) SelectedId = -1;
+                    HoverId = -1; HoverPart = VlPart.None; Dirty = true;
+                    return true;
+                }
+            }
+            return false;
+        }
         private static void Restore(VlPos p, VlPos o) { if (p == null || o == null) return; p.Entry = o.Entry; p.Sl = o.Sl; p.Tp = o.Tp; p.T0 = o.T0; p.T1 = o.T1; }
         private static bool Same(VlPos a, VlPos b) => a.Entry == b.Entry && a.Sl == b.Sl && a.Tp == b.Tp && a.T0 == b.T0 && a.T1 == b.T1;
 

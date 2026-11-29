@@ -1,0 +1,28 @@
+NQ M1 từ 01/11: 24040 nến. Luật hiện tại tô 639 | đề xuất tô 3244
+
+Nến delta = +89 được luật hiện tại tô: 2 | nến delta = +160 KHÔNG được tô: 8
+Cặp cách nhau <= 30 nến: 1
+         vn     open   close  volume  delta     dp  modz  c_vol  c_dp  c_z  cur  ratio15  ref
+11-03 19:28 28211.25 28230.0     273     89 0.3260  4.41   True  True True    1     2.02    1
+11-03 19:13 28147.25 28165.5     534    160 0.2996  9.85   True False True    0     3.98    1
+
+Mọi nến delta = +160 không được tô:
+         vn     open    close  volume  delta     dp  modz  c_vol  c_dp   c_z  cur  ratio15  ref
+11-03 19:13 28147.25 28165.50     534    160 0.2996  9.85   True False  True    0     3.98    1
+11-03 22:49 28372.25 28362.00    1380    160 0.1159  1.13   True False False    0     1.55    0
+11-04 22:26 28764.75 28782.00    2298    160 0.0696  0.73   True False False    0     0.85    0
+11-06 23:50 27231.75 27242.50     916    160 0.1747  1.11  False False False    0     2.60    1
+11-07 04:05 27088.25 27099.50     566    160 0.2827  2.82  False False False    0     0.82    0
+11-09 08:17 26947.50 26969.00     552    160 0.2899  4.06   True False  True    0     2.97    1
+11-11 00:00 27631.25 27664.25    1608    160 0.0995  1.26   True False False    0     2.19    1
+11-12 03:45 28505.25 28524.75    1224    160 0.1307  1.81   True False False    0     3.10    1
+
+Mọi nến delta = +89 được tô:
+         vn     open   close  volume  delta     dp  modz  c_vol  c_dp  c_z  cur  ratio15  ref
+11-03 19:28 28211.25 28230.0     273     89 0.3260  4.41   True  True True    1     2.02    1
+11-06 12:03 27028.75 27055.0     185     89 0.4811  3.75   True  True True    1     3.76    1
+
+Nến |delta| >= 150: 1860 | luật hiện tại KHÔNG tô: 1675
+  trượt delta% >= 30%: 1654 | trượt ModZ >= 3: 923 | trượt cổng volume: 218
+  trong đó luật đề xuất tô: 975
+Nến |delta| <= 90 mà luật hiện tại VẪN tô: 177 | trung vị volume 189, trung vị delta% 37% | luật đề xuất cũng tô: 148

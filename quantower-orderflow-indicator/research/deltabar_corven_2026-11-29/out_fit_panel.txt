@@ -1,0 +1,46 @@
+số nến đáp án: {'NQ': (293, 110), 'GC': (811, 304)} (tổng, tô màu)   — số trong ngoặc: trùng/thừa/sót
+|delta| >= k (cố định)             | NQ: k=38    F1 0.82 (87/14/23) | GC: k=20    F1 0.78 (242/78/62) | chung k=29    NQ 0.80 GC 0.72
+|delta|/vol >= k                   | NQ: k=0.16  F1 0.67 (74/37/36) | GC: k=0.16  F1 0.64 (226/175/78) | chung k=0.16  NQ 0.67 GC 0.64
+|delta| >= k * vol nến             | NQ: k=0.16  F1 0.67 (74/37/36) | GC: k=0.16  F1 0.64 (226/175/78) | chung k=0.16  NQ 0.67 GC 0.64
+|delta| >= k*TB|delta| 5 nến       | NQ: k=1.2   F1 0.79 (87/24/23) | GC: k=1.3   F1 0.74 (211/52/93) | chung k=1.1   NQ 0.78 GC 0.74
+|delta| >= k*TB|delta| 10 nến      | NQ: k=1.1   F1 0.82 (91/21/19) | GC: k=1     F1 0.80 (259/87/45) | chung k=1.1   NQ 0.82 GC 0.79
+|delta| >= k*TB|delta| 15 nến      | NQ: k=1.2   F1 0.85 (92/14/18) | GC: k=1.2   F1 0.86 (243/20/61) | chung k=1.2   NQ 0.85 GC 0.86
+|delta| >= k*TB|delta| 20 nến      | NQ: k=1.2   F1 0.85 (90/11/20) | GC: k=1.1   F1 0.84 (249/40/55) | chung k=1.2   NQ 0.85 GC 0.84
+|delta| >= k*TB|delta| 30 nến      | NQ: k=1.1   F1 0.84 (95/20/15) | GC: k=1     F1 0.83 (259/58/45) | chung k=1     NQ 0.83 GC 0.83
+|delta| >= k*TB|delta| 50 nến      | NQ: k=1.1   F1 0.83 (90/17/20) | GC: k=1     F1 0.82 (253/58/51) | chung k=1     NQ 0.82 GC 0.82
+|delta| >= k*TB|delta| 100 nến     | NQ: k=1.1   F1 0.82 (88/16/22) | GC: k=0.9   F1 0.81 (260/76/44) | chung k=1.1   NQ 0.82 GC 0.80
+|delta| >= k*trung vị|delta| 5     | NQ: k=1.6   F1 0.76 (84/27/26) | GC: k=1.7   F1 0.72 (211/74/93) | chung k=1.6   NQ 0.76 GC 0.71
+|delta| >= k*trung vị|delta| 10    | NQ: k=1.3   F1 0.80 (93/30/17) | GC: k=1.4   F1 0.80 (255/80/49) | chung k=1.3   NQ 0.80 GC 0.79
+|delta| >= k*trung vị|delta| 15    | NQ: k=1.6   F1 0.82 (89/18/21) | GC: k=1.7   F1 0.83 (242/36/62) | chung k=1.7   NQ 0.81 GC 0.83
+|delta| >= k*trung vị|delta| 20    | NQ: k=1.7   F1 0.82 (86/15/24) | GC: k=1.6   F1 0.83 (252/52/52) | chung k=1.7   NQ 0.82 GC 0.83
+|delta| >= k*trung vị|delta| 30    | NQ: k=1.4   F1 0.82 (95/27/15) | GC: k=1.3   F1 0.81 (268/89/36) | chung k=1.3   NQ 0.82 GC 0.81
+|delta| >= k*trung vị|delta| 50    | NQ: k=1.4   F1 0.82 (93/24/17) | GC: k=1.7   F1 0.81 (239/44/65) | chung k=1.4   NQ 0.82 GC 0.81
+|delta| >= k*trung vị|delta| 100   | NQ: k=1.4   F1 0.81 (92/26/18) | GC: k=1.7   F1 0.81 (243/50/61) | chung k=1.7   NQ 0.81 GC 0.81
+|delta| >= k*độ lệch chuẩn 5       | NQ: k=0.9   F1 0.74 (86/35/24) | GC: k=1.1   F1 0.75 (211/49/93) | chung k=0.9   NQ 0.74 GC 0.74
+|delta| >= k*độ lệch chuẩn 10      | NQ: k=0.9   F1 0.80 (86/18/24) | GC: k=0.8   F1 0.80 (248/71/56) | chung k=0.8   NQ 0.80 GC 0.80
+|delta| >= k*độ lệch chuẩn 15      | NQ: k=0.9   F1 0.83 (89/16/21) | GC: k=0.9   F1 0.85 (240/22/64) | chung k=0.9   NQ 0.83 GC 0.85
+|delta| >= k*độ lệch chuẩn 20      | NQ: k=0.8   F1 0.83 (95/23/15) | GC: k=0.9   F1 0.83 (231/21/73) | chung k=0.8   NQ 0.83 GC 0.82
+|delta| >= k*độ lệch chuẩn 30      | NQ: k=0.8   F1 0.83 (94/22/16) | GC: k=0.7   F1 0.83 (258/59/46) | chung k=0.7   NQ 0.81 GC 0.83
+|delta| >= k*độ lệch chuẩn 50      | NQ: k=0.8   F1 0.82 (90/19/20) | GC: k=0.7   F1 0.82 (249/54/55) | chung k=0.7   NQ 0.81 GC 0.82
+|delta| >= k*độ lệch chuẩn 100     | NQ: k=0.8   F1 0.82 (87/14/23) | GC: k=0.7   F1 0.81 (246/54/58) | chung k=0.8   NQ 0.82 GC 0.80
+|delta| >= k*max|delta| 5          | NQ: k=0.6   F1 0.76 (79/19/31) | GC: k=0.55  F1 0.72 (216/77/88) | chung k=0.6   NQ 0.76 GC 0.71
+|delta| >= k*max|delta| 10         | NQ: k=0.35  F1 0.77 (92/38/18) | GC: k=0.35  F1 0.77 (248/89/56) | chung k=0.35  NQ 0.77 GC 0.77
+|delta| >= k*max|delta| 15         | NQ: k=0.35  F1 0.79 (89/27/21) | GC: k=0.3   F1 0.82 (256/64/48) | chung k=0.35  NQ 0.79 GC 0.81
+|delta| >= k*max|delta| 20         | NQ: k=0.35  F1 0.79 (84/19/26) | GC: k=0.3   F1 0.81 (241/51/63) | chung k=0.3   NQ 0.76 GC 0.81
+|delta| >= k*max|delta| 30         | NQ: k=0.25  F1 0.78 (94/36/16) | GC: k=0.25  F1 0.80 (238/55/66) | chung k=0.25  NQ 0.78 GC 0.80
+|delta| >= k*max|delta| 50         | NQ: k=0.25  F1 0.81 (90/21/20) | GC: k=0.2   F1 0.80 (245/60/59) | chung k=0.25  NQ 0.81 GC 0.78
+|delta| >= k*max|delta| 100        | NQ: k=0.2   F1 0.82 (87/15/23) | GC: k=0.2   F1 0.79 (218/30/86) | chung k=0.2   NQ 0.82 GC 0.79
+|delta| >= k*TB volume 5           | NQ: k=0.14  F1 0.77 (86/28/24) | GC: k=0.24  F1 0.75 (203/31/101) | chung k=0.14  NQ 0.77 GC 0.73
+|delta| >= k*TB volume 10          | NQ: k=0.14  F1 0.78 (84/22/26) | GC: k=0.16  F1 0.77 (247/94/57) | chung k=0.14  NQ 0.78 GC 0.76
+|delta| >= k*TB volume 15          | NQ: k=0.16  F1 0.78 (81/16/29) | GC: k=0.18  F1 0.81 (248/60/56) | chung k=0.18  NQ 0.78 GC 0.81
+|delta| >= k*TB volume 20          | NQ: k=0.14  F1 0.79 (87/24/23) | GC: k=0.18  F1 0.82 (249/58/55) | chung k=0.14  NQ 0.79 GC 0.79
+|delta| >= k*TB volume 30          | NQ: k=0.16  F1 0.78 (80/16/30) | GC: k=0.2   F1 0.81 (235/42/69) | chung k=0.18  NQ 0.77 GC 0.81
+|delta| >= k*TB volume 50          | NQ: k=0.16  F1 0.78 (78/13/32) | GC: k=0.16  F1 0.80 (256/78/48) | chung k=0.16  NQ 0.78 GC 0.80
+|delta| >= k*TB volume 100         | NQ: k=0.16  F1 0.79 (84/20/26) | GC: k=0.18  F1 0.80 (245/65/59) | chung k=0.18  NQ 0.78 GC 0.80
+|delta| >= phân vị 80 của 5*k      | NQ: k=0.8   F1 0.78 (85/23/25) | GC: k=0.9   F1 0.74 (214/60/90) | chung k=0.8   NQ 0.78 GC 0.74
+|delta| >= phân vị 80 của 10*k     | NQ: k=0.7   F1 0.81 (90/22/20) | GC: k=0.6   F1 0.78 (263/106/41) | chung k=0.8   NQ 0.81 GC 0.78
+|delta| >= phân vị 80 của 15*k     | NQ: k=0.8   F1 0.85 (90/12/20) | GC: k=0.8   F1 0.84 (243/29/61) | chung k=0.8   NQ 0.85 GC 0.84
+|delta| >= phân vị 80 của 20*k     | NQ: k=0.7   F1 0.86 (95/17/15) | GC: k=0.7   F1 0.84 (256/49/48) | chung k=0.7   NQ 0.86 GC 0.84
+|delta| >= phân vị 80 của 30*k     | NQ: k=0.7   F1 0.85 (95/18/15) | GC: k=0.7   F1 0.82 (252/57/52) | chung k=0.7   NQ 0.85 GC 0.82
+|delta| >= phân vị 80 của 50*k     | NQ: k=0.7   F1 0.81 (90/23/20) | GC: k=0.6   F1 0.80 (258/80/46) | chung k=0.7   NQ 0.81 GC 0.80
+|delta| >= phân vị 80 của 100*k    | NQ: k=0.7   F1 0.83 (88/14/22) | GC: k=0.7   F1 0.81 (242/53/62) | chung k=0.7   NQ 0.83 GC 0.81

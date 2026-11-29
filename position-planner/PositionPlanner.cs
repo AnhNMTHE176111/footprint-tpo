@@ -21,33 +21,36 @@ namespace PositionPlannerNs
     using TradingPlatform.BusinessLayer.Chart;
     using TradingPlatform.BusinessLayer.Native;
 
-    /// <summary>Ánh xạ toạ độ theo cửa sổ chính của chart; thời gian sau nến cuối thì tự ngoại suy theo bề rộng nến.</summary>
+    /// <summary>Ánh xạ toạ độ theo cửa sổ chính của chart; thời gian sau nến cuối thì tự ngoại suy theo bề rộng nến.
+    /// X(t) = TÂM nến (trục râu) như TradingView: GetChartX trả mép trái nến, cộng nửa BarsWidth.</summary>
     internal sealed class QwMap : IVlMap
     {
         private readonly IChartWindowCoordinatesConverter _c;
-        private readonly DateTime _last; private readonly float _xLast, _px;
+        private readonly DateTime _last; private readonly float _xLast, _px, _half;
         private readonly double _p0; private readonly float _y0, _y1;
         public TimeSpan Bar { get; }
 
-        public QwMap(IChartWindowCoordinatesConverter c, DateTime lastBar, TimeSpan bar, float pxPerBar, double priceRef)
+        public QwMap(IChartWindowCoordinatesConverter c, DateTime lastBar, TimeSpan bar, float pxPerBar, double priceRef, float barsWidth)
         {
             _c = c; _last = lastBar; Bar = bar.Ticks > 0 ? bar : TimeSpan.FromMinutes(1);
             _xLast = (float)c.GetChartX(lastBar);
             _px = pxPerBar > 0.5f ? pxPerBar : 1f;
+            _half = barsWidth > 0 ? (float)Math.Floor(barsWidth) / 2f : 0f;
             _p0 = Math.Max(1, Math.Abs(priceRef));
             _y0 = (float)c.GetChartY(_p0); _y1 = (float)c.GetChartY(_p0 + 1);
         }
 
         public float X(DateTime t)
         {
-            if (t <= _last) return (float)_c.GetChartX(t);
-            return _xLast + (float)((t - _last).Ticks / (double)Bar.Ticks) * _px;
+            if (t <= _last) return (float)_c.GetChartX(t) + _half;
+            return _xLast + _half + (float)((t - _last).Ticks / (double)Bar.Ticks) * _px;
         }
         public float Y(double price) => (float)_c.GetChartY(price);
         public double Price(float y) => Math.Abs(_y1 - _y0) < 1e-6 ? _p0 : _p0 + (y - _y0) / (_y1 - _y0);
         public DateTime Time(float x)
         {
-            if (x > _xLast) return _last + TimeSpan.FromTicks((long)Math.Round((x - _xLast) / _px) * Bar.Ticks);
+            // ô nến cuối là [mép trái, mép trái + px); sau đó ngoại suy theo tâm nến
+            if (x >= _xLast + _px) return _last + TimeSpan.FromTicks((long)Math.Round((x - _xLast - _half) / _px) * Bar.Ticks);
             var t = _c.GetTime(x);
             return new DateTime(t.Ticks - t.Ticks % Bar.Ticks, DateTimeKind.Utc);
         }
@@ -249,7 +252,7 @@ namespace PositionPlannerNs
             var conv = ch.MainWindow.CoordinatesConverter;
             float px = (float)(conv.GetChartX(t0) - conv.GetChartX(t1));
             if (px <= 0.5f) px = Math.Max(1, ch.BarsWidth);
-            return new QwMap(conv, t0, bar, px, Close(0));
+            return new QwMap(conv, t0, bar, px, Close(0), ch.BarsWidth);
         }
 
         private void OnDown(object sender, ChartMouseNativeEventArgs e)

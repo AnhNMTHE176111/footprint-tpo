@@ -48,7 +48,8 @@ namespace PositionPlannerNs
     /// <summary>Đường giá chạy theo lệnh: từ (T0, giá vào) tới nến chạm SL/TP, hoặc nến cuối trong hộp (giá đóng).</summary>
     public struct VlPath
     {
-        public bool Ok;
+        public bool Ok;              // đã khớp lệnh (có nến chạm giá vào trong hộp)
+        public DateTime StartT;      // nến đầu tiên chạm giá vào = điểm bắt đầu nét đứt + vùng tô đậm
         public DateTime EndT; public double EndPrice;
         public int Hit;              // +1 chạm TP, -1 chạm SL, 0 chưa chạm
         /// <summary>+1 giá cuối đang ở phía lãi (tô đậm vùng TP), -1 phía lỗ (tô đậm vùng SL), 0 đúng giá vào.</summary>
@@ -57,14 +58,25 @@ namespace PositionPlannerNs
 
     public static class VlTrack
     {
-        /// <summary>bars tăng dần theo thời gian. Xét các nến có T0 ≤ T ≤ T1. Cùng nến chạm cả SL và TP → tính SL (thận trọng).</summary>
+        /// <summary>bars tăng dần theo thời gian. Xét các nến có T0 ≤ T ≤ T1. Như TradingView: lệnh chỉ bắt đầu từ nến đầu tiên
+        /// chạm giá vào (L ≤ giá vào ≤ H); chưa có nến chạm thì chưa vẽ. Từ nến đó xét SL/TP; cùng nến chạm cả SL và TP → tính SL.</summary>
         public static VlPath Run(VlPos p, IReadOnlyList<VlBar> bars)
         {
             var r = new VlPath();
+            bool filled = false; double prevC = double.NaN;
             foreach (var b in bars)
             {
                 if (b.T < p.T0) continue;
                 if (b.T > p.T1) break;
+                if (!filled)
+                {
+                    // nến chạm giá vào, hoặc giá nhảy cóc qua giá vào so với giá đóng nến trước
+                    bool touch = b.L <= p.Entry && b.H >= p.Entry;
+                    bool gap = !double.IsNaN(prevC) && ((prevC < p.Entry && b.L > p.Entry) || (prevC > p.Entry && b.H < p.Entry));
+                    prevC = b.C;
+                    if (!touch && !gap) continue;
+                    filled = true; r.StartT = b.T;
+                }
                 bool sl = p.Side > 0 ? b.L <= p.Sl : b.H >= p.Sl;
                 bool tp = p.Side > 0 ? b.H >= p.Tp : b.L <= p.Tp;
                 r.Ok = true; r.EndT = b.T;
@@ -82,7 +94,7 @@ namespace PositionPlannerNs
     public static class VlFmt
     {
         private static readonly CultureInfo Vi = CultureInfo.GetCultureInfo("vi-VN");
-        public static string Pts(double v) => Math.Round(v, 2).ToString("0.##", Vi);
+        public static string Pts(double v) => Math.Round(v, 6).ToString(Math.Abs(v) >= 1 ? "0.##" : "0.######", Vi);
         public static string SlText(VlPos p) => "SL " + Pts(p.SlPts) + " điểm";
         public static string TpText(VlPos p) => "TP " + Pts(p.TpPts) + " điểm";
         public static string RrText(VlPos p) => "R:R 1 : " + Math.Round(p.RR, 2).ToString("0.00", Vi);
@@ -157,7 +169,7 @@ namespace PositionPlannerNs
 
         private long _nextId = 1;
         private VlPos _drag; private VlPart _dragPart;
-        private VlPos _orig; private float _grabX, _grabDx; private double _grabPr;
+        private VlPos _orig; private float _grabX, _grabDx, _grabDx1, _grabDy; private double _grabPr;
 
         public void SetItems(IEnumerable<VlPos> items)
         {
@@ -200,10 +212,14 @@ namespace PositionPlannerNs
             if (selected)
             {
                 if (g.Close.Contains(x, y)) return VlPart.Close;
-                if (Near(g.HEntry, x, y)) return VlPart.Entry;
-                if (Near(g.HSl, x, y)) return VlPart.Sl;
-                if (Near(g.HTp, x, y)) return VlPart.Tp;
-                if (Near(g.HRight, x, y)) return VlPart.Right;
+                // điểm kéo gần chuột nhất (khi hộp nhỏ các điểm nằm sát nhau)
+                var best = VlPart.None; float bd = HitR * HitR;
+                foreach (var (h, part) in new[] { (g.HEntry, VlPart.Entry), (g.HSl, VlPart.Sl), (g.HTp, VlPart.Tp), (g.HRight, VlPart.Right) })
+                {
+                    float d = (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y);
+                    if (d <= bd) { bd = d; best = part; }
+                }
+                if (best != VlPart.None) return best;
             }
             if (x >= Math.Min(g.X0, g.X1) && x <= Math.Max(g.X0, g.X1) && y >= g.Top && y <= g.Bot) return VlPart.Body;
             return VlPart.None;
@@ -223,12 +239,14 @@ namespace PositionPlannerNs
             capture = false;
             if (!left)
             {
+                if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); Redraw = true; return true; }   // chuột phải khi đang kéo = huỷ, về chỗ cũ
                 if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl || Mode == VlMode.PlaceTp) { Cancel(); return true; }
                 return false;
             }
             foreach (var b in Buttons)
             {
                 if (!b.Box.Contains(x, y)) continue;
+                if (Mode == VlMode.Drag) EndDrag();
                 if (b.Key == "clear") { Cancel(); SelectedId = -1; if (Items.Count > 0) { Items.Clear(); Dirty = true; } }
                 else { int s = b.Key == "long" ? 1 : -1; if (Mode == VlMode.PlaceEntry && PendingSide == s) Cancel(); else { Cancel(); PendingSide = s; Mode = VlMode.PlaceEntry; } }
                 return true;
@@ -264,7 +282,8 @@ namespace PositionPlannerNs
                 if (part == VlPart.Close) { Items.RemoveAt(i); Dirty = true; SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; Redraw = true; return true; }
                 if (SelectedId != p.Id) { SelectedId = p.Id; Redraw = true; }
                 // thân hộp: bấm = chọn, giữ + kéo = dời cả lệnh
-                _drag = p; _dragPart = part; _orig = p.Clone(); _grabX = x; _grabDx = x - m.X(p.T0); _grabPr = m.Price(y);
+                _drag = p; _dragPart = part; _orig = p.Clone(); _grabX = x; _grabDx = x - m.X(p.T0); _grabDx1 = x - m.X(p.T1); _grabPr = m.Price(y);
+                _grabDy = part switch { VlPart.Entry => y - m.Y(p.Entry), VlPart.Sl => y - m.Y(p.Sl), VlPart.Tp => y - m.Y(p.Tp), _ => 0f };
                 Mode = VlMode.Drag; capture = true;
                 return true;
             }
@@ -299,8 +318,8 @@ namespace PositionPlannerNs
                 case VlMode.Drag:
                 {
                     var p = _drag;
-                    double pr = m.Price(y);
-                    var o = _orig;
+                    double pr = m.Price(y - _grabDy);   // trừ khoảng lệch lúc bấm: bấm không kéo thì không nhảy
+                    var o = _orig; var before = p.Clone();
                     switch (_dragPart)
                     {
                         case VlPart.Sl: p.Sl = Snap(ClampSl(p.Side, p.Entry, pr)); break;
@@ -326,14 +345,15 @@ namespace PositionPlannerNs
                         }
                         case VlPart.Right:
                         {
-                            var t1 = m.Time(x);
+                            var t1 = m.Time(x - _grabDx1);
                             var min = p.T0 + m.Bar;
                             p.T1 = t1 < min ? min : t1;
                             break;
                         }
                     }
-                    Dirty = true;
-                    return (true, true);
+                    bool changed = !Same(p, before);
+                    if (changed) Dirty = true;
+                    return (true, changed);
                 }
             }
             // Idle: hover để tô to điểm kéo
@@ -351,9 +371,13 @@ namespace PositionPlannerNs
         public bool Up()
         {
             if (Mode != VlMode.Drag) return false;
-            Mode = VlMode.Idle; _drag = null; _orig = null; _dragPart = VlPart.None;
+            EndDrag();
             return true;
         }
+
+        private void EndDrag() { Mode = VlMode.Idle; _drag = null; _orig = null; _dragPart = VlPart.None; }
+        private static void Restore(VlPos p, VlPos o) { if (p == null || o == null) return; p.Entry = o.Entry; p.Sl = o.Sl; p.Tp = o.Tp; p.T0 = o.T0; p.T1 = o.T1; }
+        private static bool Same(VlPos a, VlPos b) => a.Entry == b.Entry && a.Sl == b.Sl && a.Tp == b.Tp && a.T0 == b.T0 && a.T1 == b.T1;
 
         public void Cancel()
         {

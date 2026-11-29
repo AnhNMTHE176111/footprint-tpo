@@ -16,7 +16,7 @@ sealed class LinMap : IVlMap
 static class Tests
 {
     static int _fail, _ok;
-    static void Check(bool ok, string name, string detail = "")
+    internal static void Check(bool ok, string name, string detail = "")
     {
         Console.WriteLine((ok ? "  OK   " : "  FAIL ") + name + (!ok && detail.Length > 0 ? "  -> " + detail : ""));
         if (ok) _ok++; else _fail++;
@@ -159,6 +159,18 @@ static class Tests
         Check(rs.Hit == 0 && rs.Side(S) == 1, "short đang lãi (giá đóng dưới giá vào) = tô vùng TP");
         Check(!VlTrack.Run(S, new[] { new VlBar(t.AddMinutes(31), 101, 80, 96) }).Ok, "nến sau T1 không tính");
 
+        // 11) như TradingView: bắt đầu từ nến đầu tiên chạm giá vào, không phải từ mép trái hộp
+        var fb = new[] {
+            new VlBar(t, 28189, 28180, 28185),                    // dưới giá vào, chạm cả SL: chưa khớp nên bỏ qua
+            new VlBar(t.AddMinutes(1), 28195, 28186, 28194),
+            new VlBar(t.AddMinutes(2), 28203, 28194, 28202),      // chạm giá vào 28200: khớp
+            new VlBar(t.AddMinutes(3), 28212, 28201, 28210) };
+        var rf = VlTrack.Run(L, fb);
+        Check(rf.Ok && rf.StartT == t.AddMinutes(2) && rf.Hit == 0 && rf.EndT == t.AddMinutes(3) && rf.EndPrice == 28210, "bắt đầu ở nến đầu tiên chạm giá vào; SL trước khi khớp không tính", $"{rf.StartT} {rf.Hit}");
+        Check(!VlTrack.Run(L, new[] { fb[0], fb[1] }).Ok, "giá chưa chạm giá vào: không vẽ nét đứt, không tô");
+        Check(VlTrack.Run(L, bars).StartT == t, "nến đầu đã chạm giá vào: bắt đầu ngay T0");
+
+        UxTests.Run();
         Console.WriteLine($"\n{_ok} OK, {_fail} FAIL");
         return _fail == 0 ? 0 : 1;
     }

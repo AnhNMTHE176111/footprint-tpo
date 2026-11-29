@@ -2,7 +2,7 @@
 //  PositionPlanner — indicator "Position Planner" cho Optimus Flow (lớp dán Quantower)
 // ============================================================================
 //  Thanh nút góc dưới-trái: ▲ Long · ▼ Short · Xoá hết. Bấm Long/Short rồi bấm 3 lần trên chart: giá vào → SL → TP.
-//  Bấm vào hộp để chọn (hiện nhãn, 4 điểm kéo, ✕), bấm ra ngoài thì nhãn ẩn. Nét đứt = giá chạy theo lệnh tới khi chạm SL/TP.
+//  Bấm vào hộp để chọn, giữ + kéo thân hộp để dời lệnh, chuột phải khi đang kéo = huỷ. Nét đứt = giá chạy từ nến chạm giá vào tới khi chạm SL/TP.
 //  Lệnh được lưu theo mã ở %LOCALAPPDATA%\PositionPlanner\<mã>.txt (tự chép từ thư mục VeLenh cũ nếu có).
 //  Không có ô Settings nào.
 // ============================================================================
@@ -55,6 +55,7 @@ namespace PositionPlannerNs
         private readonly VlEditor _ed = new();
         private IChart _chart;
         private string _file;
+        private DateTime _fileStamp;      // lần ghi file đã biết (chart khác cùng mã ghi thì nạp lại)
 
         private static readonly Color CTp = Color.FromArgb(0, 150, 120), CSl = Color.FromArgb(225, 40, 40), CHandle = Color.FromArgb(100, 100, 255);
 
@@ -76,7 +77,7 @@ namespace PositionPlannerNs
                 _file = Path.Combine(dir, sym + ".txt");
                 var old = Path.Combine(Path.GetDirectoryName(dir), "VeLenh", sym + ".txt");
                 try { if (!File.Exists(_file) && File.Exists(old)) { Directory.CreateDirectory(dir); File.Copy(old, _file); } } catch { }
-                try { if (File.Exists(_file)) _ed.SetItems(VlFmt.Load(File.ReadAllText(_file))); } catch { }
+                ReloadIfChanged(true);
             }
         }
 
@@ -103,7 +104,28 @@ namespace PositionPlannerNs
         {
             if (!_ed.Dirty || _file == null || _ed.Mode == VlMode.Drag) return;
             _ed.Dirty = false;
-            try { Directory.CreateDirectory(Path.GetDirectoryName(_file)); File.WriteAllText(_file, VlFmt.Save(_ed.Items)); } catch { }
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_file));
+                File.WriteAllText(_file, VlFmt.Save(_ed.Items));
+                _fileStamp = File.GetLastWriteTimeUtc(_file);
+            }
+            catch { }
+        }
+
+        /// <summary>Nạp lại file khi chart khác cùng mã đã ghi (tránh ghi đè mất lệnh). Chỉ khi đang rảnh, không có thay đổi chưa lưu.</summary>
+        private void ReloadIfChanged(bool force = false)
+        {
+            if (_file == null || (!force && (_ed.Mode != VlMode.Idle || _ed.Dirty))) return;
+            try
+            {
+                if (!File.Exists(_file)) return;
+                var st = File.GetLastWriteTimeUtc(_file);
+                if (!force && st == _fileStamp) return;
+                _ed.SetItems(VlFmt.Load(File.ReadAllText(_file)));
+                _fileStamp = st;
+            }
+            catch { }
         }
 
         private QwMap MakeMap()
@@ -126,7 +148,7 @@ namespace PositionPlannerNs
                 if (e.Window == null || !e.Window.IsMainWindow) return;
                 var m = MakeMap(); if (m == null) return;
                 bool used, cap;
-                lock (_lk) { used = _ed.Down(e.X, e.Y, e.Button == NativeMouseButtons.Left, m, out cap); SaveIfDirty(); }
+                lock (_lk) { ReloadIfChanged(); used = _ed.Down(e.X, e.Y, e.Button == NativeMouseButtons.Left, m, out cap); SaveIfDirty(); }
                 bool rd; lock (_lk) { rd = _ed.Redraw; _ed.Redraw = false; }
                 if (rd) e.NeedRedraw = true;
                 if (!used) return;
@@ -142,7 +164,12 @@ namespace PositionPlannerNs
             {
                 var m = MakeMap(); if (m == null) return;
                 (bool handled, bool redraw) r;
-                lock (_lk) r = _ed.Move(e.X, e.Y, m);
+                lock (_lk)
+                {
+                    // ngoài cửa sổ chính chỉ xử lý khi đang kéo/đặt lệnh (hover thì bỏ qua)
+                    if ((e.Window == null || !e.Window.IsMainWindow) && _ed.Mode == VlMode.Idle) return;
+                    r = _ed.Move(e.X, e.Y, m);
+                }
                 if (r.handled) e.Handled = true;
                 if (r.redraw) e.NeedRedraw = true;
             }
@@ -172,19 +199,25 @@ namespace PositionPlannerNs
                 Attach();
                 var m = MakeMap(); if (m == null) return;
                 var gr = args.Graphics; var clip = win.ClientRectangle;
-                var prev = gr.Clip; gr.SetClip(clip);
-                gr.SmoothingMode = SmoothingMode.AntiAlias;
-                using var fLbl = new Font("Segoe UI", 11f, FontStyle.Bold);
-                using var fBtn = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-                lock (_lk)
+                using var prev = gr.Clip;
+                gr.SetClip(clip);
+                try
                 {
-                    var bars = BarsFrom(_ed.Items);
-                    foreach (var p in _ed.Items) DrawPos(gr, m, p, fLbl, false, bars);
-                    if (_ed.Draft != null) DrawPos(gr, m, _ed.Draft, fLbl, true, null);
-                    _ed.LayoutButtons(clip.Left + 8, clip.Bottom - 34);
-                    DrawButtons(gr, fBtn);
+                    gr.SmoothingMode = SmoothingMode.AntiAlias;
+                    using var fLbl = new Font("Segoe UI", 11f, FontStyle.Bold);
+                    using var fBtn = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+                    lock (_lk)
+                    {
+                        // lệnh đang chọn vẽ sau cùng (nằm trên) — khớp thứ tự bắt chuột
+                        VlPos selP = null;
+                        foreach (var p in _ed.Items) { if (p.Id == _ed.SelectedId) { selP = p; continue; } DrawPos(gr, m, p, fLbl, false, BarsFor(p)); }
+                        if (selP != null) DrawPos(gr, m, selP, fLbl, false, BarsFor(selP));
+                        if (_ed.Draft != null) DrawPos(gr, m, _ed.Draft, fLbl, true, null);
+                        _ed.LayoutButtons(clip.Left + 8, clip.Bottom - 34);
+                        DrawButtons(gr, fBtn);
+                    }
                 }
-                gr.Clip = prev;
+                finally { gr.Clip = prev; }
             }
             catch { }
         }
@@ -204,16 +237,17 @@ namespace PositionPlannerNs
                 var path = VlTrack.Run(p, bars);
                 if (path.Ok)
                 {
-                    // tô đậm vùng giá đã chạy (như TradingView): từ giá vào tới giá cuối, từ T0 tới nến cuối/nến chạm
+                    // như TradingView: bắt đầu từ nến đầu tiên chạm giá vào, tới nến chạm SL/TP hoặc nến cuối
+                    float xs = Math.Max(g.X0, Math.Min(m.X(path.StartT), g.X1));
+                    float xe = Math.Max(xs, Math.Min(m.X(path.EndT), g.X1)), ye = m.Y(path.EndPrice);
                     int ps = path.Side(p);
                     if (ps != 0)
                     {
-                        float xe = Math.Min(m.X(path.EndT), g.X1), ye = m.Y(path.EndPrice);
                         using var bf = new SolidBrush(Color.FromArgb(90, ps > 0 ? CTp : CSl));
-                        gr.FillRectangle(bf, g.X0, Math.Min(g.YE, ye), Math.Max(1, xe - g.X0), Math.Abs(ye - g.YE));
+                        gr.FillRectangle(bf, xs, Math.Min(g.YE, ye), Math.Max(1, xe - xs), Math.Abs(ye - g.YE));
                     }
                     using var pe = new Pen(Color.FromArgb(200, 110, 110, 120), 1.5f) { DashStyle = DashStyle.Dash };
-                    gr.DrawLine(pe, g.X0, g.YE, m.X(path.EndT), m.Y(path.EndPrice));
+                    gr.DrawLine(pe, xs, g.YE, xe, ye);
                 }
             }
 
@@ -223,7 +257,11 @@ namespace PositionPlannerNs
             bool tpUp = g.YTp < g.YE;
             Label(gr, f, VlFmt.TpText(p), CTp, cx, tpUp ? g.YTp - 4 : g.YTp + 4, tpUp);
             Label(gr, f, VlFmt.SlText(p), CSl, cx, tpUp ? g.YSl + 4 : g.YSl - 4, !tpUp);
-            Label(gr, f, VlFmt.RrText(p), Color.FromArgb(235, 45, 45, 55), cx, g.YE, null);
+            // R:R giữa đường giá vào; khoảng TP/SL quá hẹp (đè nhãn) thì dời ra bên phải hộp
+            var rr = VlFmt.RrText(p);
+            float rrX = cx;
+            if (Math.Min(Math.Abs(g.YTp - g.YE), Math.Abs(g.YSl - g.YE)) < 14) rrX = g.X1 + 24 + gr.MeasureString(rr, f).Width / 2f + 5;
+            Label(gr, f, rr, Color.FromArgb(235, 45, 45, 55), rrX, g.YE, null);
 
             if (!sel) return;
             bool hov = _ed.HoverId == p.Id;
@@ -240,21 +278,28 @@ namespace PositionPlannerNs
             }
         }
 
-        /// <summary>Nến (tăng dần) từ T0 sớm nhất của các lệnh tới nến cuối.</summary>
-        private List<VlBar> BarsFrom(List<VlPos> items)
+        /// <summary>Nến (tăng dần) trong khoảng T0..T1 của lệnh. Tìm nhị phân theo thời gian (Time(k) giảm dần theo k) nên không duyệt cả lịch sử.</summary>
+        private List<VlBar> BarsFor(VlPos p)
         {
             var list = new List<VlBar>();
-            if (items.Count == 0 || Count < 1) return list;
-            var t0 = DateTime.MaxValue;
-            foreach (var p in items) if (p.T0 < t0) t0 = p.T0;
-            for (int k = 0; k < Count; k++)
+            int n = Count; if (n < 1) return list;
+            int kNew = FirstAtOrBefore(p.T1, n);           // nến mới nhất có T ≤ T1
+            if (kNew >= n) return list;
+            for (int k = kNew; k < n; k++)
             {
                 var t = Time(k);
-                if (t < t0) break;
+                if (t < p.T0) break;
                 list.Add(new VlBar(t, High(k), Low(k), Close(k)));
             }
             list.Reverse();
             return list;
+        }
+
+        private int FirstAtOrBefore(DateTime t, int n)
+        {
+            int lo = 0, hi = n;                            // tìm k nhỏ nhất có Time(k) ≤ t
+            while (lo < hi) { int mid = (lo + hi) / 2; if (Time(mid) <= t) hi = mid; else lo = mid + 1; }
+            return lo;
         }
 
         /// <summary>Nhãn nền đặc, chữ trắng, căn giữa theo cx. above: true = nằm trên y, false = dưới y, null = giữa y.</summary>

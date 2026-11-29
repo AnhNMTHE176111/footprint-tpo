@@ -176,6 +176,7 @@ static class Tests
         UxTests.Run();
         KeyTests.Run();
         ShapeTests.Run();
+        ZoneTests.Run();
         Console.WriteLine($"\n{_ok} OK, {_fail} FAIL");
         return _fail == 0 ? 0 : 1;
     }

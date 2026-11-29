@@ -13,6 +13,18 @@ từng mức giá. Triết lý: gom mọi tín hiệu order-flow thành hình tr
 (futures CME: AMP/CQG, dxFeed, Rithmic…). Feed CFD không volume thật → không có gì. Lần đầu add phải
 chờ Quantower **nạp Volume Analysis** (có % tiến trình).
 
+## 📏 Hàng footprint tự động như tool chia tick của CORVEN (2026-11-29)
+CORVEN: thuật toán nổ bóng phụ thuộc cách chia hàng footprint (VAP multiplier = số tick mỗi hàng), ông dùng tool
+`corven-original-tool/VAP_Multiplier_Recommendation.cpp` đề xuất rồi chỉnh tay. Indicator làm việc đó **tự động** ở chế độ
+"Theo CORVEN", mọi mã, mọi khung, không có ô chỉnh (`VapAutoMultiplier` + `VapRows` trong `CellBigLogic.cs`):
+- Đếm số hàng TB mỗi nến trên 50 nến đã đóng như tool; ngoài khoảng mục tiêu thì đổi m theo công thức của tool rồi đếm lại.
+  Khoảng mục tiêu: nến dưới 5 phút 8–16 (mặc định trong file tool), từ M5 trở lên 20–35 (ảnh tool CORVEN đang chạy).
+  Đề xuất lặp vòng thì giữ m đang dùng; nghỉ phiên (≥ phút 1 nến + 30 phút) thì tính lại từ m = 1.
+- Hàng = bội số gần nhất của m (NQ m 8: mốc điểm lẻ; GC m 2: x,1–x,2). Chấm Bid/Ask (k 1,8 × trung vị mỗi hàng, lớn hơn hẳn hàng kề),
+  stacked imbalance (sàn 3) và kiệt sức đều tính trên hàng này; m đổi thì nền 20 nến trước tính lại theo hàng mới. Big Trade giữ từng tick.
+- Góc dưới-trái chart hiện m đang dùng. Chế độ "Không theo CORVEN (thống kê)" giữ nguyên theo từng tick.
+- Số đo + spec: `research/vap_multiplier_2026-11-29/SPEC.md`; parity C# = Python (`ref_vap.py`): `cs_parity.py` + `tests/VapRowsTests.cs`.
+
 ## 🔑 Vì sao "ngưỡng tương đối" — câu chuyện số delta lệch ~4 lần
 Cùng 1 nến GC M1, số delta trên ATAS của bạn lớn ~3–4× số của bạn (Sierra). Đó là **tích của nhiều
 hệ số**: single- vs double-count volume (~2×), contract GC 100oz vs MGC 10oz (10×), cách gộp lệnh/

@@ -120,7 +120,11 @@ namespace OrderFlowBubbles
         private ExhRowBaseline _exhRowBase;     // kiệt sức theo HÀNG giá (2026-11-26): (volume TB mỗi hàng, tổng volume) của N nến đóng TRƯỚC
         private string _baseKey;                // N nến nền + phút một nến của Big Trade lúc dựng nền; đổi -> ResetState
         private BigTradeWhale _btWhale;         // Big Trade: cỡ lệnh chắc chắn của mọi mức giá, 5 ngày nến TRƯỚC (2026-11-26)
-        private CellBigBaseline _nqRowBase;     // NQ như CORVEN: trung vị volume mỗi HÀNG 8 tick, TB 20 nến đóng trước (chỉ mã NQ/MNQ)
+        private CellBigBaseline _rowBase;       // "Theo CORVEN": trung vị volume mỗi HÀNG (số tick tự động), TB 20 nến đóng trước
+        private VapAutoMultiplier _vap;         // "Theo CORVEN": số tick mỗi hàng tự chọn như tool CORVEN (null ở chế độ thống kê)
+        private readonly Queue<List<CellLevel>> _rowRing = new();   // ô từng tick của N nến đóng gần nhất: dựng lại nền theo hàng khi số tick mỗi hàng đổi
+        private int _rowRingN;
+        private int _rowBaseM = -1;              // m (số tick mỗi hàng) mà _rowBase / _exhRowBase đang tính theo
         private CellBigBaseline _cellBigBase;   // mức nền Ô lớn + kiệt sức (volume TB mỗi ô, bên trội lớn nhất): TB 20 nến đóng TRƯỚC
         private RollingRobust _rLvlAbsDelta;  // per-level |Delta| — CHỈ nạp khi DLineEnabled (chỉ Big Delta line đọc nó)
         private bool _trackAbsDelta;          // DLineEnabled tại lúc InitBaselines (ResetState)
@@ -507,17 +511,17 @@ namespace OrderFlowBubbles
         }
 
         private string SymbolNameNow => TestBarSource != null ? TestSymbolName : Symbol?.Name;
-        private (int g, int off) ExhGridNow => ExhRowGrid.For(SymbolNameNow);
-        private string ExhKey() { var (g, off) = ExhGridNow; return ExhRowGrid.Key(g, off); }
+        // Kiệt sức theo hàng: "Theo CORVEN" = hàng tự động (cùng lưới với chấm / vùng); chế độ thống kê = lưới cố định theo mã như trước.
+        private (int g, int off) ExhGridNow { get { if (_vap != null) { var gr = _vap.Grid; return (gr.M, gr.Off); } return ExhRowGrid.For(SymbolNameNow); } }
+        private string ExhKey() { if (RowModeNow) return ExhRowGrid.Key(0, 0) + "|auto"; var (g, off) = ExhRowGrid.For(SymbolNameNow); return ExhRowGrid.Key(g, off); }
         private string BigTradeKey() => $"bigtrade-sure-v2:{BigTradeWhale.Days}/{BigTradeWhale.PerDay}/{BigTradeWhale.DayMinutes}/" + WhaleMinutesText();
         private string WhaleMinutesText() => BigTradeWhale.NormMinutes(BarMinutesNow).ToString(System.Globalization.CultureInfo.InvariantCulture);
         /// <summary>Cỡ lệnh đơn CHẮC CHẮN có ở một mức giá: làm tròn lên(volume / số lệnh) (lệnh lớn nhất >= trung bình). 0 = không có số lệnh.</summary>
         internal static double BigTradeSure(double vol, double trades) => trades > 0 && vol > 0 ? Math.Ceiling(vol / trades - 1e-9) : 0;
-        private bool IsNasdaqNow => SymbolPreset.IsNasdaq(TestBarSource != null ? TestSymbolName : Symbol?.Name);
-        // 2026-11-26: NQ/MNQ như chart CORVEN (gom 8 tick một hàng) — TỰ BẬT khi chế độ đang chạy "Theo CORVEN" và mã là NQ/MNQ,
-        // không có ô riêng (người dùng không muốn thêm ô phải chỉnh tay). Khi bật, thắng "Tự co dãn" và "Nổ ở mọi mức giá" cho NQ/MNQ.
-        // Bộ Nasdaq theo từng tick cũ (SymbolPreset) không còn đường chạy.
-        private bool NqRowModeNow => !StatModeNow && IsNasdaqNow;
+        // 2026-11-29: HÀNG TỰ ĐỘNG như tool chia tick của CORVEN (VapAutoMultiplier) — TỰ BẬT ở chế độ "Theo CORVEN" cho MỌI mã, mọi khung,
+        // không có ô riêng. Chấm, stacked imbalance, kiệt sức, Big Trade đều tính trên hàng này (thay cho hàng 8 tick cố định của NQ ngày 26/11
+        // và luật từng tick của vàng). Chế độ "Không theo CORVEN (thống kê)" giữ nguyên theo từng tick.
+        private bool RowModeNow => !StatModeNow;
         private bool UseNasdaqPresetNow => false;
 
         private string ComputeSettingsFingerprint()
@@ -540,7 +544,7 @@ namespace OrderFlowBubbles
                 // chỉ thêm khi bộ Nasdaq đang chạy -> dấu vân tay của vàng GC giữ nguyên như cũ (bản niêm phong cũ vẫn dùng được)
                 + (CellDotFloorEnabled ? "" : "|nofloor")   // chỉ thêm khi TẮT sàn -> dấu vân tay mặc định giữ nguyên
                 + (UseNasdaqPresetNow ? $"|nq-v2:{SymbolPreset.NqDotMedianRatio}/{SymbolPreset.NqDotLocalTicks}/{SymbolPreset.NqRangePerWindowTick}/{SymbolPreset.NqDotHideBuyNearSellTicks}" : "")
-                + (NqRowModeNow ? "|" + NqRows.Key : "")
+                + (RowModeNow ? "|" + VapRows.Key(BarMinutesNow) : "")
                 // 2026-11-24 thích nghi: mỗi phần chỉ thêm khi BẬT -> tắt hết thì dấu vân tay = bản cũ
                 + (AdaptiveBaseline ? $"|nbase-v1:{DesiredBaseBars()}" : "")
                 + (CellDotAdaptive ? $"|dotu-v2:{CellDotPreset}" : "")
@@ -571,7 +575,11 @@ namespace OrderFlowBubbles
             int nb = DesiredBaseBars();
             _baseKey = BaseKey();
             _cellBigBase = new CellBigBaseline(CellBigBaselineBars, nb);
-            _nqRowBase = new CellBigBaseline(CellBigBaselineBars, CellBigBaselineBars);
+            _rowBase = new CellBigBaseline(CellBigBaselineBars, CellBigBaselineBars);
+            _vap = RowModeNow ? VapRows.NewAuto(SymbolNameNow, BarMinutesNow) : null;
+            _rowBaseM = _vap != null ? _vap.M : -1;
+            _rowRing.Clear();
+            _rowRingN = Math.Max(CellBigBaselineBars, nb);
             if (StatModeNow)
             {
                 int sm = StatMinutes();
@@ -647,6 +655,7 @@ namespace OrderFlowBubbles
                     bool ready = _rBarVol.BarCount >= MinBars;
 
                     long timeKey = bar.TimeLeft.Ticks;
+                    PrepareRowGrid(i, bar);                // số tick mỗi hàng của nến này (từ các nến đã đóng TRƯỚC), dựng lại nền nếu đổi
                     // Chỉ khôi phục khi CÙNG dấu vân tay tham số — đổi tham số (vd bật ngưỡng cố
                     // định) là hành động CHỦ Ý của người dùng, phải tính lại; khác với feed nạp lại
                     // dữ liệu (tham số không đổi) — trường hợp đó mới cần niêm phong bất di bất dịch.
@@ -664,6 +673,7 @@ namespace OrderFlowBubbles
                     UpdateZones(i, bar);                   // vùng stacked imbalance của các nến TRƯỚC có kết thúc ở nến này?
                     RegisterZones(i);                      // rồi mới nhận vùng của chính nến này
                     AddToBaseline(bar);
+                    _vap?.CloseBar((long)Math.Round(bar.High / tick), (long)Math.Round(bar.Low / tick));   // biên độ nến đóng -> m của các nến SAU
                     UpdateExhaustionSweeps(i, bar, tick);  // kiệt sức của các nến trước bị râu quét qua chưa?
                 }
                 if (closedCount > _processedClosedCount) _processedClosedCount = closedCount;
@@ -675,6 +685,7 @@ namespace OrderFlowBubbles
                 {
                     _cvd[cur] = (cur > 0 ? _cvd[cur - 1] : 0.0) + BarDelta(curBar);
                     bool ready = _rBarVol.BarCount >= MinBars;
+                    PrepareRowGrid(cur, curBar);
                     ComputeBar(cur, curBar, tick, ready, isClosed: false);
                     // râu nến đang chạy đã quét qua thì KHÔNG rút lại được (high/low chỉ nới ra) → vô hiệu ngay
                     UpdateExhaustionSweeps(cur, curBar, tick);
@@ -782,22 +793,24 @@ namespace OrderFlowBubbles
             }
 
             // 5) STACKED IMBALANCE — định nghĩa THUẦN (StackedImbalance.cs), vẽ VÙNG. Không cần "ready".
-            bool nqRows = NqRowModeNow;
-            List<CellLevel> nqRowLevels = null;
-            if (nqRows)
+            // "Theo CORVEN": mọi thứ tính trên HÀNG số tick tự động (VapAutoMultiplier, quyết định từ các nến đóng TRƯỚC nến này).
+            bool rowMode = _vap != null;
+            var grid = rowMode ? _vap.Grid : new RowGrid(1, 0);
+            List<CellLevel> rowLevels = null;
+            if (rowMode)
             {
                 var raw = new List<CellLevel>(byTick.Count);
                 foreach (var kv in byTick) raw.Add(new CellLevel(kv.Key, kv.Value.it.BuyVolume, kv.Value.it.SellVolume, kv.Value.it.Volume, kv.Value.it.Trades));
-                nqRowLevels = NqRows.Group(raw);
+                rowLevels = grid.Group(raw);
             }
-            if (ImbalanceEnabled && nqRows && hiIdx > loIdx)
+            if (ImbalanceEnabled && rowMode && hiIdx > loIdx)
             {
-                // NQ như CORVEN: hàng 8 tick; vùng từ giá đầu hàng thấp nhất tới giá đầu hàng cao nhất của chuỗi (như Sierra vẽ)
-                long loRow = NqRows.RowOf(loIdx), hiRow = NqRows.RowOf(hiIdx);
-                var (ra, rb) = NqRows.RowArrays(nqRowLevels, loRow, hiRow);
-                foreach (var z in StackedImbalanceCalc.Detect(0, 1, ra, rb, ImbalanceRatioPct, ImbalanceRun, NqRows.ImbMinVolume))
+                // vùng từ giá đầu hàng thấp nhất tới giá đầu hàng cao nhất của chuỗi (như Sierra vẽ)
+                long loRow = grid.RowOf(loIdx), hiRow = grid.RowOf(hiIdx);
+                var (ra, rb) = RowGrid.RowArrays(rowLevels, loRow, hiRow);
+                foreach (var z in StackedImbalanceCalc.Detect(0, 1, ra, rb, ImbalanceRatioPct, ImbalanceRun, VapRows.ImbMinVolume))
                 {
-                    double zlo = Math.Round(NqRows.RowLowTick(loRow + z.LoIdx) * tick, 6), zhi = Math.Round(NqRows.RowLowTick(loRow + z.HiIdx) * tick, 6);
+                    double zlo = Math.Round(grid.RowLowTick(loRow + z.LoIdx) * tick, 6), zhi = Math.Round(grid.RowLowTick(loRow + z.HiIdx) * tick, 6);
                     z.Lo = zlo; z.Hi = zhi;
                     StackedImbalanceCalc.Classify(z, bar.Open, bar.Close);
                     list.Add(new Bubble
@@ -842,11 +855,11 @@ namespace OrderFlowBubbles
                 bool statDots = _statDots != null;   // chỉ khác null khi chế độ thống kê bật (đổi chế độ / khung -> BaseKey đổi -> ResetState)
                 List<CellMark> marks;
                 string statTip = null;
-                if (nqRows && !statDots)
+                if (rowMode && !statDots)
                 {
-                    // NQ như CORVEN: chấm xét trên HÀNG 8 tick; mức nền = trung vị volume mỗi hàng, TB 20 nến đóng trước
-                    double rowMed = 0; bool hasRowB = _nqRowBase != null && _nqRowBase.TryGetMedian(out rowMed);
-                    marks = CellBigLogic.Evaluate(nqRowLevels, hasRowB, rowMed, NqRows.DotSettings(CellDotEnabled, CellDotFloorEnabled ? CellBigMinSide : 0));
+                    // "Theo CORVEN": chấm xét trên HÀNG tự động; mức nền = trung vị volume mỗi hàng, TB 20 nến đóng trước (dựng lại khi số tick mỗi hàng đổi)
+                    double rowMed = 0; bool hasRowB = _rowBase != null && _rowBase.TryGetMedian(out rowMed);
+                    marks = CellBigLogic.Evaluate(rowLevels, hasRowB, rowMed, VapRows.DotSettings(CellDotEnabled, CellDotFloorEnabled ? CellBigMinSide : 0));
                 }
                 else if (statDots)
                 {
@@ -867,15 +880,16 @@ namespace OrderFlowBubbles
                     string side = m.Side > 0 ? "Buy" : "Sell";
                     // Dot theo từng bên: "Sell - 53 Bid (Ask 39) | ngưỡng 31" / "Buy - 40 Ask (Bid 12) | ngưỡng 31" (k = 2,8 x trung vị mỗi ô, ít nhất sàn)
                     string thrTxt = statTip ?? m.Threshold.ToString("0.#", inv);
+                    if (rowMode && !statDots) thrTxt += $" | hàng {grid.M} tick";
                     string tip2 = m.Side > 0
                         ? $"{side} - {m.Buy:0} Ask (Bid {m.Sell:0}) | ngưỡng {thrTxt}"
                         : $"{side} - {m.Sell:0} Bid (Ask {m.Buy:0}) | ngưỡng {thrTxt}";
-                    bool rowMark = nqRows && !statDots;
-                    double mPrice = rowMark ? NqRows.DotPrice(m.Tick, tick, bar.Low, bar.High) : m.Tick * tick;
+                    bool rowMark = rowMode && !statDots;
+                    double mPrice = rowMark ? grid.DotPrice(m.Tick, tick, bar.Low, bar.High) : m.Tick * tick;
                     var b2 = Solid(mPrice, Shape.Ellipse, col2, true, tip2);
                     b2.SizeFrac = m.SizeFrac;
                     b2.CellBig = true; b2.CellDot = true; b2.CellBid = m.Sell; b2.CellAsk = m.Buy; b2.CellSide = m.Side;
-                    long mLo = rowMark ? NqRows.RowLowTick(m.Tick) : m.Tick, mHi = rowMark ? mLo + NqRows.RowTicks - 1 : m.Tick;
+                    long mLo = rowMark ? grid.RowLowTick(m.Tick) : m.Tick, mHi = rowMark ? grid.RowHighTick(m.Tick) : m.Tick;
                     cellBigCands.Add((b2, m.Side > 0 ? m.Buy : m.Sell, mLo, mHi));
                 }
             }
@@ -1277,6 +1291,8 @@ namespace OrderFlowBubbles
                     for (int zi = zoneHits.Count - 1; zi >= 0; zi--)
                         if (zoneHits[zi].r.Contains(mouse.X, mouse.Y)) { hoverTip = zoneHits[zi].tip; hoverCol = zoneHits[zi].c; hoverX = mouse.X; hoverY = mouse.Y; break; }
 
+                DrawRowGridLabel(gr, clip);
+
                 if (hoverTip != null)
                 {
                     // Nền ĐẶC (không trong suốt) + viền màu tín hiệu → đọc rõ trên mọi nền chart (2026-11-08).
@@ -1296,6 +1312,23 @@ namespace OrderFlowBubbles
                 }
             }
             finally { gr.SetClip(prevClip); }
+        }
+
+        // Nhãn nhỏ góc dưới-trái: số tick mỗi hàng đang dùng (tự động như tool chia tick của CORVEN) — chỉ để biết, không phải ô chỉnh.
+        private void DrawRowGridLabel(Graphics gr, Rectangle clip)
+        {
+            var vap = _vap;
+            if (vap == null) return;
+            var inv = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+            string band = $"mục tiêu {vap.TargetMin.ToString("0", inv)}–{vap.TargetMax.ToString("0", inv)}";
+            string text = vap.AvgLevels > 0
+                ? $"Hàng footprint: {vap.M} tick (tự động · TB {vap.AvgLevels.ToString("0.0", inv)} hàng/nến, {band})"
+                : $"Hàng footprint: {vap.M} tick (tự động · chưa đủ nến, {band})";
+            using var f = new Font("Arial", 8, FontStyle.Regular);
+            var sz = gr.MeasureString(text, f);
+            float x = clip.Left + 6, y = clip.Bottom - sz.Height - 6;
+            using (var bg = new SolidBrush(Color.FromArgb(170, 24, 26, 32))) gr.FillRectangle(bg, x - 3, y - 1, sz.Width + 6, sz.Height + 2);
+            gr.DrawString(text, f, Brushes.Gainsboro, x, y);
         }
 
         // Chốt chặn lúc vẽ: bóng có giá ngoài [thấp nhất - 2 tick, cao nhất + 2 tick] của nến là bóng của nến khác (cache cũ/lệch) -> không vẽ.
@@ -1529,8 +1562,14 @@ namespace OrderFlowBubbles
             if (tickSz > 0)
             {
                 var cbLevels = va.PriceLevels.Select(kv => new CellLevel((long)Math.Round(kv.Key / tickSz), kv.Value.BuyVolume, kv.Value.SellVolume, kv.Value.Volume, kv.Value.Trades)).ToList();
-                if (_nqRowBase != null && IsNasdaqNow && CellBigLogic.BarStats(NqRows.Group(cbLevels), out double rmean, out double rmedian))
-                    _nqRowBase.Add(rmean, rmedian, 0);
+                // "Theo CORVEN": nền theo HÀNG (chấm + kiệt sức) tính với số tick mỗi hàng ĐANG DÙNG; giữ ô từng tick của N nến gần nhất
+                // để dựng lại nền khi số tick mỗi hàng đổi (CORVEN đổi multiplier thì Sierra tính lại cả chart theo hàng mới).
+                if (_vap != null && cbLevels.Exists(c => c.Vol > 0))
+                {
+                    _rowRing.Enqueue(cbLevels);
+                    while (_rowRing.Count > _rowRingN) _rowRing.Dequeue();
+                    AddRowBaselines(cbLevels);
+                }
                 if (CellBigLogic.BarStats(cbLevels, out double bmean, out double bmedian))
                 {
                     _cellBigBase.Add(bmean, bmedian, CellBigLogic.BarRangeTicks(cbLevels));
@@ -1544,7 +1583,8 @@ namespace OrderFlowBubbles
                     _btWhale.AddClosedBar(bt);
                 }
                 // nền kiệt sức theo hàng: mọi nến đóng có giao dịch nộp (volume TB mỗi hàng, tổng volume) — kể cả high = low
-                if (_exhRowBase != null)
+                // (chế độ "Theo CORVEN" đã nộp trong AddRowBaselines ở trên)
+                if (_exhRowBase != null && _vap == null)
                 {
                     var exLv = new List<ExhLevel>(cbLevels.Count);
                     foreach (var c in cbLevels) exLv.Add(new ExhLevel(c.Tick, c.Sell, c.Buy, c.Vol));
@@ -1555,6 +1595,32 @@ namespace OrderFlowBubbles
             if (ads != null) _rLvlAbsDelta.AddBar(ads);
             _rBarVol.AddBar(new[] { va.Total.Volume });
             _rBarAbsDelta.AddBar(new[] { Math.Abs(va.Total.Delta) });
+        }
+
+        // Nền theo hàng của MỘT nến đóng (lưới hiện tại): trung vị volume mỗi hàng (chấm) + volume TB mỗi hàng, tổng volume (kiệt sức).
+        private void AddRowBaselines(List<CellLevel> cbLevels)
+        {
+            var grid = _vap.Grid;
+            if (CellBigLogic.BarStats(grid.Group(cbLevels), out double rmean, out double rmedian)) _rowBase.Add(rmean, rmedian, 0);
+            if (_exhRowBase != null)
+            {
+                var exLv = new List<ExhLevel>(cbLevels.Count);
+                foreach (var c in cbLevels) exLv.Add(new ExhLevel(c.Tick, c.Sell, c.Buy, c.Vol));
+                if (ExhRowGrid.BarStats(exLv, grid.M, grid.Off, out double erm, out double etot)) _exhRowBase.Add(erm, etot);
+            }
+        }
+
+        // SỐ TICK MỖI HÀNG của nến idx (gọi khi xét nến; cùng nến gọi lại trả số cũ). Đổi so với nền đang có -> dựng lại nền theo hàng
+        // của các nến đóng trước bằng lưới mới (đo: giữ nền lẫn thì 24–37% nến trong 20 nến sau lần đổi ra chấm khác).
+        private void PrepareRowGrid(int idx, HistoryItemBar bar)
+        {
+            if (_vap == null || bar == null) return;
+            int m = _vap.ForBar(idx, bar.TimeLeft.Ticks / (double)TimeSpan.TicksPerMinute);
+            if (m == _rowBaseM) return;
+            _rowBaseM = m;
+            _rowBase = new CellBigBaseline(CellBigBaselineBars, CellBigBaselineBars);
+            _exhRowBase = new ExhRowBaseline(DesiredBaseBars());
+            foreach (var cb in _rowRing) AddRowBaselines(cb);
         }
 
         // ---- vùng Stacked Imbalance: nhận vùng của nến ĐÃ ĐÓNG (tính mới hoặc khôi phục từ niêm phong) ----

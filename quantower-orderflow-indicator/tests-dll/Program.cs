@@ -32,13 +32,18 @@ if (o != null) {
     string Fp(double m, int mode, int pbp) { t.GetField("TestBarMinutes", F).SetValue(fpo, m); t.GetProperty("ThresholdMode").SetValue(fpo, mode); t.GetProperty("StatRarePbp").SetValue(fpo, pbp); return (string)t.GetMethod("ComputeSettingsFingerprint", F).Invoke(fpo, null); }
     // dau van tay (2026-11-25, research/bigtrade_whale_2026-11-25/SPEC.md muc 6): Big Trade "lenh ca map" = "bigtrade-whale-v1:5/8/1380/<m>"
     // thay "10|bigtrade-v1" va bo "|bta-v1:..."; che do thong ke "|stat-v2:" bo hai so Big Trade. Moi phan khac giu nguyen tung ky tu.
-    string Nw(string m) => "False|10|True|20|9|0|0|True|2.8|4|False|6|cellbig-v18|100|40|5|20|noabs-v1|True|0.3|3|0.8|True|bigtrade-sure-v1:5/8/1380/" + m + "|False|0.35|4|1|True|exh-rows-v1:1/0/3/0.35/0.8/2|1|True|250|3|5|False|3|1.5|3|False|8|False|True|60|60|8|3|2|5|stophunt-v8|nbase-v1:20|dotu-v2:0";
+    // 2026-11-29: "Theo CORVEN" = hang footprint tu dong (VapAutoMultiplier): kiet suc "exh-rows-v1:0/0/...|auto" + duoi "|vaprows-v1:<band>/..."
+    // (band 8-16 cho nen duoi 5 phut / khong theo thoi gian, 20-35 tu 5 phut); che do thong ke giu luoi co dinh theo ma (ma rong -> 1/0), khong co vaprows.
+    string Core(string m, string exh) => "False|10|True|20|9|0|0|True|2.8|4|False|6|cellbig-v18|100|40|5|20|noabs-v1|True|0.3|3|0.8|True|bigtrade-sure-v2:5/8/1380/" + m + "|False|0.35|4|1|True|" + exh + "|1|True|250|3|5|False|3|1.5|3|False|8|False|True|60|60|8|3|2|5|stophunt-v8";
+    string Nw(string m) => Core(m, "exh-rows-v1:1/0/3/0.35/0.8/2") + "|nbase-v1:20|dotu-v2:0";
+    string Rw(string m, string band) => Core(m, "exh-rows-v1:0/0/3/0.35/0.8/2|auto") + "|vaprows-v1:" + band + "/50/40/30/1.8/1/-1/3|nbase-v1:20|dotu-v2:0";
     void fc(bool ok, string name, string got) { if(!ok) fail++; Console.WriteLine($"  {(ok?"OK  ":"FAIL")} {name}" + (ok ? "" : " -> " + got)); }
-    string a0 = Fp(5, 0, 200); fc(a0 == Nw("5"), "ThresholdMode = 0, m = 5: bigtrade-whale-v1:5/8/1380/5, khong con bta-v1", a0);
-    string a1 = Fp(5, 1, 200); fc(a1 == Nw("5") + "|stat-v2:5/200/5/True/2/120", "ThresholdMode = 1, m = 5: them |stat-v2:5/200/5/True/2/120", a1);
+    string a0 = Fp(5, 0, 200); fc(a0 == Rw("5", "20-35"), "ThresholdMode = 0, m = 5: hang tu dong band 20-35", a0);
+    string a1 = Fp(5, 1, 200); fc(a1 == Nw("5") + "|stat-v2:5/200/5/True/2/120", "ThresholdMode = 1, m = 5: them |stat-v2:5/200/5/True/2/120, khong co vaprows", a1);
     string a2 = Fp(5, 1, 100); fc(a2 != a1 && a2.EndsWith("|stat-v2:5/100/5/True/2/120"), "doi StatRarePbp -> dau van tay doi", a2);
-    string b0 = Fp(0, 0, 200), b1 = Fp(0, 1, 200); fc(b0 == Nw("1") && b1 == b0, "m = 0 (khong phai nen thoi gian): Big Trade nhu m = 1, ThresholdMode = 1 y het che do cu", b1);
-    string c1 = Fp(2.5, 1, 200); fc(c1 == Nw("2.5"), "ThresholdMode = 1, m = 2,5 (khong nguyen): cham nhu che do cu, Big Trade m = 2.5", c1);
+    string a3 = Fp(1, 0, 200); fc(a3 == Rw("1", "8-16"), "ThresholdMode = 0, m = 1: hang tu dong band 8-16", a3);
+    string b0 = Fp(0, 0, 200), b1 = Fp(0, 1, 200); fc(b0 == Rw("1", "8-16") && b1 == b0, "m = 0 (khong phai nen thoi gian): Big Trade nhu m = 1, band 8-16, ThresholdMode = 1 chay nhu Theo CORVEN", b1);
+    string c1 = Fp(2.5, 1, 200); fc(c1 == Rw("2.5", "8-16"), "ThresholdMode = 1, m = 2,5 (khong nguyen): chay nhu Theo CORVEN, Big Trade m = 2.5", c1);
     t.GetField("TestBarMinutes", F).SetValue(fpo, 5.0); t.GetProperty("ThresholdMode").SetValue(fpo, 0);
     string bkOld = (string)t.GetMethod("BaseKey", F).Invoke(fpo, null);
     t.GetProperty("ThresholdMode").SetValue(fpo, 1);

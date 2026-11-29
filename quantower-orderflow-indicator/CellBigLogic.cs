@@ -407,11 +407,44 @@ namespace OrderFlowBubbles
         public const double ImbMinVolume = 1;
 
         /// <summary>Chỉ số hàng của một tick: hàng r gồm tick [r x 8 + 4, r x 8 + 11].</summary>
-        public static long RowOf(long tick) => CellBigLogic.FloorDiv(tick - RowOffsetTicks, RowTicks);
-        public static long RowLowTick(long row) => row * RowTicks + RowOffsetTicks;
+        public static readonly RowGrid Grid = new RowGrid(RowTicks, RowOffsetTicks);
+        public static long RowOf(long tick) => Grid.RowOf(tick);
+        public static long RowLowTick(long row) => Grid.RowLowTick(row);
 
         /// <summary>Gộp các ô theo hàng 8 tick (cộng Buy/Sell/Vol/Trades). Tick của kết quả = CHỈ SỐ HÀNG, tăng dần.</summary>
-        public static List<CellLevel> Group(IEnumerable<CellLevel> levels)
+        public static List<CellLevel> Group(IEnumerable<CellLevel> levels) => Grid.Group(levels);
+
+        public static CellBigSettings DotSettings(bool dotEnabled, double floor) => new CellBigSettings
+        {
+            DotEnabled = dotEnabled, DotMedianRatio = DotMedianRatio, DotLocalTicks = DotLocalRows, DotHideBuyNearSellTicks = DotHide, MinSide = floor
+        };
+
+        /// <summary>Giá vẽ chấm của hàng: tâm hàng, kẹp trong [low, high] của nến.</summary>
+        public static double DotPrice(long row, double tick, double low, double high) => Grid.DotPrice(row, tick, low, high);
+
+        /// <summary>Mảng Ask/Bid theo hàng từ hàng loRow tới hiRow (hàng trống = 0) cho stacked imbalance.</summary>
+        public static (double[] ask, double[] bid) RowArrays(IReadOnlyList<CellLevel> rows, long loRow, long hiRow) => RowGrid.RowArrays(rows, loRow, hiRow);
+
+        public const string Key = "nqrow-v1:8/4/1.8/1/-1/250/1";
+    }
+
+    // ========================================================================
+    //  HÀNG GIÁ FOOTPRINT (VAP multiplier của Sierra): hàng r gồm M tick liên tiếp [r x M + Off, r x M + Off + M - 1].
+    //  Off = căn hàng của Sierra (gom về bội số GẦN NHẤT của M): Off = làm tròn lên(M / 2) mod M -> M 8: Off 4 (NQ mốc điểm lẻ), M 2: Off 1
+    //  (GC x,1–x,2), M 1: Off 0 (từng tick). Khớp hai lưới đã đo trên chart CORVEN (research/nq_rows_2026-11-26, research/exh_2026-11-26).
+    // ========================================================================
+    public readonly struct RowGrid
+    {
+        public readonly int M, Off;
+        public RowGrid(int m, int off) { M = Math.Max(1, m); Off = ((off % M) + M) % M; }
+        /// <summary>Lưới Sierra cho multiplier m: Off = làm tròn lên(m / 2) mod m.</summary>
+        public static RowGrid Sierra(int m) { m = Math.Max(1, m); return new RowGrid(m, ((m + 1) / 2) % m); }
+        public long RowOf(long tick) => CellBigLogic.FloorDiv(tick - Off, M);
+        public long RowLowTick(long row) => row * M + Off;
+        public long RowHighTick(long row) => row * M + Off + M - 1;
+
+        /// <summary>Gộp các ô theo hàng (cộng Buy/Sell/Vol/Trades). Tick của kết quả = CHỈ SỐ HÀNG, tăng dần.</summary>
+        public List<CellLevel> Group(IEnumerable<CellLevel> levels)
         {
             var acc = new SortedDictionary<long, (double b, double s, double v, int t)>();
             if (levels != null)
@@ -426,14 +459,9 @@ namespace OrderFlowBubbles
             return res;
         }
 
-        public static CellBigSettings DotSettings(bool dotEnabled, double floor) => new CellBigSettings
-        {
-            DotEnabled = dotEnabled, DotMedianRatio = DotMedianRatio, DotLocalTicks = DotLocalRows, DotHideBuyNearSellTicks = DotHide, MinSide = floor
-        };
-
-        /// <summary>Giá vẽ chấm của hàng: tâm hàng, kẹp trong [low, high] của nến.</summary>
-        public static double DotPrice(long row, double tick, double low, double high)
-            => Math.Min(high, Math.Max(low, (RowLowTick(row) + (RowTicks - 1) / 2.0) * tick));
+        /// <summary>Giá vẽ của hàng: tâm hàng, kẹp trong [low, high] của nến.</summary>
+        public double DotPrice(long row, double tick, double low, double high)
+            => Math.Min(high, Math.Max(low, (RowLowTick(row) + (M - 1) / 2.0) * tick));
 
         /// <summary>Mảng Ask/Bid theo hàng từ hàng loRow tới hiRow (hàng trống = 0) cho stacked imbalance.</summary>
         public static (double[] ask, double[] bid) RowArrays(IReadOnlyList<CellLevel> rows, long loRow, long hiRow)
@@ -443,8 +471,170 @@ namespace OrderFlowBubbles
             foreach (var r in rows) if (r.Tick >= loRow && r.Tick <= hiRow) { ask[r.Tick - loRow] = r.Buy; bid[r.Tick - loRow] = r.Sell; }
             return (ask, bid);
         }
+    }
 
-        public const string Key = "nqrow-v1:8/4/1.8/1/-1/250/1";
+    // ========================================================================
+    //  BỘ SỐ CHẾ ĐỘ "THEO CORVEN" TRÊN HÀNG TỰ ĐỘNG (mọi mã, mọi khung). Hằng số — không có ô Settings (người dùng không muốn chỉnh tay).
+    //  Số đo + lý do: research/vap_multiplier_2026-11-29/SPEC.md (bản tham chiếu ref_vap.py, parity C# = Python).
+    //  · Khoảng số hàng mục tiêu mỗi nến: nến dưới 5 phút (và nến không theo thời gian) 8–16 = mặc định trong file tool của CORVEN;
+    //    từ 5 phút trở lên 20–35 = số trên ảnh tool CORVEN đang chạy. Đây là giả thuyết duy nhất khớp cả 4 bằng chứng cũ
+    //    (NQ M1 hàng 8 tick, GC M1 và GC M5 hàng 2 tick, ảnh tool 20 -> 14); mốc 5 phút là đoán — hỏi lại CORVEN.
+    //  · Chấm: k 1,8 x trung vị volume mỗi HÀNG (TB 20 nến trước), lớn hơn hẳn hàng kề ±1, không che, sàn = ô "Sàn tối thiểu".
+    //    Vàng M1 hàng 2 tick: F1 0,83 so với 0,72 của luật từng tick cũ.
+    //  · Stacked imbalance: sàn bên áp đảo 3 hợp đồng (NQ ảnh 06/11: sàn 1–3 trùng 10/10 vùng CORVEN, sàn 4 còn 7/10).
+    // ========================================================================
+    public static class VapRows
+    {
+        public const double SmallTfMin = 8, SmallTfMax = 16, BigTfMin = 20, BigTfMax = 35, BigTfMinutes = 5;
+        public const double DotMedianRatio = 1.8;
+        public const int DotLocalRows = 1, DotHide = -1;
+        public const double ImbMinVolume = 3;
+
+        /// <summary>Khoảng số hàng mục tiêu theo khung: (8, 16) cho nến dưới 5 phút / không theo thời gian, (20, 35) từ 5 phút.</summary>
+        public static (double min, double max) BandFor(double barMinutes)
+            => barMinutes >= BigTfMinutes ? (BigTfMin, BigTfMax) : (SmallTfMin, SmallTfMax);
+
+        /// <summary>m hạt giống (chưa đủ 5 nến đóng): NQ/MNQ 8, GC/MGC 2 (như chart CORVEN cũ), mã khác 1.</summary>
+        public static int SeedFor(string symbolName)
+            => SymbolPreset.IsNasdaq(symbolName) ? 8 : ExhRowGrid.IsGold(symbolName) ? 2 : 1;
+
+        public static VapAutoMultiplier NewAuto(string symbolName, double barMinutes)
+        {
+            var (tmin, tmax) = BandFor(barMinutes);
+            return new VapAutoMultiplier(tmin, tmax, SeedFor(symbolName), barMinutes);
+        }
+
+        public static CellBigSettings DotSettings(bool dotEnabled, double floor) => new CellBigSettings
+        {
+            DotEnabled = dotEnabled, DotMedianRatio = DotMedianRatio, DotLocalTicks = DotLocalRows, DotHideBuyNearSellTicks = DotHide, MinSide = floor
+        };
+
+        public static string Key(double barMinutes)
+        {
+            var (tmin, tmax) = BandFor(barMinutes);
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:{0}-{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}",
+                tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
+        }
+    }
+
+    // ========================================================================
+    //  TỰ CHỌN SỐ TICK MỖI HÀNG (m = VAP multiplier) — làm tự động việc CORVEN làm tay với tool của ông
+    //  (corven-original-tool/VAP_Multiplier_Recommendation.cpp). Gọi ForBar KHI MỞ nến (m giữ nguyên suốt đời nến), CloseBar khi nến đóng.
+    //  · Đếm hàng như tool (chế độ Round Up): Li = làm tròn lên(high / m) - làm tròn lên(low / m) + 1, TB trên tối đa 50 nến ĐÃ ĐÓNG gần nhất
+    //    (mọi nến, kể cả nến chưa có footprint), cần 40 nến hợp lệ (5–39 nến đóng: cần 5; dưới 5 nến: m hạt giống theo mã).
+    //  · Đề xuất như tool: TB trong [min, max] -> giữ; ngoài -> làm tròn(m x (TB / điểm giữa)), nắn ±1, chặn >= 1.
+    //  · "Chỉnh rồi check lại": lặp đề xuất tới khi giữ (tối đa 16 lần). Đề xuất lặp vòng (vd band 20–35: m 1 -> 2 -> 1) -> giữ m đang dùng
+    //    (bỏ giữ thì 23–28% lần đổi là nhấp nháy); không cái nào đang dùng thì lấy cái có TB gần điểm giữa hơn (bằng nhau lấy số lớn hơn).
+    //  · Mốc neo: nến mở cách nến trước >= (phút một nến + 30) phút (nghỉ phiên) -> tính lại từ m = 1, để m không phụ thuộc chỗ bắt đầu nạp lịch sử.
+    //  Làm tròn Floor(x + 0,5) như Python (không Math.Round). Thuần (không phụ thuộc Quantower) để unit test + parity.
+    // ========================================================================
+    public sealed class VapAutoMultiplier
+    {
+        public const int Lookback = 50, MinValid = 40, WarmMin = 5, MaxIter = 16, MCap = 1000000;
+        public const double AnchorGapMinutes = 30;
+        public readonly double TargetMin, TargetMax, Mid, GapMinutes;
+        public readonly int Seed;
+        private readonly Queue<(long hi, long lo)> _hl = new Queue<(long, long)>();
+        private long _closed;
+        private double _prevT = double.NaN;
+        private long _lastKey = long.MinValue;
+
+        /// <summary>Số tick mỗi hàng của nến vừa mở (>= 1).</summary>
+        public int M { get; private set; }
+        /// <summary>Số hàng TB mỗi nến với M trên cửa sổ (0 = chưa đủ nến).</summary>
+        public double AvgLevels { get; private set; }
+        public long ClosedBars => _closed;
+
+        public VapAutoMultiplier(double targetMin, double targetMax, int seed = 1, double barMinutes = 0)
+        {
+            TargetMin = targetMin; TargetMax = Math.Max(targetMin, targetMax);
+            Mid = (TargetMin + TargetMax) * 0.5;
+            Seed = Math.Max(1, seed); M = Seed;
+            GapMinutes = (barMinutes > 0 ? barMinutes : 0) + AnchorGapMinutes;
+        }
+
+        public RowGrid Grid => RowGrid.Sierra(M);
+
+        public static long CeilDiv(long a, long b) => -CellBigLogic.FloorDiv(-a, b);
+
+        /// <summary>Số hàng VAP của một nến (Round Up): làm tròn lên(hi / m) - làm tròn lên(lo / m) + 1.</summary>
+        public static long Levels(long hiTick, long loTick, int m) => CeilDiv(hiTick, m) - CeilDiv(loTick, m) + 1;
+
+        /// <summary>Một lần đọc bảng tool: (trạng thái -1 giảm / 0 giữ / +1 tăng, m đề xuất).</summary>
+        public static (int status, int suggested) Recommend(double avg, int cur, double tmin, double tmax)
+        {
+            if (avg >= tmin && avg <= tmax) return (0, cur);
+            double mid = (tmin + tmax) * 0.5;
+            int est = (int)Math.Floor(cur * (avg / mid) + 0.5);
+            if (est < 1) est = 1;
+            if (avg > tmax)
+            {
+                if (est <= cur) est = cur + 1;
+                if (est > MCap) est = MCap;
+                return (1, est);
+            }
+            if (est >= cur) est = Math.Max(1, cur - 1);
+            return est < cur ? (-1, est) : (0, cur);
+        }
+
+        /// <summary>(số hàng TB, số nến hợp lệ) trên cửa sổ, đếm như file .cpp.</summary>
+        private (double avg, int n) Avg(int m)
+        {
+            long s = 0; int n = 0;
+            foreach (var (h, l) in _hl)
+            {
+                if (h < l || (h == 0 && l == 0)) continue;
+                long lv = Levels(h, l, m);
+                if (lv < 1) continue;
+                s += lv; n++;
+            }
+            return (n > 0 ? (double)s / n : 0.0, n);
+        }
+
+        /// <summary>m cho nến có khoá barKey (vd chỉ số nến), mở lúc openMinutes (phút, gốc bất kỳ). Gọi lại cùng khoá -> trả m cũ.</summary>
+        public int ForBar(long barKey, double openMinutes)
+        {
+            if (barKey == _lastKey) return M;
+            _lastKey = barKey;
+            bool anchor = !double.IsNaN(_prevT) && (openMinutes - _prevT) >= GapMinutes;
+            _prevT = openMinutes;
+            if (_closed < WarmMin) { M = Seed; AvgLevels = 0; return M; }
+            int need = _closed >= MinValid ? MinValid : WarmMin;
+            if (Avg(1).n < Math.Min(need, Lookback)) { AvgLevels = 0; return M; }
+            M = Settle(anchor ? 1 : M);
+            AvgLevels = Avg(M).avg;
+            return M;
+        }
+
+        /// <summary>Nộp (tick cao, tick thấp) của nến vừa ĐÓNG.</summary>
+        public void CloseBar(long hiTick, long loTick)
+        {
+            _hl.Enqueue((hiTick, loTick)); _closed++;
+            while (_hl.Count > Lookback) _hl.Dequeue();
+        }
+
+        private int Settle(int m0)
+        {
+            int m = m0;
+            var seen = new Dictionary<int, double>();
+            for (int it = 0; it < MaxIter; it++)
+            {
+                double avg = Avg(m).avg;
+                int est = Recommend(avg, m, TargetMin, TargetMax).suggested;
+                if (est == m) return m;
+                seen[m] = avg;
+                if (seen.TryGetValue(est, out double avgEst))
+                {
+                    if (m0 == m || m0 == est) return m0;
+                    double da = Math.Abs(avg - Mid), db = Math.Abs(avgEst - Mid);
+                    if (da < db) return m;
+                    if (db < da) return est;
+                    return Math.Max(m, est);
+                }
+                m = est;
+            }
+            return m;
+        }
     }
 
     public static class SymbolPreset

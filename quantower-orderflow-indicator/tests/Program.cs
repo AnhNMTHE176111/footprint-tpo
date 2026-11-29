@@ -268,6 +268,7 @@ static class Tests
         _fail += ExhaustionTests.Run();
         _fail += ExhRowTests.Run();
         _fail += CellBigTests.Run();
+        _fail += VapRowsTests.Run();
         _fail += AdaptiveTests.Run();
         _fail += CorvenM5ParityTests.Run();
         _fail += StopHuntTests.Run();

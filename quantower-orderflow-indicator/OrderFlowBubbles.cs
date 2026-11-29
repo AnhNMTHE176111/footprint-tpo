@@ -505,7 +505,7 @@ namespace OrderFlowBubbles
         private string SymbolNameNow => TestBarSource != null ? TestSymbolName : Symbol?.Name;
         private (int g, int off) ExhGridNow => ExhRowGrid.For(SymbolNameNow);
         private string ExhKey() { var (g, off) = ExhGridNow; return ExhRowGrid.Key(g, off); }
-        private string BigTradeKey() => $"bigtrade-sure-v1:{BigTradeWhale.Days}/{BigTradeWhale.PerDay}/{BigTradeWhale.DayMinutes}/" + WhaleMinutesText();
+        private string BigTradeKey() => $"bigtrade-sure-v2:{BigTradeWhale.Days}/{BigTradeWhale.PerDay}/{BigTradeWhale.DayMinutes}/" + WhaleMinutesText();
         private string WhaleMinutesText() => BigTradeWhale.NormMinutes(BarMinutesNow).ToString(System.Globalization.CultureInfo.InvariantCulture);
         /// <summary>Cỡ lệnh đơn CHẮC CHẮN có ở một mức giá: làm tròn lên(volume / số lệnh) (lệnh lớn nhất >= trung bình). 0 = không có số lệnh.</summary>
         internal static double BigTradeSure(double vol, double trades) => trades > 0 && vol > 0 ? Math.Ceiling(vol / trades - 1e-9) : 0;
@@ -887,14 +887,14 @@ namespace OrderFlowBubbles
                 {
                     var c = btCells[si];
                     int dir = c.buy > c.sell ? 1 : -1;
-                    string side = dir > 0 ? "buy (Ask)" : "sell (Bid)";
-                    string size = c.mot > 0 ? $"1 lệnh {c.mot.ToString("0", inv0)} hợp đồng" : $"ít nhất 1 lệnh ≥ {c.val.ToString("0", inv0)} hợp đồng";
+                    string side = dir > 0 ? "Buy (Ask)" : "Sell (Bid)";
+                    string size = c.mot > 0 ? c.mot.ToString("0", inv0) : "≥ " + c.val.ToString("0", inv0);
                     bigTradeCands.Add(new Bubble
                     {
                         Price = c.price, Shape = Shape.Ellipse, Color = dir > 0 ? BuyColor : SellColor,
                         Size = MidSize(), Transparency = SolidTransparency, Halo = false, UseBarWidth = true,
                         SizeFrac = CellBigLogic.DotSizeFrac * BigTradeLogic.SizeFrac(c.val, Math.Max(1, wthr)) * 1.5,   // 1,5–3,75 lần chấm
-                        Tooltip = $"Big trade {side}: {size} tại {FmtPrice(c.price)} (nhóm {BigTradeWhale.PerDay} lệnh lớn nhất mỗi ngày của {BigTradeWhale.Days} ngày gần nhất: > {wthr}) | ô {c.sell.ToString("0", inv0)} Bid {c.buy.ToString("0", inv0)} Ask",
+                        Tooltip = $"Big trade {side} - {size} | TB > {wthr} | {c.sell.ToString("0", inv0)} bid {c.buy.ToString("0", inv0)} ask",
                         CellBig = true, CellDot = false, CellBid = c.sell, CellAsk = c.buy, CellSide = dir
                     });
                 }

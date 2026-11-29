@@ -16,7 +16,7 @@ static class KeyTests
 
         // đặt 1 lệnh long
         ed.Down(10, 20, true, m, out cap); ed.Down(100, m.Y(28200), true, m, out cap);
-        ed.Down(100, m.Y(28190), true, m, out cap); ed.Down(100, m.Y(28230), true, m, out cap);
+        ed.Down(100, m.Y(28190), true, m, out cap);
         var p = ed.Items[0];
         Check(ed.UndoCount == 1, "đặt lệnh: có 1 bước hoàn tác");
 
@@ -58,9 +58,9 @@ static class KeyTests
 
         // Xoá hết + ✕ cũng hoàn tác được
         ed.Down(10, 20, true, m, out cap); ed.Down(100, m.Y(28200), true, m, out cap);
-        ed.Down(100, m.Y(28190), true, m, out cap); ed.Down(100, m.Y(28230), true, m, out cap);
+        ed.Down(100, m.Y(28190), true, m, out cap);
         ed.Down(10, 20, true, m, out cap); ed.Down(500, m.Y(28300), true, m, out cap);
-        ed.Down(500, m.Y(28310), true, m, out cap); ed.Down(500, m.Y(28280), true, m, out cap);
+        ed.Down(500, m.Y(28310), true, m, out cap);
         ed.Down(ed.Buttons[2].Box.X + 2, ed.Buttons[2].Box.Y + 2, true, m, out cap);
         Check(ed.Items.Count == 0 && ed.Key(VlKey.Undo) && ed.Items.Count == 2, "Ctrl+Z sau Xoá hết: cả 2 lệnh quay lại");
         var q = ed.Items[1]; ed.SelectedId = q.Id; g = VlEditor.Geo(q, m);

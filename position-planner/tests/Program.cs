@@ -38,13 +38,13 @@ static class Tests
         Check(ed.Draft.Sl == 28235.75, "SL bám tick khi rê", ed.Draft.Sl.ToString());
         Check(ed.Draft.Tp == 28190.75, "TP tạm = 2R khi đang đặt SL", ed.Draft.Tp.ToString());
         ed.Down(100, m.Y(28235.75), true, m, out cap);
-        ed.Move(100, m.Y(28185.5), m);
-        ed.Down(100, m.Y(28185.5), true, m, out cap);
-        Check(ed.Mode == VlMode.Idle && ed.Items.Count == 1 && ed.Dirty, "đặt xong 1 lệnh");
+        Check(ed.Mode == VlMode.Idle && ed.Items.Count == 1 && ed.Dirty, "2 nhịp: bấm SL là đặt xong lệnh");
         var p = ed.Items[0];
         Check(VlFmt.SlText(p) == "SL 15 điểm", "nhãn SL", VlFmt.SlText(p));
-        Check(VlFmt.TpText(p) == "TP 35,25 điểm", "nhãn TP", VlFmt.TpText(p));
-        Check(VlFmt.RrText(p) == "R:R 1 : 2,35", "nhãn R:R", VlFmt.RrText(p));
+        Check(p.Tp == 28190.75 && VlFmt.TpText(p) == "TP 30 điểm", "TP tự đặt 2R", VlFmt.TpText(p));
+        Check(VlFmt.RrText(p) == "R:R 1 : 2,00", "nhãn R:R", VlFmt.RrText(p));
+        p.Tp = 28185.5;
+        Check(VlFmt.TpText(p) == "TP 35,25 điểm" && VlFmt.RrText(p) == "R:R 1 : 2,35", "nhãn TP/R:R khi TP khác 2R");
         Check(p.T1 - p.T0 == TimeSpan.FromMinutes(30), "bề ngang mặc định 30 nến");
 
         // 2) SL short không được đặt dưới giá vào
@@ -133,8 +133,11 @@ static class Tests
         ed.Down(10, 20, true, m, out cap); ed.Down(100, m.Y(28200), true, m, out cap);
         ed.Move(100, m.Y(28210), m);
         Check(ed.Draft.Sl == 28199.75, "SL long bị kẹp dưới giá vào");
-        ed.Down(100, m.Y(28190), true, m, out cap); ed.Down(100, m.Y(28230), true, m, out cap);
-        Check(ed.Items.Count == 1 && ed.Items[0].Side == 1 && VlFmt.RrText(ed.Items[0]) == "R:R 1 : 3,00", "long R:R 3");
+        ed.Down(100, m.Y(28190), true, m, out cap);
+        Check(ed.Items.Count == 1 && ed.Items[0].Side == 1 && ed.Items[0].Tp == 28220 && VlFmt.RrText(ed.Items[0]) == "R:R 1 : 2,00", "long: TP tự đặt 2R phía trên");
+        var gl = VlEditor.Geo(ed.Items[0], m);
+        ed.Down(gl.X0, gl.YTp, true, m, out cap); ed.Move(gl.X0, m.Y(28230), m); ed.Up();
+        Check(ed.Items[0].Tp == 28230 && VlFmt.RrText(ed.Items[0]) == "R:R 1 : 3,00", "kéo point TP chỉnh tay: R:R 3");
 
         // 10) đường giá chạy theo lệnh + phía tô đậm (long vào 28200, SL 28190, TP 28230)
         var L = ed.Items[0];

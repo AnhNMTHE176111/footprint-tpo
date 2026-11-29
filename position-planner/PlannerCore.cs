@@ -89,7 +89,7 @@ namespace PositionPlannerNs
     }
 
     public enum VlPart { None, Entry, Sl, Tp, Right, Close, Body }
-    public enum VlMode { Idle, PlaceEntry, PlaceSl, PlaceTp, Drag }
+    public enum VlMode { Idle, PlaceEntry, PlaceSl, Drag }
     public enum VlKey { Esc, Delete, Undo }
 
     public static class VlFmt
@@ -155,7 +155,7 @@ namespace PositionPlannerNs
         public RectangleF Box;
     }
 
-    /// <summary>Máy trạng thái: thanh nút (Long / Short / Xoá hết), đặt lệnh 3 lần bấm, kéo 4 điểm, xoá.</summary>
+    /// <summary>Máy trạng thái: thanh nút (Long / Short / Xoá hết), đặt lệnh 2 lần bấm (giá vào → SL, TP tự 2R), kéo 4 điểm, xoá.</summary>
     public sealed class VlEditor
     {
         public const float HandleR = 5f, HitR = 9f;
@@ -192,8 +192,7 @@ namespace PositionPlannerNs
         public string Hint => Mode switch
         {
             VlMode.PlaceEntry => "Bấm vào chart để đặt giá vào lệnh · chuột phải để huỷ",
-            VlMode.PlaceSl => "Bấm để đặt SL · chuột phải để huỷ",
-            VlMode.PlaceTp => "Bấm để đặt TP · chuột phải để huỷ",
+            VlMode.PlaceSl => "Bấm để đặt SL (TP tự đặt 2R, kéo để chỉnh sau) · chuột phải để huỷ",
             _ => null
         };
 
@@ -241,7 +240,7 @@ namespace PositionPlannerNs
             if (!left)
             {
                 if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); Redraw = true; return true; }   // chuột phải khi đang kéo = huỷ, về chỗ cũ
-                if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl || Mode == VlMode.PlaceTp) { Cancel(); return true; }
+                if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl) { Cancel(); return true; }
                 return false;
             }
             foreach (var b in Buttons)
@@ -266,11 +265,7 @@ namespace PositionPlannerNs
                 }
                 case VlMode.PlaceSl:
                     Draft.Sl = Snap(ClampSl(Draft.Side, Draft.Entry, m.Price(y)));
-                    Draft.Tp = Snap(Draft.Entry + Draft.Side * 2 * Draft.SlPts);
-                    Mode = VlMode.PlaceTp;
-                    return true;
-                case VlMode.PlaceTp:
-                    Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, m.Price(y)));
+                    Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, Draft.Entry + Draft.Side * 2 * Draft.SlPts));   // TP tự đặt 2R
                     PushUndo(); Items.Add(Draft); SelectedId = Draft.Id; Draft = null; Mode = VlMode.Idle; PendingSide = 0; Dirty = true;
                     return true;
             }
@@ -311,10 +306,7 @@ namespace PositionPlannerNs
                 case VlMode.PlaceEntry: return (false, false);
                 case VlMode.PlaceSl:
                     Draft.Sl = Snap(ClampSl(Draft.Side, Draft.Entry, m.Price(y)));
-                    Draft.Tp = Snap(Draft.Entry + Draft.Side * 2 * Draft.SlPts);
-                    return (true, true);
-                case VlMode.PlaceTp:
-                    Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, m.Price(y)));
+                    Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, Draft.Entry + Draft.Side * 2 * Draft.SlPts));
                     return (true, true);
                 case VlMode.Drag:
                 {
@@ -400,7 +392,7 @@ namespace PositionPlannerNs
             switch (k)
             {
                 case VlKey.Esc:
-                    if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl || Mode == VlMode.PlaceTp) { Cancel(); return true; }
+                    if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl) { Cancel(); return true; }
                     if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); return true; }
                     if (SelectedId != -1) { SelectedId = -1; return true; }
                     return false;

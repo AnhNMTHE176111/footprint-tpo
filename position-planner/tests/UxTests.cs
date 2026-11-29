@@ -161,7 +161,7 @@ static class UxTests
             ed.Down(ed.Buttons[1].Box.X + 2, ed.Buttons[1].Box.Y + 2, true, m, out cap);
             Check(ed.Mode == VlMode.Idle, "bấm lại Short: thoát chế độ đặt");
             ed.Down(m.X(a.T0) + 50, m.Y(28210), true, m, out cap); ed.Down(ed.Buttons[0].Box.X + 2, ed.Buttons[0].Box.Y + 2, true, m, out cap);
-            ed.Down(100, m.Y(28100), true, m, out cap); ed.Down(100, m.Y(28090), true, m, out cap); ed.Down(100, m.Y(28150), true, m, out cap);
+            ed.Down(100, m.Y(28100), true, m, out cap); ed.Down(100, m.Y(28090), true, m, out cap);
             Check(ed.Items.Count == 2 && ed.Items[1].Id != 1, "lệnh mới không trùng Id với lệnh nạp từ file", $"{ed.Items[1].Id}");
         }
 

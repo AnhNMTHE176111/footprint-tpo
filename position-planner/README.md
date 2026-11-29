@@ -2,7 +2,7 @@
 
 1. Mở lại Optimus Flow → Add indicator **"Position Planner"** vào chart (mọi mã, mọi khung). Không có ô Settings.
 2. Góc dưới-trái có 3 nút: **▲ Long · ▼ Short · Xoá hết**.
-3. Bấm Long/Short rồi bấm 3 lần trên chart: **giá vào → SL → TP**. Chuột phải để huỷ khi đang đặt.
+3. Bấm Long/Short rồi bấm 2 lần trên chart: **giá vào → SL**, TP tự đặt 2R (muốn khác thì kéo point TP). Chuột phải để huỷ khi đang đặt.
 4. Nhãn `TP 35,25 điểm`, `SL 15 điểm`, `R:R 1 : 2,35` (1 điểm = 1,0 giá; NQ 1 điểm = 4 tick) chỉ hiện khi lệnh **đang chọn** hoặc rê chuột lên hộp.
    Bấm vào hộp để chọn; bấm giữ thân hộp rồi kéo để dời cả lệnh; bấm ra ngoài thì nhãn, điểm kéo, ✕ ẩn đi.
 5. **Nét đứt + vùng tô đậm** = giá chạy theo lệnh (tô đậm từ giá vào tới giá cuối, phía TP nếu đang lãi/chạm TP, phía SL nếu đang lỗ/chạm SL): như TradingView, bắt đầu từ nến đầu tiên chạm giá vào (hoặc giá nhảy cóc qua giá vào), tới nến chạm SL/TP; chưa chạm thì tới giá đóng nến cuối trong hộp. Giá chưa chạm giá vào thì chưa vẽ. Cùng nến chạm cả SL và TP tính SL.

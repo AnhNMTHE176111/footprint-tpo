@@ -79,7 +79,7 @@ static class UxTests
             var p = Long(1, 10); var ed = Ed(p); ed.SelectedId = 1;
             var g = VlEditor.Geo(p, m);
             ed.Down((g.X0 + g.X1) / 2, (g.YE + g.YTp) / 2, true, m, out cap);
-            ed.Down(ed.Buttons[2].Box.X + 2, ed.Buttons[2].Box.Y + 2, true, m, out cap);
+            ed.Down(ed.Btn("clear").Box.X + 2, ed.Btn("clear").Box.Y + 2, true, m, out cap);
             ed.Dirty = false; ed.Move(500, 300, m);
             Check(ed.Items.Count == 0 && ed.Mode != VlMode.Drag && !ed.Dirty, "Xoá hết giữa lúc kéo: thoát chế độ kéo, rê chuột không còn sửa lệnh đã xoá", $"mode={ed.Mode} dirty={ed.Dirty}");
         }

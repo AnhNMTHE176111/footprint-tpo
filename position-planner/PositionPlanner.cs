@@ -1,10 +1,11 @@
 // ============================================================================
 //  PositionPlanner — indicator "Position Planner" cho Optimus Flow (lớp dán Quantower)
 // ============================================================================
-//  Thanh nút góc dưới-trái: ▲ Long · ▼ Short · Xoá hết. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
+//  Thanh nút góc dưới-trái: ▲ Long · ▼ Short · ↗ Arrow · Range · Xoá hết. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
 //  Bấm vào hộp để chọn, giữ + kéo thân hộp để dời lệnh, chuột phải khi đang kéo = huỷ. Nét đứt = giá chạy từ nến chạm giá vào tới khi chạm SL/TP.
-//  Lệnh được lưu theo mã ở %LOCALAPPDATA%\PositionPlanner\<mã>.txt (tự chép từ thư mục VeLenh cũ nếu có).
-//  Phím tắt (khi chuột ở trên chart): Esc huỷ/bỏ chọn · Delete xoá lệnh đang chọn · Ctrl+Z hoàn tác.
+//  Arrow: bấm trái thêm điểm, chuột phải kết thúc; rê/bấm vào đường để hiện khớp và kéo. Range: bấm 2 góc, hộp nét đứt không nền.
+//  Lệnh + hình vẽ được lưu theo mã ở %LOCALAPPDATA%\PositionPlanner\<mã>.txt (tự chép từ thư mục VeLenh cũ nếu có).
+//  Phím tắt (khi chuột ở trên chart): Esc huỷ/bỏ chọn (Arrow: kết thúc) · Delete xoá cái đang chọn · Ctrl+Z hoàn tác.
 //  Không có ô Settings nào.
 // ============================================================================
 namespace PositionPlannerNs
@@ -133,7 +134,7 @@ namespace PositionPlannerNs
         private string _file;
         private DateTime _fileStamp;      // lần ghi file đã biết (chart khác cùng mã ghi thì nạp lại)
 
-        private static readonly Color CTp = Color.FromArgb(0, 150, 120), CSl = Color.FromArgb(225, 40, 40), CHandle = Color.FromArgb(100, 100, 255);
+        private static readonly Color CTp = Color.FromArgb(0, 150, 120), CSl = Color.FromArgb(225, 40, 40), CHandle = Color.FromArgb(100, 100, 255), CShape = Color.FromArgb(110, 100, 255);
 
         public PositionPlanner() : base()
         {
@@ -216,7 +217,7 @@ namespace PositionPlannerNs
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_file));
-                File.WriteAllText(_file, VlFmt.Save(_ed.Items));
+                File.WriteAllText(_file, VlFmt.Save(_ed.Items, _ed.Shapes));
                 _fileStamp = File.GetLastWriteTimeUtc(_file);
             }
             catch { }
@@ -231,7 +232,8 @@ namespace PositionPlannerNs
                 if (!File.Exists(_file)) return;
                 var st = File.GetLastWriteTimeUtc(_file);
                 if (!force && st == _fileStamp) return;
-                _ed.SetItems(VlFmt.Load(File.ReadAllText(_file)));
+                var txt = File.ReadAllText(_file);
+                _ed.SetItems(VlFmt.Load(txt), VlFmt.LoadShapes(txt));
                 _fileStamp = st;
             }
             catch { }
@@ -319,10 +321,13 @@ namespace PositionPlannerNs
                     lock (_lk)
                     {
                         // lệnh đang chọn vẽ sau cùng (nằm trên) — khớp thứ tự bắt chuột
-                        VlPos selP = null;
+                        VlPos selP = null; VlShape selS = null;
                         foreach (var p in _ed.Items) { if (p.Id == _ed.SelectedId) { selP = p; continue; } DrawPos(gr, m, p, fLbl, false, BarsFor(p)); }
+                        foreach (var sh in _ed.Shapes) { if (sh.Id == _ed.SelectedId) { selS = sh; continue; } DrawShape(gr, m, sh, false); }
                         if (selP != null) DrawPos(gr, m, selP, fLbl, false, BarsFor(selP));
+                        if (selS != null) DrawShape(gr, m, selS, false);
                         if (_ed.Draft != null) DrawPos(gr, m, _ed.Draft, fLbl, true, null);
+                        if (_ed.DraftShape != null) DrawShape(gr, m, _ed.DraftShape, true);
                         _ed.LayoutButtons(clip.Left + 8, clip.Bottom - 34);
                         DrawButtons(gr, fBtn);
                     }
@@ -388,6 +393,50 @@ namespace PositionPlannerNs
             }
         }
 
+        /// <summary>Arrow: đường nối các khớp, mũi tên đặc ở điểm cuối. Range: hộp nét đứt, không nền.
+        /// Khớp/góc hiện khi đang vẽ, đang chọn hoặc rê chuột lên; ✕ khi đang chọn.</summary>
+        private void DrawShape(Graphics gr, IVlMap m, VlShape s, bool draft)
+        {
+            if (s.Pts.Count < 2) return;
+            var pts = new PointF[s.Pts.Count];
+            for (int i = 0; i < pts.Length; i++) pts[i] = VlEditor.Px(s.Pts[i], m);
+            bool sel = !draft && _ed.SelectedId == s.Id, hov = !draft && _ed.HoverId == s.Id;
+            float wdt = sel || hov ? 2f : 1.6f;
+            if (s.Kind == VlShapeKind.Arrow)
+            {
+                using (var pe = new Pen(Color.FromArgb(235, CShape), wdt) { LineJoin = LineJoin.Round }) gr.DrawLines(pe, pts);
+                // mũi tên theo hướng đoạn cuối (bỏ qua đoạn dài 0 px)
+                var tip = pts[pts.Length - 1];
+                int k = pts.Length - 2;
+                while (k >= 0 && Math.Abs(pts[k].X - tip.X) + Math.Abs(pts[k].Y - tip.Y) < 1f) k--;
+                if (k >= 0)
+                {
+                    float dx = tip.X - pts[k].X, dy = tip.Y - pts[k].Y, len = (float)Math.Sqrt(dx * dx + dy * dy);
+                    float ux = dx / len, uy = dy / len, L = 13f, W = 5.5f;
+                    var head = new[] { tip, new PointF(tip.X - ux * L - uy * W, tip.Y - uy * L + ux * W), new PointF(tip.X - ux * L + uy * W, tip.Y - uy * L - ux * W) };
+                    using var b = new SolidBrush(Color.FromArgb(235, CShape));
+                    gr.FillPolygon(b, head);
+                }
+            }
+            else
+            {
+                float x0 = Math.Min(pts[0].X, pts[1].X), x1 = Math.Max(pts[0].X, pts[1].X), y0 = Math.Min(pts[0].Y, pts[1].Y), y1 = Math.Max(pts[0].Y, pts[1].Y);
+                using var pe = new Pen(Color.FromArgb(235, CShape), wdt) { DashStyle = DashStyle.Dash };
+                gr.DrawRectangle(pe, x0, y0, Math.Max(1, x1 - x0), Math.Max(1, y1 - y0));
+            }
+            if (!draft && !_ed.ShowHandles(s)) return;
+            for (int i = 0; i < s.HandleCount; i++)
+                Handle(gr, VlEditor.Px(s.Handle(i), m), hov && _ed.HoverPart == VlPart.Point && _ed.HoverPt == i);
+            if (!sel) return;
+            var c = VlEditor.ShapeClose(s, m);
+            using (var b = new SolidBrush(Color.FromArgb(hov && _ed.HoverPart == VlPart.Close ? 230 : 150, 60, 60, 70))) gr.FillRectangle(b, c);
+            using (var pe = new Pen(Color.White, 1.6f))
+            {
+                gr.DrawLine(pe, c.X + 4, c.Y + 4, c.Right - 4, c.Bottom - 4);
+                gr.DrawLine(pe, c.Right - 4, c.Y + 4, c.X + 4, c.Bottom - 4);
+            }
+        }
+
         /// <summary>Nến (tăng dần) trong khoảng T0..T1 của lệnh. Tìm nhị phân theo thời gian (Time(k) giảm dần theo k) nên không duyệt cả lịch sử.</summary>
         private List<VlBar> BarsFor(VlPos p)
         {
@@ -435,8 +484,8 @@ namespace PositionPlannerNs
         {
             foreach (var bt in _ed.Buttons)
             {
-                bool on = (bt.Key == "long" && _ed.PendingSide == 1) || (bt.Key == "short" && _ed.PendingSide == -1);
-                Color bg = bt.Key == "long" ? CTp : bt.Key == "short" ? CSl : Color.FromArgb(70, 70, 80);
+                bool on = _ed.ButtonOn(bt.Key);
+                Color bg = bt.Key == "long" ? CTp : bt.Key == "short" ? CSl : bt.Key == "arrow" || bt.Key == "range" ? CShape : Color.FromArgb(70, 70, 80);
                 using (var b = new SolidBrush(Color.FromArgb(on ? 255 : 190, bg))) gr.FillRectangle(b, bt.Box);
                 if (on) using (var pe = new Pen(Color.White, 2f)) gr.DrawRectangle(pe, bt.Box.X, bt.Box.Y, bt.Box.Width, bt.Box.Height);
                 var sz = gr.MeasureString(bt.Text, f);

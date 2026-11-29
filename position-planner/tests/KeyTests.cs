@@ -61,7 +61,7 @@ static class KeyTests
         ed.Down(100, m.Y(28190), true, m, out cap);
         ed.Down(10, 20, true, m, out cap); ed.Down(500, m.Y(28300), true, m, out cap);
         ed.Down(500, m.Y(28310), true, m, out cap);
-        ed.Down(ed.Buttons[2].Box.X + 2, ed.Buttons[2].Box.Y + 2, true, m, out cap);
+        ed.Down(ed.Btn("clear").Box.X + 2, ed.Btn("clear").Box.Y + 2, true, m, out cap);
         Check(ed.Items.Count == 0 && ed.Key(VlKey.Undo) && ed.Items.Count == 2, "Ctrl+Z sau Xoá hết: cả 2 lệnh quay lại");
         var q = ed.Items[1]; ed.SelectedId = q.Id; g = VlEditor.Geo(q, m);
         ed.Down(g.Close.X + 3, g.Close.Y + 3, true, m, out cap);

@@ -88,8 +88,51 @@ namespace PositionPlannerNs
         }
     }
 
-    public enum VlPart { None, Entry, Sl, Tp, Right, Close, Body }
-    public enum VlMode { Idle, PlaceEntry, PlaceSl, Drag }
+    public struct VlPt
+    {
+        public DateTime T; public double P;
+        public VlPt(DateTime t, double p) { T = t; P = p; }
+    }
+
+    public enum VlShapeKind { Arrow = 1, Range = 2 }
+
+    /// <summary>Hình vẽ: Arrow = đường gấp khúc nối các điểm, mũi tên ở điểm cuối; Range = hộp nét đứt từ 2 góc chéo (Pts[0], Pts[1]).</summary>
+    public sealed class VlShape
+    {
+        public long Id; public VlShapeKind Kind;
+        public List<VlPt> Pts = new();
+        public VlShape Clone() => new VlShape { Id = Id, Kind = Kind, Pts = new List<VlPt>(Pts) };
+
+        /// <summary>Điểm kéo: Arrow = từng khớp; Range = 4 góc (0 = Pts[0], 1 = Pts[1], 2 = (T0, P1), 3 = (T1, P0)).</summary>
+        public int HandleCount => Kind == VlShapeKind.Range ? (Pts.Count >= 2 ? 4 : 0) : Pts.Count;
+        public VlPt Handle(int i)
+        {
+            if (Kind != VlShapeKind.Range) return Pts[i];
+            var a = Pts[0]; var b = Pts[1];
+            return i switch { 0 => a, 1 => b, 2 => new VlPt(a.T, b.P), _ => new VlPt(b.T, a.P) };
+        }
+        public void SetHandle(int i, VlPt v)
+        {
+            if (Kind != VlShapeKind.Range) { Pts[i] = v; return; }
+            var a = Pts[0]; var b = Pts[1];
+            switch (i)
+            {
+                case 0: Pts[0] = v; break;
+                case 1: Pts[1] = v; break;
+                case 2: Pts[0] = new VlPt(v.T, a.P); Pts[1] = new VlPt(b.T, v.P); break;
+                default: Pts[1] = new VlPt(v.T, b.P); Pts[0] = new VlPt(a.T, v.P); break;
+            }
+        }
+        public bool SameAs(VlShape o)
+        {
+            if (o == null || o.Pts.Count != Pts.Count) return false;
+            for (int i = 0; i < Pts.Count; i++) if (Pts[i].T != o.Pts[i].T || Pts[i].P != o.Pts[i].P) return false;
+            return true;
+        }
+    }
+
+    public enum VlPart { None, Entry, Sl, Tp, Right, Close, Body, Point }
+    public enum VlMode { Idle, PlaceEntry, PlaceSl, Drag, PlaceArrow, PlaceRange }
     public enum VlKey { Esc, Delete, Undo }
 
     public static class VlFmt
@@ -109,6 +152,45 @@ namespace PositionPlannerNs
                   .Append(p.Entry.ToString("R", inv)).Append(';').Append(p.Sl.ToString("R", inv)).Append(';').Append(p.Tp.ToString("R", inv)).Append(';')
                   .Append(p.T0.Ticks).Append(';').Append(p.T1.Ticks).Append('\n');
             return sb.ToString();
+        }
+
+        /// <summary>Lệnh + hình vẽ. Dòng hình vẽ: "S;id;kind;t;p;t;p;…" (bản cũ không đọc được dòng này nên bỏ qua).</summary>
+        public static string Save(IEnumerable<VlPos> items, IEnumerable<VlShape> shapes)
+        {
+            var sb = new StringBuilder(Save(items));
+            var inv = CultureInfo.InvariantCulture;
+            if (shapes != null)
+                foreach (var s in shapes)
+                {
+                    sb.Append("S;").Append(s.Id).Append(';').Append((int)s.Kind);
+                    foreach (var q in s.Pts) sb.Append(';').Append(q.T.Ticks).Append(';').Append(q.P.ToString("R", inv));
+                    sb.Append('\n');
+                }
+            return sb.ToString();
+        }
+
+        public static List<VlShape> LoadShapes(string text)
+        {
+            var list = new List<VlShape>();
+            if (string.IsNullOrEmpty(text)) return list;
+            var inv = CultureInfo.InvariantCulture;
+            foreach (var line in text.Split('\n'))
+            {
+                var a = line.Trim().Split(';');
+                if (a.Length < 7 || a[0] != "S" || (a.Length - 3) % 2 != 0) continue;
+                try
+                {
+                    int k = int.Parse(a[2], inv);
+                    if (k != 1 && k != 2) continue;
+                    var s = new VlShape { Id = long.Parse(a[1], inv), Kind = (VlShapeKind)k };
+                    for (int i = 3; i < a.Length; i += 2)
+                        s.Pts.Add(new VlPt(new DateTime(long.Parse(a[i], inv), DateTimeKind.Utc), double.Parse(a[i + 1], inv)));
+                    if (s.Kind == VlShapeKind.Range && s.Pts.Count != 2) continue;
+                    list.Add(s);
+                }
+                catch { }
+            }
+            return list;
         }
 
         public static List<VlPos> Load(string text)
@@ -155,55 +237,70 @@ namespace PositionPlannerNs
         public RectangleF Box;
     }
 
-    /// <summary>Máy trạng thái: thanh nút (Long / Short / Xoá hết), đặt lệnh 2 lần bấm (giá vào → SL, TP tự 2R), kéo 4 điểm, xoá.</summary>
+    /// <summary>Máy trạng thái: thanh nút (Long / Short / Arrow / Range / Xoá hết), đặt lệnh 2 lần bấm (giá vào → SL, TP tự 2R),
+    /// vẽ Arrow (bấm trái thêm điểm, chuột phải kết thúc), vẽ Range (bấm 2 góc), kéo điểm, dời, xoá.</summary>
     public sealed class VlEditor
     {
-        public const float HandleR = 5f, HitR = 9f;
+        public const float HandleR = 5f, HitR = 9f, LineHitR = 6f;
         public readonly List<VlPos> Items = new();
+        public readonly List<VlShape> Shapes = new();
         public double Tick = 0.25;
         public VlMode Mode { get; private set; } = VlMode.Idle;
         public int PendingSide { get; private set; }
         public VlPos Draft { get; private set; }
-        public long HoverId = -1; public VlPart HoverPart = VlPart.None;
+        /// <summary>Hình đang vẽ dở. Arrow: điểm cuối là điểm nổi bám theo chuột (chưa chốt).</summary>
+        public VlShape DraftShape { get; private set; }
+        public long HoverId = -1; public VlPart HoverPart = VlPart.None; public int HoverPt = -1;
         public bool Dirty;                       // có thay đổi cần lưu
         public readonly List<VlButton> Buttons = new();
 
         private long _nextId = 1;
         private VlPos _drag; private VlPart _dragPart;
-        private VlPos _orig; private float _grabX, _grabDx, _grabDx1, _grabDy; private double _grabPr;
+        private VlPos _orig; private float _grabX, _grabY, _grabDx, _grabDx1, _grabDy; private double _grabPr;
+        private VlShape _dragShape, _origShape; private int _dragPt = -1;
 
-        public void SetItems(IEnumerable<VlPos> items)
+        public void SetItems(IEnumerable<VlPos> items, IEnumerable<VlShape> shapes = null)
         {
-            Items.Clear(); Items.AddRange(items); _undo.Clear();
+            Items.Clear(); Items.AddRange(items); Shapes.Clear(); if (shapes != null) Shapes.AddRange(shapes); _undo.Clear();
             foreach (var p in Items) if (p.Id >= _nextId) _nextId = p.Id + 1;
+            foreach (var s in Shapes) if (s.Id >= _nextId) _nextId = s.Id + 1;
         }
 
         public void LayoutButtons(float left, float top)
         {
             Buttons.Clear();
             float x = left;
-            foreach (var (k, t, w) in new[] { ("long", "▲ Long", 70f), ("short", "▼ Short", 74f), ("clear", "Xoá hết", 70f) })
+            foreach (var (k, t, w) in new[] { ("long", "▲ Long", 70f), ("short", "▼ Short", 74f), ("arrow", "↗ Arrow", 74f), ("range", "Range", 66f), ("clear", "Xoá hết", 70f) })
             {
                 Buttons.Add(new VlButton { Key = k, Text = t, Box = new RectangleF(x, top, w, 24) });
                 x += w + 6;
             }
         }
+        public VlButton Btn(string key) => Buttons.Find(b => b.Key == key);
+
+        /// <summary>Nút đang bật (tô viền trắng).</summary>
+        public bool ButtonOn(string key) => key switch
+        {
+            "long" => PendingSide == 1, "short" => PendingSide == -1,
+            "arrow" => Mode == VlMode.PlaceArrow, "range" => Mode == VlMode.PlaceRange, _ => false
+        };
 
         public string Hint => Mode switch
         {
             VlMode.PlaceEntry => "Bấm vào chart để đặt giá vào lệnh · chuột phải để huỷ",
             VlMode.PlaceSl => "Bấm để đặt SL (TP tự đặt 2R, kéo để chỉnh sau) · chuột phải để huỷ",
+            VlMode.PlaceArrow => "Bấm chuột trái để thêm điểm · chuột phải để kết thúc",
+            VlMode.PlaceRange => DraftShape == null ? "Bấm góc thứ nhất của range box · chuột phải để huỷ" : "Bấm góc thứ hai · chuột phải để huỷ",
             _ => null
         };
 
         public double Snap(double price) => Tick > 0 ? Math.Round(Math.Round(price / Tick) * Tick, 8) : price;
+        private VlPt PtAt(float x, float y, IVlMap m) => new VlPt(m.Time(x), Snap(m.Price(y)));
 
         public static VlGeo Geo(VlPos p, IVlMap m) => new VlGeo
         {
             X0 = m.X(p.T0), X1 = m.X(p.T1), YE = m.Y(p.Entry), YSl = m.Y(p.Sl), YTp = m.Y(p.Tp)
         };
-
-        private static bool Near(PointF h, float x, float y) => (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y) <= HitR * HitR;
 
         /// <summary>selected = lệnh đang chọn (mới có điểm kéo + ✕); lệnh khác chỉ bấm/rê được vào thân hộp.</summary>
         public static VlPart HitTest(VlPos p, IVlMap m, float x, float y, bool selected)
@@ -225,13 +322,76 @@ namespace PositionPlannerNs
             return VlPart.None;
         }
 
+        // ------------------------------------------------------------ hình vẽ: hình học + bắt chuột
+        public static PointF Px(VlPt q, IVlMap m) => new PointF(m.X(q.T), m.Y(q.P));
+
+        /// <summary>Nút ✕ của hình đang chọn: bên phải, ngang mép trên các điểm.</summary>
+        public static RectangleF ShapeClose(VlShape s, IVlMap m)
+        {
+            float maxX = float.MinValue, minY = float.MaxValue;
+            for (int i = 0; i < s.HandleCount; i++) { var h = Px(s.Handle(i), m); maxX = Math.Max(maxX, h.X); minY = Math.Min(minY, h.Y); }
+            return new RectangleF(maxX + 8, minY - 7, 14, 14);
+        }
+
+        public static float SegDist(PointF a, PointF b, float x, float y)
+        {
+            float dx = b.X - a.X, dy = b.Y - a.Y, l2 = dx * dx + dy * dy;
+            float t = l2 < 1e-6f ? 0 : Math.Max(0, Math.Min(1, ((x - a.X) * dx + (y - a.Y) * dy) / l2));
+            float px = a.X + t * dx - x, py = a.Y + t * dy - y;
+            return (float)Math.Sqrt(px * px + py * py);
+        }
+
+        /// <summary>Điểm kéo (khớp / góc) gần chuột nhất → Point; sát đường (Arrow) hoặc sát viền nét đứt (Range) → Body.
+        /// Range không có nền nên bấm bên trong hộp không tính (để chart kéo/cuộn bình thường).</summary>
+        public static VlPart HitShape(VlShape s, IVlMap m, float x, float y, bool selected, out int pt)
+        {
+            pt = -1;
+            if (selected && ShapeClose(s, m).Contains(x, y)) return VlPart.Close;
+            float bd = HitR * HitR;
+            for (int i = 0; i < s.HandleCount; i++)
+            {
+                var h = Px(s.Handle(i), m);
+                float d = (h.X - x) * (h.X - x) + (h.Y - y) * (h.Y - y);
+                if (d <= bd) { bd = d; pt = i; }
+            }
+            if (pt >= 0) return VlPart.Point;
+            if (s.Kind == VlShapeKind.Arrow)
+            {
+                for (int i = 0; i + 1 < s.Pts.Count; i++)
+                    if (SegDist(Px(s.Pts[i], m), Px(s.Pts[i + 1], m), x, y) <= LineHitR) return VlPart.Body;
+            }
+            else if (s.Pts.Count >= 2)
+            {
+                var c = new PointF[4]; for (int i = 0; i < 4; i++) c[i] = Px(s.Handle(i), m);
+                // viền: 0 → 2 → 1 → 3 → 0
+                if (SegDist(c[0], c[2], x, y) <= LineHitR || SegDist(c[2], c[1], x, y) <= LineHitR
+                    || SegDist(c[1], c[3], x, y) <= LineHitR || SegDist(c[3], c[0], x, y) <= LineHitR) return VlPart.Body;
+            }
+            return VlPart.None;
+        }
+
         public long SelectedId = -1;
         /// <summary>Hiện nhãn khi lệnh đang chọn hoặc chuột đang rê lên nó.</summary>
         public bool ShowLabels(VlPos p) => p.Id == SelectedId || p.Id == HoverId;
+        /// <summary>Hình đang chọn hoặc đang rê chuột lên thì hiện các điểm kéo.</summary>
+        public bool ShowHandles(VlShape s) => s.Id == SelectedId || s.Id == HoverId;
 
         // giá đặt SL/TP phải nằm đúng phía so với giá vào (cách ít nhất 1 tick)
         private double ClampSl(int side, double entry, double v) => side > 0 ? Math.Min(v, entry - Tick) : Math.Max(v, entry + Tick);
         private double ClampTp(int side, double entry, double v) => side > 0 ? Math.Max(v, entry + Tick) : Math.Min(v, entry - Tick);
+
+        private bool Placing => Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl || Mode == VlMode.PlaceArrow || Mode == VlMode.PlaceRange;
+
+        /// <summary>Kết thúc chế độ đang vẽ: Arrow đã chốt ≥ 2 điểm thì giữ lại thành hình, còn lại huỷ.</summary>
+        private void EndPlacing()
+        {
+            if (Mode == VlMode.PlaceArrow && DraftShape != null && DraftShape.Pts.Count - 1 >= 2)
+            {
+                var s = DraftShape; s.Pts.RemoveAt(s.Pts.Count - 1);      // bỏ điểm nổi
+                PushUndo(); Shapes.Add(s); SelectedId = s.Id; Dirty = true;
+            }
+            Cancel();
+        }
 
         /// <summary>Bấm chuột. Trả true = công cụ đã dùng cú bấm (không cho chart kéo/cuộn).</summary>
         public bool Down(float x, float y, bool left, IVlMap m, out bool capture)
@@ -239,16 +399,26 @@ namespace PositionPlannerNs
             capture = false;
             if (!left)
             {
-                if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); Redraw = true; return true; }   // chuột phải khi đang kéo = huỷ, về chỗ cũ
-                if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl) { Cancel(); return true; }
+                if (Mode == VlMode.Drag) { RestoreDrag(); EndDrag(); Redraw = true; return true; }   // chuột phải khi đang kéo = huỷ, về chỗ cũ
+                if (Placing) { EndPlacing(); return true; }          // Arrow: chuột phải = kết thúc; lệnh/Range: huỷ
                 return false;
             }
             foreach (var b in Buttons)
             {
                 if (!b.Box.Contains(x, y)) continue;
                 if (Mode == VlMode.Drag) CommitDrag();
-                if (b.Key == "clear") { Cancel(); SelectedId = -1; if (Items.Count > 0) { PushUndo(); Items.Clear(); Dirty = true; } }
-                else { int s = b.Key == "long" ? 1 : -1; if (Mode == VlMode.PlaceEntry && PendingSide == s) Cancel(); else { Cancel(); PendingSide = s; Mode = VlMode.PlaceEntry; } }
+                bool wasOn = ButtonOn(b.Key) && Mode != VlMode.PlaceSl;   // đang đặt SL mà bấm Long/Short: bắt đầu lại
+                if (b.Key == "clear") Cancel(); else EndPlacing();
+                if (b.Key == "clear")
+                {
+                    SelectedId = -1;
+                    if (Items.Count > 0 || Shapes.Count > 0) { PushUndo(); Items.Clear(); Shapes.Clear(); Dirty = true; }
+                }
+                else if (!wasOn)
+                {
+                    if (b.Key == "long" || b.Key == "short") { PendingSide = b.Key == "long" ? 1 : -1; Mode = VlMode.PlaceEntry; }
+                    else Mode = b.Key == "arrow" ? VlMode.PlaceArrow : VlMode.PlaceRange;
+                }
                 return true;
             }
             switch (Mode)
@@ -268,14 +438,48 @@ namespace PositionPlannerNs
                     Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, Draft.Entry + Draft.Side * 2 * Draft.SlPts));   // TP tự đặt 2R
                     PushUndo(); Items.Add(Draft); SelectedId = Draft.Id; Draft = null; Mode = VlMode.Idle; PendingSide = 0; Dirty = true;
                     return true;
+                case VlMode.PlaceArrow:
+                {
+                    var q = PtAt(x, y, m);
+                    if (DraftShape == null) { DraftShape = new VlShape { Id = _nextId++, Kind = VlShapeKind.Arrow }; DraftShape.Pts.Add(q); DraftShape.Pts.Add(q); return true; }
+                    var pts = DraftShape.Pts;
+                    // bấm trùng điểm vừa chốt (vd bấm đúp) thì bỏ qua, không tạo khớp trùng
+                    var prev = Px(pts[pts.Count - 2], m);
+                    if (Math.Abs(prev.X - x) <= 3 && Math.Abs(prev.Y - y) <= 3) return true;
+                    pts[pts.Count - 1] = q; pts.Add(q);                   // chốt điểm nổi, thêm điểm nổi mới
+                    return true;
+                }
+                case VlMode.PlaceRange:
+                {
+                    var q = PtAt(x, y, m);
+                    if (DraftShape == null) { DraftShape = new VlShape { Id = _nextId++, Kind = VlShapeKind.Range }; DraftShape.Pts.Add(q); DraftShape.Pts.Add(q); return true; }
+                    var a = DraftShape.Pts[0];
+                    if (a.T == q.T && a.P == q.P) return true;              // góc 2 trùng góc 1: chờ bấm lại
+                    DraftShape.Pts[1] = q;
+                    var s = DraftShape;
+                    PushUndo(); Shapes.Add(s); SelectedId = s.Id; Dirty = true; Cancel();
+                    return true;
+                }
             }
-            // Idle: lệnh đang chọn xét trước (điểm kéo, ✕), rồi thân hộp các lệnh khác (vẽ sau = trên cùng)
-            foreach (int i in HitOrder())
+            // Idle: cái đang chọn xét trước (điểm kéo, ✕), rồi hình vẽ, rồi thân hộp các lệnh (vẽ sau = trên cùng)
+            foreach (var (isShape, i) in HitOrder())
             {
+                if (isShape)
+                {
+                    var s = Shapes[i];
+                    var sp = HitShape(s, m, x, y, s.Id == SelectedId, out int pt);
+                    if (sp == VlPart.None) continue;
+                    if (sp == VlPart.Close) { PushUndo(); Shapes.RemoveAt(i); Dirty = true; ClearSelHover(); Redraw = true; return true; }
+                    if (SelectedId != s.Id) { SelectedId = s.Id; Redraw = true; }
+                    _dragShape = s; _origShape = s.Clone(); _dragPart = sp; _dragPt = pt; _dragSnap = Snapshot(); _grabX = x; _grabY = y;
+                    if (sp == VlPart.Point) { var h = Px(s.Handle(pt), m); _grabDx = x - h.X; _grabDy = y - h.Y; }
+                    Mode = VlMode.Drag; capture = true;
+                    return true;
+                }
                 var p = Items[i];
                 var part = HitTest(p, m, x, y, p.Id == SelectedId);
                 if (part == VlPart.None) continue;
-                if (part == VlPart.Close) { PushUndo(); Items.RemoveAt(i); Dirty = true; SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; Redraw = true; return true; }
+                if (part == VlPart.Close) { PushUndo(); Items.RemoveAt(i); Dirty = true; ClearSelHover(); Redraw = true; return true; }
                 if (SelectedId != p.Id) { SelectedId = p.Id; Redraw = true; }
                 // thân hộp: bấm = chọn, giữ + kéo = dời cả lệnh
                 _drag = p; _dragPart = part; _orig = p.Clone(); _dragSnap = Snapshot(); _grabX = x; _grabDx = x - m.X(p.T0); _grabDx1 = x - m.X(p.T1); _grabPr = m.Price(y);
@@ -288,14 +492,20 @@ namespace PositionPlannerNs
             return false;
         }
 
+        private void ClearSelHover() { SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; HoverPt = -1; }
+
         /// <summary>true khi chọn/bỏ chọn đổi mà Down trả false — lớp dán cần vẽ lại.</summary>
         public bool Redraw;
 
-        private IEnumerable<int> HitOrder()
+        /// <summary>Thứ tự bắt chuột (= ngược thứ tự vẽ): cái đang chọn, hình vẽ (mới trước), lệnh (mới trước).</summary>
+        private IEnumerable<(bool shape, int i)> HitOrder()
         {
-            int sel = Items.FindIndex(q => q.Id == SelectedId);
-            if (sel >= 0) yield return sel;
-            for (int i = Items.Count - 1; i >= 0; i--) if (i != sel) yield return i;
+            int selS = Shapes.FindIndex(q => q.Id == SelectedId);
+            int selP = selS >= 0 ? -1 : Items.FindIndex(q => q.Id == SelectedId);
+            if (selS >= 0) yield return (true, selS);
+            if (selP >= 0) yield return (false, selP);
+            for (int i = Shapes.Count - 1; i >= 0; i--) if (i != selS) yield return (true, i);
+            for (int i = Items.Count - 1; i >= 0; i--) if (i != selP) yield return (false, i);
         }
 
         /// <summary>Di chuột. Trả (handled, redraw).</summary>
@@ -308,57 +518,93 @@ namespace PositionPlannerNs
                     Draft.Sl = Snap(ClampSl(Draft.Side, Draft.Entry, m.Price(y)));
                     Draft.Tp = Snap(ClampTp(Draft.Side, Draft.Entry, Draft.Entry + Draft.Side * 2 * Draft.SlPts));
                     return (true, true);
-                case VlMode.Drag:
+                case VlMode.PlaceArrow:
+                case VlMode.PlaceRange:
                 {
-                    var p = _drag;
-                    double pr = m.Price(y - _grabDy);   // trừ khoảng lệch lúc bấm: bấm không kéo thì không nhảy
-                    var o = _orig; var before = p.Clone();
-                    switch (_dragPart)
-                    {
-                        case VlPart.Sl: p.Sl = Snap(ClampSl(p.Side, p.Entry, pr)); break;
-                        case VlPart.Tp: p.Tp = Snap(ClampTp(p.Side, p.Entry, pr)); break;
-                        case VlPart.Entry:
-                        {
-                            // co giãn: đổi giá vào + mép trái; SL/TP/mép phải đứng yên, chỉ bị đẩy theo khi giá vào/mép trái vượt qua
-                            p.Entry = Snap(pr);
-                            p.Sl = Snap(ClampSl(p.Side, p.Entry, o.Sl));
-                            p.Tp = Snap(ClampTp(p.Side, p.Entry, o.Tp));
-                            p.T0 = m.Time(x - _grabDx);
-                            var minT1 = p.T0 + m.Bar;
-                            p.T1 = o.T1 < minT1 ? minT1 : o.T1;
-                            break;
-                        }
-                        case VlPart.Body:
-                        {
-                            // dời cả lệnh, giữ nguyên khoảng SL/TP và bề ngang
-                            double d = Snap(pr - _grabPr);
-                            p.Entry = Snap(o.Entry + d); p.Sl = Snap(o.Sl + d); p.Tp = Snap(o.Tp + d);
-                            p.T0 = m.Time(m.X(o.T0) + (x - _grabX)); p.T1 = p.T0 + (o.T1 - o.T0);
-                            break;
-                        }
-                        case VlPart.Right:
-                        {
-                            var t1 = m.Time(x - _grabDx1);
-                            var min = p.T0 + m.Bar;
-                            p.T1 = t1 < min ? min : t1;
-                            break;
-                        }
-                    }
-                    bool changed = !Same(p, before);
-                    if (changed) Dirty = true;
-                    return (true, changed);
+                    if (DraftShape == null) return (false, false);
+                    var q = PtAt(x, y, m); var pts = DraftShape.Pts; var last = pts[pts.Count - 1];
+                    if (last.T == q.T && last.P == q.P) return (true, false);
+                    pts[pts.Count - 1] = q;
+                    return (true, true);
+                }
+                case VlMode.Drag:
+                    if (_dragShape != null) return MoveShape(x, y, m);
+                    return MovePos(x, y, m);
+            }
+            // Idle: hover để tô to điểm kéo / hiện khớp của hình vẽ
+            long hid = -1; var hp = VlPart.None; int hpt = -1;
+            foreach (var (isShape, i) in HitOrder())
+            {
+                if (isShape)
+                {
+                    var part = HitShape(Shapes[i], m, x, y, Shapes[i].Id == SelectedId, out int pt);
+                    if (part != VlPart.None) { hid = Shapes[i].Id; hp = part; hpt = pt; break; }
+                }
+                else
+                {
+                    var part = HitTest(Items[i], m, x, y, Items[i].Id == SelectedId);
+                    if (part != VlPart.None) { hid = Items[i].Id; hp = part; break; }
                 }
             }
-            // Idle: hover để tô to điểm kéo
-            long hid = -1; var hp = VlPart.None;
-            foreach (int i in HitOrder())
-            {
-                var part = HitTest(Items[i], m, x, y, Items[i].Id == SelectedId);
-                if (part != VlPart.None) { hid = Items[i].Id; hp = part; break; }
-            }
-            bool ch = hid != HoverId || hp != HoverPart;
-            HoverId = hid; HoverPart = hp;
+            bool ch = hid != HoverId || hp != HoverPart || hpt != HoverPt;
+            HoverId = hid; HoverPart = hp; HoverPt = hpt;
             return (false, ch);
+        }
+
+        private (bool, bool) MoveShape(float x, float y, IVlMap m)
+        {
+            var s = _dragShape; var o = _origShape; var before = s.Clone();
+            if (_dragPart == VlPart.Point) s.SetHandle(_dragPt, PtAt(x - _grabDx, y - _grabDy, m));
+            else
+            {
+                // dời cả hình: mọi điểm dịch cùng số px ngang và cùng số giá dọc
+                float dx = x - _grabX; double dp = Snap(m.Price(y) - m.Price(_grabY));
+                for (int i = 0; i < o.Pts.Count; i++) s.Pts[i] = new VlPt(m.Time(m.X(o.Pts[i].T) + dx), Snap(o.Pts[i].P + dp));
+            }
+            bool changed = !s.SameAs(before);
+            if (changed) Dirty = true;
+            return (true, changed);
+        }
+
+        private (bool, bool) MovePos(float x, float y, IVlMap m)
+        {
+            var p = _drag;
+            double pr = m.Price(y - _grabDy);   // trừ khoảng lệch lúc bấm: bấm không kéo thì không nhảy
+            var o = _orig; var before = p.Clone();
+            switch (_dragPart)
+            {
+                case VlPart.Sl: p.Sl = Snap(ClampSl(p.Side, p.Entry, pr)); break;
+                case VlPart.Tp: p.Tp = Snap(ClampTp(p.Side, p.Entry, pr)); break;
+                case VlPart.Entry:
+                {
+                    // co giãn: đổi giá vào + mép trái; SL/TP/mép phải đứng yên, chỉ bị đẩy theo khi giá vào/mép trái vượt qua
+                    p.Entry = Snap(pr);
+                    p.Sl = Snap(ClampSl(p.Side, p.Entry, o.Sl));
+                    p.Tp = Snap(ClampTp(p.Side, p.Entry, o.Tp));
+                    p.T0 = m.Time(x - _grabDx);
+                    var minT1 = p.T0 + m.Bar;
+                    p.T1 = o.T1 < minT1 ? minT1 : o.T1;
+                    break;
+                }
+                case VlPart.Body:
+                {
+                    // dời cả lệnh, giữ nguyên khoảng SL/TP và bề ngang
+                    double d = Snap(pr - _grabPr);
+                    p.Entry = Snap(o.Entry + d); p.Sl = Snap(o.Sl + d); p.Tp = Snap(o.Tp + d);
+                    p.T0 = m.Time(m.X(o.T0) + (x - _grabX)); p.T1 = p.T0 + (o.T1 - o.T0);
+                    break;
+                }
+                case VlPart.Right:
+                {
+                    var t1 = m.Time(x - _grabDx1);
+                    var min = p.T0 + m.Bar;
+                    p.T1 = t1 < min ? min : t1;
+                    break;
+                }
+            }
+            bool changed = !Same(p, before);
+            if (changed) Dirty = true;
+            return (true, changed);
         }
 
         public bool Up()
@@ -368,51 +614,69 @@ namespace PositionPlannerNs
             return true;
         }
 
-        /// <summary>Kết thúc kéo; lệnh có đổi thì ghi trạng thái trước khi kéo vào lịch sử hoàn tác.</summary>
+        /// <summary>Kết thúc kéo; có đổi thì ghi trạng thái trước khi kéo vào lịch sử hoàn tác.</summary>
         private void CommitDrag()
         {
-            if (_drag != null && _orig != null && !Same(_drag, _orig) && _dragSnap != null) PushSnap(_dragSnap);
+            bool changed = (_drag != null && _orig != null && !Same(_drag, _orig)) || (_dragShape != null && !_dragShape.SameAs(_origShape));
+            if (changed && _dragSnap != null) PushSnap(_dragSnap);
             EndDrag();
         }
-        private void EndDrag() { Mode = VlMode.Idle; _drag = null; _orig = null; _dragSnap = null; _dragPart = VlPart.None; }
+        private void EndDrag() { Mode = VlMode.Idle; _drag = null; _orig = null; _dragShape = null; _origShape = null; _dragPt = -1; _dragSnap = null; _dragPart = VlPart.None; }
+        private void RestoreDrag()
+        {
+            Restore(_drag, _orig);
+            if (_dragShape != null && _origShape != null) { _dragShape.Pts.Clear(); _dragShape.Pts.AddRange(_origShape.Pts); }
+        }
 
         // ------------------------------------------------------------ hoàn tác + phím tắt (như TradingView)
         public const int UndoMax = 100;
-        private readonly List<List<VlPos>> _undo = new();
-        private List<VlPos> _dragSnap;
+        private sealed class Snap2 { public List<VlPos> P; public List<VlShape> S; }
+        private readonly List<Snap2> _undo = new();
+        private Snap2 _dragSnap;
         public int UndoCount => _undo.Count;
-        private List<VlPos> Snapshot() { var l = new List<VlPos>(Items.Count); foreach (var p in Items) l.Add(p.Clone()); return l; }
+        private Snap2 Snapshot()
+        {
+            var r = new Snap2 { P = new List<VlPos>(Items.Count), S = new List<VlShape>(Shapes.Count) };
+            foreach (var p in Items) r.P.Add(p.Clone());
+            foreach (var s in Shapes) r.S.Add(s.Clone());
+            return r;
+        }
         private void PushUndo() => PushSnap(Snapshot());
-        private void PushSnap(List<VlPos> snap) { _undo.Add(snap); if (_undo.Count > UndoMax) _undo.RemoveAt(0); }
+        private void PushSnap(Snap2 snap) { _undo.Add(snap); if (_undo.Count > UndoMax) _undo.RemoveAt(0); }
 
         /// <summary>Phím tắt. Trả true = công cụ đã dùng phím (lớp dán nuốt phím, không cho Optimus xử lý).
-        /// Esc: huỷ đang đặt / huỷ đang kéo (về chỗ cũ) / bỏ chọn. Delete: xoá lệnh đang chọn. Ctrl+Z: hoàn tác thao tác cuối.</summary>
+        /// Esc: huỷ đang đặt (Arrow: kết thúc) / huỷ đang kéo (về chỗ cũ) / bỏ chọn. Delete: xoá cái đang chọn. Ctrl+Z: hoàn tác thao tác cuối.</summary>
         public bool Key(VlKey k)
         {
             switch (k)
             {
                 case VlKey.Esc:
-                    if (Mode == VlMode.PlaceEntry || Mode == VlMode.PlaceSl) { Cancel(); return true; }
-                    if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); return true; }
+                    if (Placing) { EndPlacing(); return true; }
+                    if (Mode == VlMode.Drag) { RestoreDrag(); EndDrag(); return true; }
                     if (SelectedId != -1) { SelectedId = -1; return true; }
                     return false;
                 case VlKey.Delete:
                 {
                     if (Mode != VlMode.Idle) return false;
                     int i = Items.FindIndex(q => q.Id == SelectedId);
-                    if (i < 0) return false;
-                    PushUndo(); Items.RemoveAt(i); SelectedId = -1; HoverId = -1; HoverPart = VlPart.None; Dirty = true;
+                    int j = Shapes.FindIndex(q => q.Id == SelectedId);
+                    if (i < 0 && j < 0) return false;
+                    PushUndo();
+                    if (i >= 0) Items.RemoveAt(i); else Shapes.RemoveAt(j);
+                    ClearSelHover(); Dirty = true;
                     return true;
                 }
                 case VlKey.Undo:
                 {
-                    if (Mode == VlMode.Drag) { Restore(_drag, _orig); EndDrag(); return true; }
-                    if (Mode != VlMode.Idle) { Cancel(); return true; }      // đang đặt dở: Ctrl+Z bỏ lệnh đang đặt
+                    if (Mode == VlMode.Drag) { RestoreDrag(); EndDrag(); return true; }
+                    // đang vẽ Arrow: Ctrl+Z bỏ khớp vừa chốt; hết khớp thì huỷ
+                    if (Mode == VlMode.PlaceArrow && DraftShape != null && DraftShape.Pts.Count > 2) { DraftShape.Pts.RemoveAt(DraftShape.Pts.Count - 2); return true; }
+                    if (Mode != VlMode.Idle) { Cancel(); return true; }      // đang đặt dở: Ctrl+Z bỏ cái đang đặt
                     if (_undo.Count == 0) return false;
                     var snap = _undo[_undo.Count - 1]; _undo.RemoveAt(_undo.Count - 1);
-                    Items.Clear(); Items.AddRange(snap);
-                    if (Items.FindIndex(q => q.Id == SelectedId) < 0) SelectedId = -1;
-                    HoverId = -1; HoverPart = VlPart.None; Dirty = true;
+                    Items.Clear(); Items.AddRange(snap.P); Shapes.Clear(); Shapes.AddRange(snap.S);
+                    if (Items.FindIndex(q => q.Id == SelectedId) < 0 && Shapes.FindIndex(q => q.Id == SelectedId) < 0) SelectedId = -1;
+                    HoverId = -1; HoverPart = VlPart.None; HoverPt = -1; Dirty = true;
                     return true;
                 }
             }
@@ -424,7 +688,7 @@ namespace PositionPlannerNs
         public void Cancel()
         {
             if (Mode == VlMode.Drag) return;
-            Mode = VlMode.Idle; PendingSide = 0; Draft = null;
+            Mode = VlMode.Idle; PendingSide = 0; Draft = null; DraftShape = null;
         }
     }
 }

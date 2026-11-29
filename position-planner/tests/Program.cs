@@ -126,7 +126,7 @@ static class Tests
         Check(ed.Down(g.Close.X + 3, g.Close.Y + 3, true, m, out cap) && ed.Items.Count == 0, "bấm ✕ xoá lệnh");
         ed.SetItems(back);
         Check(ed.SelectedId == -1, "sau ✕ không còn lệnh chọn");
-        ed.Down(ed.Buttons[2].Box.X + 2, ed.Buttons[2].Box.Y + 2, true, m, out cap);
+        ed.Down(ed.Btn("clear").Box.X + 2, ed.Btn("clear").Box.Y + 2, true, m, out cap);
         Check(ed.Items.Count == 0, "Xoá hết");
 
         // 9) long: SL dưới, TP trên
@@ -175,6 +175,7 @@ static class Tests
 
         UxTests.Run();
         KeyTests.Run();
+        ShapeTests.Run();
         Console.WriteLine($"\n{_ok} OK, {_fail} FAIL");
         return _fail == 0 ? 0 : 1;
     }

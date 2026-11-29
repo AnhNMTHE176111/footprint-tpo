@@ -163,6 +163,10 @@ namespace OrderFlowBubbles
 
         public Color DeltaDownColor { get; set; } = Color.FromArgb(0xE5, 0x39, 0x35);
 
+        // 2026-11-29: màu tô THÂN nến delta âm tách khỏi chấm Sell (đỏ đậm #E0140A) — đỏ cũ #E53935 gần như trùng chấm, đặt chấm đỏ lên
+        // nến delta đỏ thì không nhìn ra. Đỏ san hô nhạt để chấm đỏ đậm nổi rõ trên thân nến. (Gạch Big Delta vẫn dùng DeltaDownColor.)
+        public Color DeltaBarDownColor { get; set; } = Color.FromArgb(0xF2, 0x8B, 0x82);
+
         public int MinBubbleSize { get; set; } = 8;
 
         public int MaxBubbleSize { get; set; } = 26;
@@ -1200,7 +1204,7 @@ namespace OrderFlowBubbles
                         float yBot = (float)conv.GetChartY(Math.Min(bar.Open, bar.Close));
                         float h = Math.Max(1f, yBot - yTop);
                         float w = (float)Math.Max(1.0, barsW - 1);
-                        using var tb = new SolidBrush(Color.FromArgb(tintAlpha, tint > 0 ? DeltaUpColor : DeltaDownColor));
+                        using var tb = new SolidBrush(Color.FromArgb(tintAlpha, tint > 0 ? DeltaUpColor : DeltaBarDownColor));
                         gr.FillRectangle(tb, cx - w / 2f, yTop, w, h);
                     }
 

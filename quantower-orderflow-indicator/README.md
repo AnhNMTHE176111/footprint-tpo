@@ -29,10 +29,11 @@ CORVEN: thuật toán nổ bóng phụ thuộc cách chia hàng footprint (VAP m
 
 ## 📨 Telegram nến mạnh (2026-11-30)
 Settings → "Telegram nến mạnh · Bật" + Bot token + Chat ID ("Gửi thử ngay" để kiểm). Khi một nến vừa ĐÓNG có đủ:
-stacked imbalance cùng phía, chấm Bid/Ask cùng phía ở thân hoặc đít nến (buy: giá chấm ≤ giá đóng) / thân hoặc đầu nến
-(sell: giá chấm ≥ giá đóng), delta cả nến cùng chiều và nến cùng màu → gửi 1 tin một dòng "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 30/11".
+stacked imbalance cùng phía và chấm Bid/Ask cùng phía, CẢ HAI ở thân hoặc đít nến (buy: giá chấm / điểm giữa vùng ≤ giá đóng)
+/ thân hoặc đầu nến (sell: ≥ giá đóng) — không cần nằm cùng chỗ với nhau; delta cả nến cùng chiều và nến cùng màu
+→ gửi 1 tin một dòng "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 30/11".
 Không xét xu hướng lớn, không tính vòng Big Trade. Nhiều tab cùng mã + khung chỉ gửi 1 tin (khoá file ở
-`%AppData%\OrderFlowBubbles\telegram`, log `tele_log.txt`). Đo NQ M1 04–06/11: khoảng 60 tin mỗi ngày.
+`%AppData%\OrderFlowBubbles\telegram`, log `tele_log.txt`). Đo NQ M1 04–06/11: khoảng 59 tin mỗi ngày (buy 91, sell 85 trên 3 ngày).
 Luật: `StrongBarAlert` trong `StackedImbalance.cs`, test `tests/StrongBarTests.cs`. Không phải lợi thế đã kiểm định.
 
 ## 🔑 Vì sao "ngưỡng tương đối" — câu chuyện số delta lệch ~4 lần

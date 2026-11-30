@@ -1343,7 +1343,7 @@ namespace OrderFlowBubbles
                 List<Bubble> bl;
                 lock (_sync) { if (!_bubbles.TryGetValue(i, out var l)) return; bl = l.ToList(); }
                 var dots = bl.Where(b => b.CellBig && b.CellDot && b.CellSide != 0).Select(b => (b.Price, b.CellSide)).ToList();
-                var zs = bl.Where(b => b.Shape == Shape.Zone).Select(b => b.ZoneSide).ToList();
+                var zs = bl.Where(b => b.Shape == Shape.Zone).Select(b => (b.Price, b.PriceHi, b.ZoneSide)).ToList();
                 double delta = BarDelta(bar);
                 int side = StrongBarAlert.Detect(bar.Open, bar.Close, delta, dots, zs);
                 if (side == 0) return;

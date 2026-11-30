@@ -5,7 +5,7 @@ var t = typeof(OrderFlowBubbles.OrderFlowBubbles);
 var props = t.GetProperties(BindingFlags.Public|BindingFlags.Instance).Where(p => p.GetCustomAttributes().Any(a => a.GetType().Name=="InputParameterAttribute")).ToList();
 Console.WriteLine($"InputParameter count = {props.Count}");
 foreach (var p in props) Console.WriteLine("  " + p.Name);
-int fail = props.Count == 14 ? 0 : 1;   // 2026-11-26 ra Settings: an 8 o chinh tay (o lon, no moi muc, dung san, tu co dan, bo so, nen tu co, duoi kiet suc, keo dai vung) 22 -> 14. Truoc do: bo o "Ma NQ/MNQ gom 2 diem" (tu bat khi Theo CORVEN + NQ) 23 -> 22. 2026-11-25: +2 o che do nguong (ThresholdMode, StatRarePbp); Big Trade "lenh ca map": -4 o mat do (27 -> 23)
+int fail = props.Count == 18 ? 0 : 1;   // 2026-11-30: +4 o Telegram nen manh (bat, bot token, chat id, gui thu) 14 -> 18. 2026-11-26 ra Settings: an 8 o chinh tay (o lon, no moi muc, dung san, tu co dan, bo so, nen tu co, duoi kiet suc, keo dai vung) 22 -> 14. Truoc do: bo o "Ma NQ/MNQ gom 2 diem" (tu bat khi Theo CORVEN + NQ) 23 -> 22. 2026-11-25: +2 o che do nguong (ThresholdMode, StatRarePbp); Big Trade "lenh ca map": -4 o mat do (27 -> 23)
 object o = null; try { o = Activator.CreateInstance(t); } catch (Exception e) { Console.WriteLine("Khong tao duoc instance: " + e.GetType().Name); }
 if (o != null) {
   void chk(string n, object exp){ var v=t.GetProperty(n).GetValue(o); bool ok=Equals(v,exp); if(!ok) fail++; Console.WriteLine($"  {(ok?"OK  ":"FAIL")} {n} = {v} (mong doi {exp})"); }

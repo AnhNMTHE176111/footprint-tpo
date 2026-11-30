@@ -1,4 +1,4 @@
-// Test cho StrongBarAlert (StackedImbalance.cs): nến mạnh = stacked imbalance + chấm cùng phía ở thân/đít (buy) hoặc thân/đầu (sell)
+// Test cho StrongBarAlert (StackedImbalance.cs): nến mạnh = stacked imbalance + chấm cùng phía, CẢ HAI ở thân/đít (buy) hoặc thân/đầu (sell)
 // + delta cùng chiều + nến cùng màu -> báo Telegram. Chạy chung trong tests/Program.cs.
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,9 @@ static class StrongBarTests
     }
 
     static List<(double, int)> Dots(params (double, int)[] d) => new List<(double, int)>(d);
-    static List<int> Z(params int[] z) => new List<int>(z);
+    // vùng mặc định nằm ở THÂN nến (102–106) cho cả nến xanh 100→110 và nến đỏ 110→100
+    static List<(double, double, int)> Z(params int[] z) { var l = new List<(double, double, int)>(); foreach (int s in z) l.Add((102, 106, s)); return l; }
+    static List<(double, double, int)> ZP(params (double, double, int)[] z) => new List<(double, double, int)>(z);
 
     public static int Run()
     {
@@ -42,6 +44,17 @@ static class StrongBarTests
         Console.WriteLine("[Strong-3] Nen khong cung mau");
         Check(StrongBarAlert.Detect(100, 100, 50, Dots((100, 1)), Z(1)) == 0, "doji (mo = dong) -> khong");
         Check(StrongBarAlert.Detect(110, 100, 50, Dots((105, 1)), Z(1)) == 0, "nen do nhung delta duong + buy -> khong");
+
+        Console.WriteLine("[Strong-5] Vi tri vung stacked imbalance (diem giua vung so voi gia dong)");
+        Check(StrongBarAlert.Detect(100, 110, 50, Dots((105, 1)), ZP((96, 99, 1))) == 1, "buy: SI o dit (rau duoi) -> +1");
+        Check(StrongBarAlert.Detect(100, 110, 50, Dots((105, 1)), ZP((111, 114, 1))) == 0, "buy: SI o rau tren -> khong");
+        Check(StrongBarAlert.Detect(100, 110, 50, Dots((105, 1)), ZP((108, 112, 1))) == 1, "buy: SI vat qua gia dong, diem giua 110 = gia dong -> +1");
+        Check(StrongBarAlert.Detect(100, 110, 50, Dots((105, 1)), ZP((109, 113, 1))) == 0, "buy: SI vat qua gia dong, diem giua 111 > dong -> khong");
+        Check(StrongBarAlert.Detect(100, 110, 50, Dots((105, 1)), ZP((111, 114, 1), (96, 99, 1))) == 1, "buy: mot SI rau tren + mot SI dit -> +1");
+        Check(StrongBarAlert.Detect(100, 110, 50, Dots((97, 1)), ZP((106, 109, 1))) == 1, "buy: cham o dit, SI o than (khong can cung cho) -> +1");
+        Check(StrongBarAlert.Detect(110, 100, -50, Dots((105, -1)), ZP((111, 114, -1))) == -1, "sell: SI o dau (rau tren) -> -1");
+        Check(StrongBarAlert.Detect(110, 100, -50, Dots((105, -1)), ZP((96, 99, -1))) == 0, "sell: SI o rau duoi -> khong");
+        Check(StrongBarAlert.Detect(110, 100, -50, Dots((105, -1)), ZP((98, 102, -1))) == -1, "sell: SI diem giua 100 = gia dong -> -1");
 
         Console.WriteLine("[Strong-4] Moi + khoa + noi dung tin");
         var close = new DateTime(2026, 11, 30, 14, 35, 0, DateTimeKind.Utc);

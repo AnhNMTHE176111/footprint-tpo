@@ -114,6 +114,25 @@ static class VapRowsTests
               "M1 8-16, tu M5 20-35, nen khong theo thoi gian 8-16");
         Check(VapRows.SeedFor("NQZ26") == 8 && VapRows.SeedFor("/MNQ:XCME") == 8 && VapRows.SeedFor("GCZ26") == 2 && VapRows.SeedFor("MGCG27") == 2 && VapRows.SeedFor("ESZ26") == 1 && VapRows.SeedFor(null) == 1,
               "hat giong NQ 8, GC 2, khac 1");
+
+        Console.WriteLine("[Vap-8] NQ co dinh 8 tick, ma khac tu dong");
+        Check(VapRows.FixedFor("NQZ26") == 8 && VapRows.FixedFor("/MNQ:XCME") == 8 && VapRows.FixedFor("GCZ26") == 0 && VapRows.FixedFor("ESZ26") == 0 && VapRows.FixedFor(null) == 0,
+              "FixedFor: NQ/MNQ 8, ma khac 0");
+        var nq = VapRows.NewAuto("NQZ26", 1);
+        bool allEight = nq.IsFixed && nq.Grid.M == 8 && nq.Grid.Off == 4;
+        for (int i = 0; i < 300; i++)
+        {
+            long amp = i < 150 ? 4 : 400;          // bien do nho roi rat lon: tu dong se doi m, co dinh thi khong
+            allEight &= nq.ForBar(i, i) == 8;
+            nq.CloseBar(10000 + amp, 10000);
+        }
+        Check(allEight && nq.AvgLevels > 16, "NQ: m luon 8 du bien do doi (luoi 8, lech 4), van dem so hang TB", $"avg {nq.AvgLevels:0.0}");
+        var es = VapRows.NewAuto("ESZ26", 1);
+        for (int i = 0; i < 60; i++) { es.ForBar(i, i); es.CloseBar(10400, 10000); }
+        Check(!es.IsFixed && es.ForBar(60, 60) > 8, "ma khac van tu dong (bien do 400 tick -> m tang)", $"m {es.M}");
+        Check(VapRows.Key(1, "NQZ26") == "vaprows-v1:fixed8/1.8/1/-1/3" && VapRows.Key(5, "NQZ26") == "vaprows-v1:fixed8/1.8/1/-1/3"
+              && VapRows.Key(1, "GCZ26") == VapRows.Key(1) && VapRows.Key(1).StartsWith("vaprows-v1:8-16/"),
+              "dau van tay: NQ fixed8, ma khac giu band", VapRows.Key(1, "NQZ26"));
     }
 
     static string RepoRoot()
@@ -132,7 +151,7 @@ static class VapRowsTests
         string fp = Path.Combine(root, "data-export", "data-footprint"), gd = Path.Combine(root, "quantower-orderflow-indicator", "research", "vap_multiplier_2026-11-29", "golden");
         var cases = new (string gold, string bars, double tick, string sym, double minutes, double tmin, double tmax, string from, string to)[]
         {
-            ("m_NQ_M1_1104-1106.csv", "fp_NQZ26_XCME_Time_20260826-20261124_90d_bars.csv", 0.25, "NQZ26", 1.0, 0, 0, "2026-11-04 00:00", "2026-11-06 23:59"),
+            ("m_NQ_M1_1104-1106.csv", "fp_NQZ26_XCME_Time_20260826-20261124_90d_bars.csv", 0.25, "NQZ26", 1.0, 8, 16, "2026-11-04 00:00", "2026-11-06 23:59"),
             ("m_NQ_M1_1104-1106_band20-35.csv", "fp_NQZ26_XCME_Time_20260826-20261124_90d_bars.csv", 0.25, "NQZ26", 1.0, 20, 35, "2026-11-04 00:00", "2026-11-06 23:59"),
             ("m_GC_M1_1104-1106.csv", "fp_GCZ26_XCEC_Time_20260811-20261109_90d_bars.csv", 0.1, "GCZ26", 1.0, 0, 0, "2026-11-04 00:00", "2026-11-06 23:59"),
             ("m_GC_M5_1108-1118.csv", "fp_GCZ26_XCEC_Time_20261108-20261118_9d16h_bars.csv", 0.1, "GCZ26", 5.0, 0, 0, null, null),

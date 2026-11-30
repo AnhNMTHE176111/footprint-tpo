@@ -544,7 +544,7 @@ namespace OrderFlowBubbles
                 // chỉ thêm khi bộ Nasdaq đang chạy -> dấu vân tay của vàng GC giữ nguyên như cũ (bản niêm phong cũ vẫn dùng được)
                 + (CellDotFloorEnabled ? "" : "|nofloor")   // chỉ thêm khi TẮT sàn -> dấu vân tay mặc định giữ nguyên
                 + (UseNasdaqPresetNow ? $"|nq-v2:{SymbolPreset.NqDotMedianRatio}/{SymbolPreset.NqDotLocalTicks}/{SymbolPreset.NqRangePerWindowTick}/{SymbolPreset.NqDotHideBuyNearSellTicks}" : "")
-                + (RowModeNow ? "|" + VapRows.Key(BarMinutesNow) : "")
+                + (RowModeNow ? "|" + VapRows.Key(BarMinutesNow, SymbolNameNow) : "")
                 // 2026-11-24 thích nghi: mỗi phần chỉ thêm khi BẬT -> tắt hết thì dấu vân tay = bản cũ
                 + (AdaptiveBaseline ? $"|nbase-v1:{DesiredBaseBars()}" : "")
                 + (CellDotAdaptive ? $"|dotu-v2:{CellDotPreset}" : "")
@@ -1321,7 +1321,9 @@ namespace OrderFlowBubbles
             if (vap == null) return;
             var inv = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
             string band = $"mục tiêu {vap.TargetMin.ToString("0", inv)}–{vap.TargetMax.ToString("0", inv)}";
-            string text = vap.AvgLevels > 0
+            string text = vap.IsFixed
+                ? $"Hàng footprint: {vap.M} tick (cố định cho NQ như chart CORVEN)"
+                : vap.AvgLevels > 0
                 ? $"Hàng footprint: {vap.M} tick (tự động · TB {vap.AvgLevels.ToString("0.0", inv)} hàng/nến, {band})"
                 : $"Hàng footprint: {vap.M} tick (tự động · chưa đủ nến, {band})";
             using var f = new Font("Arial", 8, FontStyle.Regular);

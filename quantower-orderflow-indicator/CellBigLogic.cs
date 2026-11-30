@@ -489,6 +489,12 @@ namespace OrderFlowBubbles
         public const double DotMedianRatio = 1.8;
         public const int DotLocalRows = 1, DotHide = -1;
         public const double ImbMinVolume = 3;
+        /// <summary>2026-11-30: NQ/MNQ quay lại hàng CỐ ĐỊNH 8 tick (chart CORVEN cũ đứng 8 tick cả ngày; tự động khớp kém hơn:
+        /// kiệt sức 23/32 so với 28/32, stacked imbalance 8/10 so với 10/10). Mã khác vẫn tự động.</summary>
+        public const int NasdaqFixedM = 8;
+
+        /// <summary>Số tick mỗi hàng cố định theo mã (0 = tự động): NQ/MNQ 8.</summary>
+        public static int FixedFor(string symbolName) => SymbolPreset.IsNasdaq(symbolName) ? NasdaqFixedM : 0;
 
         /// <summary>Khoảng số hàng mục tiêu theo khung: (8, 16) cho nến dưới 5 phút / không theo thời gian, (20, 35) từ 5 phút.</summary>
         public static (double min, double max) BandFor(double barMinutes)
@@ -501,7 +507,7 @@ namespace OrderFlowBubbles
         public static VapAutoMultiplier NewAuto(string symbolName, double barMinutes)
         {
             var (tmin, tmax) = BandFor(barMinutes);
-            return new VapAutoMultiplier(tmin, tmax, SeedFor(symbolName), barMinutes);
+            return new VapAutoMultiplier(tmin, tmax, SeedFor(symbolName), barMinutes, FixedFor(symbolName));
         }
 
         public static CellBigSettings DotSettings(bool dotEnabled, double floor) => new CellBigSettings
@@ -509,8 +515,11 @@ namespace OrderFlowBubbles
             DotEnabled = dotEnabled, DotMedianRatio = DotMedianRatio, DotLocalTicks = DotLocalRows, DotHideBuyNearSellTicks = DotHide, MinSide = floor
         };
 
-        public static string Key(double barMinutes)
+        public static string Key(double barMinutes, string symbolName = null)
         {
+            int fx = FixedFor(symbolName);
+            if (fx > 0)
+                return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:fixed{0}/{1}/{2}/{3}/{4}", fx, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
             var (tmin, tmax) = BandFor(barMinutes);
             return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:{0}-{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}",
                 tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
@@ -534,6 +543,9 @@ namespace OrderFlowBubbles
         public const double AnchorGapMinutes = 30;
         public readonly double TargetMin, TargetMax, Mid, GapMinutes;
         public readonly int Seed;
+        /// <summary>> 0: số tick mỗi hàng cố định (không tự đổi), vẫn đếm số hàng TB để hiện nhãn.</summary>
+        public readonly int FixedM;
+        public bool IsFixed => FixedM > 0;
         private readonly Queue<(long hi, long lo)> _hl = new Queue<(long, long)>();
         private long _closed;
         private double _prevT = double.NaN;
@@ -545,11 +557,12 @@ namespace OrderFlowBubbles
         public double AvgLevels { get; private set; }
         public long ClosedBars => _closed;
 
-        public VapAutoMultiplier(double targetMin, double targetMax, int seed = 1, double barMinutes = 0)
+        public VapAutoMultiplier(double targetMin, double targetMax, int seed = 1, double barMinutes = 0, int fixedM = 0)
         {
             TargetMin = targetMin; TargetMax = Math.Max(targetMin, targetMax);
             Mid = (TargetMin + TargetMax) * 0.5;
-            Seed = Math.Max(1, seed); M = Seed;
+            FixedM = Math.Max(0, fixedM);
+            Seed = FixedM > 0 ? FixedM : Math.Max(1, seed); M = Seed;
             GapMinutes = (barMinutes > 0 ? barMinutes : 0) + AnchorGapMinutes;
         }
 
@@ -598,6 +611,7 @@ namespace OrderFlowBubbles
             _lastKey = barKey;
             bool anchor = !double.IsNaN(_prevT) && (openMinutes - _prevT) >= GapMinutes;
             _prevT = openMinutes;
+            if (FixedM > 0) { M = FixedM; var (fa, fn) = Avg(M); AvgLevels = fn > 0 ? fa : 0; return M; }
             if (_closed < WarmMin) { M = Seed; AvgLevels = 0; return M; }
             int need = _closed >= MinValid ? MinValid : WarmMin;
             if (Avg(1).n < Math.Min(need, Lookback)) { AvgLevels = 0; return M; }

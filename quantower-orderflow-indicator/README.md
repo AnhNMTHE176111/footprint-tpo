@@ -22,6 +22,8 @@ CORVEN: thuật toán nổ bóng phụ thuộc cách chia hàng footprint (VAP m
   Đề xuất lặp vòng thì giữ m đang dùng; nghỉ phiên (≥ phút 1 nến + 30 phút) thì tính lại từ m = 1.
 - Hàng = bội số gần nhất của m (NQ m 8: mốc điểm lẻ; GC m 2: x,1–x,2). Chấm Bid/Ask (k 1,8 × trung vị mỗi hàng, lớn hơn hẳn hàng kề),
   stacked imbalance (sàn 3) và kiệt sức đều tính trên hàng này; m đổi thì nền 20 nến trước tính lại theo hàng mới. Big Trade giữ từng tick.
+- **NQ/MNQ (từ 2026-11-30): cố định 8 tick**, không tự đổi (`VapRows.FixedFor`). Chart CORVEN cũ đứng 8 tick cả ngày; tự động
+  khớp kém hơn trên NQ (kiệt sức 23/32 so với 28/32, stacked imbalance 8/10 so với 10/10, chấm 65% so với 68%). Mã khác vẫn tự động.
 - Góc dưới-trái chart hiện m đang dùng. Chế độ "Không theo CORVEN (thống kê)" giữ nguyên theo từng tick.
 - Số đo + spec: `research/vap_multiplier_2026-11-29/SPEC.md`; parity C# = Python (`ref_vap.py`): `cs_parity.py` + `tests/VapRowsTests.cs`.
 

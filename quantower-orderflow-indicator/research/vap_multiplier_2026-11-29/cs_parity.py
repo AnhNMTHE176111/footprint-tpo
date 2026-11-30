@@ -14,8 +14,9 @@ DLL = os.path.join(ROOT, 'quantower-orderflow-indicator', 'perf', 'Golden', 'bin
 TMP = os.path.join(tempfile.gettempdir(), 'vap_parity')
 os.makedirs(TMP, exist_ok=True)
 
+# Từ 2026-11-30 NQ dùng hàng CỐ ĐỊNH 8 tick -> so với golden Python --fixed-m 8 (marks_NQ_M1_1104-1106_fixed8.csv).
 CASES = [
-    ('NQ_M1_1104-1106', 'fp_NQZ26_XCME_Time_20260826-20261124_90d.csv', '0.25', 'NQZ26', '1', '2026-11-04 00:00', '2026-11-06 23:59'),
+    ('NQ_M1_1104-1106_fixed8', 'fp_NQZ26_XCME_Time_20260826-20261124_90d.csv', '0.25', 'NQZ26', '1', '2026-11-04 00:00', '2026-11-06 23:59'),
     ('GC_M1_1104-1106', 'fp_GCZ26_XCEC_Time_20260811-20261109_90d.csv', '0.1', 'GCZ26', '1', '2026-11-04 00:00', '2026-11-06 23:59'),
     ('GC_M5_1108-1118', 'fp_GCZ26_XCEC_Time_20261108-20261118_9d16h.csv', '0.1', 'GCZ26', '5', None, None),
 ]

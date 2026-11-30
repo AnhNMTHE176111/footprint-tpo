@@ -1353,8 +1353,7 @@ namespace OrderFlowBubbles
                 DateTime closeUtc = next != null ? DateTime.SpecifyKind(next.TimeLeft, DateTimeKind.Utc) : openUtc.AddMinutes(mins);
                 if (!StrongBarAlert.IsFresh(closeUtc, DateTime.UtcNow, mins)) return;
                 string sym = Symbol?.Name ?? "";
-                string closeText = Symbol != null ? Symbol.FormatPrice(bar.Close) : bar.Close.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                string text = StrongBarAlert.Message(sym, mins, openUtc.ToLocalTime(), side, closeText, delta);
+                string text = StrongBarAlert.Message(sym, mins, openUtc.ToLocalTime(), side);
                 OfbTelegram.SendOnce(token, chat, StrongBarAlert.Key(sym, mins, openUtc, side), text);
             }
             catch (Exception ex) { OfbTelegram.Log("LỖI nến mạnh: " + ex.Message); }

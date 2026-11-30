@@ -259,14 +259,13 @@ namespace OrderFlowBubbles
             return "M" + barMinutes.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        /// <summary>Nội dung tin: "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 · đóng 25123.50 · stacked imbalance buy + chấm buy ở thân/đít · delta +350".</summary>
-        public static string Message(string symbol, double barMinutes, DateTime openLocal, int side, string closeText, double delta)
+        /// <summary>Nội dung tin, một dòng: "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 30/11".</summary>
+        public static string Message(string symbol, double barMinutes, DateTime openLocal, int side)
         {
-            var inv = System.Globalization.CultureInfo.InvariantCulture;
-            string d = (delta > 0 ? "+" : "") + delta.ToString("0", inv);
+            string t = openLocal.ToString("HH:mm dd/MM", System.Globalization.CultureInfo.InvariantCulture);
             return side > 0
-                ? $"🟢 {symbol} {TfText(barMinutes)} · Nến mạnh thuận xu hướng TĂNG · nến {openLocal:HH:mm dd/MM} · đóng {closeText}\nStacked imbalance buy + chấm buy ở thân/đít nến + delta {d}"
-                : $"🔴 {symbol} {TfText(barMinutes)} · Nến mạnh thuận xu hướng GIẢM · nến {openLocal:HH:mm dd/MM} · đóng {closeText}\nStacked imbalance sell + chấm sell ở thân/đầu nến + delta {d}";
+                ? $"🟢 {symbol} {TfText(barMinutes)} · Nến mạnh thuận xu hướng TĂNG · nến {t}"
+                : $"🔴 {symbol} {TfText(barMinutes)} · Nến mạnh thuận xu hướng GIẢM · nến {t}";
         }
     }
 }

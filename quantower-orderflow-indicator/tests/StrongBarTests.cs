@@ -53,11 +53,10 @@ static class StrongBarTests
         Check(k == "strong__NQZ26_XCME_M1_202611301435_B", "khoa theo ma + khung + gio + phia", k);
         Check(StrongBarAlert.Key("NQZ26", 5, close, -1).EndsWith("_M5_202611301435_S") && StrongBarAlert.TfText(60) == "H1" && StrongBarAlert.TfText(0) == "khac",
               "khoa M5 / sell, H1, khung khong theo thoi gian");
-        string msg = StrongBarAlert.Message("NQZ26", 1, new DateTime(2026, 11, 30, 21, 35, 0), 1, "25123.50", 350);
-        Check(msg.StartsWith("🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35") && msg.Contains("đóng 25123.50") && msg.Contains("delta +350") && msg.Contains("\n"),
-              "noi dung tin buy", msg);
-        string msgS = StrongBarAlert.Message("NQZ26", 1, new DateTime(2026, 11, 30, 21, 35, 0), -1, "25100.00", -420);
-        Check(msgS.StartsWith("🔴") && msgS.Contains("GIẢM") && msgS.Contains("delta -420") && msgS.Contains("thân/đầu"), "noi dung tin sell", msgS);
+        string msg = StrongBarAlert.Message("NQZ26", 1, new DateTime(2026, 11, 30, 21, 35, 0), 1);
+        Check(msg == "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 30/11", "noi dung tin buy: mot dong", msg);
+        string msgS = StrongBarAlert.Message("NQZ26", 5, new DateTime(2026, 11, 30, 9, 5, 0), -1);
+        Check(msgS == "🔴 NQZ26 M5 · Nến mạnh thuận xu hướng GIẢM · nến 09:05 30/11", "noi dung tin sell: mot dong", msgS);
 
         Console.WriteLine(_fail == 0 ? "[Strong] TAT CA PASS" : $"[Strong] {_fail} FAIL");
         return _fail;

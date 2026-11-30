@@ -206,4 +206,67 @@ namespace OrderFlowBubbles
             _ => "ở râu dưới"
         };
     }
+
+    // ========================================================================
+    //  NẾN MẠNH (2026-11-30, người dùng yêu cầu) — báo Telegram khi MỘT nến ĐÃ ĐÓNG có đủ 3 thứ cùng chiều:
+    //    · Stacked imbalance cùng phía (buy / sell) ở bất kỳ đâu trong nến;
+    //    · Chấm Bid/Ask cùng phía nằm ở THÂN hoặc ĐÍT nến (buy: giá chấm <= giá đóng của nến xanh)
+    //      hoặc ở THÂN hoặc ĐẦU nến (sell: giá chấm >= giá đóng của nến đỏ) — tức không nằm ở râu phía trên (buy) / dưới (sell);
+    //    · Delta cả nến cùng chiều (buy > 0, sell < 0), nến cùng màu (buy: đóng > mở, sell: đóng < mở).
+    //  Giá chấm = giá VẼ trên chart. Chỉ tính chấm Bid/Ask (không tính vòng Big Trade). KHÔNG xét xu hướng lớn.
+    //  Đo NQ M1 04–06/11 (hàng 8 tick): khoảng 60 nến mỗi ngày (buy 92, sell 89 trên 3 ngày).
+    //  Đây là định nghĩa HIỂN THỊ theo yêu cầu, KHÔNG phải lợi thế đã kiểm định.
+    // ========================================================================
+    public static class StrongBarAlert
+    {
+        /// <summary>+1 nến mạnh tăng, -1 nến mạnh giảm, 0 không. dots = (giá vẽ, +1 buy / -1 sell); zoneSides = phía các vùng stacked imbalance của nến.</summary>
+        public static int Detect(double open, double close, double delta,
+                                 IEnumerable<(double price, int side)> dots, IEnumerable<int> zoneSides, double eps = 1e-9)
+        {
+            int side = close > open && delta > 0 ? 1 : close < open && delta < 0 ? -1 : 0;
+            if (side == 0 || zoneSides == null || dots == null) return 0;
+            bool zone = false;
+            foreach (int z in zoneSides) if (z == side) { zone = true; break; }
+            if (!zone) return 0;
+            foreach (var (price, s) in dots)
+            {
+                if (s != side) continue;
+                if (side > 0 ? price <= close + eps : price >= close - eps) return side;
+            }
+            return 0;
+        }
+
+        /// <summary>Nến đóng lúc closeUtc còn "mới" để báo: đóng chưa quá max(2 phút, 2 nến) — nạp lịch sử thì không báo nến cũ.</summary>
+        public static bool IsFresh(DateTime closeUtc, DateTime nowUtc, double barMinutes)
+        {
+            double age = (nowUtc - closeUtc).TotalMinutes;
+            double lim = Math.Max(2.0, 2.0 * (barMinutes > 0 ? barMinutes : 5.0));
+            return age >= -1.0 && age <= lim;
+        }
+
+        /// <summary>Khoá chống gửi trùng (nhiều tab / nạp lại): mã + khung + giờ mở nến + phía.</summary>
+        public static string Key(string symbol, double barMinutes, DateTime openUtc, int side)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in (symbol ?? "sym")) sb.Append(char.IsLetterOrDigit(c) ? c : '_');
+            return $"strong_{sb}_{TfText(barMinutes)}_{openUtc:yyyyMMddHHmm}_{(side > 0 ? "B" : "S")}";
+        }
+
+        public static string TfText(double barMinutes)
+        {
+            if (!(barMinutes > 0)) return "khac";
+            if (barMinutes >= 60 && Math.Abs(barMinutes / 60 - Math.Round(barMinutes / 60)) < 1e-9) return "H" + Math.Round(barMinutes / 60);
+            return "M" + barMinutes.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Nội dung tin: "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 · đóng 25123.50 · stacked imbalance buy + chấm buy ở thân/đít · delta +350".</summary>
+        public static string Message(string symbol, double barMinutes, DateTime openLocal, int side, string closeText, double delta)
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            string d = (delta > 0 ? "+" : "") + delta.ToString("0", inv);
+            return side > 0
+                ? $"🟢 {symbol} {TfText(barMinutes)} · Nến mạnh thuận xu hướng TĂNG · nến {openLocal:HH:mm dd/MM} · đóng {closeText}\nStacked imbalance buy + chấm buy ở thân/đít nến + delta {d}"
+                : $"🔴 {symbol} {TfText(barMinutes)} · Nến mạnh thuận xu hướng GIẢM · nến {openLocal:HH:mm dd/MM} · đóng {closeText}\nStacked imbalance sell + chấm sell ở thân/đầu nến + delta {d}";
+        }
+    }
 }

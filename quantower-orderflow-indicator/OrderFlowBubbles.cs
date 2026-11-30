@@ -428,6 +428,22 @@ namespace OrderFlowBubbles
         public int StopHuntConfirmBars { get; set; } = 2;    // fail break trong nến quét + N nến sau
         public int StopHuntCooldown { get; set; } = 5;       // nghỉ giữa 2 dấu cùng phía (nến)
 
+        // ---------- 10) Telegram: NẾN MẠNH (2026-11-30, luật ở StrongBarAlert trong StackedImbalance.cs) ----------
+        // Nến vừa ĐÓNG có stacked imbalance + chấm cùng phía ở thân/đít (buy) hoặc thân/đầu (sell) + delta cùng chiều -> 1 tin Telegram.
+        // Không ảnh hưởng tín hiệu trên chart (không vào dấu vân tay). Nhiều tab cùng mã + khung chỉ gửi 1 tin (khoá file).
+        [InputParameter("Telegram nến mạnh · Bật", 140)]
+        public bool TeleStrongEnabled { get; set; } = false;
+
+        [InputParameter("Telegram · Bot token", 141)]
+        public string TeleBotToken { get; set; } = "";
+
+        [InputParameter("Telegram · Chat ID", 142)]
+        public string TeleChatId { get; set; } = "";
+
+        [InputParameter("Telegram · Gửi thử ngay (bật rồi tắt)", 143)]
+        public bool TeleTestNow { get; set; } = false;
+        private bool _teleTestPrev;
+
         // ================================================================
         //  CTOR
         // ================================================================
@@ -491,6 +507,7 @@ namespace OrderFlowBubbles
         protected override void OnSettingsUpdated()
         {
             _fingerprintValid = false;   // tham số đổi -> tính lại dấu vân tay ở lượt Process kế tiếp
+            PollTeleTest();
             base.OnSettingsUpdated();
         }
 
@@ -668,6 +685,7 @@ namespace OrderFlowBubbles
                         ComputeBar(i, bar, tick, ready, isClosed: true);
                         PersistBar(i, bar, timeKey);
                     }
+                    if (TeleStrongEnabled && i == closedCount - 1) AlertStrongBar(i, bar);   // chỉ nến VỪA đóng (nến cũ khi nạp lịch sử: IsFresh chặn)
 
                     ApplyStopHunt(i, bar, tick);           // stop hunt CORVEN: dấu đặt ở nến fail break = nến vừa đóng (TRƯỚC AddToBaseline: B của nến i)
                     UpdateZones(i, bar);                   // vùng stacked imbalance của các nến TRƯỚC có kết thúc ở nến này?
@@ -1314,6 +1332,45 @@ namespace OrderFlowBubbles
             finally { gr.SetClip(prevClip); }
         }
 
+        // ---- Telegram nến mạnh ----
+        private void AlertStrongBar(int i, HistoryItemBar bar)
+        {
+            try
+            {
+                if (TestBarSource != null) return;   // khe test: không gửi mạng
+                string token = (TeleBotToken ?? "").Trim(), chat = (TeleChatId ?? "").Trim();
+                if (token.Length == 0 || chat.Length == 0) return;
+                List<Bubble> bl;
+                lock (_sync) { if (!_bubbles.TryGetValue(i, out var l)) return; bl = l.ToList(); }
+                var dots = bl.Where(b => b.CellBig && b.CellDot && b.CellSide != 0).Select(b => (b.Price, b.CellSide)).ToList();
+                var zs = bl.Where(b => b.Shape == Shape.Zone).Select(b => b.ZoneSide).ToList();
+                double delta = BarDelta(bar);
+                int side = StrongBarAlert.Detect(bar.Open, bar.Close, delta, dots, zs);
+                if (side == 0) return;
+                double mins = BarMinutesNow;
+                DateTime openUtc = DateTime.SpecifyKind(bar.TimeLeft, DateTimeKind.Utc);
+                var next = Bar(i + 1);
+                DateTime closeUtc = next != null ? DateTime.SpecifyKind(next.TimeLeft, DateTimeKind.Utc) : openUtc.AddMinutes(mins);
+                if (!StrongBarAlert.IsFresh(closeUtc, DateTime.UtcNow, mins)) return;
+                string sym = Symbol?.Name ?? "";
+                string closeText = Symbol != null ? Symbol.FormatPrice(bar.Close) : bar.Close.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                string text = StrongBarAlert.Message(sym, mins, openUtc.ToLocalTime(), side, closeText, delta);
+                OfbTelegram.SendOnce(token, chat, StrongBarAlert.Key(sym, mins, openUtc, side), text);
+            }
+            catch (Exception ex) { OfbTelegram.Log("LỖI nến mạnh: " + ex.Message); }
+        }
+
+        // Nút "gửi thử": bật lên là gửi một tin (cạnh lên), tắt đi để lần sau bấm lại.
+        private void PollTeleTest()
+        {
+            bool edge = TeleTestNow && !_teleTestPrev;
+            _teleTestPrev = TeleTestNow;
+            if (!edge || TestBarSource != null) return;
+            string token = (TeleBotToken ?? "").Trim(), chat = (TeleChatId ?? "").Trim();
+            if (token.Length == 0 || chat.Length == 0) { OfbTelegram.Log("TEST bỏ qua: thiếu token hoặc chat ID"); return; }
+            OfbTelegram.Send(token, chat, "🔔 TEST — OrderFlow Bubbles báo nến mạnh chạy OK · " + (Symbol?.Name ?? ""), null);
+        }
+
         // Nhãn nhỏ góc dưới-trái: số tick mỗi hàng đang dùng (tự động như tool chia tick của CORVEN) — chỉ để biết, không phải ô chỉnh.
         private void DrawRowGridLabel(Graphics gr, Rectangle clip)
         {
@@ -1881,6 +1938,66 @@ namespace OrderFlowBubbles
                 }
             }
             return o;
+        }
+    }
+
+    // Gửi Telegram cho OrderFlow Bubbles (2026-11-30). Log + khoá chống trùng ở %AppData%\OrderFlowBubbles\telegram.
+    // Khoá = FILE tạo nguyên tử (CreateNew): nhiều tab / nạp lại chart cũng chỉ 1 tin cho mỗi nến. HTTP chạy nền.
+    internal static class OfbTelegram
+    {
+        private static readonly System.Net.Http.HttpClient Http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+
+        internal static string Dir()
+        {
+            string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OrderFlowBubbles", "telegram");
+            Directory.CreateDirectory(d);
+            return d;
+        }
+
+        internal static void Log(string msg)
+        {
+            try { File.AppendAllText(Path.Combine(Dir(), "tele_log.txt"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + "\n"); } catch { }
+        }
+
+        /// <summary>Gửi một lần theo khoá. Trả true nếu đã gửi (khoá mới tạo).</summary>
+        internal static bool SendOnce(string token, string chat, string key, string text)
+        {
+            string path;
+            try
+            {
+                path = Path.Combine(Dir(), key + ".lock");
+                using (new FileStream(path, FileMode.CreateNew, FileAccess.Write)) { }
+            }
+            catch (IOException) { return false; }   // đã gửi
+            catch (Exception ex) { Log("LỖI khoá: " + ex.Message); return false; }
+            Log("Nến mạnh: " + key);
+            Send(token, chat, text, path);
+            return true;
+        }
+
+        internal static void Send(string token, string chat, string text, string lockOnFail)
+        {
+            var form = new System.Net.Http.FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["chat_id"] = chat, ["text"] = text, ["disable_web_page_preview"] = "true"
+            });
+            string url = $"https://api.telegram.org/bot{token}/sendMessage";
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                try
+                {
+                    var resp = await Http.PostAsync(url, form).ConfigureAwait(false);
+                    string body = "";
+                    try { body = await resp.Content.ReadAsStringAsync().ConfigureAwait(false); } catch { }
+                    Log($"HTTP {(int)resp.StatusCode} {(resp.IsSuccessStatusCode ? "OK" : "FAIL")}: {(body.Length > 200 ? body.Substring(0, 200) : body)}");
+                    if (!resp.IsSuccessStatusCode && lockOnFail != null) try { File.Delete(lockOnFail); } catch { }
+                }
+                catch (Exception ex)
+                {
+                    Log("HTTP LỖI: " + ex.Message);
+                    if (lockOnFail != null) try { File.Delete(lockOnFail); } catch { }
+                }
+            });
         }
     }
 }

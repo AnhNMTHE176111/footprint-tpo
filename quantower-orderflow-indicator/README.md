@@ -27,6 +27,14 @@ CORVEN: thuật toán nổ bóng phụ thuộc cách chia hàng footprint (VAP m
 - Góc dưới-trái chart hiện m đang dùng. Chế độ "Không theo CORVEN (thống kê)" giữ nguyên theo từng tick.
 - Số đo + spec: `research/vap_multiplier_2026-11-29/SPEC.md`; parity C# = Python (`ref_vap.py`): `cs_parity.py` + `tests/VapRowsTests.cs`.
 
+## 📨 Telegram nến mạnh (2026-11-30)
+Settings → "Telegram nến mạnh · Bật" + Bot token + Chat ID ("Gửi thử ngay" để kiểm). Khi một nến vừa ĐÓNG có đủ:
+stacked imbalance cùng phía, chấm Bid/Ask cùng phía ở thân hoặc đít nến (buy: giá chấm ≤ giá đóng) / thân hoặc đầu nến
+(sell: giá chấm ≥ giá đóng), delta cả nến cùng chiều và nến cùng màu → gửi 1 tin "Nến mạnh thuận xu hướng TĂNG/GIẢM".
+Không xét xu hướng lớn, không tính vòng Big Trade. Nhiều tab cùng mã + khung chỉ gửi 1 tin (khoá file ở
+`%AppData%\OrderFlowBubbles\telegram`, log `tele_log.txt`). Đo NQ M1 04–06/11: khoảng 60 tin mỗi ngày.
+Luật: `StrongBarAlert` trong `StackedImbalance.cs`, test `tests/StrongBarTests.cs`. Không phải lợi thế đã kiểm định.
+
 ## 🔑 Vì sao "ngưỡng tương đối" — câu chuyện số delta lệch ~4 lần
 Cùng 1 nến GC M1, số delta trên ATAS của bạn lớn ~3–4× số của bạn (Sierra). Đó là **tích của nhiều
 hệ số**: single- vs double-count volume (~2×), contract GC 100oz vs MGC 10oz (10×), cách gộp lệnh/

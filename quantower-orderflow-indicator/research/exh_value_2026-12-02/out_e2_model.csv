@@ -1,0 +1,21 @@
+ma,phut,muc_tieu,nhom_dac_trung,n_holdout,ti_le_nen,AUC_holdout
+NQ,1,R2,hinh hoc,43081,0.1958,0.6772
+NQ,1,R2,hinh hoc + boi canh,43081,0.1958,0.6757
+NQ,1,R2,hinh hoc + footprint,43081,0.1958,0.6762
+NQ,1,R2,tat ca,43081,0.1958,0.6764
+NQ,1,R2,chi footprint,43081,0.1958,0.628
+NQ,1,SYM2,hinh hoc,37058,0.5015,0.4968
+NQ,1,SYM2,hinh hoc + boi canh,37058,0.5015,0.5008
+NQ,1,SYM2,hinh hoc + footprint,37058,0.5015,0.4978
+NQ,1,SYM2,tat ca,37058,0.5015,0.4969
+NQ,1,SYM2,chi footprint,37058,0.5015,0.5012
+NQ,5,R2,hinh hoc,9512,0.1826,0.7005
+NQ,5,R2,hinh hoc + boi canh,9512,0.1826,0.6899
+NQ,5,R2,hinh hoc + footprint,9512,0.1826,0.698
+NQ,5,R2,tat ca,9512,0.1826,0.691
+NQ,5,R2,chi footprint,9512,0.1826,0.6466
+NQ,5,SYM2,hinh hoc,7827,0.5036,0.5089
+NQ,5,SYM2,hinh hoc + boi canh,7827,0.5036,0.4993
+NQ,5,SYM2,hinh hoc + footprint,7827,0.5036,0.5065
+NQ,5,SYM2,tat ca,7827,0.5036,0.5066
+NQ,5,SYM2,chi footprint,7827,0.5036,0.4977

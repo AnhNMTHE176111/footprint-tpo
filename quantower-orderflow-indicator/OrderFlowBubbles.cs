@@ -118,6 +118,7 @@ namespace OrderFlowBubbles
         private StopHuntDetector _stopHunt;     // stop hunt CORVEN (chỉ nạp nến ĐÃ ĐÓNG, đúng 1 lần/nến)
         private StatDots _statDots;             // chế độ "Không theo CORVEN (thống kê)": chấm (null khi chế độ tắt)
         private ExhRowBaseline _exhRowBase;     // kiệt sức theo HÀNG giá (2026-11-26): (volume TB mỗi hàng, tổng volume) của N nến đóng TRƯỚC
+        private ExhContextTracker _exhCtx;      // kiệt sức v2 (CHỈ NQ/MNQ, 2026-12-02): atr, số hàng TB, mốc "ủng hộ đà" — null với mã khác
         private string _baseKey;                // N nến nền + phút một nến của Big Trade lúc dựng nền; đổi -> ResetState
         private BigTradeWhale _btWhale;         // Big Trade: cỡ lệnh chắc chắn của mọi mức giá, 5 ngày nến TRƯỚC (2026-11-26)
         private CellBigBaseline _rowBase;       // "Theo CORVEN": trung vị volume mỗi HÀNG (số tick tự động), TB 20 nến đóng trước
@@ -530,7 +531,12 @@ namespace OrderFlowBubbles
         private string SymbolNameNow => TestBarSource != null ? TestSymbolName : Symbol?.Name;
         // Kiệt sức theo hàng: "Theo CORVEN" = hàng tự động (cùng lưới với chấm / vùng); chế độ thống kê = lưới cố định theo mã như trước.
         private (int g, int off) ExhGridNow { get { if (_vap != null) { var gr = _vap.Grid; return (gr.M, gr.Off); } return ExhRowGrid.For(SymbolNameNow); } }
-        private string ExhKey() { if (RowModeNow) return ExhRowGrid.Key(0, 0) + "|auto"; var (g, off) = ExhRowGrid.For(SymbolNameNow); return ExhRowGrid.Key(g, off); }
+        private string ExhKey()
+        {
+            string v2 = ExhV2.AppliesTo(SymbolNameNow) ? "|" + ExhV2.Key : "";   // kiệt sức v2 chỉ NQ/MNQ -> mã khác giữ nguyên dấu vân tay (niêm phong cũ còn dùng được)
+            if (RowModeNow) return ExhRowGrid.Key(0, 0) + "|auto" + v2;
+            var (g, off) = ExhRowGrid.For(SymbolNameNow); return ExhRowGrid.Key(g, off) + v2;
+        }
         private string BigTradeKey() => $"bigtrade-sure-v2:{BigTradeWhale.Days}/{BigTradeWhale.PerDay}/{BigTradeWhale.DayMinutes}/" + WhaleMinutesText();
         private string WhaleMinutesText() => BigTradeWhale.NormMinutes(BarMinutesNow).ToString(System.Globalization.CultureInfo.InvariantCulture);
         /// <summary>Cỡ lệnh đơn CHẮC CHẮN có ở một mức giá: làm tròn lên(volume / số lệnh) (lệnh lớn nhất >= trung bình). 0 = không có số lệnh.</summary>
@@ -604,6 +610,7 @@ namespace OrderFlowBubbles
             }
             else _statDots = null;
             _exhRowBase = new ExhRowBaseline(nb);
+            if (ExhV2.AppliesTo(SymbolNameNow)) { var (eg, eo) = ExhGridNow; _exhCtx = new ExhContextTracker(eg, eo); } else _exhCtx = null;
             _btWhale = new BigTradeWhale(BarMinutesNow);
             _rLvlAbsDelta = new RollingRobust(BaselineBars);
             _trackAbsDelta = DLineEnabled;
@@ -672,6 +679,7 @@ namespace OrderFlowBubbles
                     bool ready = _rBarVol.BarCount >= MinBars;
 
                     long timeKey = bar.TimeLeft.Ticks;
+                    _exhCtx?.BeginBar(i, (long)Math.Round(bar.High / tick), (long)Math.Round(bar.Low / tick));   // kiệt sức v2: cập nhật mốc "ủng hộ đà" bằng nến này TRƯỚC khi xét dấu
                     PrepareRowGrid(i, bar);                // số tick mỗi hàng của nến này (từ các nến đã đóng TRƯỚC), dựng lại nền nếu đổi
                     // Chỉ khôi phục khi CÙNG dấu vân tay tham số — đổi tham số (vd bật ngưỡng cố
                     // định) là hành động CHỦ Ý của người dùng, phải tính lại; khác với feed nạp lại
@@ -692,6 +700,7 @@ namespace OrderFlowBubbles
                     RegisterZones(i);                      // rồi mới nhận vùng của chính nến này
                     AddToBaseline(bar);
                     _vap?.CloseBar((long)Math.Round(bar.High / tick), (long)Math.Round(bar.Low / tick));   // biên độ nến đóng -> m của các nến SAU
+                    _exhCtx?.CloseBar((long)Math.Round(bar.High / tick), (long)Math.Round(bar.Low / tick));   // kiệt sức v2: atr / số hàng TB / cuối đà của các nến SAU
                     UpdateExhaustionSweeps(i, bar, tick);  // kiệt sức của các nến trước bị râu quét qua chưa?
                 }
                 if (closedCount > _processedClosedCount) _processedClosedCount = closedCount;
@@ -994,7 +1003,17 @@ namespace OrderFlowBubbles
             bool hasBase = _exhRowBase != null && _exhRowBase.TryGet(out rowBase, out volBase);   // N nến đóng TRƯỚC
             long o = (long)Math.Round(bar.Open / tick), h = (long)Math.Round(bar.High / tick);
             long l = (long)Math.Round(bar.Low / tick), c = (long)Math.Round(bar.Close / tick);
-            var (hitT, hitB) = ExhRowGrid.Detect(o, h, l, c, levels, g, off, hasBase, rowBase, volBase);
+            bool hitT, hitB; ExhCtx ctxT = ExhCtx.Plain, ctxB = ExhCtx.Plain;
+            if (_exhCtx == null) (hitT, hitB) = ExhRowGrid.Detect(o, h, l, c, levels, g, off, hasBase, rowBase, volBase);
+            else
+            {
+                // v2 (NQ/MNQ): chuẩn ở mọi bối cảnh, nới chỉ khi ủng hộ đà / cuối đà (ExhaustionLogic.cs, ExhV2)
+                _exhCtx.TryAtr(out _, out _, out int kLoose);
+                var d = ExhV2.Detect(o, h, l, c, levels, g, off, hasBase, rowBase, volBase, kLoose);
+                ctxT = _exhCtx.Context(true, idx, h, l); ctxB = _exhCtx.Context(false, idx, h, l);
+                hitT = d.sT || (d.lT && ctxT != ExhCtx.Plain);
+                hitB = d.sB || (d.lB && ctxB != ExhCtx.Plain);
+            }
             foreach (bool top in new[] { true, false })
             {
                 if (!(top ? hitT : hitB)) continue;
@@ -1002,10 +1021,14 @@ namespace OrderFlowBubbles
                 {
                     Price = top ? bar.High : bar.Low, Shape = top ? Shape.ExhTop : Shape.ExhBottom,
                     Color = top ? ExhTopColor : ExhBottomColor, Size = MidSize(), Transparency = SolidTransparency,
-                    UseBarWidth = true, Tooltip = top ? "Kiệt sức buy" : "Kiệt sức sell"
+                    UseBarWidth = true, Tooltip = ExhV2.Tip(top, top ? ctxT : ctxB)
                 };
                 list.Add(b);
-                if (isClosed) _exhRecs.Add(new ExhRec { Idx = idx, Tick = top ? h : l, Top = top, B = b });
+                if (isClosed)
+                {
+                    _exhRecs.Add(new ExhRec { Idx = idx, Tick = top ? h : l, Top = top, B = b });
+                    _exhCtx?.AddMark(idx, top, top ? h : l, c);   // dấu đã vẽ làm mốc "ủng hộ đà" cho các nến SAU
+                }
             }
         }
 
@@ -1023,7 +1046,7 @@ namespace OrderFlowBubbles
         private static string ShortTip(Bubble b)
         {
             if (b.Shape != Shape.ExhTop && b.Shape != Shape.ExhBottom) return b.Tooltip;
-            string t = b.Shape == Shape.ExhTop ? "Kiệt sức buy" : "Kiệt sức sell";
+            string t = (b.Shape == Shape.ExhTop ? "Kiệt sức buy" : "Kiệt sức sell") + ExhV2.CtxSuffix(b.Tooltip);   // v2 NQ: giữ bối cảnh
             return b.Confirm < 0 ? t + " · hết hiệu lực" : t;
         }
 
@@ -1824,8 +1847,13 @@ namespace OrderFlowBubbles
             double tk = TickSizeNow;
             if (tk > 0)
                 foreach (var b in list)
-                    if ((b.Shape == Shape.ExhTop || b.Shape == Shape.ExhBottom) && b.Confirm == 0)
-                        _exhRecs.Add(new ExhRec { Idx = idx, Tick = (long)Math.Round(b.Price / tk), Top = b.Shape == Shape.ExhTop, B = b });
+                    if (b.Shape == Shape.ExhTop || b.Shape == Shape.ExhBottom)
+                    {
+                        long lvT = (long)Math.Round(b.Price / tk);
+                        if (b.Confirm == 0) _exhRecs.Add(new ExhRec { Idx = idx, Tick = lvT, Top = b.Shape == Shape.ExhTop, B = b });
+                        // v2 NQ: dấu khôi phục cũng làm mốc "ủng hộ đà" (kể cả đã bị quét — mốc tự bỏ khi nến sau quét qua, như lúc tính)
+                        _exhCtx?.AddMark(idx, b.Shape == Shape.ExhTop, lvT, (long)Math.Round(bar.Close / tk));
+                    }
         }
 
         // Nến vừa tính XONG lần đầu -> niêm phong (lưu bộ nhớ + ghi file).

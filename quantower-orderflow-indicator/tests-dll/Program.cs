@@ -44,6 +44,12 @@ if (o != null) {
     string a3 = Fp(1, 0, 200); fc(a3 == Rw("1", "8-16"), "ThresholdMode = 0, m = 1: hang tu dong band 8-16", a3);
     string b0 = Fp(0, 0, 200), b1 = Fp(0, 1, 200); fc(b0 == Rw("1", "8-16") && b1 == b0, "m = 0 (khong phai nen thoi gian): Big Trade nhu m = 1, band 8-16, ThresholdMode = 1 chay nhu Theo CORVEN", b1);
     string c1 = Fp(2.5, 1, 200); fc(c1 == Rw("2.5", "8-16"), "ThresholdMode = 1, m = 2,5 (khong nguyen): chay nhu Theo CORVEN, Big Trade m = 2.5", c1);
+    // 2026-12-02: kiet suc v2 CHI NQ/MNQ -> dau van tay NQ them "|exh-v2ctx-1:...", vang giu nguyen
+    t.GetField("TestSymbolName", F).SetValue(fpo, "NQZ26"); string nq1 = Fp(1, 0, 200), nq1s = Fp(1, 1, 200);
+    t.GetField("TestSymbolName", F).SetValue(fpo, "GCZ26"); string gc1 = Fp(1, 0, 200);
+    t.GetField("TestSymbolName", F).SetValue(fpo, null);
+    fc(nq1.Contains("|auto|exh-v2ctx-1:0.35/0.8/1/9/6/20/20/4/30/2|") && nq1s.Contains("exh-rows-v1:8/4/3/0.35/0.8/2|exh-v2ctx-1:") && !gc1.Contains("exh-v2ctx"),
+       "kiet suc v2: NQ (ca hai che do) co |exh-v2ctx-1, GC khong", nq1 + " / " + nq1s + " / " + gc1);
     t.GetField("TestBarMinutes", F).SetValue(fpo, 5.0); t.GetProperty("ThresholdMode").SetValue(fpo, 0);
     string bkOld = (string)t.GetMethod("BaseKey", F).Invoke(fpo, null);
     t.GetProperty("ThresholdMode").SetValue(fpo, 1);

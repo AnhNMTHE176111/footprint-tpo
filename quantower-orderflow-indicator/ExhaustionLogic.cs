@@ -202,6 +202,150 @@ namespace OrderFlowBubbles
         }
     }
 
+    // ========================================================================
+    //  KIỆT SỨC v2 — CHỈ NQ / MNQ (2026-12-02, research/exh_value_2026-12-02/SPEC.md; bản Python chuẩn: ref_rule_v2.py)
+    //  Lý do: hàng 8 tick cố định làm nến ngắn (<= 5 hàng, 38% nến M1) gần như không bao giờ ra dấu -> người học thấy quá ít.
+    //   • Dấu CHUẨN = luật theo hàng ở trên (không đổi), vẽ ở mọi bối cảnh.
+    //   • Dấu NỚI: k hàng sát cực trị đều <= 0,35 x rowBase; râu >= 1 hàng; volume nến >= 0,80 x volBase; k = 3 / 2 / 1 khi số hàng TB
+    //     mỗi nến của 20 nến đóng trước >= 9 / >= 6 / nhỏ hơn. CHỈ vẽ khi có bối cảnh:
+    //       - ủng hộ đà: còn dấu cùng phía (đã vẽ) trong 30 nến trước, mức chưa bị quét 1 tick, giá đã đi ngược >= 2 atr từ giá đóng nến dấu đó;
+    //       - cuối đà: cực trị nến là cực trị 20 nến và quãng đi tới đó trong 20 nến >= 4 atr.  (atr = TB high - low của 20 nến đóng trước)
+    //  ⚠️ Fable đo trên 90 ngày NQ: dấu (cũ, nới, mọi bối cảnh) KHÔNG tốt hơn một phía nến bất kỳ có cùng độ dài râu -> đây là ĐÁNH DẤU
+    //     ĐỌC CHART (tăng mật độ M1 0,045 -> 0,104 dấu/nến + ghi bối cảnh), không phải tín hiệu đã kiểm định.
+    // ========================================================================
+    public enum ExhCtx { Plain = 0, Wave = 1, End = 2 }
+
+    public static class ExhV2
+    {
+        public const double LooseSmall = 0.35, LooseVol = 0.80, LooseRowsHi = 9.0, LooseRowsMid = 6.0, EndAtr = 4.0, MoveAtr = 2.0;
+        public const int LooseWick = 1, AtrBars = 20, EndBars = 20, WaveBars = 30, SweepTicks = 1;
+        public static bool AppliesTo(string symbolName) => SymbolPreset.IsNasdaq(symbolName);
+        public static string Key => string.Format(System.Globalization.CultureInfo.InvariantCulture, "exh-v2ctx-1:{0}/{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}/{9}",
+            LooseSmall, LooseVol, LooseWick, LooseRowsHi, LooseRowsMid, AtrBars, EndBars, EndAtr, WaveBars, MoveAtr);
+
+        /// <summary>Chữ rê chuột theo bối cảnh (đỉnh = kiệt sức buy, đáy = kiệt sức sell).</summary>
+        public static string Tip(bool top, ExhCtx ctx)
+        {
+            string t = top ? "Kiệt sức buy" : "Kiệt sức sell";
+            if (ctx == ExhCtx.End) return t + (top ? " · cuối đà tăng" : " · cuối đà giảm");
+            if (ctx == ExhCtx.Wave) return t + (top ? " · đỉnh hồi, ủng hộ đà giảm" : " · đáy hồi, ủng hộ đà tăng");
+            return t;
+        }
+
+        /// <summary>Phần bối cảnh trong chữ rê chuột ("" nếu không có) — để khôi phục từ niêm phong.</summary>
+        public static string CtxSuffix(string tooltip)
+        {
+            if (string.IsNullOrEmpty(tooltip)) return "";
+            foreach (var s in new[] { " · cuối đà tăng", " · cuối đà giảm", " · đỉnh hồi, ủng hộ đà giảm", " · đáy hồi, ủng hộ đà tăng" })
+                if (tooltip.Contains(s)) return s;
+            return "";
+        }
+
+        /// <summary>Dò chuẩn + nới cả hai phía (o/h/l/c theo tick). kLoose = 0: chưa đủ 20 nến -> không có dấu nới.
+        /// Chuẩn trùng ExhRowGrid.Detect từng bit.</summary>
+        public static (bool sT, bool lT, bool sB, bool lB) Detect(long o, long h, long l, long c, IReadOnlyList<ExhLevel> levels, int g, int off,
+                                                                bool hasBase, double rowBase, double volBase, int kLoose)
+        {
+            if (levels == null || h <= l || !hasBase || !(rowBase > 0)) return default;
+            var ask = new Dictionary<long, double>(); var bid = new Dictionary<long, double>();
+            double tot = 0;
+            foreach (var lv in levels)
+            {
+                if (!(lv.Volume > 0)) continue;
+                long r = ExhRowGrid.RowOf(lv.Tick, g, off);
+                ask[r] = (ask.TryGetValue(r, out var a) ? a : 0) + lv.Ask;
+                bid[r] = (bid.TryGetValue(r, out var b) ? b : 0) + lv.Bid;
+                tot += lv.Volume;
+            }
+            if (ask.Count == 0) return default;
+            long rH = ExhRowGrid.RowOf(h, g, off), rL = ExhRowGrid.RowOf(l, g, off);
+            double maxT = 0, maxB = 0, looT = 0, looB = 0;
+            for (int j = 0; j < ExhRowGrid.Rows; j++)
+            {
+                if (rH - j >= rL && ask.TryGetValue(rH - j, out var a)) maxT = Math.Max(maxT, a);
+                if (rL + j <= rH && bid.TryGetValue(rL + j, out var b)) maxB = Math.Max(maxB, b);
+                if (j + 1 == kLoose) { looT = maxT; looB = maxB; }
+            }
+            long wT = rH - ExhRowGrid.RowOf(Math.Max(o, c), g, off), wB = ExhRowGrid.RowOf(Math.Min(o, c), g, off) - rL;
+            double lim = ExhRowGrid.SmallRatio * rowBase, limL = LooseSmall * rowBase;
+            bool volS = tot >= ExhRowGrid.MinBarVolRatio * volBase, volL = kLoose > 0 && tot >= LooseVol * volBase;
+            return (volS && wT >= ExhRowGrid.MinWickRows && maxT <= lim, volL && wT >= LooseWick && looT <= limL,
+                    volS && wB >= ExhRowGrid.MinWickRows && maxB <= lim, volL && wB >= LooseWick && looB <= limL);
+        }
+    }
+
+    /// <summary>Theo dõi bối cảnh của kiệt sức v2 (thuần, test được). Mỗi nến ĐÃ ĐÓNG idx: BeginBar(idx, h, l) TRƯỚC khi xét dấu,
+    /// AddMark cho từng dấu đã vẽ, CloseBar(h, l) SAU cùng. Nến đang chạy chỉ gọi Context (không đổi trạng thái).</summary>
+    public sealed class ExhContextTracker
+    {
+        private sealed class Anchor { public int Idx; public long Level, Close; public double Atr; public bool Moved; }
+        private readonly int _g, _off;
+        private readonly Queue<(long h, long l)> _hl = new Queue<(long, long)>();
+        private readonly List<Anchor> _top = new List<Anchor>(), _bot = new List<Anchor>();
+        public ExhContextTracker(int g, int off) { _g = Math.Max(1, g); _off = off; }
+        public int AnchorCount => _top.Count + _bot.Count;
+
+        /// <summary>atr (tick) + k hàng của dấu nới từ 20 nến đóng trước. false = chưa đủ 20 nến (k = 0, không có atr).
+        /// hasAtr = false khi đủ nến nhưng atr <= 0.</summary>
+        public bool TryAtr(out double atr, out bool hasAtr, out int kLoose)
+        {
+            atr = 0; hasAtr = false; kLoose = 0;
+            if (_hl.Count < ExhV2.AtrBars) return false;
+            long s = 0, sr = 0;
+            foreach (var (h, l) in _hl) { s += h - l; sr += ExhRowGrid.RowOf(h, _g, _off) - ExhRowGrid.RowOf(l, _g, _off) + 1; }
+            atr = s / (double)ExhV2.AtrBars; hasAtr = atr > 0;
+            double rowsAvg = sr / (double)ExhV2.AtrBars;
+            kLoose = rowsAvg >= ExhV2.LooseRowsHi ? 3 : rowsAvg >= ExhV2.LooseRowsMid ? 2 : 1;
+            return true;
+        }
+
+        private static bool Swept(bool top, Anchor a, long h, long l) => top ? h >= a.Level + ExhV2.SweepTicks : l <= a.Level - ExhV2.SweepTicks;
+        private static bool Reached(bool top, Anchor a, long h, long l) => top ? l <= a.Close - ExhV2.MoveAtr * a.Atr : h >= a.Close + ExhV2.MoveAtr * a.Atr;
+
+        /// <summary>Nến đóng idx: bỏ mốc quá 30 nến / bị quét, bật cờ mốc đã đi ngược >= 2 atr. Gọi đúng 1 lần mỗi nến đóng, TRƯỚC khi xét dấu.</summary>
+        public void BeginBar(int idx, long h, long l)
+        {
+            foreach (var top in new[] { true, false })
+            {
+                var list = top ? _top : _bot;
+                list.RemoveAll(a => idx - a.Idx > ExhV2.WaveBars || Swept(top, a, h, l));
+                foreach (var a in list) if (!a.Moved) a.Moved = Reached(top, a, h, l);
+            }
+        }
+
+        /// <summary>Bối cảnh của phía top ở nến idx (h/l theo tick), ưu tiên ủng hộ đà > cuối đà. Không đổi trạng thái:
+        /// sau BeginBar (nến đóng) và với nến đang chạy (chưa BeginBar) cho cùng kết quả như bản Python.</summary>
+        public ExhCtx Context(bool top, int idx, long h, long l)
+        {
+            if (!TryAtr(out double atr, out bool hasAtr, out _) || !hasAtr) return ExhCtx.Plain;
+            foreach (var a in top ? _top : _bot)
+                if (idx - a.Idx <= ExhV2.WaveBars && !Swept(top, a, h, l) && (a.Moved || Reached(top, a, h, l))) return ExhCtx.Wave;
+            if (_hl.Count >= ExhV2.EndBars)
+            {
+                long mx = long.MinValue, mn = long.MaxValue;
+                foreach (var (hh, ll) in _hl) { if (hh > mx) mx = hh; if (ll < mn) mn = ll; }   // _hl giữ đúng 20 nến (= EndBars)
+                bool end = top ? h >= mx && (h - Math.Min(l, mn)) >= ExhV2.EndAtr * atr
+                               : l <= mn && (Math.Max(h, mx) - l) >= ExhV2.EndAtr * atr;
+                if (end) return ExhCtx.End;
+            }
+            return ExhCtx.Plain;
+        }
+
+        /// <summary>Dấu đã vẽ ở nến đóng idx làm mốc "ủng hộ đà" cho các nến SAU (chưa có atr thì không làm mốc).</summary>
+        public void AddMark(int idx, bool top, long level, long close)
+        {
+            if (!TryAtr(out double atr, out bool hasAtr, out _) || !hasAtr) return;
+            (top ? _top : _bot).Add(new Anchor { Idx = idx, Level = level, Close = close, Atr = atr });
+        }
+
+        /// <summary>Nộp (high, low) của nến vừa đóng (mọi nến, kể cả nến không có footprint).</summary>
+        public void CloseBar(long h, long l)
+        {
+            _hl.Enqueue((h, l));
+            while (_hl.Count > Math.Max(ExhV2.AtrBars, ExhV2.EndBars)) _hl.Dequeue();
+        }
+    }
+
     public static class ExhaustionLogic
     {
         // Trung bình volume mỗi mức giá CÓ giao dịch của nến.

@@ -72,6 +72,7 @@ namespace GoldenPerf
             Console.WriteLine($"da nap {bars.Count} nen trong {sw.ElapsedMilliseconds} ms");
             if (mode == "stophunt") return StopHuntList(bars, work, Arg(args, "--out", Path.Combine(work, "sh_cs_signals.csv")));
             if (mode == "inccheck") return IncCheck(bars, work, int.Parse(Arg(args, "--sub", "6000"), Inv));
+            if (mode == "warmcheck") return WarmCheck(bars, work, int.Parse(Arg(args, "--sub", "6000"), Inv));
             return mode == "bench" ? Bench(bars, work, baseline) : Golden(args, bars, work, baseline, perfDir);
         }
 
@@ -85,6 +86,7 @@ namespace GoldenPerf
             var bubbles = (IDictionary)typeof(Ind).GetField("_bubbles", NP).GetValue(r.Ind);
             var rows = new List<string>();
             var marks = MarksArg != null ? new List<string> { "t,kind,price" } : null;
+            var exhMarks = MarksArg != null ? new List<string> { "t,kind,price,context" } : null;
             var signals = new HashSet<string>();
             int purple = 0, cellBig = 0, bad = 0, dots = 0, purpleDots = 0, exhCount = 0, dotsRed = 0, dotsBlue = 0;
             var days = new HashSet<string>();
@@ -95,7 +97,14 @@ namespace GoldenPerf
                     var t = b.GetType();
                     string shp = t.GetField("Shape", NP).GetValue(b).ToString();
                     double mpx = (double)t.GetField("Price", NP).GetValue(b);
-                    if (shp == "ExhTop" || shp == "ExhBottom") { exhCount++; marks?.Add($"{bars[k].TimeLeft:yyyy-MM-dd HH:mm},{(shp == "ExhTop" ? "exhT" : "exhB")},{mpx.ToString(Inv)}"); }
+                    if (shp == "ExhTop" || shp == "ExhBottom")
+                    {
+                        exhCount++; marks?.Add($"{bars[k].TimeLeft:yyyy-MM-dd HH:mm},{(shp == "ExhTop" ? "exhT" : "exhB")},{mpx.ToString(Inv)}");
+                        // 2026-12-02: kiệt sức v2 (NQ) — thêm bối cảnh (wave/end/plain) đọc từ chữ rê chuột, file riêng <marks>.exh.csv
+                        string etip = (string)t.GetField("Tooltip", NP).GetValue(b) ?? "";
+                        string ectx = etip.Contains("ủng hộ đà") ? "wave" : etip.Contains("cuối đà") ? "end" : "plain";
+                        exhMarks?.Add($"{bars[k].TimeLeft:yyyy-MM-dd HH:mm},{(shp == "ExhTop" ? "exhT" : "exhB")},{mpx.ToString(Inv)},{ectx}");
+                    }
                     if (shp == "Zone" && marks != null)   // 2026-11-26: vùng stacked imbalance "zoneB/zoneS,lo-hi" (chỉ để soi, không vào hash)
                     {
                         int zs = (int)t.GetField("ZoneSide", NP).GetValue(b); double zh = (double)t.GetField("PriceHi", NP).GetValue(b);
@@ -125,7 +134,7 @@ namespace GoldenPerf
                     rows.Add($"{bars[k].TimeLeft:yyyy-MM-dd HH:mm},{sd},{m.Groups[2].Value},{m.Groups[3].Value},{m.Groups[4].Value},{side}");
                 }
             File.WriteAllLines(outFile, rows.Prepend("sweep_time,side,level,bid,ask,orig_side"));
-            if (marks != null) File.WriteAllLines(MarksArg, marks);
+            if (marks != null) { File.WriteAllLines(MarksArg, marks); File.WriteAllLines(MarksArg + ".exh.csv", exhMarks); }
             double nd = Math.Max(1, days.Count);
             Console.WriteLine($"stop hunt: {signals.Count} dau ({signals.Count / nd:0.00}/ngay), bong tim {purple} ({purple / nd:0.00}/ngay), tong o lon {cellBig} (Big {cellBig - dots}, Dot {dots} = do {dotsRed} + xanh {dotsBlue}; tim: Big {purple - purpleDots}, Dot {purpleDots}), {days.Count} ngay lich, kiet suc {exhCount}, loi dinh dang/mau {bad} -> {outFile}");
             return bad == 0 ? 0 : 1;
@@ -146,6 +155,23 @@ namespace GoldenPerf
             var bub = (IDictionary)typeof(Ind).GetField("_bubbles", NP).GetValue(cold.Ind);
             int bt = 0; foreach (var l in bub.Values) foreach (var b in (IEnumerable)l) { var t = b.GetType(); if ((bool)t.GetField("CellBig", NP).GetValue(b) && !(bool)t.GetField("CellDot", NP).GetValue(b)) bt++; }
             Console.WriteLine($"nguoi {h1} ({d1.Lines} dong) / tang dan {h2} ({d2.Lines} dong), vong Big Trade {bt}: {(h1 == h2 ? "KHOP" : "LECH")}");
+            return h1 == h2 ? 0 : 1;
+        }
+
+        // 2026-12-02: nạp ẤM MỘT PHẦN = nạp nguội: bản A nạp nguội `sub`/2 nến đầu (ghi niêm phong), bản B nạp `sub` nến với file đó
+        // (nửa đầu KHÔI PHỤC, nửa sau TÍNH). Kiểm trạng thái dựng lại từ niêm phong (vd mốc "ủng hộ đà" của kiệt sức v2) đúng như lúc tính.
+        static int WarmCheck(List<HistoryItemBar> bars, string work, int sub)
+        {
+            sub = Math.Min(sub, bars.Count); int off = bars.Count - sub;
+            string c0 = Path.Combine(work, "WC0.jsonl"), c1 = Path.Combine(work, "WC1.jsonl");
+            foreach (var f in new[] { c0, c1 }) if (File.Exists(f)) File.Delete(f);
+            var cold = Make(bars, off, sub, c0, SetArgs); cold.Ind.VolumeAnalysisData_Loaded();
+            var a = Make(bars, off, sub / 2, c1, SetArgs); a.Ind.VolumeAnalysisData_Loaded();
+            typeof(Ind).GetMethod("Dispose", NP, Type.EmptyTypes)?.Invoke(a.Ind, null);
+            var b = Make(bars, off, sub, c1, SetArgs); b.Ind.VolumeAnalysisData_Loaded();
+            var d1 = new Dig(); var d2 = new Dig();
+            string h1 = StateHash(cold.Ind, d1), h2 = StateHash(b.Ind, d2);
+            Console.WriteLine($"nguoi {h1} ({d1.Lines} dong) / am mot phan {h2} ({d2.Lines} dong): {(h1 == h2 ? "KHOP" : "LECH")}");
             return h1 == h2 ? 0 : 1;
         }
 

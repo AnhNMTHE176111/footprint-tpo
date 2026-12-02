@@ -209,18 +209,22 @@ namespace OrderFlowBubbles
 
     // ========================================================================
     //  NẾN MẠNH (2026-11-30, người dùng yêu cầu) — báo Telegram khi MỘT nến ĐÃ ĐÓNG có đủ 3 thứ cùng chiều:
-    //    · Stacked imbalance cùng phía nằm ở THÂN hoặc ĐÍT (buy: điểm giữa vùng <= giá đóng) / THÂN hoặc ĐẦU (sell: điểm giữa >= giá đóng)
-    //      — cùng cách tính với cờ "bị rút râu" (Classify/Locate), tức vùng buy ở râu trên / sell ở râu dưới KHÔNG tính (2026-11-30, bản 2);
-    //    · Chấm Bid/Ask cùng phía nằm ở THÂN hoặc ĐÍT nến (buy: giá chấm <= giá đóng của nến xanh)
-    //      hoặc ở THÂN hoặc ĐẦU nến (sell: giá chấm >= giá đóng của nến đỏ) — tức không nằm ở râu phía trên (buy) / dưới (sell);
+    //    · VÙNG HỢP LỆ (bản 3, 2026-12-02): nến buy bỏ râu trên, chia thân làm 6 phần, bỏ 2 phần trên —
+    //      giữ từ râu dưới tới hết 4 phần dưới của thân, tức giá <= mở + 4/6 × (đóng − mở).
+    //      Nến sell ngược lại: bỏ râu dưới + 2 phần dưới của thân, tức giá >= mở − 4/6 × (mở − đóng).
+    //    · Có ÍT NHẤT 1 vùng stacked imbalance cùng phía có ĐIỂM GIỮA vùng nằm trong vùng hợp lệ;
+    //    · Có ÍT NHẤT 1 chấm Bid/Ask cùng phía (giá VẼ trên chart) nằm trong vùng hợp lệ;
     //    · Chấm và vùng KHÔNG cần nằm cùng chỗ với nhau;
     //    · Delta cả nến cùng chiều (buy > 0, sell < 0), nến cùng màu (buy: đóng > mở, sell: đóng < mở).
-    //  Giá chấm = giá VẼ trên chart. Chỉ tính chấm Bid/Ask (không tính vòng Big Trade). KHÔNG xét xu hướng lớn.
-    //  Đo NQ M1 04–06/11 (hàng 8 tick): khoảng 59 nến mỗi ngày (buy 91, sell 85 trên 3 ngày; trước khi buộc vị trí vùng: 92 / 89).
+    //  Chỉ tính chấm Bid/Ask (không tính vòng Big Trade). KHÔNG xét xu hướng lớn.
+    //  Đo NQ M1 04–06/11 (hàng 8 tick): khoảng 30 nến mỗi ngày (buy 54, sell 35 trên 3 ngày; bản 2 "thân + râu": 91 / 85).
     //  Đây là định nghĩa HIỂN THỊ theo yêu cầu, KHÔNG phải lợi thế đã kiểm định.
     // ========================================================================
     public static class StrongBarAlert
     {
+        /// <summary>Mép vùng hợp lệ: mở + 4/6 × (đóng − mở). Buy: giá <= mép; sell: giá >= mép.</summary>
+        public static double Limit(double open, double close) => open + (close - open) * 4.0 / 6.0;
+
         /// <summary>+1 nến mạnh tăng, -1 nến mạnh giảm, 0 không. dots = (giá vẽ, +1 buy / -1 sell);
         /// zones = (giá thấp, giá cao, phía) các vùng stacked imbalance của nến.</summary>
         public static int Detect(double open, double close, double delta,
@@ -228,19 +232,14 @@ namespace OrderFlowBubbles
         {
             int side = close > open && delta > 0 ? 1 : close < open && delta < 0 ? -1 : 0;
             if (side == 0 || zones == null || dots == null) return 0;
+            double lim = Limit(open, close);
+            bool In(double p) => side > 0 ? p <= lim + eps : p >= lim - eps;
             bool zone = false;
             foreach (var (lo, hi, zs) in zones)
-            {
-                if (zs != side) continue;
-                double mid = (lo + hi) / 2.0;
-                if (side > 0 ? mid <= close + eps : mid >= close - eps) { zone = true; break; }
-            }
+                if (zs == side && In((lo + hi) / 2.0)) { zone = true; break; }
             if (!zone) return 0;
             foreach (var (price, s) in dots)
-            {
-                if (s != side) continue;
-                if (side > 0 ? price <= close + eps : price >= close - eps) return side;
-            }
+                if (s == side && In(price)) return side;
             return 0;
         }
 

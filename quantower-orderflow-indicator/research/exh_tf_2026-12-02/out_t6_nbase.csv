@@ -1,0 +1,19 @@
+phut,N_nen,dang_dung,phien,chuan_dau_moi_nen,v2_dau_moi_nen,trung_voi_N_dang_dung,dau_them,dau_mat
+15,5,False,ca ngay,0.407,0.435,0.845,411,278
+15,5,False,gio My,0.552,0.574,0.851,211,121
+15,5,False,ngoai gio My,0.33,0.362,0.84,200,157
+15,8,True,ca ngay,0.379,0.401,1.0,0,0
+15,8,True,gio My,0.497,0.518,1.0,0,0
+15,8,True,ngoai gio My,0.316,0.34,1.0,0,0
+15,20,False,ca ngay,0.293,0.308,0.591,329,733
+15,20,False,gio My,0.376,0.391,0.556,162,360
+15,20,False,ngoai gio My,0.25,0.265,0.62,167,373
+30,5,True,ca ngay,0.523,0.554,1.0,0,0
+30,5,True,gio My,0.62,0.638,1.0,0,0
+30,5,True,ngoai gio My,0.473,0.509,1.0,0,0
+30,10,False,ca ngay,0.445,0.469,0.669,225,411
+30,10,False,gio My,0.542,0.556,0.648,114,178
+30,10,False,ngoai gio My,0.394,0.424,0.683,111,233
+30,20,False,ca ngay,0.376,0.391,0.507,261,611
+30,20,False,gio My,0.586,0.602,0.615,167,195
+30,20,False,ngoai gio My,0.265,0.281,0.433,94,416

@@ -1,0 +1,1233 @@
+phut,muc_tieu,nhom,luoi_M,dac_trung,AUC_giam
+1,R2,chi footprint,8,s0,0.0012
+1,R2,chi footprint,8,s1,0.0008
+1,R2,chi footprint,8,s2,0.0018
+1,R2,chi footprint,8,s3,0.0039
+1,R2,chi footprint,8,s4,0.0028
+1,R2,chi footprint,8,s5,0.0042
+1,R2,chi footprint,8,max2,0.0
+1,R2,chi footprint,8,max3,-0.0002
+1,R2,chi footprint,8,max4,0.001
+1,R2,chi footprint,8,sum3,0.001
+1,R2,chi footprint,8,op3,0.0009
+1,R2,chi footprint,8,sum24t,0.0
+1,R2,chi footprint,8,op24t,0.0
+1,R2,chi footprint,8,own3,0.0028
+1,R2,chi footprint,8,wrows,0.0511
+1,R2,chi footprint,8,nrows,0.0114
+1,R2,chi footprint,8,thin,-0.0
+1,R2,chi footprint,8,zero,0.0
+1,R2,chi footprint,8,vrel,0.0571
+1,R2,chi footprint,8,dlt,0.0339
+1,R2,chi footprint,8,dlt3p,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,dstop,0.171
+1,R2,tat ca (hinh dang + boi canh + footprint),8,wick,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,rng,0.0006
+1,R2,tat ca (hinh dang + boi canh + footprint),8,body,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,isHi5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,isHi10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,isHi20,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,isHi50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,gap5,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,gap10,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,gap20,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,gap50,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,run5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,run10,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,run20,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,run50,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,tr5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,tr10,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,tr20,0.0003
+1,R2,tat ca (hinh dang + boi canh + footprint),8,hour,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,s0,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,s1,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,s2,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,s3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,s4,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,s5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,max2,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,max3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,max4,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,sum3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,op3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,sum24t,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,op24t,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,own3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,wrows,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,nrows,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),8,thin,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,zero,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),8,vrel,0.0004
+1,R2,tat ca (hinh dang + boi canh + footprint),8,dlt,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),8,dlt3p,-0.0002
+1,R2,chi footprint,4,s0,0.0014
+1,R2,chi footprint,4,s1,0.0003
+1,R2,chi footprint,4,s2,0.0012
+1,R2,chi footprint,4,s3,0.0002
+1,R2,chi footprint,4,s4,0.0012
+1,R2,chi footprint,4,s5,0.0017
+1,R2,chi footprint,4,max2,0.0003
+1,R2,chi footprint,4,max3,0.0004
+1,R2,chi footprint,4,max4,-0.0002
+1,R2,chi footprint,4,max6,-0.0001
+1,R2,chi footprint,4,sum3,-0.0001
+1,R2,chi footprint,4,op3,0.0003
+1,R2,chi footprint,4,sum24t,0.0019
+1,R2,chi footprint,4,op24t,0.0017
+1,R2,chi footprint,4,own3,0.0085
+1,R2,chi footprint,4,wrows,0.0484
+1,R2,chi footprint,4,nrows,0.0142
+1,R2,chi footprint,4,thin,-0.0
+1,R2,chi footprint,4,zero,0.0
+1,R2,chi footprint,4,vrel,0.0521
+1,R2,chi footprint,4,dlt,0.046
+1,R2,chi footprint,4,dlt3p,-0.0006
+1,R2,tat ca (hinh dang + boi canh + footprint),4,dstop,0.1705
+1,R2,tat ca (hinh dang + boi canh + footprint),4,wick,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,rng,0.0008
+1,R2,tat ca (hinh dang + boi canh + footprint),4,body,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,isHi5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,isHi10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,isHi20,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,isHi50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,gap5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,gap10,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,gap20,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,gap50,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,run5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,run10,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,run20,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,run50,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,tr5,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),4,tr10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,tr20,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),4,hour,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),4,s0,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,s1,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,s2,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,s3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,s4,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),4,s5,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),4,max2,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,max3,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,max4,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,max6,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,sum3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,op3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,sum24t,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),4,op24t,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,own3,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,wrows,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,nrows,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,thin,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,zero,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),4,vrel,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,dlt,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),4,dlt3p,-0.0
+1,R2,chi footprint,2,s0,0.0001
+1,R2,chi footprint,2,s1,-0.0
+1,R2,chi footprint,2,s2,0.0002
+1,R2,chi footprint,2,s3,0.0001
+1,R2,chi footprint,2,s4,-0.0003
+1,R2,chi footprint,2,s5,-0.0001
+1,R2,chi footprint,2,s6,0.0004
+1,R2,chi footprint,2,s7,0.0003
+1,R2,chi footprint,2,s8,0.0001
+1,R2,chi footprint,2,s9,0.0015
+1,R2,chi footprint,2,s10,-0.0001
+1,R2,chi footprint,2,s11,0.0005
+1,R2,chi footprint,2,max2,0.0005
+1,R2,chi footprint,2,max3,0.0004
+1,R2,chi footprint,2,max4,0.0001
+1,R2,chi footprint,2,max8,0.0
+1,R2,chi footprint,2,max12,0.0002
+1,R2,chi footprint,2,sum3,-0.0001
+1,R2,chi footprint,2,op3,-0.0002
+1,R2,chi footprint,2,sum24t,0.0018
+1,R2,chi footprint,2,op24t,0.0012
+1,R2,chi footprint,2,own3,0.005
+1,R2,chi footprint,2,wrows,0.0497
+1,R2,chi footprint,2,nrows,0.0099
+1,R2,chi footprint,2,thin,0.0
+1,R2,chi footprint,2,zero,0.0
+1,R2,chi footprint,2,vrel,0.0453
+1,R2,chi footprint,2,dlt,0.0389
+1,R2,chi footprint,2,dlt3p,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,dstop,0.1712
+1,R2,tat ca (hinh dang + boi canh + footprint),2,wick,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),2,rng,0.0005
+1,R2,tat ca (hinh dang + boi canh + footprint),2,body,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,isHi5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,isHi10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,isHi20,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,isHi50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,gap5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,gap10,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,gap20,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,gap50,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,run5,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,run10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,run20,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,run50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,tr5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,tr10,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,tr20,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,hour,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s0,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s1,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s2,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s3,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s4,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s6,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s7,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s8,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s9,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,s11,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,max2,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,max3,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),2,max4,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,max8,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,max12,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,sum3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,op3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,sum24t,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,op24t,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,own3,0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),2,wrows,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,nrows,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),2,thin,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,zero,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,vrel,0.0004
+1,R2,tat ca (hinh dang + boi canh + footprint),2,dlt,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),2,dlt3p,0.0001
+1,R2,chi footprint,1,s0,0.0
+1,R2,chi footprint,1,s1,0.0
+1,R2,chi footprint,1,s2,0.0005
+1,R2,chi footprint,1,s3,0.0001
+1,R2,chi footprint,1,s4,-0.0006
+1,R2,chi footprint,1,s5,-0.0
+1,R2,chi footprint,1,s6,0.0003
+1,R2,chi footprint,1,s7,-0.0001
+1,R2,chi footprint,1,s8,-0.0002
+1,R2,chi footprint,1,s9,0.0002
+1,R2,chi footprint,1,s10,0.0
+1,R2,chi footprint,1,s11,0.0004
+1,R2,chi footprint,1,s12,-0.0
+1,R2,chi footprint,1,s13,0.0002
+1,R2,chi footprint,1,s14,-0.0003
+1,R2,chi footprint,1,s15,0.0001
+1,R2,chi footprint,1,s16,0.0004
+1,R2,chi footprint,1,s17,0.0001
+1,R2,chi footprint,1,s18,0.0004
+1,R2,chi footprint,1,s19,0.0001
+1,R2,chi footprint,1,s20,0.0001
+1,R2,chi footprint,1,s21,0.0001
+1,R2,chi footprint,1,s22,0.0001
+1,R2,chi footprint,1,s23,0.0003
+1,R2,chi footprint,1,max2,0.0
+1,R2,chi footprint,1,max3,0.0004
+1,R2,chi footprint,1,max4,0.0001
+1,R2,chi footprint,1,max8,0.0004
+1,R2,chi footprint,1,max16,0.0002
+1,R2,chi footprint,1,max24,0.0
+1,R2,chi footprint,1,sum3,-0.0
+1,R2,chi footprint,1,op3,-0.0001
+1,R2,chi footprint,1,sum24t,0.002
+1,R2,chi footprint,1,op24t,0.0017
+1,R2,chi footprint,1,own3,0.0006
+1,R2,chi footprint,1,wrows,0.0494
+1,R2,chi footprint,1,nrows,0.0118
+1,R2,chi footprint,1,thin,0.0
+1,R2,chi footprint,1,zero,0.0
+1,R2,chi footprint,1,vrel,0.0468
+1,R2,chi footprint,1,dlt,0.0384
+1,R2,chi footprint,1,dlt3p,-0.0005
+1,R2,tat ca (hinh dang + boi canh + footprint),1,dstop,0.1691
+1,R2,tat ca (hinh dang + boi canh + footprint),1,wick,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,rng,0.0006
+1,R2,tat ca (hinh dang + boi canh + footprint),1,body,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,isHi5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,isHi10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,isHi20,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,isHi50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,gap5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,gap10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,gap20,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,gap50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,run5,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,run10,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,run20,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,run50,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,tr5,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,tr10,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,tr20,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,hour,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s0,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s1,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s2,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s4,-0.0004
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s5,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s6,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s7,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s8,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s9,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s10,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s11,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s12,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s13,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s14,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s15,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s16,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s17,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s18,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s19,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s20,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s21,-0.0006
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s22,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,s23,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,max2,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,max3,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,max4,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,max8,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,max16,0.0003
+1,R2,tat ca (hinh dang + boi canh + footprint),1,max24,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,sum3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,op3,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,sum24t,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,op24t,0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,own3,-0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,wrows,-0.0001
+1,R2,tat ca (hinh dang + boi canh + footprint),1,nrows,-0.0002
+1,R2,tat ca (hinh dang + boi canh + footprint),1,thin,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,zero,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,vrel,0.0005
+1,R2,tat ca (hinh dang + boi canh + footprint),1,dlt,0.0
+1,R2,tat ca (hinh dang + boi canh + footprint),1,dlt3p,-0.0001
+1,SYM2,chi footprint,8,s0,-0.0
+1,SYM2,chi footprint,8,s1,-0.001
+1,SYM2,chi footprint,8,s2,-0.0006
+1,SYM2,chi footprint,8,s3,-0.001
+1,SYM2,chi footprint,8,s4,0.0
+1,SYM2,chi footprint,8,s5,0.0004
+1,SYM2,chi footprint,8,max2,0.001
+1,SYM2,chi footprint,8,max3,0.0009
+1,SYM2,chi footprint,8,max4,-0.0021
+1,SYM2,chi footprint,8,sum3,0.0001
+1,SYM2,chi footprint,8,op3,-0.0016
+1,SYM2,chi footprint,8,sum24t,0.0
+1,SYM2,chi footprint,8,op24t,0.0
+1,SYM2,chi footprint,8,own3,-0.0041
+1,SYM2,chi footprint,8,wrows,-0.0003
+1,SYM2,chi footprint,8,nrows,0.0
+1,SYM2,chi footprint,8,thin,0.0
+1,SYM2,chi footprint,8,zero,0.0
+1,SYM2,chi footprint,8,vrel,-0.0007
+1,SYM2,chi footprint,8,dlt,-0.0009
+1,SYM2,chi footprint,8,dlt3p,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,dstop,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,wick,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,rng,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,body,0.0015
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi5,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi10,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi20,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi50,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap5,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap10,-0.0012
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap20,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap50,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,run5,0.0007
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,run10,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,run20,-0.0014
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,run50,0.0028
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,tr5,-0.0015
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,tr10,0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,tr20,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,hour,-0.0017
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,s0,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,s1,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,s2,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,s3,-0.0012
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,s4,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,s5,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,max2,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,max3,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,max4,0.0007
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,sum3,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,op3,-0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,sum24t,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,op24t,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,own3,-0.0016
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,wrows,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,nrows,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,thin,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,zero,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,vrel,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,dlt,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),8,dlt3p,-0.0002
+1,SYM2,chi footprint,4,s0,-0.0009
+1,SYM2,chi footprint,4,s1,0.0006
+1,SYM2,chi footprint,4,s2,0.0027
+1,SYM2,chi footprint,4,s3,0.0003
+1,SYM2,chi footprint,4,s4,0.0006
+1,SYM2,chi footprint,4,s5,-0.0006
+1,SYM2,chi footprint,4,max2,-0.0003
+1,SYM2,chi footprint,4,max3,0.0003
+1,SYM2,chi footprint,4,max4,0.0003
+1,SYM2,chi footprint,4,max6,0.0
+1,SYM2,chi footprint,4,sum3,0.0007
+1,SYM2,chi footprint,4,op3,-0.0001
+1,SYM2,chi footprint,4,sum24t,-0.0006
+1,SYM2,chi footprint,4,op24t,-0.002
+1,SYM2,chi footprint,4,own3,-0.0005
+1,SYM2,chi footprint,4,wrows,-0.0002
+1,SYM2,chi footprint,4,nrows,-0.0009
+1,SYM2,chi footprint,4,thin,0.0
+1,SYM2,chi footprint,4,zero,0.0
+1,SYM2,chi footprint,4,vrel,-0.0004
+1,SYM2,chi footprint,4,dlt,-0.0005
+1,SYM2,chi footprint,4,dlt3p,-0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,dstop,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,wick,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,rng,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,body,0.0011
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi5,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi10,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi20,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi50,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap5,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap10,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap20,0.0012
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap50,0.0034
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,run5,0.0012
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,run10,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,run20,-0.0016
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,run50,0.0007
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,tr5,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,tr10,0.0012
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,tr20,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,hour,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,s0,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,s1,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,s2,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,s3,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,s4,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,s5,0.0008
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,max2,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,max3,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,max4,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,max6,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,sum3,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,op3,0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,sum24t,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,op24t,0.0009
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,own3,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,wrows,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,nrows,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,thin,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,zero,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,vrel,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,dlt,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),4,dlt3p,0.0005
+1,SYM2,chi footprint,2,s0,-0.0003
+1,SYM2,chi footprint,2,s1,0.0024
+1,SYM2,chi footprint,2,s2,-0.0
+1,SYM2,chi footprint,2,s3,-0.0019
+1,SYM2,chi footprint,2,s4,-0.0003
+1,SYM2,chi footprint,2,s5,-0.0006
+1,SYM2,chi footprint,2,s6,0.0003
+1,SYM2,chi footprint,2,s7,0.0008
+1,SYM2,chi footprint,2,s8,0.0001
+1,SYM2,chi footprint,2,s9,0.0003
+1,SYM2,chi footprint,2,s10,0.0032
+1,SYM2,chi footprint,2,s11,-0.0022
+1,SYM2,chi footprint,2,max2,0.0
+1,SYM2,chi footprint,2,max3,-0.0001
+1,SYM2,chi footprint,2,max4,0.0
+1,SYM2,chi footprint,2,max8,0.0004
+1,SYM2,chi footprint,2,max12,-0.001
+1,SYM2,chi footprint,2,sum3,-0.0008
+1,SYM2,chi footprint,2,op3,-0.0002
+1,SYM2,chi footprint,2,sum24t,-0.0
+1,SYM2,chi footprint,2,op24t,0.0031
+1,SYM2,chi footprint,2,own3,-0.0004
+1,SYM2,chi footprint,2,wrows,0.0018
+1,SYM2,chi footprint,2,nrows,0.0002
+1,SYM2,chi footprint,2,thin,-0.0001
+1,SYM2,chi footprint,2,zero,0.0
+1,SYM2,chi footprint,2,vrel,-0.0003
+1,SYM2,chi footprint,2,dlt,-0.0006
+1,SYM2,chi footprint,2,dlt3p,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,dstop,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,wick,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,rng,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,body,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi5,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi10,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi20,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi50,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap5,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap10,-0.0014
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap20,0.0014
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap50,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,run5,0.0011
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,run10,0.0008
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,run20,-0.0023
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,run50,0.002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,tr5,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,tr10,0.0015
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,tr20,-0.0011
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,hour,-0.0028
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s0,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s1,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s2,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s3,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s4,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s5,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s6,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s7,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s8,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s9,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s10,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,s11,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,max2,0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,max3,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,max4,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,max8,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,max12,-0.0009
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,sum3,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,op3,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,sum24t,-0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,op24t,0.0014
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,own3,0.0009
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,wrows,-0.001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,nrows,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,thin,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,zero,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,vrel,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,dlt,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),2,dlt3p,0.0008
+1,SYM2,chi footprint,1,s0,0.0035
+1,SYM2,chi footprint,1,s1,0.0006
+1,SYM2,chi footprint,1,s2,0.0002
+1,SYM2,chi footprint,1,s3,0.002
+1,SYM2,chi footprint,1,s4,-0.001
+1,SYM2,chi footprint,1,s5,-0.0004
+1,SYM2,chi footprint,1,s6,-0.0004
+1,SYM2,chi footprint,1,s7,0.002
+1,SYM2,chi footprint,1,s8,0.0001
+1,SYM2,chi footprint,1,s9,-0.0006
+1,SYM2,chi footprint,1,s10,-0.0003
+1,SYM2,chi footprint,1,s11,0.0033
+1,SYM2,chi footprint,1,s12,0.0003
+1,SYM2,chi footprint,1,s13,0.0011
+1,SYM2,chi footprint,1,s14,-0.0001
+1,SYM2,chi footprint,1,s15,-0.001
+1,SYM2,chi footprint,1,s16,0.0008
+1,SYM2,chi footprint,1,s17,0.0002
+1,SYM2,chi footprint,1,s18,-0.0007
+1,SYM2,chi footprint,1,s19,0.0006
+1,SYM2,chi footprint,1,s20,0.0001
+1,SYM2,chi footprint,1,s21,0.0
+1,SYM2,chi footprint,1,s22,0.0013
+1,SYM2,chi footprint,1,s23,0.0001
+1,SYM2,chi footprint,1,max2,-0.0002
+1,SYM2,chi footprint,1,max3,0.0
+1,SYM2,chi footprint,1,max4,-0.0001
+1,SYM2,chi footprint,1,max8,-0.0007
+1,SYM2,chi footprint,1,max16,0.0001
+1,SYM2,chi footprint,1,max24,-0.0023
+1,SYM2,chi footprint,1,sum3,0.0001
+1,SYM2,chi footprint,1,op3,0.0007
+1,SYM2,chi footprint,1,sum24t,0.0019
+1,SYM2,chi footprint,1,op24t,0.002
+1,SYM2,chi footprint,1,own3,0.0008
+1,SYM2,chi footprint,1,wrows,-0.0003
+1,SYM2,chi footprint,1,nrows,-0.0
+1,SYM2,chi footprint,1,thin,-0.0003
+1,SYM2,chi footprint,1,zero,0.0
+1,SYM2,chi footprint,1,vrel,-0.0002
+1,SYM2,chi footprint,1,dlt,0.0002
+1,SYM2,chi footprint,1,dlt3p,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,dstop,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,wick,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,rng,-0.0011
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,body,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi5,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi10,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi20,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi50,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap5,-0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap10,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap20,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap50,0.0026
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,run5,0.0016
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,run10,-0.0026
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,run20,-0.0021
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,run50,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,tr5,0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,tr10,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,tr20,-0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,hour,-0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s0,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s1,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s2,0.0009
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s3,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s4,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s5,-0.0008
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s6,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s7,0.0007
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s8,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s9,-0.0006
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s10,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s11,0.0012
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s12,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s13,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s14,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s15,-0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s16,-0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s17,-0.0011
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s18,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s19,0.0014
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s20,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s21,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s22,0.0007
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,s23,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,max2,-0.0007
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,max3,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,max4,0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,max8,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,max16,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,max24,-0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,sum3,0.0005
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,op3,-0.0013
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,sum24t,0.0002
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,op24t,0.0008
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,own3,-0.0001
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,wrows,-0.0008
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,nrows,0.0003
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,thin,-0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,zero,0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,vrel,-0.0
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,dlt,0.0004
+1,SYM2,tat ca (hinh dang + boi canh + footprint),1,dlt3p,0.0002
+5,R2,chi footprint,8,s0,-0.0002
+5,R2,chi footprint,8,s1,-0.001
+5,R2,chi footprint,8,s2,-0.0007
+5,R2,chi footprint,8,s3,-0.0003
+5,R2,chi footprint,8,s4,0.0079
+5,R2,chi footprint,8,s5,0.0025
+5,R2,chi footprint,8,max2,-0.0002
+5,R2,chi footprint,8,max3,0.0003
+5,R2,chi footprint,8,max4,-0.001
+5,R2,chi footprint,8,sum3,-0.0002
+5,R2,chi footprint,8,op3,0.0008
+5,R2,chi footprint,8,sum24t,0.0
+5,R2,chi footprint,8,op24t,0.0
+5,R2,chi footprint,8,own3,0.0016
+5,R2,chi footprint,8,wrows,0.0401
+5,R2,chi footprint,8,nrows,0.0065
+5,R2,chi footprint,8,thin,-0.0
+5,R2,chi footprint,8,zero,0.0
+5,R2,chi footprint,8,vrel,0.0354
+5,R2,chi footprint,8,dlt,0.0651
+5,R2,chi footprint,8,dlt3p,0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),8,dstop,0.1828
+5,R2,tat ca (hinh dang + boi canh + footprint),8,wick,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),8,rng,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,body,0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),8,isHi5,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,isHi10,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,isHi20,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,isHi50,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,gap5,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,gap10,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),8,gap20,-0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),8,gap50,-0.0014
+5,R2,tat ca (hinh dang + boi canh + footprint),8,run5,0.0011
+5,R2,tat ca (hinh dang + boi canh + footprint),8,run10,0.0048
+5,R2,tat ca (hinh dang + boi canh + footprint),8,run20,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,run50,-0.0018
+5,R2,tat ca (hinh dang + boi canh + footprint),8,tr5,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),8,tr10,-0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),8,tr20,-0.0034
+5,R2,tat ca (hinh dang + boi canh + footprint),8,hour,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,s0,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),8,s1,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,s2,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),8,s3,0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),8,s4,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),8,s5,-0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),8,max2,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,max3,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),8,max4,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,sum3,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,op3,-0.0008
+5,R2,tat ca (hinh dang + boi canh + footprint),8,sum24t,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,op24t,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,own3,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,wrows,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,nrows,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,thin,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,zero,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),8,vrel,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),8,dlt,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),8,dlt3p,-0.0004
+5,R2,chi footprint,4,s0,0.002
+5,R2,chi footprint,4,s1,-0.0011
+5,R2,chi footprint,4,s2,-0.0
+5,R2,chi footprint,4,s3,0.0009
+5,R2,chi footprint,4,s4,-0.0003
+5,R2,chi footprint,4,s5,-0.0001
+5,R2,chi footprint,4,max2,-0.0003
+5,R2,chi footprint,4,max3,0.0015
+5,R2,chi footprint,4,max4,0.0008
+5,R2,chi footprint,4,max6,-0.0001
+5,R2,chi footprint,4,sum3,0.0013
+5,R2,chi footprint,4,op3,-0.0007
+5,R2,chi footprint,4,sum24t,-0.0
+5,R2,chi footprint,4,op24t,-0.0001
+5,R2,chi footprint,4,own3,0.0112
+5,R2,chi footprint,4,wrows,0.0456
+5,R2,chi footprint,4,nrows,0.0058
+5,R2,chi footprint,4,thin,0.0
+5,R2,chi footprint,4,zero,0.0
+5,R2,chi footprint,4,vrel,0.0366
+5,R2,chi footprint,4,dlt,0.0744
+5,R2,chi footprint,4,dlt3p,0.0016
+5,R2,tat ca (hinh dang + boi canh + footprint),4,dstop,0.172
+5,R2,tat ca (hinh dang + boi canh + footprint),4,wick,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),4,rng,0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),4,body,0.0015
+5,R2,tat ca (hinh dang + boi canh + footprint),4,isHi5,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,isHi10,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,isHi20,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,isHi50,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,gap5,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,gap10,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,gap20,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),4,gap50,-0.0032
+5,R2,tat ca (hinh dang + boi canh + footprint),4,run5,0.0013
+5,R2,tat ca (hinh dang + boi canh + footprint),4,run10,0.0066
+5,R2,tat ca (hinh dang + boi canh + footprint),4,run20,-0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),4,run50,-0.003
+5,R2,tat ca (hinh dang + boi canh + footprint),4,tr5,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),4,tr10,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,tr20,-0.0024
+5,R2,tat ca (hinh dang + boi canh + footprint),4,hour,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,s0,0.0014
+5,R2,tat ca (hinh dang + boi canh + footprint),4,s1,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,s2,-0.0006
+5,R2,tat ca (hinh dang + boi canh + footprint),4,s3,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,s4,-0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),4,s5,-0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),4,max2,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,max3,-0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),4,max4,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),4,max6,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,sum3,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),4,op3,-0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),4,sum24t,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,op24t,-0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),4,own3,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,wrows,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,nrows,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,thin,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,zero,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,vrel,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),4,dlt,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),4,dlt3p,-0.0003
+5,R2,chi footprint,2,s0,0.0007
+5,R2,chi footprint,2,s1,0.0008
+5,R2,chi footprint,2,s2,-0.001
+5,R2,chi footprint,2,s3,0.0005
+5,R2,chi footprint,2,s4,0.0001
+5,R2,chi footprint,2,s5,-0.0008
+5,R2,chi footprint,2,s6,-0.001
+5,R2,chi footprint,2,s7,0.0004
+5,R2,chi footprint,2,s8,0.0004
+5,R2,chi footprint,2,s9,0.0012
+5,R2,chi footprint,2,s10,0.0014
+5,R2,chi footprint,2,s11,0.001
+5,R2,chi footprint,2,max2,0.0004
+5,R2,chi footprint,2,max3,0.0002
+5,R2,chi footprint,2,max4,-0.0
+5,R2,chi footprint,2,max8,-0.0001
+5,R2,chi footprint,2,max12,0.0002
+5,R2,chi footprint,2,sum3,-0.0002
+5,R2,chi footprint,2,op3,0.0011
+5,R2,chi footprint,2,sum24t,-0.0
+5,R2,chi footprint,2,op24t,-0.0002
+5,R2,chi footprint,2,own3,0.0009
+5,R2,chi footprint,2,wrows,0.0413
+5,R2,chi footprint,2,nrows,0.0057
+5,R2,chi footprint,2,thin,0.0
+5,R2,chi footprint,2,zero,0.0
+5,R2,chi footprint,2,vrel,0.0227
+5,R2,chi footprint,2,dlt,0.0794
+5,R2,chi footprint,2,dlt3p,0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),2,dstop,0.181
+5,R2,tat ca (hinh dang + boi canh + footprint),2,wick,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,rng,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,body,0.0008
+5,R2,tat ca (hinh dang + boi canh + footprint),2,isHi5,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,isHi10,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,isHi20,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,isHi50,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,gap5,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,gap10,-0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),2,gap20,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,gap50,-0.0026
+5,R2,tat ca (hinh dang + boi canh + footprint),2,run5,0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),2,run10,0.0041
+5,R2,tat ca (hinh dang + boi canh + footprint),2,run20,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),2,run50,-0.0008
+5,R2,tat ca (hinh dang + boi canh + footprint),2,tr5,0.0007
+5,R2,tat ca (hinh dang + boi canh + footprint),2,tr10,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,tr20,-0.0027
+5,R2,tat ca (hinh dang + boi canh + footprint),2,hour,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s0,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s1,-0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s2,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s3,-0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s4,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s5,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s6,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s7,-0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s8,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s9,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s10,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,s11,-0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,max2,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,max3,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,max4,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,max8,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,max12,-0.0007
+5,R2,tat ca (hinh dang + boi canh + footprint),2,sum3,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,op3,-0.0007
+5,R2,tat ca (hinh dang + boi canh + footprint),2,sum24t,-0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),2,op24t,0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),2,own3,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,wrows,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,nrows,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,thin,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,zero,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),2,vrel,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),2,dlt,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),2,dlt3p,-0.0001
+5,R2,chi footprint,1,s0,-0.0
+5,R2,chi footprint,1,s1,0.0004
+5,R2,chi footprint,1,s2,0.0002
+5,R2,chi footprint,1,s3,-0.0003
+5,R2,chi footprint,1,s4,-0.0001
+5,R2,chi footprint,1,s5,-0.0001
+5,R2,chi footprint,1,s6,-0.0014
+5,R2,chi footprint,1,s7,-0.0005
+5,R2,chi footprint,1,s8,-0.0001
+5,R2,chi footprint,1,s9,-0.0003
+5,R2,chi footprint,1,s10,0.0006
+5,R2,chi footprint,1,s11,-0.0002
+5,R2,chi footprint,1,s12,0.0
+5,R2,chi footprint,1,s13,-0.0
+5,R2,chi footprint,1,s14,-0.0005
+5,R2,chi footprint,1,s15,0.0
+5,R2,chi footprint,1,s16,0.0001
+5,R2,chi footprint,1,s17,-0.0005
+5,R2,chi footprint,1,s18,-0.0007
+5,R2,chi footprint,1,s19,0.0
+5,R2,chi footprint,1,s20,0.0004
+5,R2,chi footprint,1,s21,0.0008
+5,R2,chi footprint,1,s22,0.001
+5,R2,chi footprint,1,s23,0.001
+5,R2,chi footprint,1,max2,-0.0005
+5,R2,chi footprint,1,max3,0.0004
+5,R2,chi footprint,1,max4,-0.0004
+5,R2,chi footprint,1,max8,-0.0004
+5,R2,chi footprint,1,max16,-0.0002
+5,R2,chi footprint,1,max24,-0.0002
+5,R2,chi footprint,1,sum3,-0.0002
+5,R2,chi footprint,1,op3,0.0003
+5,R2,chi footprint,1,sum24t,-0.0
+5,R2,chi footprint,1,op24t,-0.0001
+5,R2,chi footprint,1,own3,0.0013
+5,R2,chi footprint,1,wrows,0.0396
+5,R2,chi footprint,1,nrows,0.0039
+5,R2,chi footprint,1,thin,0.0
+5,R2,chi footprint,1,zero,0.0
+5,R2,chi footprint,1,vrel,0.0227
+5,R2,chi footprint,1,dlt,0.0751
+5,R2,chi footprint,1,dlt3p,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),1,dstop,0.183
+5,R2,tat ca (hinh dang + boi canh + footprint),1,wick,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,rng,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,body,0.0008
+5,R2,tat ca (hinh dang + boi canh + footprint),1,isHi5,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,isHi10,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,isHi20,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,isHi50,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,gap5,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,gap10,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,gap20,-0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),1,gap50,-0.0013
+5,R2,tat ca (hinh dang + boi canh + footprint),1,run5,0.0006
+5,R2,tat ca (hinh dang + boi canh + footprint),1,run10,0.0023
+5,R2,tat ca (hinh dang + boi canh + footprint),1,run20,-0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),1,run50,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,tr5,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,tr10,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,tr20,-0.0022
+5,R2,tat ca (hinh dang + boi canh + footprint),1,hour,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s0,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s1,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s2,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s3,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s4,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s5,0.0006
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s6,-0.0004
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s7,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s8,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s9,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s10,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s11,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s12,0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s13,-0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s14,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s15,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s16,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s17,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s18,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s19,0.0006
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s20,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s21,-0.001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s22,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,s23,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,max2,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),1,max3,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,max4,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,max8,0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,max16,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,max24,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),1,sum3,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,op3,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,sum24t,-0.0005
+5,R2,tat ca (hinh dang + boi canh + footprint),1,op24t,0.0003
+5,R2,tat ca (hinh dang + boi canh + footprint),1,own3,-0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,wrows,-0.0001
+5,R2,tat ca (hinh dang + boi canh + footprint),1,nrows,0.0009
+5,R2,tat ca (hinh dang + boi canh + footprint),1,thin,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,zero,0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,vrel,-0.0
+5,R2,tat ca (hinh dang + boi canh + footprint),1,dlt,0.0002
+5,R2,tat ca (hinh dang + boi canh + footprint),1,dlt3p,-0.0002
+5,SYM2,chi footprint,8,s0,0.0036
+5,SYM2,chi footprint,8,s1,0.0014
+5,SYM2,chi footprint,8,s2,-0.0013
+5,SYM2,chi footprint,8,s3,-0.002
+5,SYM2,chi footprint,8,s4,0.0017
+5,SYM2,chi footprint,8,s5,-0.0001
+5,SYM2,chi footprint,8,max2,0.0017
+5,SYM2,chi footprint,8,max3,-0.0022
+5,SYM2,chi footprint,8,max4,-0.0044
+5,SYM2,chi footprint,8,sum3,0.0001
+5,SYM2,chi footprint,8,op3,-0.0005
+5,SYM2,chi footprint,8,sum24t,0.0
+5,SYM2,chi footprint,8,op24t,0.0
+5,SYM2,chi footprint,8,own3,0.0007
+5,SYM2,chi footprint,8,wrows,-0.0023
+5,SYM2,chi footprint,8,nrows,0.0025
+5,SYM2,chi footprint,8,thin,0.0
+5,SYM2,chi footprint,8,zero,0.0
+5,SYM2,chi footprint,8,vrel,0.0015
+5,SYM2,chi footprint,8,dlt,0.0013
+5,SYM2,chi footprint,8,dlt3p,0.0024
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,dstop,-0.0014
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,wick,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,rng,0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,body,0.0018
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi5,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi10,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi20,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,isHi50,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap5,0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap10,-0.0019
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap20,-0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,gap50,0.0041
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,run5,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,run10,-0.0023
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,run20,-0.002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,run50,-0.003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,tr5,-0.002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,tr10,0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,tr20,0.0078
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,hour,0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,s0,0.0026
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,s1,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,s2,0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,s3,-0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,s4,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,s5,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,max2,0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,max3,0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,max4,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,sum3,0.0014
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,op3,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,sum24t,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,op24t,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,own3,0.0022
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,wrows,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,nrows,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,thin,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,zero,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,vrel,0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,dlt,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),8,dlt3p,0.0061
+5,SYM2,chi footprint,4,s0,-0.0028
+5,SYM2,chi footprint,4,s1,0.0011
+5,SYM2,chi footprint,4,s2,-0.0111
+5,SYM2,chi footprint,4,s3,-0.0006
+5,SYM2,chi footprint,4,s4,-0.0026
+5,SYM2,chi footprint,4,s5,0.001
+5,SYM2,chi footprint,4,max2,-0.0037
+5,SYM2,chi footprint,4,max3,-0.0042
+5,SYM2,chi footprint,4,max4,-0.0009
+5,SYM2,chi footprint,4,max6,0.0003
+5,SYM2,chi footprint,4,sum3,-0.0012
+5,SYM2,chi footprint,4,op3,-0.0
+5,SYM2,chi footprint,4,sum24t,0.0011
+5,SYM2,chi footprint,4,op24t,-0.0003
+5,SYM2,chi footprint,4,own3,0.0021
+5,SYM2,chi footprint,4,wrows,-0.001
+5,SYM2,chi footprint,4,nrows,-0.0009
+5,SYM2,chi footprint,4,thin,0.0
+5,SYM2,chi footprint,4,zero,0.0
+5,SYM2,chi footprint,4,vrel,0.0007
+5,SYM2,chi footprint,4,dlt,0.0022
+5,SYM2,chi footprint,4,dlt3p,-0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,dstop,-0.0008
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,wick,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,rng,-0.0008
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,body,0.0039
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi5,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi10,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi20,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,isHi50,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap5,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap10,-0.0017
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap20,-0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,gap50,0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,run5,-0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,run10,-0.0083
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,run20,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,run50,-0.0038
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,tr5,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,tr10,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,tr20,0.0064
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,hour,-0.0014
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,s0,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,s1,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,s2,-0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,s3,0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,s4,-0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,s5,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,max2,-0.0008
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,max3,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,max4,0.0017
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,max6,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,sum3,0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,op3,-0.0017
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,sum24t,0.0035
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,op24t,-0.0013
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,own3,-0.0015
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,wrows,0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,nrows,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,thin,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,zero,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,vrel,-0.0017
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,dlt,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),4,dlt3p,0.0069
+5,SYM2,chi footprint,2,s0,0.0026
+5,SYM2,chi footprint,2,s1,0.0018
+5,SYM2,chi footprint,2,s2,-0.0021
+5,SYM2,chi footprint,2,s3,0.0056
+5,SYM2,chi footprint,2,s4,0.002
+5,SYM2,chi footprint,2,s5,-0.0011
+5,SYM2,chi footprint,2,s6,-0.0024
+5,SYM2,chi footprint,2,s7,-0.0004
+5,SYM2,chi footprint,2,s8,0.0025
+5,SYM2,chi footprint,2,s9,-0.0017
+5,SYM2,chi footprint,2,s10,0.0006
+5,SYM2,chi footprint,2,s11,-0.0038
+5,SYM2,chi footprint,2,max2,-0.0006
+5,SYM2,chi footprint,2,max3,-0.0007
+5,SYM2,chi footprint,2,max4,0.0004
+5,SYM2,chi footprint,2,max8,0.0007
+5,SYM2,chi footprint,2,max12,0.0012
+5,SYM2,chi footprint,2,sum3,0.0011
+5,SYM2,chi footprint,2,op3,0.0019
+5,SYM2,chi footprint,2,sum24t,-0.0022
+5,SYM2,chi footprint,2,op24t,-0.0021
+5,SYM2,chi footprint,2,own3,0.0003
+5,SYM2,chi footprint,2,wrows,-0.0006
+5,SYM2,chi footprint,2,nrows,-0.0001
+5,SYM2,chi footprint,2,thin,0.0
+5,SYM2,chi footprint,2,zero,0.0
+5,SYM2,chi footprint,2,vrel,0.0003
+5,SYM2,chi footprint,2,dlt,0.0013
+5,SYM2,chi footprint,2,dlt3p,0.0008
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,dstop,0.0012
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,wick,0.001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,rng,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,body,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi5,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi10,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi20,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,isHi50,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap5,0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap10,-0.0024
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap20,-0.0035
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,gap50,0.0019
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,run5,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,run10,-0.0069
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,run20,-0.0023
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,run50,-0.006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,tr5,-0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,tr10,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,tr20,0.0076
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,hour,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s0,0.0051
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s1,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s2,0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s3,0.001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s4,0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s5,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s6,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s7,0.001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s8,0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s9,-0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s10,0.0008
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,s11,-0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,max2,0.001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,max3,-0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,max4,-0.0027
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,max8,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,max12,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,sum3,-0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,op3,0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,sum24t,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,op24t,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,own3,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,wrows,-0.0031
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,nrows,-0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,thin,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,zero,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,vrel,-0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,dlt,0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),2,dlt3p,0.0012
+5,SYM2,chi footprint,1,s0,-0.0018
+5,SYM2,chi footprint,1,s1,0.0003
+5,SYM2,chi footprint,1,s2,-0.0016
+5,SYM2,chi footprint,1,s3,0.0002
+5,SYM2,chi footprint,1,s4,-0.0034
+5,SYM2,chi footprint,1,s5,0.0
+5,SYM2,chi footprint,1,s6,-0.0012
+5,SYM2,chi footprint,1,s7,-0.0034
+5,SYM2,chi footprint,1,s8,0.0006
+5,SYM2,chi footprint,1,s9,-0.0
+5,SYM2,chi footprint,1,s10,0.0003
+5,SYM2,chi footprint,1,s11,-0.0005
+5,SYM2,chi footprint,1,s12,-0.0042
+5,SYM2,chi footprint,1,s13,0.0012
+5,SYM2,chi footprint,1,s14,-0.0001
+5,SYM2,chi footprint,1,s15,-0.0009
+5,SYM2,chi footprint,1,s16,-0.0006
+5,SYM2,chi footprint,1,s17,0.0007
+5,SYM2,chi footprint,1,s18,0.0
+5,SYM2,chi footprint,1,s19,-0.0001
+5,SYM2,chi footprint,1,s20,-0.0009
+5,SYM2,chi footprint,1,s21,0.0025
+5,SYM2,chi footprint,1,s22,0.0001
+5,SYM2,chi footprint,1,s23,-0.0014
+5,SYM2,chi footprint,1,max2,0.0009
+5,SYM2,chi footprint,1,max3,0.0
+5,SYM2,chi footprint,1,max4,0.001
+5,SYM2,chi footprint,1,max8,0.0006
+5,SYM2,chi footprint,1,max16,0.0031
+5,SYM2,chi footprint,1,max24,-0.0016
+5,SYM2,chi footprint,1,sum3,-0.0009
+5,SYM2,chi footprint,1,op3,0.0
+5,SYM2,chi footprint,1,sum24t,-0.0014
+5,SYM2,chi footprint,1,op24t,0.0
+5,SYM2,chi footprint,1,own3,0.0003
+5,SYM2,chi footprint,1,wrows,-0.0016
+5,SYM2,chi footprint,1,nrows,0.0
+5,SYM2,chi footprint,1,thin,-0.0003
+5,SYM2,chi footprint,1,zero,0.0
+5,SYM2,chi footprint,1,vrel,-0.0001
+5,SYM2,chi footprint,1,dlt,-0.0013
+5,SYM2,chi footprint,1,dlt3p,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,dstop,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,wick,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,rng,0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,body,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi5,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi10,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi20,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,isHi50,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap5,0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap10,0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap20,-0.0023
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,gap50,0.0038
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,run5,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,run10,-0.009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,run20,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,run50,-0.0034
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,tr5,-0.0018
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,tr10,0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,tr20,0.0054
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,hour,-0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s0,-0.0007
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s1,0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s2,-0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s3,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s4,0.0008
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s5,-0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s6,0.0024
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s7,-0.0013
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s8,0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s9,0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s10,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s11,-0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s12,0.0011
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s13,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s14,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s15,0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s16,0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s17,-0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s18,0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s19,0.0009
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s20,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s21,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s22,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,s23,-0.0026
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,max2,0.006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,max3,0.0013
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,max4,0.0003
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,max8,-0.001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,max16,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,max24,0.0004
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,sum3,0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,op3,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,sum24t,-0.0001
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,op24t,-0.0006
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,own3,-0.0013
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,wrows,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,nrows,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,thin,-0.0005
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,zero,0.0
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,vrel,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,dlt,0.0002
+5,SYM2,tat ca (hinh dang + boi canh + footprint),1,dlt3p,0.0001

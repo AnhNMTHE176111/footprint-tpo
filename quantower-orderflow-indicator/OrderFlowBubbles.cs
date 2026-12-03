@@ -1332,8 +1332,6 @@ namespace OrderFlowBubbles
                     for (int zi = zoneHits.Count - 1; zi >= 0; zi--)
                         if (zoneHits[zi].r.Contains(mouse.X, mouse.Y)) { hoverTip = zoneHits[zi].tip; hoverCol = zoneHits[zi].c; hoverX = mouse.X; hoverY = mouse.Y; break; }
 
-                DrawRowGridLabel(gr, clip);
-
                 if (hoverTip != null)
                 {
                     // Nền ĐẶC (không trong suốt) + viền màu tín hiệu → đọc rõ trên mọi nền chart (2026-11-08).
@@ -1391,25 +1389,6 @@ namespace OrderFlowBubbles
             string token = (TeleBotToken ?? "").Trim(), chat = (TeleChatId ?? "").Trim();
             if (token.Length == 0 || chat.Length == 0) { OfbTelegram.Log("TEST bỏ qua: thiếu token hoặc chat ID"); return; }
             OfbTelegram.Send(token, chat, "🔔 TEST — OrderFlow Bubbles báo nến mạnh chạy OK · " + (Symbol?.Name ?? ""), null);
-        }
-
-        // Nhãn nhỏ góc dưới-trái: số tick mỗi hàng đang dùng (tự động như tool chia tick của CORVEN) — chỉ để biết, không phải ô chỉnh.
-        private void DrawRowGridLabel(Graphics gr, Rectangle clip)
-        {
-            var vap = _vap;
-            if (vap == null) return;
-            var inv = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
-            string band = $"mục tiêu {vap.TargetMin.ToString("0", inv)}–{vap.TargetMax.ToString("0", inv)}";
-            string text = vap.IsFixed
-                ? $"Hàng footprint: {vap.M} tick (cố định cho NQ như chart CORVEN)"
-                : vap.AvgLevels > 0
-                ? $"Hàng footprint: {vap.M} tick (tự động · TB {vap.AvgLevels.ToString("0.0", inv)} hàng/nến, {band})"
-                : $"Hàng footprint: {vap.M} tick (tự động · chưa đủ nến, {band})";
-            using var f = new Font("Arial", 8, FontStyle.Regular);
-            var sz = gr.MeasureString(text, f);
-            float x = clip.Left + 6, y = clip.Bottom - sz.Height - 6;
-            using (var bg = new SolidBrush(Color.FromArgb(170, 24, 26, 32))) gr.FillRectangle(bg, x - 3, y - 1, sz.Width + 6, sz.Height + 2);
-            gr.DrawString(text, f, Brushes.Gainsboro, x, y);
         }
 
         // Chốt chặn lúc vẽ: bóng có giá ngoài [thấp nhất - 2 tick, cao nhất + 2 tick] của nến là bóng của nến khác (cache cũ/lệch) -> không vẽ.

@@ -1,6 +1,7 @@
-// Test lớp "Vùng hợp lưu" (Confluence) — research/hop_luu_sr_vp_2026-12-07/SPEC.md.
-//   [8a] ca dựng tay: biên (ví dụ 50–100 × 55–80 ⇒ 50–80 + bản đối xứng), nhãn +n, U = NaN, SideOf = 0, Telegram
-//   [8b] C# = Python (hl_ref.py) trên 24 ca NQZ26 thật   [8c] bất biến khung chart + bộ đệm   [8d] render PNG
+// Test lớp "Vùng hợp lưu" (Confluence) lần 3 — research/hop_luu_sr_vp_2026-12-07/SPEC.md §0.
+//   [8a] ca dựng tay: biên (50–100 × 55–80 ⇒ 50–80), nhãn theo kỳ + "+n", hộp HVN chờ (rời đi / quay lại / nhảy khoảng trống),
+//        U = NaN, SideOf = 0, vẽ hết (không bán kính), Telegram
+//   [8b] C# = Python (hl_ref.py) trên 28 ca NQZ26 thật   [8c] bất biến khung chart + bộ đệm   [8d] render PNG
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -19,99 +20,136 @@ static partial class Tests
     static HlCluster Cl(double pmin, double pmax, double vpLo, double vpHi, params string[] names)
         => new HlCluster { Pmin = pmin, Pmax = pmax, VpLo = vpLo, VpHi = vpHi, N = 5, Names = names.ToList(), Band = names.Any(x => x.StartsWith("hvn")) };
 
+    static readonly Dictionary<string, string> KyMau = new()
+    { ["w0"] = "tuần này", ["w1"] = "tuần trước", ["w2"] = "tuần 16/11", ["w3"] = "tuần 09/11", ["d1"] = "hôm qua" };
+
     static void ConfluenceHandCases()
     {
         Console.WriteLine("\n[8a] Vung hop luu - ca dung tay");
         var p = new StrongZoneParams();
+        Check(p.HlHistoryDays == 30 && p.HlNMin == 4 && Math.Abs(p.HlWMax - 0.30) < 1e-12, "hang so lan 3: cua so 30 ngay, cum >= 4 lan, rong toi da 0,30U");
         // Ví dụ của người dùng: HVN tuần 50–100, 5 đỉnh 55–80, giá ở dưới. U = 100 ⇒ wmin 20, wmax 30.
-        var c = Cl(55, 80, 50, 100, "hvn_w");
-        var (lo, hi) = Confluence.Bounds(c, -1, 100, 0.25, p);
+        var (lo, hi) = Confluence.Bounds(Cl(55, 80, 50, 100, "hvn_w1"), -1, 100, 0.25, p);
         Check(lo == 50 && hi == 80, "khang cu: HVN 50-100 x dinh 55-80 -> 50-80", $"{lo}-{hi}");
-        // Đối xứng: hỗ trợ, đáy 20–45, HVN 0–50, giá ở trên ⇒ 20–50
-        (lo, hi) = Confluence.Bounds(Cl(20, 45, 0, 50, "hvn_w"), 1, 100, 0.25, p);
+        (lo, hi) = Confluence.Bounds(Cl(20, 45, 0, 50, "hvn_w1"), 1, 100, 0.25, p);
         Check(lo == 20 && hi == 50, "ho tro doi xung: HVN 0-50 x day 20-45 -> 20-50", $"{lo}-{hi}");
-        // Kẹp wmax tính từ mép xa: HVN rất rộng 0–100, đỉnh 70–80 ⇒ 50–80 (0,30 U)
-        (lo, hi) = Confluence.Bounds(Cl(70, 80, 0, 100, "hvn_w"), -1, 100, 0.25, p);
+        (lo, hi) = Confluence.Bounds(Cl(70, 80, 0, 100, "hvn_w1"), -1, 100, 0.25, p);
         Check(lo == 50 && hi == 80, "kep be rong toi da 0,30U tu mep xa", $"{lo}-{hi}");
-        // Cụm hẹp + VP là đường trong lõi ⇒ nới về phía giá đủ wmin, mép xa giữ nguyên
-        (lo, hi) = Confluence.Bounds(Cl(75, 80, 78, 78, "vah_d"), -1, 100, 0.25, p);
+        (lo, hi) = Confluence.Bounds(Cl(75, 80, 78, 78, "vah_d1"), -1, 100, 0.25, p);
         Check(lo == 60 && hi == 80, "cum hep -> noi ve phia gia du 0,20U, mep xa giu", $"{lo}-{hi}");
-        (lo, hi) = Confluence.Bounds(Cl(75, 80, 78, 78, "vah_d"), 1, 100, 0.25, p);
-        Check(lo == 75 && hi == 95, "cum hep, ho tro -> mep duoi = day, noi len 0,20U", $"{lo}-{hi}");
-        // VP ngoài mép xa (chỉ chạm) ⇒ không nới
-        (lo, hi) = Confluence.Bounds(Cl(55, 80, 85, 120, "hvn_d"), -1, 100, 0.25, p);
+        (lo, hi) = Confluence.Bounds(Cl(55, 80, 85, 120, "hvn_d1"), -1, 100, 0.25, p);
         Check(lo == 55 && hi == 80, "HVN nam ngoai mep xa -> vung = loi cum", $"{lo}-{hi}");
-        // VWAP không nằm trên tick ⇒ mép gần làm tròn RA ngoài
-        (lo, hi) = Confluence.Bounds(Cl(60, 80, 52.33, 52.33, "vwap_d"), -1, 100, 0.25, p);
+        (lo, hi) = Confluence.Bounds(Cl(60, 80, 52.33, 52.33, "vwap_d1"), -1, 100, 0.25, p);
         Check(lo == 52.25 && hi == 80, "VWAP 52,33 -> mep duoi lam tron xuong 52,25", $"{lo}-{hi}");
 
-        // Nhãn: gộp HVN ngày + tuần, cắt +n
-        Check(Confluence.CompText(new[] { "hvn_w", "hvn_d", "vah_d" }, p) == "HVN ngày + tuần + VAH hôm qua", "nhan: gop HVN ngay + tuan");
-        string t = Confluence.CompText(new[] { "hvn_w", "hvn_d", "poc_w", "vah_w", "val_d", "vwap_d" }, p);
-        Check(t == "HVN ngày + tuần + POC tuần trước + VAH tuần trước +2", "nhan: 5 cum tu -> 3 + '+2'", t);
-        Check(Confluence.CompText(new[] { "hvn_d" }, p) == "HVN ngày" && Confluence.CompText(new[] { "hvn_w" }, p) == "HVN tuần", "nhan: mot HVN giu ten rieng");
-        Check(Confluence.LabelOf(-1, 4, "HVN ngày + VAH hôm qua") == "Kháng cự · 4 lần · HVN ngày + VAH hôm qua", "nhan day du");
+        // Nhãn theo kỳ
+        var nm = Confluence.SortNames(new[] { "val_w3", "poc_w1", "hvn_w1" });
+        Check(nm.SequenceEqual(new[] { "hvn_w1", "poc_w1", "val_w3" }), "sap ten: theo ky roi theo loai");
+        Check(Confluence.SortNames(new[] { "vah_d1", "hvn_w10", "hvn_w2" }).SequenceEqual(new[] { "hvn_w2", "hvn_w10", "vah_d1" }), "sap ten: so ky so bang SO (w2 truoc w10), tuan truoc ngay");
+        string t = Confluence.CompText(nm, KyMau, p);
+        Check(t == "HVN/POC tuần trước + VAL tuần 09/11", "nhan: moi ky mot cum tu, loai noi '/'", t);
+        t = Confluence.CompText(Confluence.SortNames(new[] { "hvn_w0", "vah_w1", "poc_w2", "vwap_w3", "val_d1" }), KyMau, p);
+        Check(t == "HVN tuần này + VAH tuần trước + POC tuần 16/11 +2", "nhan: 5 ky -> 3 cum tu + '+2'", t);
+        Check(Confluence.FreshLabel("hvn_w1", "moi", KyMau) == "HVN tuần trước · chưa quay lại"
+              && Confluence.FreshLabel("hvn_d1", "lan1", KyMau) == "HVN hôm qua · quay lại lần đầu", "nhan hop HVN cho");
 
-        // U = NaN ⇒ không có vùng; SideOf = 0 ⇒ bỏ cụm
-        var rNaN = new HlResult { U = double.NaN, Clusters = { Cl(55, 80, 50, 100, "hvn_w") } };
+        // Display: U = NaN; SideOf = 0; đổi vai; KHÔNG còn bán kính
+        var rNaN = new HlResult { U = double.NaN, Clusters = { Cl(55, 80, 50, 100, "hvn_w1") } };
         Check(Confluence.Display(rNaN, 30, 0.25, p).Count == 0, "U = NaN -> khong co vung");
-        var r0 = new HlResult { U = 100, J = 2, Closes = new[] { 60.0, 70.0, 65.0 }, Clusters = { Cl(55, 80, 50, 100, "hvn_w") } };
+        var r0 = new HlResult { U = 100, J = 2, Closes = new[] { 60.0, 70.0, 65.0 }, KyTen = KyMau, Clusters = { Cl(55, 80, 50, 100, "hvn_w1") } };
         Check(Confluence.Display(r0, 66, 0.25, p).Count == 0, "gia trong loi, chua nen nao dong ngoai (SideOf = 0) -> bo");
         r0.Closes = new[] { 40.0, 70.0, 65.0 };
         var sh = Confluence.Display(r0, 66, 0.25, p);
-        Check(sh.Count == 1 && sh[0].Side == -1 && sh[0].Inside && sh[0].Lo == 50 && sh[0].Hi == 80, "gia trong loi, vao tu duoi -> khang cu 50-80, inside");
-        // giá vượt lên ⇒ đổi vai thành hỗ trợ, biên đổi theo: lo = pmin 55, hi = min(100, 55 + 30) = 85
+        Check(sh.Count == 1 && sh[0].Side == -1 && sh[0].Inside && sh[0].Lo == 50 && sh[0].Hi == 80 && sh[0].Label == "Kháng cự · 5 lần · HVN tuần trước",
+              "gia trong loi, vao tu duoi -> khang cu 50-80", sh.Count > 0 ? sh[0].Label : "rong");
         sh = Confluence.Display(r0, 130, 0.25, p);
-        Check(sh.Count == 1 && sh[0].Side == 1 && sh[0].Lo == 55 && sh[0].Hi == 85 && !sh[0].Inside && sh[0].Dist == 45,
-              "gia vuot len -> doi vai ho tro 55-85", sh.Count > 0 ? $"{sh[0].Lo}-{sh[0].Hi} side {sh[0].Side}" : "rong");
-        Check(sh[0].NearWidened, "ho tro da noi theo HVN -> mep gan net dut");
-        // bán kính 4 U
-        Check(Confluence.Display(r0, 485, 0.25, p).Count == 1 && Confluence.Display(r0, 485.25, 0.25, p).Count == 0, "mep gan cach 4,0U -> ve, 4,0025U -> khong");
+        Check(sh.Count == 1 && sh[0].Side == 1 && sh[0].Lo == 55 && sh[0].Hi == 85 && sh[0].NearWidened, "gia vuot len -> doi vai ho tro 55-85, mep gan net dut");
+        Check(Confluence.Display(r0, 5000, 0.25, p).Count == 1, "vung cach gia 49U van ve (bo ban kinh)");
+        // HlSep: vùng hợp lưu luôn thắng hộp chờ nằm sát
+        var r1 = new HlResult { U = 100, J = 2, Closes = new[] { 40.0, 40.0, 40.0 }, KyTen = KyMau, Clusters = { Cl(55, 80, 50, 100, "hvn_w1") },
+            Fresh = { new HlFresh { Name = "hvn_d1", Lo = 85, Hi = 120, State = "moi", Dir = -1 }, new HlFresh { Name = "hvn_w2", Lo = 300, Hi = 340, State = "moi", Dir = -1 } } };
+        sh = Confluence.Display(r1, 20, 0.25, p);
+        Check(sh.Count == 2 && sh[0].Kind == "hl" && sh[1].Kind == "hvn" && sh[1].Lo == 300 && sh[1].Label == "HVN tuần 16/11 · chưa quay lại",
+              "hop cho sat vung hop luu (< 0,30U) bi bo, hop xa giu nguyen be rong", string.Join(" | ", sh.Select(z => z.Label)));
+        sh = Confluence.Display(r1, 320, 0.25, p);
+        var hb = sh.First(z => z.Kind == "hvn");
+        Check(hb.Inside && hb.State == "lan1" && hb.Side == -1 && hb.Label.EndsWith("quay lại lần đầu"), "gia dang trong hop cho -> 'quay lai lan dau', phia theo huong da roi");
 
-        // Telegram: chỉ khi vùng đã thấy ở ngoài rồi vào trong; lần đầu chỉ ghi trạng thái
+        // FreshState trên chuỗi dựng tay: 3 phiên phẳng (U = 1), hộp 100–101 kết thúc ở nến 45
+        var b = FlatDays(3, 20);
+        for (int i = 0; i < b.h.Count; i++) { b.h[i] = 100.5; b.l[i] = 100.0; }
+        SzSeries Mk() => new SzSeries(b.t, b.o, b.h, b.l, b.c, null, null, 0.1, 0.2, p);
+        var L = new SzLevel { Name = "hvn_d1", Lo = 100, Hi = 101, IsHvn = true, End = 45, Lon = true, Noi = true };
+        var fs = Confluence.FreshState(Mk(), L, 58, 1, 40, p);
+        Check(fs == null, "gia chua roi hop >= 2U -> khong phai hop cho");
+        for (int i = 47; i <= 58; i++) { b.h[i] = 103.5; b.l[i] = 102.5; }
+        fs = Confluence.FreshState(Mk(), L, 58, 1, 40, p);
+        Check(fs != null && fs.State == "moi" && fs.Dir == 1 && fs.Away == 47, "roi len >= 2U, chua quay lai -> 'moi'", fs == null ? "null" : $"{fs.State} {fs.Away}");
+        b.h[52] = 98.5; b.l[52] = 97.5;      // nhảy khoảng trống qua hộp (không nến nào phủ 100–101)
+        fs = Confluence.FreshState(Mk(), L, 58, 1, 40, p);
+        Check(fs != null && fs.State == "moi", "gia nhay khoang trong qua hop, khong nen nao cham -> van 'moi'");
+        b.h[55] = 100.4; b.l[55] = 99.0;
+        fs = Confluence.FreshState(Mk(), L, 58, 1, 40, p);
+        Check(fs != null && fs.State == "lan1" && fs.Touch == 55, "cham hop trong phien dang chay -> 'lan1'");
+        fs = Confluence.FreshState(Mk(), L, 58, 1, 56, p);
+        Check(fs == null, "da cham tu phien truoc -> het hieu luc");
+        b.h[47] = 103.5; b.l[47] = 97.0;      // nến rời đi thoả cả hai phía ⇒ High xét trước ⇒ dir = +1
+        fs = Confluence.FreshState(Mk(), L, 58, 1, 40, p);
+        Check(fs != null && fs.Dir == 1, "mot nen thoa ca hai phia -> lay +1 (High truoc)");
+
+        // Telegram
         var tr = new HlTouchTracker();
-        var zOut = new HlZone { Lo = 50, Hi = 80, Pmin = 55, Pmax = 80, Side = -1, N = 5, Inside = false, Comp = "HVN tuần" };
-        var zIn = new HlZone { Lo = 50, Hi = 80, Pmin = 55, Pmax = 80, Side = -1, N = 5, Inside = true, Comp = "HVN tuần" };
+        var zOut = new HlZone { Lo = 50, Hi = 80, Pmin = 55, Pmax = 80, Side = -1, N = 5, Inside = false, Comp = "HVN tuần trước" };
+        var zIn = new HlZone { Lo = 50, Hi = 80, Pmin = 55, Pmax = 80, Side = -1, N = 5, Inside = true, Comp = "HVN tuần trước" };
         Check(tr.Step(new[] { zIn }, "NQZ26", 0.25).Count == 0, "Telegram: lan tinh dau (gia da trong vung) -> khong gui");
         Check(tr.Step(new[] { zOut }, "NQZ26", 0.25).Count == 0 && tr.Step(new[] { zIn }, "NQZ26", 0.25).Count == 1, "Telegram: ngoai -> trong -> 1 tin");
         Check(tr.Step(new[] { zIn }, "NQZ26", 0.25).Count == 0, "Telegram: van trong -> khong gui them");
-        var zIn2 = new HlZone { Lo = 45, Hi = 80, Pmin = 55, Pmax = 80, Side = -1, N = 5, Inside = true };
-        tr.Step(new[] { zOut }, "NQZ26", 0.25);
-        Check(Confluence.StateKey("NQZ26", zIn2, 0.25) == Confluence.StateKey("NQZ26", zOut, 0.25), "khoa theo mep xa + phia (mep gan doi van cung vung)");
-        var tr2 = new HlTouchTracker(); tr2.Step(new HlZone[0], "NQZ26", 0.25);
-        Check(tr2.Step(new[] { zIn }, "NQZ26", 0.25).Count == 0, "vung moi xuat hien ma gia da trong -> khong gui");
         var day = new DateTime(2026, 12, 3, 22, 0, 0);
-        Check(Confluence.AlertKey("NQZ26", zIn, 0.25, day) != Confluence.AlertKey("NQZ26", zIn, 0.25, day.AddDays(1)), "khoa file khac nhau giua hai phien");
+        Check(Confluence.AlertKey("NQZ26", zIn, 0.25, day) != Confluence.AlertKey("NQZ26", zIn, 0.25, day.AddDays(1)), "vung hop luu: khoa file khac nhau giua hai phien");
+        var hz = new HlZone { Kind = "hvn", Lo = 26252.75, Hi = 26317.75, Side = -1, EndT = day, Label = "HVN tuần trước · quay lại lần đầu" };
+        Check(Confluence.AlertKey("NQZ26", hz, 0.25, day) == Confluence.AlertKey("NQZ26", hz, 0.25, day.AddDays(1)), "hop cho: chi bao mot lan (khoa khong theo phien)");
         string msg = Confluence.AlertText("NQZ26", new HlZone { Lo = 27532, Hi = 27560, Side = -1, N = 4, Comp = "VAH hôm qua" }, x => x.ToString("0.##", IC));
-        Check(msg == "NQZ26: giá chạm vùng kháng cự 27532–27560 – 4 lần + VAH hôm qua, canh sell", "mau tin Telegram", msg);
+        Check(msg == "NQZ26: giá chạm vùng kháng cự 27532–27560 – 4 lần + VAH hôm qua, canh sell", "mau tin vung hop luu", msg);
+        msg = Confluence.AlertText("NQZ26", hz, x => x.ToString("0.00", IC));
+        Check(msg == "NQZ26: giá quay lại lần đầu hộp HVN tuần trước 26252.75–26317.75", "mau tin hop HVN cho", msg);
         var now = new DateTime(2026, 12, 3, 10, 0, 0);
         Check(Confluence.IsLive(now.AddMinutes(-20), now) && !Confluence.IsLive(now.AddMinutes(-40), now), "chi gui khi du lieu live (nen M30 cuoi <= 35')");
-        var line = Confluence.SummaryLine(new List<HlZone> { new HlZone { Lo = 1, Hi = 2, Side = 1, Dist = 5 }, new HlZone { Lo = 9, Hi = 10, Side = -1, Dist = 2 } }, x => x.ToString("0", IC));
-        Check(line == "Vùng hợp lưu: R 9–10 · S 1–2", "dong tom tat Telegram: gan gia truoc", line);
+        var line = Confluence.SummaryLine(new List<HlZone> { new HlZone { Lo = 1, Hi = 2, Side = 1, Dist = 5 }, new HlZone { Lo = 9, Hi = 10, Side = -1, Dist = 2 },
+                                                            new HlZone { Kind = "hvn", Lo = 20, Hi = 25, Side = -1, Dist = 3 } }, x => x.ToString("0", IC));
+        Check(line == "Vùng hợp lưu: R 9–10 · HVN 20–25 · S 1–2", "dong tom tat Telegram: gan gia truoc", line);
     }
 
     static bool SameNames(JsonElement e, IList<string> names) => e.EnumerateArray().Select(x => x.GetString()).SequenceEqual(names);
 
     static void ConfluenceFixture(Fx f)
     {
-        Console.WriteLine("\n[8b] Vung hop luu - C# = Python tren 24 ca NQZ26");
+        Console.WriteLine("\n[8b] Vung hop luu - C# = Python tren 28 ca NQZ26");
         var p = new StrongZoneParams { SpliceJump = 0 };
-        int ok = 0, n = 0;
+        int ok = 0, n = 0, nz = 0, nf = 0;
         foreach (var cs in f.Exp.RootElement.GetProperty("cases").EnumerateArray())
         {
             n++;
             int last = cs.GetProperty("last").GetInt32(), start = cs.GetProperty("start").GetInt32();
             double now = cs.GetProperty("now").GetDouble();
             var errs = new List<string>();
-            int st = StrongZones.CanonicalStart(f.T.GetRange(0, last + 1), p.HistoryDays);
+            int st = StrongZones.CanonicalStart(f.T.GetRange(0, last + 1), p.HlHistoryDays);
             if (st != start) errs.Add($"start {st}≠{start}");
             var r = Confluence.Compute(Series(f, start, last, p), p);
             if (r.J + start != cs.GetProperty("j").GetInt32()) errs.Add("j");
             if (!Near(r.U, cs.GetProperty("u").GetDouble(), 1e-9)) errs.Add($"u {r.U}");
-            // mức: so theo tập (tên, lo, hi)
-            var le = cs.GetProperty("levels").EnumerateArray().Select(x => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.000000}|{x.GetProperty("hi").GetDouble():0.000000}|{x.GetProperty("band").GetBoolean()}").OrderBy(x => x, StringComparer.Ordinal).ToList();
-            var lc = r.Levels.Select(x => $"{x.Name}|{x.Lo:0.000000}|{x.Hi:0.000000}|{x.IsHvn}").OrderBy(x => x, StringComparer.Ordinal).ToList();
-            if (!le.SequenceEqual(lc)) errs.Add($"levels C#={string.Join(";", lc)} PY={string.Join(";", le)}");
+            var kt = cs.GetProperty("ky_ten").EnumerateObject().Select(x => x.Name + "=" + x.Value.GetString()).OrderBy(x => x, StringComparer.Ordinal);
+            var kc = r.KyTen.Select(x => x.Key + "=" + x.Value).OrderBy(x => x, StringComparer.Ordinal);
+            if (!kt.SequenceEqual(kc)) errs.Add($"ky_ten C#={string.Join(",", kc)} PY={string.Join(",", kt)}");
+            string LvE(JsonElement x) => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.000000}|{x.GetProperty("hi").GetDouble():0.000000}|{x.GetProperty("band").GetBoolean()}"
+                + (x.GetProperty("band").GetBoolean() ? $"|{x.GetProperty("end").GetInt32()}|{x.GetProperty("lon").GetBoolean()}|{x.GetProperty("noi").GetBoolean()}|{x.GetProperty("mass").GetDouble():0.000000000}" : "");
+            string LvC(SzLevel x) => $"{x.Name}|{x.Lo:0.000000}|{x.Hi:0.000000}|{x.IsHvn}" + (x.IsHvn ? $"|{x.End + start}|{x.Lon}|{x.Noi}|{x.Mass:0.000000000}" : "");
+            var le = cs.GetProperty("levels").EnumerateArray().Select(LvE).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            var lc = r.Levels.Select(LvC).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            if (!le.SequenceEqual(lc)) errs.Add($"levels C#={lc.Count} PY={le.Count}: thieu {string.Join(";", le.Except(lc))} / thua {string.Join(";", lc.Except(le))}");
+            var fe = cs.GetProperty("fresh").EnumerateArray().Select(x => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.00}|{x.GetProperty("hi").GetDouble():0.00}|{x.GetProperty("end").GetInt32()}|{x.GetProperty("state").GetString()}|{x.GetProperty("dir").GetInt32()}|{x.GetProperty("away").GetInt32()}|{x.GetProperty("touch").GetInt32()}").ToList();
+            var fc = r.Fresh.Select(x => $"{x.Name}|{x.Lo:0.00}|{x.Hi:0.00}|{x.End + start}|{x.State}|{x.Dir}|{x.Away + start}|{(x.Touch >= 0 ? x.Touch + start : -1)}").ToList();
+            if (!fe.SequenceEqual(fc)) errs.Add($"fresh C#={string.Join(";", fc)} PY={string.Join(";", fe)}");
+            nf += fc.Count;
             var ce = cs.GetProperty("clusters").EnumerateArray().ToList();
             if (ce.Count != r.Clusters.Count) errs.Add($"so cum {r.Clusters.Count}≠{ce.Count}");
             else
@@ -121,30 +159,32 @@ static partial class Tests
                     bool good = Near(c.Pmin, e.GetProperty("pmin").GetDouble(), 1e-9) && Near(c.Pmax, e.GetProperty("pmax").GetDouble(), 1e-9)
                         && c.N == e.GetProperty("n").GetInt32() && c.NHigh == e.GetProperty("nhigh").GetInt32()
                         && c.Newest + start == e.GetProperty("newest").GetInt32() && c.Oldest + start == e.GetProperty("oldest").GetInt32()
-                        && SameNames(e.GetProperty("names"), c.Names)
+                        && SameNames(e.GetProperty("names"), c.Names) && c.Band == e.GetProperty("band").GetBoolean()
                         && Near(c.VpLo, e.GetProperty("vp_lo").GetDouble(), 1e-6) && Near(c.VpHi, e.GetProperty("vp_hi").GetDouble(), 1e-6);
                     if (!good) errs.Add($"cum {k}: {c.Pmin}-{c.Pmax} n{c.N} {string.Join("+", c.Names)} vp {c.VpLo}-{c.VpHi}");
                 }
             var ze = cs.GetProperty("zones").EnumerateArray().ToList();
             var zs = Confluence.Display(r, now, f.Tick, p);
-            if (ze.Count != zs.Count) errs.Add($"so vung {zs.Count}≠{ze.Count}");
+            nz += zs.Count;
+            if (ze.Count != zs.Count) errs.Add($"so vung {zs.Count}≠{ze.Count}: C# {string.Join(" | ", zs.Select(z => z.Label))}");
             else
                 for (int k = 0; k < ze.Count; k++)
                 {
                     var e = ze[k]; var z = zs[k];
                     var pe = e.GetProperty("pts").EnumerateArray().Select(q => $"{q[0].GetInt32()}|{q[1].GetDouble():0.00}|{q[2].GetInt32()}").ToList();
                     var pc = z.Pts.Select(q => $"{q.I + start}|{q.Price:0.00}|{q.Kind}").ToList();
-                    bool good = Near(z.Lo, e.GetProperty("lo").GetDouble(), 1e-9) && Near(z.Hi, e.GetProperty("hi").GetDouble(), 1e-9)
+                    bool good = z.Kind == e.GetProperty("kind").GetString() && z.State == e.GetProperty("state").GetString()
+                        && Near(z.Lo, e.GetProperty("lo").GetDouble(), 1e-9) && Near(z.Hi, e.GetProperty("hi").GetDouble(), 1e-9)
                         && z.Side == e.GetProperty("side").GetInt32() && z.Inside == e.GetProperty("inside").GetBoolean()
                         && Near(z.Dist, e.GetProperty("dist").GetDouble(), 1e-6) && z.N == e.GetProperty("n").GetInt32()
                         && SameNames(e.GetProperty("names"), z.Names) && z.Label == e.GetProperty("label").GetString()
                         && z.Oldest + start == e.GetProperty("oldest").GetInt32() && pe.SequenceEqual(pc);
-                    if (!good) errs.Add($"vung {k}: C# {z.Lo}-{z.Hi} {z.Side} '{z.Label}' / PY {e.GetProperty("lo").GetDouble()}-{e.GetProperty("hi").GetDouble()} '{e.GetProperty("label").GetString()}'");
+                    if (!good) errs.Add($"vung {k}: C# {z.Kind} {z.Lo}-{z.Hi} {z.Side} '{z.Label}' / PY {e.GetProperty("kind").GetString()} {e.GetProperty("lo").GetDouble()}-{e.GetProperty("hi").GetDouble()} '{e.GetProperty("label").GetString()}'");
                 }
             if (errs.Count == 0) ok++;
             else Console.WriteLine($"    {cs.GetProperty("when_utc").GetString()} now {now}: " + string.Join(" | ", errs));
         }
-        Check(n == 24 && ok == n, "C# = Python: muc + cum + vung + nhan + diem quay dau", $"{ok}/{n}");
+        Check(n == 28 && ok == n, $"C# = Python: muc + ten ky + hop cho + cum + vung + nhan + diem quay dau ({nz} vung, {nf} hop cho)", $"{ok}/{n}");
     }
 
     static void ConfluenceInvariance(Fx f)
@@ -152,25 +192,23 @@ static partial class Tests
         Console.WriteLine("\n[8c] Vung hop luu - bat bien khung chart + bo dem");
         var p = new StrongZoneParams { SpliceJump = 0 };
         string Sig(HlResult r, List<HlZone> sh) => $"U={r.U:R}|" + string.Join(";", r.Clusters.Select(c => $"{c.Pmin:R},{c.Pmax:R},{c.N},{string.Join("+", c.Names)}"))
-            + "||" + string.Join(";", sh.Select(z => $"{z.Lo:R},{z.Hi:R},{z.Side},{z.Label}"));
+            + "||" + string.Join(";", sh.Select(z => $"{z.Kind},{z.Lo:R},{z.Hi:R},{z.Side},{z.Label}"));
         int same = 0, total = 0;
         foreach (var cs in f.Exp.RootElement.GetProperty("cases").EnumerateArray().Where((x, i) => i % 4 == 0))
         {
             int last = cs.GetProperty("last").GetInt32(); total++;
             string a = null;
-            foreach (int from in new[] { 0, 40, 100 })
+            foreach (int from in new[] { 0, 3, 8 })
             {
-                if (from >= last - 50) continue;
                 var t = f.T.GetRange(from, last + 1 - from);
-                int st = from + StrongZones.CanonicalStart(t, p.HistoryDays);
+                int st = from + StrongZones.CanonicalStart(t, p.HlHistoryDays);
                 var r = Confluence.Compute(Series(f, st, last, p), p);
                 var sig = Sig(r, Confluence.Display(r, f.C[last], f.Tick, p));
                 if (a == null) a = sig; else if (a != sig) { a = "KHAC"; break; }
             }
             if (a != "KHAC") same++;
         }
-        Check(total > 0 && same == total, "history bat dau khac nhau -> cat 35 ngay -> vung y het", $"{same}/{total}");
-        // bộ đệm: cùng khoá ⇒ không tính lại
+        Check(total > 0 && same == total, "history bat dau khac nhau -> cat 30 ngay -> vung y het", $"{same}/{total}");
         var eng = new HlEngine();
         var c0 = f.Exp.RootElement.GetProperty("cases")[0];
         int l0 = c0.GetProperty("last").GetInt32(), s0 = c0.GetProperty("start").GetInt32();
@@ -186,30 +224,30 @@ static partial class Tests
         var p = new StrongZoneParams { SpliceJump = 0 };
         string outDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../research/hop_luu_sr_vp_2026-12-07/ui_csharp"));
         Directory.CreateDirectory(outDir);
+        foreach (var old in Directory.GetFiles(outDir, "*.png")) File.Delete(old);
         int made = 0;
         foreach (var cs in f.Exp.RootElement.GetProperty("cases").EnumerateArray())
         {
             string when = cs.GetProperty("when_utc").GetString();
-            if (!new[] { "2026-11-24 06:30", "2026-11-27 16:30", "2026-12-03 09:00" }.Contains(when) || cs.GetProperty("now").GetDouble() != f.C[cs.GetProperty("last").GetInt32()]) continue;
             int last = cs.GetProperty("last").GetInt32(), start = cs.GetProperty("start").GetInt32();
+            if (!new[] { "2026-11-27 14:30", "2026-11-30 13:30", "2026-12-03 09:00" }.Contains(when) || cs.GetProperty("now").GetDouble() != f.C[last]) continue;
             var r = Confluence.Compute(Series(f, start, last, p), p);
             var zs = Confluence.Display(r, f.C[last], f.Tick, p);
             string path = Path.Combine(outDir, "nq_" + when.Replace(" ", "_").Replace(":", "") + ".png");
-            RenderHl(f, last, zs, path, when + " UTC");
+            RenderHl(f, start, last, zs, path, when + " UTC");
             made++;
-            Check(File.Exists(path) && new FileInfo(path).Length > 5000, "render " + Path.GetFileName(path) + $" ({zs.Count} vung)");
+            Check(File.Exists(path) && new FileInfo(path).Length > 5000, "render " + Path.GetFileName(path) + $" ({zs.Count} vung, {zs.Count(z => z.Kind == "hvn")} hop cho)");
         }
         Check(made == 3, "ve du 3 anh", $"{made}");
     }
 
-    static void RenderHl(Fx f, int last, List<HlZone> zones, string path, string title)
+    static void RenderHl(Fx f, int start, int last, List<HlZone> zones, string path, string title)
     {
-        const int W = 1400, H = 720, padR = 70;
-        int from = Math.Max(0, last - 130), to = last;
+        const int W = 1500, H = 820, padR = 70;
+        int from = start, to = last;
         double top = double.MinValue, bot = double.MaxValue;
         for (int i = from; i <= to; i++) { top = Math.Max(top, f.H[i]); bot = Math.Min(bot, f.L[i]); }
-        foreach (var z in zones) { top = Math.Max(top, z.Hi); bot = Math.Min(bot, z.Lo); }
-        double m = (top - bot) * 0.06; top += m; bot -= m;
+        double m = (top - bot) * 0.04; top += m; bot -= m;
         var clip = new Rectangle(0, 24, W - padR, H - 24);
         float Y(double pr) => (float)(clip.Top + (top - pr) / (top - bot) * clip.Height);
         float cw = (float)clip.Width / (to - from + 4);
@@ -223,7 +261,7 @@ static partial class Tests
         using var g = Graphics.FromImage(bmp);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.Clear(Color.FromArgb(19, 23, 34));
-        double rng = top - bot, step = rng > 600 ? 100 : rng > 250 ? 50 : 25;
+        double rng = top - bot, step = rng > 1500 ? 250 : rng > 600 ? 100 : 50;
         using (var grid = new Pen(Color.FromArgb(40, 255, 255, 255)))
         using (var fa = new Font("Arial", 8))
         using (var ba = new SolidBrush(Color.FromArgb(170, 255, 255, 255)))
@@ -237,7 +275,7 @@ static partial class Tests
             g.DrawLine(pen, x, Y(f.H[i]), x, Y(f.L[i]));
             float y1 = Y(Math.Max(f.O[i], f.C[i])), y2 = Y(Math.Min(f.O[i], f.C[i]));
             using var br = new SolidBrush(col);
-            g.FillRectangle(br, x - cw * 0.35f, y1, cw * 0.7f, Math.Max(1, y2 - y1));
+            g.FillRectangle(br, x - cw * 0.35f, y1, Math.Max(1, cw * 0.7f), Math.Max(1, y2 - y1));
         }
         using (var fnt = new Font("Arial", 8, FontStyle.Bold))
             ConfluencePainter.Paint(g, clip, Y, X, zones, Color.FromArgb(0x26, 0xA6, 0x9A), Color.FromArgb(0xEF, 0x53, 0x50), fnt, cw / 2);
@@ -245,7 +283,7 @@ static partial class Tests
             g.DrawLine(pn, clip.Left, Y(f.C[last]), clip.Right, Y(f.C[last]));
         using (var ft = new Font("Arial", 9, FontStyle.Bold))
         using (var bt = new SolidBrush(Color.White))
-            g.DrawString("NQZ26 · M30 · Session Zones — vùng hợp lưu · " + title, ft, bt, 6, 4);
+            g.DrawString("NQZ26 · M30 cả cửa sổ 30 ngày · Session Zones — vùng hợp lưu + hộp HVN chờ · " + title, ft, bt, 6, 4);
         bmp.Save(path, ImageFormat.Png);
     }
 

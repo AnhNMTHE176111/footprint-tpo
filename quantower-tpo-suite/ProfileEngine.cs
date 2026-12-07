@@ -1244,8 +1244,14 @@ namespace TpoSuite
         // Vùng hợp lưu (research/hop_luu_sr_vp_2026-12-07/SPEC.md §3)
         public double HlWMax = 0.30;      // bề rộng vùng tối đa (×U), tính từ mép xa (2026-12-07: 0,45 → 0,30, "vùng rộng quá")
         public double HlSep = 0.30;       // hai vùng cách nhau dưới bấy nhiêu (×U) ⇒ chỉ giữ vùng mạnh hơn
-        public double HlRadius = 4.0;     // chỉ vẽ vùng có mép gần cách giá ≤ 4 U
-        public int HlMaxSide = 2;         // tối đa 2 vùng mỗi phía giá (vùng đang chứa giá không tính)
+        // Lần 3 (SPEC §0.2): nguồn = cả cửa sổ 1 tháng, đi từ volume profile, vẽ hết (bỏ bán kính + trần mỗi phía).
+        public int HlHistoryDays = 30;    // cửa sổ chuẩn của vùng hợp lưu = 30 ngày lịch trước nến đang chạy
+        public int HlNMin = 4;            // số lần quay đầu tối thiểu của cụm (nguồn cả tháng ⇒ 4 mới giữ được độ chọn lọc)
+        public int HlWeeks = 9;           // số tuần đã đóng tối đa lấy profile tuần (cửa sổ 30 ngày luôn cho 3)
+        public int HlDayHvn = 1;          // HVN ngày: chỉ hôm qua
+        public double HlAway = 2.0;       // hộp HVN chờ: giá đã rời mép hộp ≥ 2 U
+        public bool HlFreshBoth = true;   // hộp HVN "đẹp" = đạt cả Lon và Noi của HvnClusters
+        public int VnOffsetHours = 7;     // ngày ghi trong nhãn tuần = ngày giờ VN của nến đầu tuần
         public int HlMaxNames = 3;        // nhãn: tối đa 3 cụm từ thành phần, còn lại "+n"
 
         public StrongZoneParams Clone() => (StrongZoneParams)MemberwiseClone();
@@ -1264,6 +1270,7 @@ namespace TpoSuite
         public double Peak = double.NaN, Mass;   // HVN: đỉnh (khối lượng mượt) + tỉ trọng khối lượng của hộp
         public int End = -1, Src;   // End = nến cuối của profile nguồn; Src = số phiên/tuần lùi lại
         public double BufLo = double.NaN, BufHi = double.NaN;   // HVN: mép ngoài vùng đệm (§14.3); mức khác: NaN ⇒ coi như = Lo/Hi
+        public bool Lon, Noi;                                    // HVN: qua nhờ tỉ trọng khối lượng / nổi bật tại chỗ (vùng hợp lưu: hộp "đẹp")
     }
 
     // Một hộp HVN dạng cụm (StrongZones.HvnClusters, §13.2). Lo/Hi/Peak/CoreLo/CoreHi là giá (CoreLo–CoreHi = lõi ≥ 80 % đỉnh,
@@ -2203,6 +2210,8 @@ namespace TpoSuite
     //  S/R đứng một mình hay VP đứng một mình đều không vẽ. Biên: mép XA = điểm quay đầu ngoài cùng (đỉnh cao nhất của
     //  kháng cự / đáy thấp nhất của hỗ trợ), mép GẦN = mép vươn về phía giá xa hơn trong (cụm, thành phần VP), kẹp bề rộng
     //  [WMin, HlWMax] = [0,20; 0,30] × U tính từ mép xa. Ví dụ: HVN 50–100 × năm đỉnh 55–80, giá ở dưới ⇒ vẽ 50–80.
+    //  Lần 3 (SPEC §0): đi từ VP, nguồn = cả cửa sổ 30 ngày (3 tuần đã đóng + tuần này + hôm qua), cụm ≥ 4 lần, vẽ hết;
+    //  hộp HVN đẹp chưa có S/R nhưng giá đã rời đi và chưa quay lại ⇒ "hộp HVN chờ" (nguyên hộp, nét đứt).
     // ============================================================================
     public sealed class HlPoint
     {
@@ -2220,12 +2229,23 @@ namespace TpoSuite
         public List<HlPoint> Pts = new List<HlPoint>();
     }
 
+    // Hộp HVN "chờ": hộp đẹp (Lon và Noi), không chạm cụm nào, giá đã rời ≥ HlAway × U và chưa quay lại (SPEC §0.6).
+    public sealed class HlFresh
+    {
+        public string Name = "", State = "";   // State: "moi" (chưa quay lại) | "lan1" (quay lại lần đầu trong phiên đang chạy)
+        public double Lo, Hi, Mass;
+        public int End, Dir, Away, Touch = -1;
+        public DateTime StartT, EndT;    // StartT = giờ nến M30 ngay sau End (lúc profile nguồn chốt); EndT = giờ nến End
+    }
+
     public sealed class HlResult
     {
         public int J = -1, D = -1;
         public double U = double.NaN;
         public List<SzLevel> Levels = new List<SzLevel>();
+        public Dictionary<string, string> KyTen = new Dictionary<string, string>();
         public List<HlCluster> Clusters = new List<HlCluster>();
+        public List<HlFresh> Fresh = new List<HlFresh>();
         public bool Approx;
         public double[] Closes = new double[0];
         public DateTime DayStart;        // giờ nến đầu phiên đang chạy
@@ -2234,13 +2254,16 @@ namespace TpoSuite
 
     public sealed class HlZone
     {
+        public string Kind = "hl";       // "hl" = vùng hợp lưu (thu hẹp theo cụm) | "hvn" = hộp HVN chờ (nguyên hộp)
+        public string State = "";        // hộp chờ: "moi" | "lan1"
         public double Lo, Hi, Pmin, Pmax, Dist;
         public int Side, N, NHigh, Newest, Oldest;
         public bool Inside, Band;
         public List<string> Names = new List<string>();
         public List<HlPoint> Pts = new List<HlPoint>();
-        public string Label = "", Comp = "";   // Comp = phần thành phần của nhãn ("HVN ngày + VAH hôm qua")
-        public DateTime OldestT;
+        public string Label = "", Comp = "";   // Comp = phần thành phần của nhãn ("HVN/POC tuần trước + VAL hôm qua")
+        public DateTime OldestT;               // vùng hợp lưu: lần quay đầu cũ nhất; hộp chờ: nến sau lúc profile chốt
+        public DateTime EndT;                  // hộp chờ: giờ nến cuối profile nguồn (khoá Telegram)
         public double Far => Side < 0 ? Hi : Lo;          // mép xa (điểm quay đầu ngoài cùng)
         public double Near => Side < 0 ? Lo : Hi;         // mép gần giá
         public bool NearWidened => Side < 0 ? Math.Abs(Lo - Pmin) > 1e-9 : Math.Abs(Hi - Pmax) > 1e-9;   // mép gần đã nới ⇒ nét đứt
@@ -2248,46 +2271,117 @@ namespace TpoSuite
 
     public static class Confluence
     {
-        public static readonly string[] ThuTu = { "hvn_w", "hvn_d", "poc_w", "vah_w", "val_w", "vwap_w", "poc_d", "vah_d", "val_d", "vwap_d" };
-        public static readonly Dictionary<string, string> Ten = new Dictionary<string, string>
-        {
-            ["hvn_w"] = "HVN tuần", ["hvn_d"] = "HVN ngày", ["poc_w"] = "POC tuần trước", ["vah_w"] = "VAH tuần trước",
-            ["val_w"] = "VAL tuần trước", ["vwap_w"] = "VWAP tuần trước", ["poc_d"] = "POC hôm qua", ["vah_d"] = "VAH hôm qua",
-            ["val_d"] = "VAL hôm qua", ["vwap_d"] = "VWAP hôm qua",
-        };
+        public static readonly string[] Loai = { "hvn", "poc", "vah", "val", "vwap" };   // thứ tự loại trong một kỳ
+        public static readonly Dictionary<string, string> Chu = new Dictionary<string, string>
+        { ["hvn"] = "HVN", ["poc"] = "POC", ["vah"] = "VAH", ["val"] = "VAL", ["vwap"] = "VWAP" };
 
-        // Bước 1 — thành phần VP của phiên d: DayLevels bỏ VWAP ±1σ, thêm POC hôm qua / tuần trước (chọn kỳ y như DayLevels).
-        public static List<SzLevel> Levels(SzSeries s, int d, StrongZoneParams p, out bool approx)
+        // "hvn_w2" → ("hvn", "w2")
+        public static (string loai, string ky) KyOf(string name) { int k = name.IndexOf('_'); return (name.Substring(0, k), name.Substring(k + 1)); }
+        // Thứ tự cố định: kỳ tuần trước kỳ ngày, số kỳ (so số), rồi loại.
+        public static (int, int, int) OrderKey(string name)
         {
-            var outp = StrongZones.DayLevels(s, d, p, out approx).Where(L => !L.Name.EndsWith("_tren") && !L.Name.EndsWith("_duoi")).ToList();
-            bool apx = approx;
+            var (loai, ky) = KyOf(name);
+            return (ky[0] == 'w' ? 0 : 1, int.Parse(ky.Substring(1), System.Globalization.CultureInfo.InvariantCulture), Array.IndexOf(Loai, loai));
+        }
+        public static List<string> SortNames(IEnumerable<string> names)
+            => names.Distinct().OrderBy(n => OrderKey(n).Item1).ThenBy(n => OrderKey(n).Item2).ThenBy(n => OrderKey(n).Item3).ToList();
+
+        static string VnDate(DateTime utc, StrongZoneParams p) { var g = utc.AddHours(p.VnOffsetHours); return g.Day.ToString("00") + "/" + g.Month.ToString("00"); }
+
+        // Bước 1 — thành phần VP của phiên d (SPEC §0.4): tuần này tới hết hôm qua (HVN), các tuần đã đóng trong cửa sổ
+        // (HVN + POC/VAH/VAL/VWAP), hôm qua (HVN + POC/VAH/VAL/VWAP). Weeks[0] / Days[0] (có thể bị cửa sổ cắt) không bao giờ dùng.
+        public static List<SzLevel> Levels(SzSeries s, int d, StrongZoneParams p, out bool approx, out Dictionary<string, string> kyTen)
+        {
+            var outp = new List<SzLevel>();
+            var ten = new Dictionary<string, string>();
+            bool apx = false;
             int a0 = s.Days[d].a;
-            int seg = s.Seg[a0];
             int lastSp = 0; foreach (var sp in s.Splices) if (sp <= a0 && sp > lastSp) lastSp = sp;
-            int y = d - 1;
-            while (y >= 0 && (s.Days[y].b - s.Days[y].a + 1) < p.MinDayBars) y--;
-            if (y >= 0 && s.Seg[s.Days[y].a] == seg)
+
+            void AddPoints(int a, int b, string ky)
             {
-                var st = StrongZones.ProfileStats(s, s.Days[y].a, s.Days[y].b, p);
-                if (st != null && !double.IsNaN(st.Poc)) { outp.Add(new SzLevel { Name = "poc_d", Lo = st.Poc, Hi = st.Poc }); apx |= st.Approx; }
+                var st = StrongZones.ProfileStats(s, a, b, p);
+                if (st == null) return;
+                apx |= st.Approx;
+                void Add(string nm, double v) { if (!double.IsNaN(v)) outp.Add(new SzLevel { Name = nm + "_" + ky, Lo = v, Hi = v }); }
+                Add("poc", st.Poc); Add("vah", st.Vah); Add("val", st.Val); Add("vwap", st.Vwap);
             }
-            int w = s.WeekOf[a0];
-            if (w >= 1)
+            void AddHvn(int a, int b, string ky, double mass)
             {
-                var (a, b) = s.Weeks[w - 1];
-                a = Math.Max(a, lastSp);
-                if (b - a + 1 >= p.MinWeekBars)
+                var (tk, tv) = s.TicksOver(a, b);
+                if (tk.Length < 1) { apx = true; return; }      // thiếu khối lượng theo giá ⇒ không có hộp
+                double up = 0; for (int i = a; i <= b; i++) up += s.H[i] - s.L[i];
+                up /= (b - a + 1);
+                foreach (var c in StrongZones.HvnClusters(tk, tv, s.Tick, up, b - a + 1, mass, p))
+                    outp.Add(new SzLevel { Name = "hvn_" + ky, Lo = c.Lo, Hi = c.Hi, IsHvn = true, Peak = c.Peak, Mass = c.Mass, End = b,
+                                           Lon = c.Lon, Noi = c.Noi, BufLo = c.BufLo, BufHi = c.BufHi });
+            }
+
+            // --- tuần
+            int w = s.WeekOf[a0];
+            ten["w0"] = "tuần này";
+            {
+                int a = Math.Max(s.Weeks[w].a, lastSp), b = a0 - 1;
+                if (w >= 1 && b - a + 1 >= p.MinWeekBars) AddHvn(a, b, "w0", p.HvnMassWeek);
+            }
+            for (int k = 1; k <= p.HlWeeks; k++)
+            {
+                int wk = w - k;
+                if (wk < 1) break;                                  // Weeks[0] = tuần đầu cửa sổ ⇒ bỏ
+                var (a, b) = s.Weeks[wk];
+                string ky = "w" + k;
+                ten[ky] = k == 1 ? "tuần trước" : "tuần " + VnDate(s.T[a], p);
+                if (b - a + 1 < p.MinWeekBars || a < lastSp) continue;   // kỳ vắt qua chỗ nối hợp đồng ⇒ bỏ cả kỳ
+                AddPoints(a, b, ky);
+                AddHvn(a, b, ky, p.HvnMassWeek);
+            }
+            // --- ngày
+            {
+                int k = 0, y = d - 1;
+                while (y >= 1 && k < Math.Max(1, p.HlDayHvn))      // Days[0] = phiên đầu cửa sổ ⇒ bỏ
                 {
-                    var st = StrongZones.ProfileStats(s, a, b, p);
-                    if (st != null && !double.IsNaN(st.Poc)) { outp.Add(new SzLevel { Name = "poc_w", Lo = st.Poc, Hi = st.Poc }); apx |= st.Approx; }
+                    var (a, b) = s.Days[y];
+                    if (b - a + 1 >= p.MinDayBars)
+                    {
+                        k++; string ky = "d" + k;
+                        ten[ky] = k == 1 ? "hôm qua" : "ngày " + VnDate(s.T[a], p);
+                        if (a >= lastSp)
+                        {
+                            if (k == 1) AddPoints(a, b, ky);
+                            if (k <= p.HlDayHvn) AddHvn(a, b, ky, p.HvnMassDay);
+                        }
+                    }
+                    y--;
                 }
             }
-            approx = apx;
+            if (!ten.ContainsKey("d1")) ten["d1"] = "hôm qua";
+            approx = apx; kyTen = ten;
             return outp;
         }
 
-        // Bước 2–3 — cụm điểm quay đầu tại j = n − 2 + thành phần VP chạm cụm (± Tol × U). Cụm không chạm gì bị bỏ.
-        public static HlResult Compute(SzSeries s, StrongZoneParams p, Dictionary<string, (List<SzLevel> lv, bool apx)> levelCache = null)
+        public static bool Touches(SzLevel L, double pmin, double pmax, double u, StrongZoneParams p)
+            => L.Lo <= pmax + p.Tol * u && L.Hi >= pmin - p.Tol * u;
+
+        // Hộp HVN tại nến đã đóng j (SPEC §0.6): rời đi = nến đầu tiên sau End cách mép ≥ HlAway × U (High xét trước Low);
+        // quay lại = nến đầu tiên sau đó chạm hộp: chưa có ⇒ "moi"; có và trong phiên đang chạy (≥ a0) ⇒ "lan1"; có từ trước ⇒ null.
+        public static HlFresh FreshState(SzSeries s, SzLevel L, int j, double u, int a0, StrongZoneParams p)
+        {
+            int aw = -1, dr = 0;
+            for (int i = L.End + 1; i <= j; i++)
+            {
+                if (s.H[i] - L.Hi >= p.HlAway * u) { aw = i; dr = 1; break; }
+                if (L.Lo - s.L[i] >= p.HlAway * u) { aw = i; dr = -1; break; }
+            }
+            if (aw < 0) return null;
+            for (int i = aw + 1; i <= j; i++)
+                if (s.H[i] >= L.Lo && s.L[i] <= L.Hi)
+                    return i >= a0 ? new HlFresh { State = "lan1", Dir = dr, Away = aw, Touch = i } : null;
+            return new HlFresh { State = "moi", Dir = dr, Away = aw, Touch = -1 };
+        }
+
+        // Bước 1–3 — đi từ volume profile: thành phần VP → cụm điểm quay đầu (cả cửa sổ, ≥ HlNMin) chạm nó.
+        // Có cụm chạm ⇒ vùng hợp lưu (khoá theo cụm). Hộp HVN đẹp không chạm cụm nào, đã rời đi, chưa quay lại ⇒ hộp chờ.
+        public static HlResult Compute(SzSeries s, StrongZoneParams p, Dictionary<string, (List<SzLevel> lv, bool apx, Dictionary<string, string> ten)> levelCache = null)
         {
             p ??= new StrongZoneParams();
             var res = new HlResult { Closes = s.C };
@@ -2300,44 +2394,57 @@ namespace TpoSuite
             if (double.IsNaN(u)) return res;
 
             int a0 = s.Days[d].a;
-            string lkey = "hl:" + s.T[0].Ticks + ":" + a0 + ":" + s.T[a0].Ticks + ":" + p.Fingerprint();
-            List<SzLevel> levels; bool apx;
-            if (levelCache != null && levelCache.TryGetValue(lkey, out var hitc)) { levels = hitc.lv; apx = hitc.apx; }
+            string lkey = "hl3:" + s.T[0].Ticks + ":" + a0 + ":" + s.T[a0].Ticks + ":" + p.Fingerprint();
+            List<SzLevel> levels; bool apx; Dictionary<string, string> ten;
+            if (levelCache != null && levelCache.TryGetValue(lkey, out var hitc)) { levels = hitc.lv; apx = hitc.apx; ten = hitc.ten; }
             else
             {
-                levels = Levels(s, d, p, out apx);
-                if (levelCache != null) { if (levelCache.Count > 4) levelCache.Clear(); levelCache[lkey] = (levels, apx); }
+                levels = Levels(s, d, p, out apx, out ten);
+                if (levelCache != null) { if (levelCache.Count > 4) levelCache.Clear(); levelCache[lkey] = (levels, apx, ten); }
             }
-            res.Levels = levels; res.Approx = apx;
+            res.Levels = levels; res.Approx = apx; res.KyTen = ten;
 
-            int lbStart = s.Days[Math.Max(0, d - p.LB)].a;
             int segNow = s.Seg[jn];
-            var act = StrongZones.Pivots(s, p).Where(q => q.Conf <= j && q.I >= lbStart && s.Seg[q.I] == segNow)
-                                .OrderBy(q => q.Conf).ToList();
+            var act = StrongZones.Pivots(s, p).Where(q => q.Conf <= j && s.Seg[q.I] == segNow).OrderBy(q => q.Conf).ToList();
             act = act.OrderBy(q => q.Price).ToList();          // ổn định: theo conf rồi theo giá (như Python)
-            if (act.Count == 0) return res;
-            foreach (var g in StrongZones.Cluster(act.Select(q => q.Price).ToList(), p.WC * u))
+            var cls = new List<(double pmin, double pmax, List<SzPivot> pts, List<SzLevel> hits)>();
+            if (act.Count > 0)
+                foreach (var g in StrongZones.Cluster(act.Select(q => q.Price).ToList(), p.WC * u))
+                {
+                    if (g.Count < p.HlNMin) continue;
+                    var pts = g.Select(ix => act[ix]).ToList();
+                    cls.Add((pts.Min(q => q.Price), pts.Max(q => q.Price), pts, new List<SzLevel>()));
+                }
+            foreach (var L in levels)
             {
-                if (g.Count < p.NMin) continue;
-                var pts = g.Select(ix => act[ix]).ToList();
-                double pmin = pts.Min(q => q.Price), pmax = pts.Max(q => q.Price);
-                var hits = levels.Where(L => L.Lo <= pmax + p.Tol * u && L.Hi >= pmin - p.Tol * u).ToList();
-                if (hits.Count == 0) continue;                // S/R đứng một mình ⇒ không vẽ
+                bool hit = false;
+                foreach (var c in cls) if (Touches(L, c.pmin, c.pmax, u, p)) { c.hits.Add(L); hit = true; }
+                if (hit || !L.IsHvn) continue;
+                if (p.HlFreshBoth ? !(L.Lon && L.Noi) : !(L.Lon || L.Noi)) continue;
+                var fs = FreshState(s, L, j, u, a0, p);
+                if (fs == null) continue;
+                fs.Name = L.Name; fs.Lo = L.Lo; fs.Hi = L.Hi; fs.End = L.End; fs.Mass = L.Mass;
+                fs.StartT = s.T[Math.Min(s.N - 1, L.End + 1)]; fs.EndT = s.T[L.End];
+                res.Fresh.Add(fs);
+            }
+            foreach (var c in cls)
+            {
+                if (c.hits.Count == 0) continue;                  // S/R đứng một mình ⇒ không vẽ
                 res.Clusters.Add(new HlCluster
                 {
-                    Pmin = pmin, Pmax = pmax, N = pts.Count, NHigh = pts.Count(q => q.Kind > 0),
-                    Newest = pts.Max(q => q.I), Oldest = pts.Min(q => q.I),
-                    Names = ThuTu.Where(nm => hits.Any(L => L.Name == nm)).ToList(),
-                    Band = hits.Any(L => L.IsHvn),
-                    VpLo = hits.Min(L => L.Lo), VpHi = hits.Max(L => L.Hi),
-                    Pts = pts.OrderBy(q => q.I).ThenBy(q => q.Price).ThenBy(q => q.Kind)
-                             .Select(q => new HlPoint { I = q.I, Kind = q.Kind, Price = q.Price, T = s.T[q.I], MarkT = s.T[q.I] }).ToList(),
+                    Pmin = c.pmin, Pmax = c.pmax, N = c.pts.Count, NHigh = c.pts.Count(q => q.Kind > 0),
+                    Newest = c.pts.Max(q => q.I), Oldest = c.pts.Min(q => q.I),
+                    Names = SortNames(c.hits.Select(L => L.Name)),
+                    Band = c.hits.Any(L => L.IsHvn),
+                    VpLo = c.hits.Min(L => L.Lo), VpHi = c.hits.Max(L => L.Hi),
+                    Pts = c.pts.OrderBy(q => q.I).ThenBy(q => q.Price).ThenBy(q => q.Kind)
+                               .Select(q => new HlPoint { I = q.I, Kind = q.Kind, Price = q.Price, T = s.T[q.I], MarkT = s.T[q.I] }).ToList(),
                 });
             }
             return res;
         }
 
-        // Bước 4 — biên theo phía. Mép xa = pmax (kháng cự) / pmin (hỗ trợ); mép gần = mép vươn về phía giá xa hơn,
+        // Bước 4 — biên vùng hợp lưu theo phía. Mép xa = pmax (kháng cự) / pmin (hỗ trợ); mép gần = mép vươn về phía giá xa hơn,
         // kẹp wmax TRƯỚC rồi wmin (đúng thứ tự), làm tròn ra mép tick.
         public static (double lo, double hi) Bounds(HlCluster c, int side, double u, double tick, StrongZoneParams p)
         {
@@ -2359,13 +2466,19 @@ namespace TpoSuite
             return (lo, hi);
         }
 
-        // Bước 6 — "HVN ngày + tuần" gộp khi có cả hai; tối đa HlMaxNames cụm từ, còn lại " +n".
-        public static string CompText(IList<string> names, StrongZoneParams p)
+        // Nhãn thành phần: mỗi KỲ một cụm từ (loại nối "/", rồi tên kỳ), cụm từ nối " + ", tối đa HlMaxNames rồi " +n".
+        // names phải đã sắp theo OrderKey.
+        public static string CompText(IList<string> names, IDictionary<string, string> kyTen, StrongZoneParams p)
         {
-            var ten = new List<string>();
-            bool both = names.Contains("hvn_w") && names.Contains("hvn_d");
-            if (both) ten.Add("HVN ngày + tuần");
-            foreach (var x in names) if (!(both && (x == "hvn_w" || x == "hvn_d"))) ten.Add(Ten[x]);
+            var ph = new List<(string ky, List<string> ls)>();
+            foreach (var nm in names)
+            {
+                var (loai, ky) = KyOf(nm);
+                if (ph.Count == 0 || ph[ph.Count - 1].ky != ky) ph.Add((ky, new List<string>()));
+                var ls = ph[ph.Count - 1].ls;
+                if (!ls.Contains(Chu[loai])) ls.Add(Chu[loai]);
+            }
+            var ten = ph.Select(x => string.Join("/", x.ls) + " " + (kyTen != null && kyTen.TryGetValue(x.ky, out var t) ? t : x.ky)).ToList();
             int k = p.HlMaxNames;
             string more = ten.Count > k ? " +" + (ten.Count - k) : "";
             return string.Join(" + ", ten.Take(k)) + more;
@@ -2373,11 +2486,18 @@ namespace TpoSuite
 
         public static string LabelOf(int side, int n, string comp) => $"{(side > 0 ? "Hỗ trợ" : "Kháng cự")} · {n} lần · {comp}";
 
-        // Bước 4–6 — chạy lại mỗi khi giá đổi (rẻ). Trả vùng ĐƯỢC VẼ, sắp theo Lo.
+        public static string FreshLabel(string name, string state, IDictionary<string, string> kyTen)
+        {
+            string ky = KyOf(name).ky;
+            return "HVN " + (kyTen != null && kyTen.TryGetValue(ky, out var t) ? t : ky) + " · " + (state == "moi" ? "chưa quay lại" : "quay lại lần đầu");
+        }
+
+        // Bước 4–5 — chạy lại mỗi khi giá đổi (rẻ). Vẽ HẾT: không bán kính, không trần mỗi phía; chỉ bỏ vùng cách vùng mạnh hơn
+        // < HlSep × U. Vùng hợp lưu xét trước, hộp chờ sau (vùng hợp lưu luôn thắng). Trả theo Lo tăng dần.
         public static List<HlZone> Display(HlResult r, double now, double tick, StrongZoneParams p)
         {
             var outp = new List<HlZone>();
-            if (r == null || r.Clusters.Count == 0 || double.IsNaN(r.U) || double.IsNaN(now) || double.IsInfinity(now)) return outp;
+            if (r == null || double.IsNaN(r.U) || double.IsNaN(now) || double.IsInfinity(now)) return outp;
             double u = r.U;
             var cand = new List<HlZone>();
             foreach (var c in r.Clusters)
@@ -2387,22 +2507,30 @@ namespace TpoSuite
                 var (lo, hi) = Bounds(c, side, u, tick, p);
                 bool inside = lo <= now && now <= hi;
                 double dist = inside ? 0 : now > hi ? now - hi : lo - now;
-                if (dist > p.HlRadius * u) continue;
-                string comp = CompText(c.Names, p);
+                string comp = CompText(c.Names, r.KyTen, p);
                 cand.Add(new HlZone
                 {
-                    Lo = lo, Hi = hi, Pmin = c.Pmin, Pmax = c.Pmax, Side = side, Inside = inside, Dist = dist, N = c.N, NHigh = c.NHigh,
+                    Kind = "hl", Lo = lo, Hi = hi, Pmin = c.Pmin, Pmax = c.Pmax, Side = side, Inside = inside, Dist = dist, N = c.N, NHigh = c.NHigh,
                     Newest = c.Newest, Oldest = c.Oldest, Band = c.Band, Names = new List<string>(c.Names), Pts = c.Pts,
                     Comp = comp, Label = LabelOf(side, c.N, comp), OldestT = c.Pts.Count > 0 ? c.Pts[0].T : default,
                 });
             }
-            var pool = cand.OrderBy(z => z.Band ? 0 : 1).ThenBy(z => -z.Names.Count).ThenBy(z => -z.N).ThenBy(z => -z.Newest).ThenBy(z => z.Lo).ToList();
-            var kept = new List<HlZone>();
-            foreach (var z in pool)
-                if (kept.All(k => Math.Max(z.Lo, k.Lo) - Math.Min(z.Hi, k.Hi) >= p.HlSep * u)) kept.Add(z);
-            outp.AddRange(kept.Where(z => z.Inside));
-            foreach (int sd in new[] { 1, -1 })
-                outp.AddRange(kept.Where(z => !z.Inside && z.Side == sd).OrderBy(z => z.Dist).ThenBy(z => z.Lo).Take(p.HlMaxSide));
+            bool Far(HlZone z, HlZone k) => Math.Max(z.Lo, k.Lo) - Math.Min(z.Hi, k.Hi) >= p.HlSep * u;
+            foreach (var z in cand.OrderBy(z => z.Band ? 0 : 1).ThenBy(z => -z.Names.Count).ThenBy(z => -z.N).ThenBy(z => -z.Newest).ThenBy(z => z.Lo))
+                if (outp.All(k => Far(z, k))) outp.Add(z);
+            foreach (var f in r.Fresh.OrderBy(f => OrderKey(f.Name).Item1).ThenBy(f => OrderKey(f.Name).Item2).ThenBy(f => OrderKey(f.Name).Item3).ThenBy(f => f.Lo))
+            {
+                bool inside = f.Lo <= now && now <= f.Hi;
+                int side = now > f.Hi ? 1 : now < f.Lo ? -1 : f.Dir;
+                string state = inside || f.State == "lan1" ? "lan1" : "moi";
+                var z = new HlZone
+                {
+                    Kind = "hvn", State = state, Lo = f.Lo, Hi = f.Hi, Pmin = f.Lo, Pmax = f.Hi, Side = side, Inside = inside,
+                    Dist = inside ? 0 : now > f.Hi ? now - f.Hi : f.Lo - now, N = 0, NHigh = 0, Names = new List<string> { f.Name },
+                    Band = true, Newest = f.End, Oldest = f.End, Comp = "", Label = FreshLabel(f.Name, state, r.KyTen), OldestT = f.StartT, EndT = f.EndT,
+                };
+                if (outp.All(k => Far(z, k))) outp.Add(z);
+            }
             return outp.OrderBy(z => z.Lo).ToList();
         }
 
@@ -2411,15 +2539,22 @@ namespace TpoSuite
         {
             if (shown == null || shown.Count == 0) return null;
             return "Vùng hợp lưu: " + string.Join(" · ", shown.OrderBy(z => z.Dist).ThenBy(z => z.Lo).Take(max)
-                       .Select(z => (z.Side > 0 ? "S " : "R ") + fmt(z.Lo) + "–" + fmt(z.Hi)));
+                       .Select(z => (z.Kind == "hvn" ? "HVN " : z.Side > 0 ? "S " : "R ") + fmt(z.Lo) + "–" + fmt(z.Hi)));
         }
 
-        // Khoá: mép xa + phía (biên đổi khi vùng đổi vai). Khoá file thêm giờ đầu phiên ⇒ mỗi vùng, mỗi vai, mỗi phiên tối đa 1 tin.
-        public static string StateKey(string symbol, HlZone z, double tick) => (symbol ?? "") + "|HL|" + z.Side + "|" + (long)Math.Round(z.Far / tick);
-        public static string AlertKey(string symbol, HlZone z, double tick, DateTime dayStart) => StateKey(symbol, z, tick) + "|" + dayStart.Ticks;
+        // Khoá trạng thái: vùng hợp lưu = mép xa + phía (biên đổi khi đổi vai); hộp chờ = biên hộp + nến cuối profile nguồn.
+        public static string StateKey(string symbol, HlZone z, double tick)
+            => z.Kind == "hvn"
+                ? (symbol ?? "") + "|HVN|" + (long)Math.Round(z.Lo / tick) + "|" + (long)Math.Round(z.Hi / tick) + "|" + z.EndT.Ticks
+                : (symbol ?? "") + "|HL|" + z.Side + "|" + (long)Math.Round(z.Far / tick);
+        // Khoá file: vùng hợp lưu thêm phiên (mỗi vùng, mỗi vai, mỗi phiên 1 tin); hộp chờ chỉ báo một lần (lần quay lại đầu tiên).
+        public static string AlertKey(string symbol, HlZone z, double tick, DateTime dayStart)
+            => z.Kind == "hvn" ? StateKey(symbol, z, tick) : StateKey(symbol, z, tick) + "|" + dayStart.Ticks;
 
         public static string AlertText(string symbol, HlZone z, Func<double, string> fmt)
-            => $"{symbol}: giá chạm vùng {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {fmt(z.Lo)}–{fmt(z.Hi)} – {z.N} lần + {z.Comp}, canh {(z.Side > 0 ? "buy" : "sell")}";
+            => z.Kind == "hvn"
+                ? $"{symbol}: giá quay lại lần đầu hộp {z.Label.Split('·')[0].Trim()} {fmt(z.Lo)}–{fmt(z.Hi)}"
+                : $"{symbol}: giá chạm vùng {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {fmt(z.Lo)}–{fmt(z.Hi)} – {z.N} lần + {z.Comp}, canh {(z.Side > 0 ? "buy" : "sell")}";
 
         // Dữ liệu live: nến M30 cuối mở cách giờ thật ≤ 35 phút (Market Replay / chart cũ ⇒ không gửi).
         public static bool IsLive(DateTime lastBarUtc, DateTime utcNow, double maxMin = 35)
@@ -2453,13 +2588,14 @@ namespace TpoSuite
         public void Reset() { _in.Clear(); _primed = false; }
     }
 
-    // Bộ đệm: cấu trúc chỉ tính lại khi có nến M30 mới (cùng khoá với StrongZoneEngine).
+    // Bộ đệm: cấu trúc chỉ tính lại khi có nến M30 mới.
     public sealed class HlEngine
     {
         public int Recomputes { get; private set; }
         private string _key;
         private HlResult _res;
-        private readonly Dictionary<string, (List<SzLevel> lv, bool apx)> _lvCache = new Dictionary<string, (List<SzLevel> lv, bool apx)>();
+        private readonly Dictionary<string, (List<SzLevel> lv, bool apx, Dictionary<string, string> ten)> _lvCache
+            = new Dictionary<string, (List<SzLevel> lv, bool apx, Dictionary<string, string> ten)>();
 
         public HlResult Structure(string key, Func<SzSeries> build, StrongZoneParams p)
         {
@@ -2473,10 +2609,11 @@ namespace TpoSuite
         public void Reset() { _key = null; _res = null; _lvCache.Clear(); }
     }
 
-    // Vẽ vùng hợp lưu — dùng chung cho OnPaintChart (Quantower) và test render PNG (SPEC §7).
+    // Vẽ vùng hợp lưu + hộp HVN chờ — dùng chung cho OnPaintChart (Quantower) và test render PNG (SPEC §7, §0.8).
     public static class ConfluencePainter
     {
         public const int FillAlpha = 40, FillAlphaInside = 70, FarAlpha = 230, NearAlpha = 190;
+        public const int HvnFillAlpha = 22, HvnFillAlphaInside = 50, HvnEdgeAlpha = 190;
         public const float FarWidth = 1.5f, NearWidth = 1f, Tri = 4f;
 
         // toX: giờ → hoành độ (null ⇒ dải kéo từ mép trái, không vẽ chấm). barHalf: nửa bề rộng nến chart.
@@ -2499,7 +2636,19 @@ namespace TpoSuite
                 vis.Add((z, top, bot, x0, z.Side > 0 ? sup : res));
             }
             if (vis.Count == 0) return;
-            foreach (var v in vis)
+            // hộp chờ vẽ trước (nằm dưới), vùng hợp lưu đè lên
+            foreach (var v in vis.Where(v => v.z.Kind == "hvn"))
+            {
+                float h = Math.Max(1f, v.bot - v.top), w = clip.Right - v.x0;
+                using (var fill = new SolidBrush(Color.FromArgb(v.z.Inside ? HvnFillAlphaInside : HvnFillAlpha, v.col)))
+                    g.FillRectangle(fill, v.x0, v.top, w, h);
+                using (var pen = new Pen(Color.FromArgb(HvnEdgeAlpha, v.col), 1f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
+                {
+                    g.DrawLine(pen, v.x0, v.top, clip.Right, v.top);
+                    g.DrawLine(pen, v.x0, v.bot, clip.Right, v.bot);
+                }
+            }
+            foreach (var v in vis.Where(v => v.z.Kind != "hvn"))
             {
                 float h = Math.Max(1f, v.bot - v.top), w = clip.Right - v.x0;
                 using (var fill = new SolidBrush(Color.FromArgb(v.z.Inside ? FillAlphaInside : FillAlpha, v.col)))
@@ -2528,15 +2677,17 @@ namespace TpoSuite
             }
             float textH = font.GetHeight(g) + 1f;
             var ys = StrongZonePainter.LayoutLabels(vis.Select(v => (v.top, v.bot)).ToList(), textH, clip.Top, clip.Bottom);
+            using var italic = new Font(font.FontFamily, font.Size, FontStyle.Italic);
             for (int i = 0; i < vis.Count; i++)
             {
                 string txt = vis[i].z.Label;
-                var sz = g.MeasureString(txt, font);
+                var f = vis[i].z.Kind == "hvn" ? italic : font;
+                var sz = g.MeasureString(txt, f);
                 float x = clip.Right - sz.Width - 6f;
                 using (var bg = new SolidBrush(Color.FromArgb(215, 16, 16, 20)))
                     g.FillRectangle(bg, x - 2f, ys[i], sz.Width + 4f, textH);
                 using (var br = new SolidBrush(vis[i].col))
-                    g.DrawString(txt, font, br, x, ys[i]);
+                    g.DrawString(txt, f, br, x, ys[i]);
             }
         }
     }

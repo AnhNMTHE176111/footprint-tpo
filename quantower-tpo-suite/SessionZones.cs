@@ -140,14 +140,14 @@ namespace SessionZonesNs
         {
             base.OnInit();
             bool isM30 = HistoricalData?.Aggregation is HistoryAggregationTime t && t.Period.Equals(Period30);
-            // Vùng mạnh cắt history về cùng cửa sổ (StrongZoneParams.HistoryDays = 35 ngày trước nến cuối) để
-            // chart M30 và chart khung khác ra CÙNG vùng. Chart M30 tải ít hơn ~36 ngày thì không đủ cửa sổ đó
+            // Vùng hợp lưu cắt history về cùng cửa sổ (StrongZoneParams.HlHistoryDays = 30 ngày trước nến cuối) để
+            // chart M30 và chart khung khác ra CÙNG vùng. Chart M30 tải ít hơn ~31 ngày thì không đủ cửa sổ đó
             // ⇒ dùng history M30 phụ 45 ngày như các khung khác.
             if (isM30 && HistoricalData.Count > 0)
             {
                 var first = HistoricalData[0, SeekOriginHistory.Begin]?.TimeLeft;
                 var lastB = HistoricalData[0, SeekOriginHistory.End]?.TimeLeft;
-                if (first.HasValue && lastB.HasValue && (lastB.Value - first.Value).TotalDays < new StrongZoneParams().HistoryDays + 1)
+                if (first.HasValue && lastB.HasValue && (lastB.Value - first.Value).TotalDays < new StrongZoneParams().HlHistoryDays + 1)
                     isM30 = false;
             }
             if (isM30)
@@ -340,13 +340,13 @@ namespace SessionZonesNs
             GapMinutes = GapMinutes, WeekGapHours = WeekGapHours, SpliceJump = SpliceJump(tick),
         };
 
-        // Chuỗi M30 cắt về cửa sổ chuẩn 35 ngày (StrongZones.CanonicalStart) ⇒ chart M30 chính và M30 phụ ra cùng kết quả.
+        // Chuỗi M30 cắt về cửa sổ chuẩn 30 ngày (StrongZones.CanonicalStart) ⇒ chart M30 chính và M30 phụ ra cùng kết quả.
         private static SzSeries BuildSeries(HistoricalData hd, double tick, double rowStep, StrongZoneParams p)
         {
             int n = hd.Count;
             var bars = new List<HistoryItemBar>(n);
             for (int i = 0; i < n; i++) if (hd[i, SeekOriginHistory.Begin] is HistoryItemBar b) bars.Add(b);
-            int st = StrongZones.CanonicalStart(bars.Select(b => b.TimeLeft).ToList(), p.HistoryDays);
+            int st = StrongZones.CanonicalStart(bars.Select(b => b.TimeLeft).ToList(), p.HlHistoryDays);
             var win = bars.GetRange(st, bars.Count - st);
             return new SzSeries(win.Select(b => b.TimeLeft).ToList(), win.Select(b => b.Open).ToList(),
                 win.Select(b => b.High).ToList(), win.Select(b => b.Low).ToList(), win.Select(b => b.Close).ToList(),

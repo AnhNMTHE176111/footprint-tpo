@@ -938,7 +938,7 @@ namespace OrderFlowBubbles
                     {
                         Price = c.price, Shape = Shape.Ellipse, Color = dir > 0 ? BuyColor : SellColor,
                         Size = MidSize(), Transparency = SolidTransparency, Halo = false, UseBarWidth = true,
-                        SizeFrac = CellBigLogic.DotSizeFrac * BigTradeLogic.SizeFrac(c.val, Math.Max(1, wthr)) * 2.25,   // 2,25–5,6 lần chấm (2026-12-07: x1,5 cũ quá bé)
+                        SizeFrac = CellBigLogic.DotSizeFrac * BigTradeLogic.SizeFrac(c.val, Math.Max(1, wthr)) * 3.0,   // 3–7,5 lần chấm (2026-12-07: x1,5 rồi x2,25 vẫn quá bé)
                         Tooltip = $"Big trade {side} - {size} | TB > {wthr} | {c.sell.ToString("0", inv0)} bid {c.buy.ToString("0", inv0)} ask",
                         CellBig = true, CellDot = false, CellBid = c.sell, CellAsk = c.buy, CellSide = dir
                     });
@@ -1395,16 +1395,16 @@ namespace OrderFlowBubbles
         internal static bool BubbleFitsBar(double price, double high, double low, double tick)
             => tick <= 0 || (price >= low - 2 * tick && price <= high + 2 * tick);
 
-        // Cỡ (px) của bóng: Big Trade = (SizeFrac / DotSizeFrac) lần chấm, sàn 22 px, trần 80 px; Dot = 45% bề ngang nến kẹp [5, 10] px.
+        // Cỡ (px) của bóng: Big Trade = (SizeFrac / DotSizeFrac) lần chấm, sàn 32 px, trần 100 px; Dot = 45% bề ngang nến kẹp [5, 10] px.
         internal static int CellDrawSize(bool isDot, double sizeFrac, float barsW)
         {
             int dotPx = Math.Clamp((int)Math.Round(barsW * CellBigLogic.DotSizeFrac), 5, 10);
             if (isDot) return dotPx;
             // 2026-11-26 Big Volume: cỡ = (sizeFrac / DotSizeFrac) lần chấm thường (như bóng to của CORVEN)
-            // 2026-12-07: sàn 8 -> 22 px — lúc zoom bé bóng Big Trade chỉ nhỉnh hơn chấm Bid/Ask đặc tròn nằm trong nó,
-            // rê chuột luôn trúng chấm (vùng bắt chuột của chấm bán kính 6 px). Bán kính 11 px chừa vành 5 px để rê trúng Big Trade.
+            // 2026-12-07: sàn 8 -> 22 -> 32 px — lúc zoom bé bóng Big Trade chỉ nhỉnh hơn chấm Bid/Ask đặc tròn nằm trong nó,
+            // rê chuột luôn trúng chấm (vùng bắt chuột của chấm bán kính 6 px). Bán kính 16 px chừa vành 10 px để rê trúng Big Trade.
             double mult = (sizeFrac > 0 ? sizeFrac : 1.0) / CellBigLogic.DotSizeFrac;
-            return Math.Clamp((int)Math.Round(dotPx * mult), 22, 80);
+            return Math.Clamp((int)Math.Round(dotPx * mult), 32, 100);
         }
 
         private void DrawShape(Graphics gr, Bubble b, float cx, float cy, int size, float barsW)

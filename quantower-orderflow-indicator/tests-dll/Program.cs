@@ -89,7 +89,8 @@ if (o != null) {
   if (cds == null) { Console.WriteLine("FAIL khong thay CellDrawSize"); fail++; }
   else {
     void d(bool dot, double fr, float w, int exp){ int v=(int)cds.Invoke(null,new object[]{dot,fr,w}); if(v!=exp) fail++; Console.WriteLine($"  {(v==exp?"OK  ":"FAIL")} CellDrawSize(dot={dot}, {fr}, {w}) = {v} (mong doi {exp})"); }
-    d(false,0.6,20f,12); d(false,2.115,20f,42); d(false,2.115,40f,47); d(false,0.6,4f,8); d(false,0.6,60f,13);
+    d(false,0.6,20f,22); d(false,2.115,20f,42); d(false,2.115,40f,47); d(false,0.6,4f,22); d(false,0.6,60f,22);
+    d(false,0.45*2.25,5f,22); d(false,0.45*3,40f,30); d(false,0.45*2.25*2.5,40f,56); d(false,0.45*2.25*2.5,5f,28);
     d(true,0.45,40f,10); d(true,0.45,5f,5); d(true,0.45,16f,7);
   }
 }

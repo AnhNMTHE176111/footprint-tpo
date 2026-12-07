@@ -1,0 +1,5310 @@
+{
+ "sym": "NQZ26",
+ "tick": 0.25,
+ "row_ticks": 2,
+ "history_days": 35,
+ "params": {
+  "K": 2,
+  "M": 6,
+  "R": 1.0,
+  "LB": 5,
+  "WC": 0.3,
+  "NMin": 3,
+  "Tol": 0.1,
+  "WMin": 0.2,
+  "HvnDays": 5,
+  "HvnSmooth": 0.05,
+  "HvnBody": 0.8,
+  "HvnWidth": 0.45,
+  "HvnWidenFloor": 0.5,
+  "HvnWidenClimb": 0.05,
+  "HvnAround": 3.0,
+  "HvnContrast": 2.0,
+  "HvnBars": 4.5,
+  "HvnMassDay": 0.12,
+  "HvnMassWeek": 0.08,
+  "HvnMinWidth": 0.2,
+  "HvnMaxPerProfile": 2,
+  "HvnMaxStep": 6.0,
+  "HvnMaxCap": 4,
+  "HvnFloor": 0.1,
+  "MinDayBars": 20,
+  "UnitDays": 5,
+  "MinWeekBars": 60,
+  "GapMinutes": 75,
+  "WeekGapHours": 30,
+  "SideLookback": 400,
+  "VaFrac": 0.7,
+  "HlWMax": 0.45,
+  "HlSep": 0.3,
+  "HlRadius": 4.0,
+  "HlMaxSide": 2,
+  "HlMaxNames": 3
+ },
+ "thu_tu": [
+  "hvn_w",
+  "hvn_d",
+  "poc_w",
+  "vah_w",
+  "val_w",
+  "vwap_w",
+  "poc_d",
+  "vah_d",
+  "val_d",
+  "vwap_d"
+ ],
+ "ten": {
+  "hvn_w": "HVN tuần",
+  "hvn_d": "HVN ngày",
+  "poc_w": "POC tuần trước",
+  "vah_w": "VAH tuần trước",
+  "val_w": "VAL tuần trước",
+  "vwap_w": "VWAP tuần trước",
+  "poc_d": "POC hôm qua",
+  "vah_d": "VAH hôm qua",
+  "val_d": "VAL hôm qua",
+  "vwap_d": "VWAP hôm qua"
+ },
+ "cases": [
+  {
+   "when_utc": "2026-11-24 06:30",
+   "note": "giá trong vùng kháng cự + 2 kháng cự phía trên",
+   "last": 1148,
+   "start": 0,
+   "j": 1147,
+   "now": 26936.0,
+   "u": 143.4673913043478,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26810.0,
+     "hi": 26810.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26949.0,
+     "hi": 26949.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26520.0,
+     "hi": 26520.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26604.23541948343,
+     "hi": 26604.23541948343,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26946.25,
+     "hi": 27002.0,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "n": 4,
+     "nhigh": 2,
+     "newest": 1130,
+     "oldest": 980,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26946.25,
+     "vp_hi": 27002.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26916.25,
+     "hi": 26951.75,
+     "side": -1,
+     "inside": true,
+     "dist": 0.0,
+     "n": 4,
+     "nhigh": 2,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Kháng cự · 4 lần · HVN ngày + VAH hôm qua",
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "oldest": 980,
+     "newest": 1130,
+     "pts": [
+      [
+       980,
+       26951.75,
+       -1
+      ],
+      [
+       983,
+       26921.75,
+       -1
+      ],
+      [
+       1125,
+       26916.25,
+       1
+      ],
+      [
+       1130,
+       26948.0,
+       1
+      ]
+     ]
+    },
+    {
+     "lo": 27137.0,
+     "hi": 27170.0,
+     "side": -1,
+     "inside": false,
+     "dist": 201.0,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_d"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày",
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "oldest": 961,
+     "newest": 1118,
+     "pts": [
+      [
+       961,
+       27146.25,
+       -1
+      ],
+      [
+       976,
+       27170.0,
+       -1
+      ],
+      [
+       1118,
+       27137.0,
+       1
+      ]
+     ]
+    },
+    {
+     "lo": 27261.5,
+     "hi": 27326.0,
+     "side": -1,
+     "inside": false,
+     "dist": 325.5,
+     "n": 6,
+     "nhigh": 4,
+     "names": [
+      "hvn_w"
+     ],
+     "label": "Kháng cự · 6 lần · HVN tuần",
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "oldest": 959,
+     "newest": 1003,
+     "pts": [
+      [
+       959,
+       27293.25,
+       1
+      ],
+      [
+       978,
+       27326.0,
+       1
+      ],
+      [
+       981,
+       27325.5,
+       1
+      ],
+      [
+       986,
+       27321.75,
+       1
+      ],
+      [
+       1000,
+       27322.0,
+       -1
+      ],
+      [
+       1003,
+       27303.0,
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-24 06:30",
+   "note": "now thấp hơn: 3 kháng cự trong bán kính ⇒ cắt còn 2 gần nhất",
+   "last": 1148,
+   "start": 0,
+   "j": 1147,
+   "now": 26800.0,
+   "u": 143.4673913043478,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26810.0,
+     "hi": 26810.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26949.0,
+     "hi": 26949.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26520.0,
+     "hi": 26520.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26604.23541948343,
+     "hi": 26604.23541948343,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26946.25,
+     "hi": 27002.0,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "n": 4,
+     "nhigh": 2,
+     "newest": 1130,
+     "oldest": 980,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26946.25,
+     "vp_hi": 27002.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26916.25,
+     "hi": 26951.75,
+     "side": -1,
+     "inside": false,
+     "dist": 116.25,
+     "n": 4,
+     "nhigh": 2,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Kháng cự · 4 lần · HVN ngày + VAH hôm qua",
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "oldest": 980,
+     "newest": 1130,
+     "pts": [
+      [
+       980,
+       26951.75,
+       -1
+      ],
+      [
+       983,
+       26921.75,
+       -1
+      ],
+      [
+       1125,
+       26916.25,
+       1
+      ],
+      [
+       1130,
+       26948.0,
+       1
+      ]
+     ]
+    },
+    {
+     "lo": 27137.0,
+     "hi": 27170.0,
+     "side": -1,
+     "inside": false,
+     "dist": 337.0,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_d"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày",
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "oldest": 961,
+     "newest": 1118,
+     "pts": [
+      [
+       961,
+       27146.25,
+       -1
+      ],
+      [
+       976,
+       27170.0,
+       -1
+      ],
+      [
+       1118,
+       27137.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-24 06:30",
+   "note": "now phía trên cả 3 cụm ⇒ cả ba đổi vai thành hỗ trợ, biên đổi theo",
+   "last": 1148,
+   "start": 0,
+   "j": 1147,
+   "now": 27400.0,
+   "u": 143.4673913043478,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26810.0,
+     "hi": 26810.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26949.0,
+     "hi": 26949.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26520.0,
+     "hi": 26520.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26604.23541948343,
+     "hi": 26604.23541948343,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26946.25,
+     "hi": 27002.0,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "n": 4,
+     "nhigh": 2,
+     "newest": 1130,
+     "oldest": 980,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26946.25,
+     "vp_hi": 27002.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 27137.0,
+     "hi": 27201.5,
+     "side": 1,
+     "inside": false,
+     "dist": 198.5,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày",
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "oldest": 961,
+     "newest": 1118,
+     "pts": [
+      [
+       961,
+       27146.25,
+       -1
+      ],
+      [
+       976,
+       27170.0,
+       -1
+      ],
+      [
+       1118,
+       27137.0,
+       1
+      ]
+     ]
+    },
+    {
+     "lo": 27293.25,
+     "hi": 27326.0,
+     "side": 1,
+     "inside": false,
+     "dist": 74.0,
+     "n": 6,
+     "nhigh": 4,
+     "names": [
+      "hvn_w"
+     ],
+     "label": "Hỗ trợ · 6 lần · HVN tuần",
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "oldest": 959,
+     "newest": 1003,
+     "pts": [
+      [
+       959,
+       27293.25,
+       1
+      ],
+      [
+       978,
+       27326.0,
+       1
+      ],
+      [
+       981,
+       27325.5,
+       1
+      ],
+      [
+       986,
+       27321.75,
+       1
+      ],
+      [
+       1000,
+       27322.0,
+       -1
+      ],
+      [
+       1003,
+       27303.0,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 27808.0,
+     "hi": 27838.0,
+     "side": -1,
+     "inside": false,
+     "dist": 408.0,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "vah_w"
+     ],
+     "label": "Kháng cự · 3 lần · VAH tuần trước",
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "oldest": 1020,
+     "newest": 1026,
+     "pts": [
+      [
+       1020,
+       27830.5,
+       1
+      ],
+      [
+       1023,
+       27808.0,
+       1
+      ],
+      [
+       1026,
+       27838.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-24 09:30",
+   "note": "một kháng cự HVN ngày + VAH hôm qua",
+   "last": 1154,
+   "start": 6,
+   "j": 1153,
+   "now": 26498.5,
+   "u": 143.4673913043478,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26810.0,
+     "hi": 26810.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26949.0,
+     "hi": 26949.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26520.0,
+     "hi": 26520.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26604.23541948343,
+     "hi": 26604.23541948343,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26946.25,
+     "hi": 27002.0,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "n": 5,
+     "nhigh": 3,
+     "newest": 1149,
+     "oldest": 980,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26946.25,
+     "vp_hi": 27002.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26916.25,
+     "hi": 26951.75,
+     "side": -1,
+     "inside": false,
+     "dist": 417.75,
+     "n": 5,
+     "nhigh": 3,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Kháng cự · 5 lần · HVN ngày + VAH hôm qua",
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "oldest": 980,
+     "newest": 1149,
+     "pts": [
+      [
+       980,
+       26951.75,
+       -1
+      ],
+      [
+       983,
+       26921.75,
+       -1
+      ],
+      [
+       1125,
+       26916.25,
+       1
+      ],
+      [
+       1130,
+       26948.0,
+       1
+      ],
+      [
+       1149,
+       26949.5,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-24 15:30",
+   "note": "không có vùng nào (giá rơi xa mọi cụm)",
+   "last": 1166,
+   "start": 18,
+   "j": 1165,
+   "now": 26116.75,
+   "u": 143.4673913043478,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26810.0,
+     "hi": 26810.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26949.0,
+     "hi": 26949.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26520.0,
+     "hi": 26520.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26604.23541948343,
+     "hi": 26604.23541948343,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26946.25,
+     "hi": 27002.0,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "n": 5,
+     "nhigh": 3,
+     "newest": 1149,
+     "oldest": 980,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26946.25,
+     "vp_hi": 27002.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": []
+  },
+  {
+   "when_utc": "2026-11-24 17:00",
+   "note": "VP dạng đường (VAL hôm qua), vùng nới tới bề rộng tối thiểu",
+   "last": 1169,
+   "start": 21,
+   "j": 1168,
+   "now": 26314.25,
+   "u": 143.4673913043478,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26810.0,
+     "hi": 26810.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26949.0,
+     "hi": 26949.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26520.0,
+     "hi": 26520.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26604.23541948343,
+     "hi": 26604.23541948343,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26946.25,
+     "hi": 27002.0,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26951.75,
+     "n": 5,
+     "nhigh": 3,
+     "newest": 1149,
+     "oldest": 980,
+     "names": [
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26946.25,
+     "vp_hi": 27002.0
+    },
+    {
+     "pmin": 26504.25,
+     "pmax": 26524.75,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1165,
+     "oldest": 1050,
+     "names": [
+      "val_d"
+     ],
+     "vp_lo": 26520.0,
+     "vp_hi": 26520.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26496.0,
+     "hi": 26524.75,
+     "side": -1,
+     "inside": false,
+     "dist": 181.75,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "val_d"
+     ],
+     "label": "Kháng cự · 3 lần · VAL hôm qua",
+     "pmin": 26504.25,
+     "pmax": 26524.75,
+     "oldest": 1050,
+     "newest": 1165,
+     "pts": [
+      [
+       1050,
+       26524.75,
+       1
+      ],
+      [
+       1073,
+       26504.25,
+       1
+      ],
+      [
+       1165,
+       26509.75,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-25 00:00",
+   "note": "hỗ trợ · VP dạng đường",
+   "last": 1181,
+   "start": 33,
+   "j": 1180,
+   "now": 26162.5,
+   "u": 146.775,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26271.0,
+     "hi": 26271.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26405.0,
+     "hi": 26405.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26102.0,
+     "hi": 26102.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26329.39124181346,
+     "hi": 26329.39124181346,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.25,
+     "hi": 26873.5,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26249.5,
+     "hi": 26318.75,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26102.25,
+     "pmax": 26142.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1176,
+     "oldest": 1062,
+     "names": [
+      "val_d"
+     ],
+     "vp_lo": 26102.0,
+     "vp_hi": 26102.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26102.25,
+     "hi": 26142.25,
+     "side": 1,
+     "inside": false,
+     "dist": 20.25,
+     "n": 4,
+     "nhigh": 1,
+     "names": [
+      "val_d"
+     ],
+     "label": "Hỗ trợ · 4 lần · VAL hôm qua",
+     "pmin": 26102.25,
+     "pmax": 26142.25,
+     "oldest": 1062,
+     "newest": 1176,
+     "pts": [
+      [
+       1062,
+       26135.75,
+       -1
+      ],
+      [
+       1107,
+       26102.25,
+       1
+      ],
+      [
+       1161,
+       26142.25,
+       -1
+      ],
+      [
+       1176,
+       26126.25,
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-25 01:30",
+   "note": "cùng cụm đó đổi vai thành kháng cự (mép gần nới tới đường VAL)",
+   "last": 1184,
+   "start": 36,
+   "j": 1183,
+   "now": 26068.5,
+   "u": 146.775,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26271.0,
+     "hi": 26271.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26405.0,
+     "hi": 26405.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26102.0,
+     "hi": 26102.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26329.39124181346,
+     "hi": 26329.39124181346,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.25,
+     "hi": 26873.5,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26249.5,
+     "hi": 26318.75,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26102.25,
+     "pmax": 26142.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1176,
+     "oldest": 1062,
+     "names": [
+      "val_d"
+     ],
+     "vp_lo": 26102.0,
+     "vp_hi": 26102.0
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26102.0,
+     "hi": 26142.25,
+     "side": -1,
+     "inside": false,
+     "dist": 33.5,
+     "n": 4,
+     "nhigh": 1,
+     "names": [
+      "val_d"
+     ],
+     "label": "Kháng cự · 4 lần · VAL hôm qua",
+     "pmin": 26102.25,
+     "pmax": 26142.25,
+     "oldest": 1062,
+     "newest": 1176,
+     "pts": [
+      [
+       1062,
+       26135.75,
+       -1
+      ],
+      [
+       1107,
+       26102.25,
+       1
+      ],
+      [
+       1161,
+       26142.25,
+       -1
+      ],
+      [
+       1176,
+       26126.25,
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-25 03:00",
+   "note": "hai kháng cự; một vùng 2 thành phần HVN tuần + HVN ngày",
+   "last": 1187,
+   "start": 39,
+   "j": 1186,
+   "now": 26003.25,
+   "u": 146.775,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26271.0,
+     "hi": 26271.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26405.0,
+     "hi": 26405.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26102.0,
+     "hi": 26102.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26329.39124181346,
+     "hi": 26329.39124181346,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27143.0,
+     "hi": 27206.25,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.25,
+     "hi": 26873.5,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26249.5,
+     "hi": 26318.75,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 27293.25,
+     "pmax": 27326.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1003,
+     "oldest": 959,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 27239.25,
+     "vp_hi": 27299.0
+    },
+    {
+     "pmin": 26102.25,
+     "pmax": 26142.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1176,
+     "oldest": 1062,
+     "names": [
+      "val_d"
+     ],
+     "vp_lo": 26102.0,
+     "vp_hi": 26102.0
+    },
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 26249.5,
+     "vp_hi": 26318.75
+    },
+    {
+     "pmin": 27137.0,
+     "pmax": 27170.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1118,
+     "oldest": 961,
+     "names": [
+      "hvn_d"
+     ],
+     "vp_lo": 27143.0,
+     "vp_hi": 27206.25
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26102.0,
+     "hi": 26142.25,
+     "side": -1,
+     "inside": false,
+     "dist": 98.75,
+     "n": 4,
+     "nhigh": 1,
+     "names": [
+      "val_d"
+     ],
+     "label": "Kháng cự · 4 lần · VAL hôm qua",
+     "pmin": 26102.25,
+     "pmax": 26142.25,
+     "oldest": 1062,
+     "newest": 1176,
+     "pts": [
+      [
+       1062,
+       26135.75,
+       -1
+      ],
+      [
+       1107,
+       26102.25,
+       1
+      ],
+      [
+       1161,
+       26142.25,
+       -1
+      ],
+      [
+       1176,
+       26126.25,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 26225.5,
+     "hi": 26255.0,
+     "side": -1,
+     "inside": false,
+     "dist": 222.25,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày + tuần",
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "oldest": 1058,
+     "newest": 1183,
+     "pts": [
+      [
+       1058,
+       26230.0,
+       -1
+      ],
+      [
+       1157,
+       26255.0,
+       -1
+      ],
+      [
+       1183,
+       26246.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-25 23:30",
+   "note": "một hỗ trợ + một kháng cự",
+   "last": 1226,
+   "start": 78,
+   "j": 1225,
+   "now": 26116.5,
+   "u": 153.01847826086956,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 25128.0,
+     "hi": 25128.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 25918.0,
+     "hi": 25918.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 25070.0,
+     "hi": 25070.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 25606.487938090937,
+     "hi": 25606.487938090937,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.0,
+     "hi": 26873.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26242.5,
+     "hi": 26312.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1222,
+     "oldest": 1091,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 25918.0,
+     "vp_hi": 25918.0
+    },
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 26242.5,
+     "vp_hi": 26312.75
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 25900.75,
+     "hi": 25945.0,
+     "side": 1,
+     "inside": false,
+     "dist": 171.5,
+     "n": 6,
+     "nhigh": 4,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 6 lần · VAH hôm qua",
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "oldest": 1091,
+     "newest": 1222,
+     "pts": [
+      [
+       1091,
+       25904.75,
+       1
+      ],
+      [
+       1096,
+       25945.0,
+       1
+      ],
+      [
+       1101,
+       25941.5,
+       1
+      ],
+      [
+       1187,
+       25904.5,
+       -1
+      ],
+      [
+       1198,
+       25915.0,
+       1
+      ],
+      [
+       1222,
+       25900.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 26224.25,
+     "hi": 26255.0,
+     "side": -1,
+     "inside": false,
+     "dist": 107.75,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày + tuần",
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "oldest": 1058,
+     "newest": 1183,
+     "pts": [
+      [
+       1058,
+       26230.0,
+       -1
+      ],
+      [
+       1157,
+       26255.0,
+       -1
+      ],
+      [
+       1183,
+       26246.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-26 01:00",
+   "note": "hỗ trợ: mép trên nới theo hộp HVN rồi kẹp 0,45 U; giá ngay trên vùng",
+   "last": 1229,
+   "start": 81,
+   "j": 1228,
+   "now": 26308.0,
+   "u": 153.01847826086956,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 25128.0,
+     "hi": 25128.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 25918.0,
+     "hi": 25918.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 25070.0,
+     "hi": 25070.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 25606.487938090937,
+     "hi": 25606.487938090937,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.0,
+     "hi": 26873.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26242.5,
+     "hi": 26312.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1222,
+     "oldest": 1091,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 25918.0,
+     "vp_hi": 25918.0
+    },
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 26242.5,
+     "vp_hi": 26312.75
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 25900.75,
+     "hi": 25945.0,
+     "side": 1,
+     "inside": false,
+     "dist": 363.0,
+     "n": 6,
+     "nhigh": 4,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 6 lần · VAH hôm qua",
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "oldest": 1091,
+     "newest": 1222,
+     "pts": [
+      [
+       1091,
+       25904.75,
+       1
+      ],
+      [
+       1096,
+       25945.0,
+       1
+      ],
+      [
+       1101,
+       25941.5,
+       1
+      ],
+      [
+       1187,
+       25904.5,
+       -1
+      ],
+      [
+       1198,
+       25915.0,
+       1
+      ],
+      [
+       1222,
+       25900.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 26230.0,
+     "hi": 26298.75,
+     "side": 1,
+     "inside": false,
+     "dist": 9.25,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày + tuần",
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "oldest": 1058,
+     "newest": 1183,
+     "pts": [
+      [
+       1058,
+       26230.0,
+       -1
+      ],
+      [
+       1157,
+       26255.0,
+       -1
+      ],
+      [
+       1183,
+       26246.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-26 01:00",
+   "note": "giá trong PHẦN NỚI của vùng hỗ trợ (ngoài lõi cụm): inside, phía vẫn là hỗ trợ",
+   "last": 1229,
+   "start": 81,
+   "j": 1228,
+   "now": 26290.0,
+   "u": 153.01847826086956,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 25128.0,
+     "hi": 25128.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 25918.0,
+     "hi": 25918.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 25070.0,
+     "hi": 25070.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 25606.487938090937,
+     "hi": 25606.487938090937,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.0,
+     "hi": 26873.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26242.5,
+     "hi": 26312.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1222,
+     "oldest": 1091,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 25918.0,
+     "vp_hi": 25918.0
+    },
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 26242.5,
+     "vp_hi": 26312.75
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 25900.75,
+     "hi": 25945.0,
+     "side": 1,
+     "inside": false,
+     "dist": 345.0,
+     "n": 6,
+     "nhigh": 4,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 6 lần · VAH hôm qua",
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "oldest": 1091,
+     "newest": 1222,
+     "pts": [
+      [
+       1091,
+       25904.75,
+       1
+      ],
+      [
+       1096,
+       25945.0,
+       1
+      ],
+      [
+       1101,
+       25941.5,
+       1
+      ],
+      [
+       1187,
+       25904.5,
+       -1
+      ],
+      [
+       1198,
+       25915.0,
+       1
+      ],
+      [
+       1222,
+       25900.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 26230.0,
+     "hi": 26298.75,
+     "side": 1,
+     "inside": true,
+     "dist": 0.0,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày + tuần",
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "oldest": 1058,
+     "newest": 1183,
+     "pts": [
+      [
+       1058,
+       26230.0,
+       -1
+      ],
+      [
+       1157,
+       26255.0,
+       -1
+      ],
+      [
+       1183,
+       26246.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-26 11:30",
+   "note": "kháng cự bị kẹp bề rộng tối đa 0,45 U",
+   "last": 1250,
+   "start": 102,
+   "j": 1249,
+   "now": 26232.5,
+   "u": 153.01847826086956,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 25128.0,
+     "hi": 25128.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 25918.0,
+     "hi": 25918.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 25070.0,
+     "hi": 25070.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 25606.487938090937,
+     "hi": 25606.487938090937,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27664.75,
+     "hi": 27750.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26804.0,
+     "hi": 26873.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26242.5,
+     "hi": 26312.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "n": 6,
+     "nhigh": 4,
+     "newest": 1222,
+     "oldest": 1091,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 25918.0,
+     "vp_hi": 25918.0
+    },
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 26242.5,
+     "vp_hi": 26312.75
+    },
+    {
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "n": 3,
+     "nhigh": 2,
+     "newest": 1244,
+     "oldest": 1048,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 26242.5,
+     "vp_hi": 26312.75
+    },
+    {
+     "pmin": 27808.0,
+     "pmax": 27838.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1026,
+     "oldest": 1020,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 27830.0,
+     "vp_hi": 27830.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 25900.75,
+     "hi": 25945.0,
+     "side": 1,
+     "inside": false,
+     "dist": 287.5,
+     "n": 6,
+     "nhigh": 4,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 6 lần · VAH hôm qua",
+     "pmin": 25900.75,
+     "pmax": 25945.0,
+     "oldest": 1091,
+     "newest": 1222,
+     "pts": [
+      [
+       1091,
+       25904.75,
+       1
+      ],
+      [
+       1096,
+       25945.0,
+       1
+      ],
+      [
+       1101,
+       25941.5,
+       1
+      ],
+      [
+       1187,
+       25904.5,
+       -1
+      ],
+      [
+       1198,
+       25915.0,
+       1
+      ],
+      [
+       1222,
+       25900.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 26282.25,
+     "hi": 26351.0,
+     "side": -1,
+     "inside": false,
+     "dist": 49.75,
+     "n": 3,
+     "nhigh": 2,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày + tuần",
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "oldest": 1048,
+     "newest": 1244,
+     "pts": [
+      [
+       1048,
+       26351.0,
+       -1
+      ],
+      [
+       1179,
+       26350.75,
+       1
+      ],
+      [
+       1244,
+       26317.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-27 00:00",
+   "note": "3 thành phần chồng: HVN tuần + HVN ngày + VAH hôm qua",
+   "last": 1265,
+   "start": 125,
+   "j": 1264,
+   "now": 26249.25,
+   "u": 142.66103603603602,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26300.0,
+     "hi": 26300.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26323.0,
+     "hi": 26323.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26201.0,
+     "hi": 26201.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26255.203225991903,
+     "hi": 26255.203225991903,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26806.25,
+     "hi": 26868.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26251.75,
+     "hi": 26314.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vwap_d"
+     ],
+     "vp_lo": 26249.5,
+     "vp_hi": 26314.25
+    },
+    {
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "n": 3,
+     "nhigh": 2,
+     "newest": 1244,
+     "oldest": 1048,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26249.5,
+     "vp_hi": 26323.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26287.0,
+     "hi": 26351.0,
+     "side": -1,
+     "inside": false,
+     "dist": 37.75,
+     "n": 3,
+     "nhigh": 2,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày + tuần + VAH hôm qua",
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "oldest": 1048,
+     "newest": 1244,
+     "pts": [
+      [
+       1048,
+       26351.0,
+       -1
+      ],
+      [
+       1179,
+       26350.75,
+       1
+      ],
+      [
+       1244,
+       26317.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-27 10:30",
+   "note": "hỗ trợ + kháng cự, có VWAP tuần trước",
+   "last": 1286,
+   "start": 146,
+   "j": 1285,
+   "now": 26787.0,
+   "u": 142.66103603603602,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26300.0,
+     "hi": 26300.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26323.0,
+     "hi": 26323.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26201.0,
+     "hi": 26201.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26255.203225991903,
+     "hi": 26255.203225991903,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26806.25,
+     "hi": 26868.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26251.75,
+     "hi": 26314.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26230.0,
+     "pmax": 26255.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1183,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vwap_d"
+     ],
+     "vp_lo": 26249.5,
+     "vp_hi": 26314.25
+    },
+    {
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "n": 3,
+     "nhigh": 2,
+     "newest": 1244,
+     "oldest": 1048,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26249.5,
+     "vp_hi": 26323.0
+    },
+    {
+     "pmin": 26864.25,
+     "pmax": 26893.75,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1283,
+     "oldest": 1133,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vwap_w"
+     ],
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26317.0,
+     "hi": 26351.0,
+     "side": 1,
+     "inside": false,
+     "dist": 436.0,
+     "n": 3,
+     "nhigh": 2,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày + tuần + VAH hôm qua",
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "oldest": 1048,
+     "newest": 1244,
+     "pts": [
+      [
+       1048,
+       26351.0,
+       -1
+      ],
+      [
+       1179,
+       26350.75,
+       1
+      ],
+      [
+       1244,
+       26317.0,
+       1
+      ]
+     ]
+    },
+    {
+     "lo": 26829.75,
+     "hi": 26893.75,
+     "side": -1,
+     "inside": false,
+     "dist": 42.75,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vwap_w"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày + tuần + VWAP tuần trước",
+     "pmin": 26864.25,
+     "pmax": 26893.75,
+     "oldest": 1133,
+     "newest": 1283,
+     "pts": [
+      [
+       1133,
+       26893.75,
+       1
+      ],
+      [
+       1277,
+       26868.75,
+       1
+      ],
+      [
+       1283,
+       26864.25,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-27 16:30",
+   "note": "3 vùng; một vùng 4 thành phần (HVN ngày + tuần gộp thành một cụm từ)",
+   "last": 1298,
+   "start": 158,
+   "j": 1297,
+   "now": 26606.0,
+   "u": 142.66103603603602,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26300.0,
+     "hi": 26300.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26323.0,
+     "hi": 26323.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26201.0,
+     "hi": 26201.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26255.203225991903,
+     "hi": 26255.203225991903,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25538.5,
+     "hi": 25609.75,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 27270.0,
+     "hi": 27270.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 27830.0,
+     "hi": 27830.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 26619.0,
+     "hi": 26619.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26863.945322800282,
+     "hi": 26863.945322800282,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27239.25,
+     "hi": 27299.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 25544.25,
+     "hi": 25604.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26806.25,
+     "hi": 26868.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26251.75,
+     "hi": 26314.25,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26208.5,
+     "pmax": 26246.0,
+     "n": 3,
+     "nhigh": 1,
+     "newest": 1295,
+     "oldest": 1058,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "val_d",
+      "vwap_d"
+     ],
+     "vp_lo": 26201.0,
+     "vp_hi": 26314.25
+    },
+    {
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "n": 3,
+     "nhigh": 2,
+     "newest": 1244,
+     "oldest": 1048,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26249.5,
+     "vp_hi": 26323.0
+    },
+    {
+     "pmin": 26864.25,
+     "pmax": 26893.75,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1283,
+     "oldest": 1133,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vwap_w"
+     ],
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26208.5,
+     "hi": 26272.5,
+     "side": 1,
+     "inside": false,
+     "dist": 333.5,
+     "n": 3,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "val_d",
+      "vwap_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày + tuần + VAL hôm qua + VWAP hôm qua",
+     "pmin": 26208.5,
+     "pmax": 26246.0,
+     "oldest": 1058,
+     "newest": 1295,
+     "pts": [
+      [
+       1058,
+       26230.0,
+       -1
+      ],
+      [
+       1183,
+       26246.0,
+       1
+      ],
+      [
+       1295,
+       26208.5,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 26317.0,
+     "hi": 26351.0,
+     "side": 1,
+     "inside": false,
+     "dist": 255.0,
+     "n": 3,
+     "nhigh": 2,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày + tuần + VAH hôm qua",
+     "pmin": 26317.0,
+     "pmax": 26351.0,
+     "oldest": 1048,
+     "newest": 1244,
+     "pts": [
+      [
+       1048,
+       26351.0,
+       -1
+      ],
+      [
+       1179,
+       26350.75,
+       1
+      ],
+      [
+       1244,
+       26317.0,
+       1
+      ]
+     ]
+    },
+    {
+     "lo": 26829.75,
+     "hi": 26893.75,
+     "side": -1,
+     "inside": false,
+     "dist": 223.75,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vwap_w"
+     ],
+     "label": "Kháng cự · 3 lần · HVN ngày + tuần + VWAP tuần trước",
+     "pmin": 26864.25,
+     "pmax": 26893.75,
+     "oldest": 1133,
+     "newest": 1283,
+     "pts": [
+      [
+       1133,
+       26893.75,
+       1
+      ],
+      [
+       1277,
+       26868.75,
+       1
+      ],
+      [
+       1283,
+       26864.25,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-30 13:30",
+   "note": "hai vùng sát nhau (< 0,30 U): chỉ giữ vùng mạnh hơn (bỏ kháng cự VAH tuần trước)",
+   "last": 1331,
+   "start": 198,
+   "j": 1330,
+   "now": 26913.5,
+   "u": 132.3674418604651,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 26562.0,
+     "hi": 26562.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 26860.0,
+     "hi": 26860.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26413.0,
+     "hi": 26413.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 26541.93724818615,
+     "hi": 26541.93724818615,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "n": 4,
+     "nhigh": 3,
+     "newest": 1328,
+     "oldest": 1133,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
+    },
+    {
+     "pmin": 26916.25,
+     "pmax": 26949.5,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1149,
+     "oldest": 1125,
+     "names": [
+      "vah_w"
+     ],
+     "vp_lo": 26936.0,
+     "vp_hi": 26936.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26864.25,
+     "hi": 26895.25,
+     "side": 1,
+     "inside": false,
+     "dist": 18.25,
+     "n": 4,
+     "nhigh": 3,
+     "names": [
+      "hvn_w",
+      "hvn_d",
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 4 lần · HVN ngày + tuần + VAH hôm qua",
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "oldest": 1133,
+     "newest": 1328,
+     "pts": [
+      [
+       1133,
+       26893.75,
+       1
+      ],
+      [
+       1277,
+       26868.75,
+       1
+      ],
+      [
+       1283,
+       26864.25,
+       1
+      ],
+      [
+       1328,
+       26895.25,
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-11-30 23:30",
+   "note": "POC hôm qua + VWAP hôm qua + HVN ngày",
+   "last": 1349,
+   "start": 216,
+   "j": 1348,
+   "now": 27180.75,
+   "u": 116.56046511627908,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27020.0,
+     "hi": 27020.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27142.0,
+     "hi": 27142.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26974.0,
+     "hi": 26974.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27051.715817531527,
+     "hi": 27051.715817531527,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "n": 6,
+     "nhigh": 3,
+     "newest": 1335,
+     "oldest": 1133,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 3,
+     "nhigh": 2,
+     "newest": 1346,
+     "oldest": 1137,
+     "names": [
+      "hvn_d",
+      "poc_d",
+      "vwap_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27051.715817531527
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26864.25,
+     "hi": 26895.25,
+     "side": 1,
+     "inside": false,
+     "dist": 285.5,
+     "n": 6,
+     "nhigh": 3,
+     "names": [
+      "hvn_w"
+     ],
+     "label": "Hỗ trợ · 6 lần · HVN tuần",
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "oldest": 1133,
+     "newest": 1335,
+     "pts": [
+      [
+       1133,
+       26893.75,
+       1
+      ],
+      [
+       1277,
+       26868.75,
+       1
+      ],
+      [
+       1283,
+       26864.25,
+       1
+      ],
+      [
+       1328,
+       26895.25,
+       -1
+      ],
+      [
+       1331,
+       26870.25,
+       -1
+      ],
+      [
+       1335,
+       26892.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 27022.5,
+     "hi": 27051.75,
+     "side": 1,
+     "inside": false,
+     "dist": 129.0,
+     "n": 3,
+     "nhigh": 2,
+     "names": [
+      "hvn_d",
+      "poc_d",
+      "vwap_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · HVN ngày + POC hôm qua + VWAP hôm qua",
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "oldest": 1137,
+     "newest": 1346,
+     "pts": [
+      [
+       1137,
+       27036.0,
+       1
+      ],
+      [
+       1329,
+       27049.0,
+       1
+      ],
+      [
+       1346,
+       27022.5,
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-12-01 19:00",
+   "note": "không có vùng nào (ngoài bán kính 4 U)",
+   "last": 1388,
+   "start": 255,
+   "j": 1387,
+   "now": 27534.0,
+   "u": 116.56046511627908,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27020.0,
+     "hi": 27020.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27142.0,
+     "hi": 27142.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 26974.0,
+     "hi": 26974.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27051.715817531527,
+     "hi": 27051.715817531527,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "n": 6,
+     "nhigh": 3,
+     "newest": 1335,
+     "oldest": 1133,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 5,
+     "nhigh": 2,
+     "newest": 1363,
+     "oldest": 1137,
+     "names": [
+      "hvn_d",
+      "poc_d",
+      "vwap_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27051.715817531527
+    }
+   ],
+   "zones": []
+  },
+  {
+   "when_utc": "2026-12-02 06:30",
+   "note": "hai hỗ trợ",
+   "last": 1409,
+   "start": 276,
+   "j": 1408,
+   "now": 27293.0,
+   "u": 106.34651162790698,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27480.0,
+     "hi": 27480.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27522.0,
+     "hi": 27522.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 27177.0,
+     "hi": 27177.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27351.845410672828,
+     "hi": 27351.845410672828,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27005.25,
+     "hi": 27047.0,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "n": 5,
+     "nhigh": 2,
+     "newest": 1335,
+     "oldest": 1277,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1363,
+     "oldest": 1329,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27047.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 26864.25,
+     "hi": 26895.25,
+     "side": 1,
+     "inside": false,
+     "dist": 397.75,
+     "n": 5,
+     "nhigh": 2,
+     "names": [
+      "hvn_w"
+     ],
+     "label": "Hỗ trợ · 5 lần · HVN tuần",
+     "pmin": 26864.25,
+     "pmax": 26895.25,
+     "oldest": 1277,
+     "newest": 1335,
+     "pts": [
+      [
+       1277,
+       26868.75,
+       1
+      ],
+      [
+       1283,
+       26864.25,
+       1
+      ],
+      [
+       1328,
+       26895.25,
+       -1
+      ],
+      [
+       1331,
+       26870.25,
+       -1
+      ],
+      [
+       1335,
+       26892.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 27022.5,
+     "hi": 27049.0,
+     "side": 1,
+     "inside": false,
+     "dist": 244.0,
+     "n": 4,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Hỗ trợ · 4 lần · HVN ngày + tuần",
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "oldest": 1329,
+     "newest": 1363,
+     "pts": [
+      [
+       1329,
+       27049.0,
+       1
+      ],
+      [
+       1346,
+       27022.5,
+       -1
+      ],
+      [
+       1353,
+       27040.0,
+       -1
+      ],
+      [
+       1363,
+       27040.75,
+       -1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-12-03 00:00",
+   "note": "hỗ trợ xa + kháng cự VAH hôm qua",
+   "last": 1442,
+   "start": 309,
+   "j": 1441,
+   "now": 27296.25,
+   "u": 89.63953488372093,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27500.0,
+     "hi": 27500.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27532.0,
+     "hi": 27532.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 27353.0,
+     "hi": 27353.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27407.799689451112,
+     "hi": 27407.799689451112,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27478.0,
+     "hi": 27513.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27464.5,
+     "hi": 27504.25,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27006.75,
+     "hi": 27046.5,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26868.75,
+     "pmax": 26895.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1335,
+     "oldest": 1277,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1363,
+     "oldest": 1329,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27046.5
+    },
+    {
+     "pmin": 27539.0,
+     "pmax": 27553.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1436,
+     "oldest": 1425,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 27532.0,
+     "vp_hi": 27532.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 27022.5,
+     "hi": 27049.0,
+     "side": 1,
+     "inside": false,
+     "dist": 247.25,
+     "n": 4,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Hỗ trợ · 4 lần · HVN ngày + tuần",
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "oldest": 1329,
+     "newest": 1363,
+     "pts": [
+      [
+       1329,
+       27049.0,
+       1
+      ],
+      [
+       1346,
+       27022.5,
+       -1
+      ],
+      [
+       1353,
+       27040.0,
+       -1
+      ],
+      [
+       1363,
+       27040.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 27532.0,
+     "hi": 27553.0,
+     "side": -1,
+     "inside": false,
+     "dist": 235.75,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Kháng cự · 3 lần · VAH hôm qua",
+     "pmin": 27539.0,
+     "pmax": 27553.0,
+     "oldest": 1425,
+     "newest": 1436,
+     "pts": [
+      [
+       1425,
+       27553.0,
+       1
+      ],
+      [
+       1431,
+       27541.0,
+       1
+      ],
+      [
+       1436,
+       27539.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-12-03 04:30",
+   "note": "cụm vừa bị vượt ⇒ hỗ trợ, bề rộng tối thiểu",
+   "last": 1451,
+   "start": 318,
+   "j": 1450,
+   "now": 27587.75,
+   "u": 89.63953488372093,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27500.0,
+     "hi": 27500.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27532.0,
+     "hi": 27532.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 27353.0,
+     "hi": 27353.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27407.799689451112,
+     "hi": 27407.799689451112,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27478.0,
+     "hi": 27513.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27464.5,
+     "hi": 27504.25,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27006.75,
+     "hi": 27046.5,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26868.75,
+     "pmax": 26895.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1335,
+     "oldest": 1277,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1363,
+     "oldest": 1329,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27046.5
+    },
+    {
+     "pmin": 27539.0,
+     "pmax": 27553.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1436,
+     "oldest": 1425,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 27532.0,
+     "vp_hi": 27532.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 27539.0,
+     "hi": 27557.0,
+     "side": 1,
+     "inside": false,
+     "dist": 30.75,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · VAH hôm qua",
+     "pmin": 27539.0,
+     "pmax": 27553.0,
+     "oldest": 1425,
+     "newest": 1436,
+     "pts": [
+      [
+       1425,
+       27553.0,
+       1
+      ],
+      [
+       1431,
+       27541.0,
+       1
+      ],
+      [
+       1436,
+       27539.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-12-03 04:30",
+   "note": "now nằm trong cụm ⇒ phía theo nến đóng ngoài cụm gần nhất",
+   "last": 1451,
+   "start": 318,
+   "j": 1450,
+   "now": 27545.0,
+   "u": 89.63953488372093,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27500.0,
+     "hi": 27500.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27532.0,
+     "hi": 27532.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 27353.0,
+     "hi": 27353.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27407.799689451112,
+     "hi": 27407.799689451112,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27478.0,
+     "hi": 27513.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27464.5,
+     "hi": 27504.25,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27006.75,
+     "hi": 27046.5,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26868.75,
+     "pmax": 26895.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1335,
+     "oldest": 1277,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1363,
+     "oldest": 1329,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27046.5
+    },
+    {
+     "pmin": 27539.0,
+     "pmax": 27553.0,
+     "n": 3,
+     "nhigh": 3,
+     "newest": 1436,
+     "oldest": 1425,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 27532.0,
+     "vp_hi": 27532.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 27539.0,
+     "hi": 27557.0,
+     "side": 1,
+     "inside": true,
+     "dist": 0.0,
+     "n": 3,
+     "nhigh": 3,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Hỗ trợ · 3 lần · VAH hôm qua",
+     "pmin": 27539.0,
+     "pmax": 27553.0,
+     "oldest": 1425,
+     "newest": 1436,
+     "pts": [
+      [
+       1425,
+       27553.0,
+       1
+      ],
+      [
+       1431,
+       27541.0,
+       1
+      ],
+      [
+       1436,
+       27539.0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "when_utc": "2026-12-03 09:00",
+   "note": "nến gần cuối dữ liệu: hỗ trợ + kháng cự",
+   "last": 1460,
+   "start": 327,
+   "j": 1459,
+   "now": 27394.75,
+   "u": 89.63953488372093,
+   "levels": [
+    {
+     "name": "poc_d",
+     "lo": 27500.0,
+     "hi": 27500.0,
+     "band": false
+    },
+    {
+     "name": "vah_d",
+     "lo": 27532.0,
+     "hi": 27532.0,
+     "band": false
+    },
+    {
+     "name": "val_d",
+     "lo": 27353.0,
+     "hi": 27353.0,
+     "band": false
+    },
+    {
+     "name": "vwap_d",
+     "lo": 27407.799689451112,
+     "hi": 27407.799689451112,
+     "band": false
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27478.0,
+     "hi": 27513.5,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true
+    },
+    {
+     "name": "hvn_d",
+     "lo": 26272.0,
+     "hi": 26308.5,
+     "band": true
+    },
+    {
+     "name": "poc_w",
+     "lo": 26850.0,
+     "hi": 26850.0,
+     "band": false
+    },
+    {
+     "name": "vah_w",
+     "lo": 26936.0,
+     "hi": 26936.0,
+     "band": false
+    },
+    {
+     "name": "val_w",
+     "lo": 25986.0,
+     "hi": 25986.0,
+     "band": false
+    },
+    {
+     "name": "vwap_w",
+     "lo": 26217.5572357178,
+     "hi": 26217.5572357178,
+     "band": false
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26805.25,
+     "hi": 26865.0,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 26252.75,
+     "hi": 26317.75,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27464.5,
+     "hi": 27504.25,
+     "band": true
+    },
+    {
+     "name": "hvn_w",
+     "lo": 27006.75,
+     "hi": 27046.5,
+     "band": true
+    }
+   ],
+   "clusters": [
+    {
+     "pmin": 26868.75,
+     "pmax": 26895.25,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1335,
+     "oldest": 1277,
+     "names": [
+      "hvn_w"
+     ],
+     "vp_lo": 26805.25,
+     "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "n": 4,
+     "nhigh": 1,
+     "newest": 1363,
+     "oldest": 1329,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "vp_lo": 27004.0,
+     "vp_hi": 27046.5
+    },
+    {
+     "pmin": 27539.0,
+     "pmax": 27560.0,
+     "n": 4,
+     "nhigh": 4,
+     "newest": 1455,
+     "oldest": 1425,
+     "names": [
+      "vah_d"
+     ],
+     "vp_lo": 27532.0,
+     "vp_hi": 27532.0
+    }
+   ],
+   "zones": [
+    {
+     "lo": 27022.5,
+     "hi": 27049.0,
+     "side": 1,
+     "inside": false,
+     "dist": 345.75,
+     "n": 4,
+     "nhigh": 1,
+     "names": [
+      "hvn_w",
+      "hvn_d"
+     ],
+     "label": "Hỗ trợ · 4 lần · HVN ngày + tuần",
+     "pmin": 27022.5,
+     "pmax": 27049.0,
+     "oldest": 1329,
+     "newest": 1363,
+     "pts": [
+      [
+       1329,
+       27049.0,
+       1
+      ],
+      [
+       1346,
+       27022.5,
+       -1
+      ],
+      [
+       1353,
+       27040.0,
+       -1
+      ],
+      [
+       1363,
+       27040.75,
+       -1
+      ]
+     ]
+    },
+    {
+     "lo": 27532.0,
+     "hi": 27560.0,
+     "side": -1,
+     "inside": false,
+     "dist": 137.25,
+     "n": 4,
+     "nhigh": 4,
+     "names": [
+      "vah_d"
+     ],
+     "label": "Kháng cự · 4 lần · VAH hôm qua",
+     "pmin": 27539.0,
+     "pmax": 27560.0,
+     "oldest": 1425,
+     "newest": 1455,
+     "pts": [
+      [
+       1425,
+       27553.0,
+       1
+      ],
+      [
+       1431,
+       27541.0,
+       1
+      ],
+      [
+       1436,
+       27539.0,
+       1
+      ],
+      [
+       1455,
+       27560.0,
+       1
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

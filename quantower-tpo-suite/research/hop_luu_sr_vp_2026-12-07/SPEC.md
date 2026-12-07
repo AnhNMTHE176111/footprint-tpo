@@ -1,9 +1,234 @@
 # SPEC — Lớp "Vùng hợp lưu": kháng cự / hỗ trợ từ nến × volume profile (SessionZones)
 
-Fable viết 2026-12-07 để Opus port sang C#. Nguồn sự thật: `hl_ref.py`. Fixture: `fixture/`. Ảnh mô phỏng: `ui/`.
+Fable viết 2026-12-07 để Opus port sang C#. **Đọc §0 trước** (thay đổi lần 3). Nguồn sự thật: `hl_ref.py`. Fixture: `fixture/`. Ảnh mô phỏng: `ui/`.
 Chỉ đo trên NQZ26; mọi ngưỡng tính theo U nên mã khác vẫn chạy.
 
-## 0. Ý tưởng một câu
+## 0. THAY ĐỔI 2026-12-07 LẦN 3 — đi từ volume profile, nguồn là cả cửa sổ 1 tháng, vẽ đủ vùng
+
+Mục này **thắng** mọi mục phía dưới (bản lần 1–2). Nguồn sự thật: `hl_ref.py`. Chỉ đo hình học vùng, không đo phản ứng giá.
+
+### 0.1 Luồng mới (theo đúng ý người dùng)
+
+1. Dựng **thành phần volume profile** trong cửa sổ 30 ngày: 3 tuần đã đóng (tuần trước, tuần trước nữa, tuần trước đó nữa), tuần này tới hết hôm qua, hôm qua.
+2. Dựng **cụm điểm quay đầu** từ mọi nến M30 trong cửa sổ (không còn "5 phiên gần nhất").
+3. Đi **từ từng thành phần VP**, tìm cụm chạm nó:
+   - có cụm chạm ⇒ **vùng hợp lưu**, thu hẹp theo cụm (luật biên cũ);
+   - hộp HVN "đẹp" không chạm cụm nào, giá đã rời đi ≥ 2 U và chưa quay lại ⇒ **hộp HVN chờ**, vẽ nguyên bề rộng hộp;
+   - còn lại ⇒ không vẽ. POC / VAH / VAL / VWAP không có cụm ⇒ không vẽ. Cụm S/R không có VP ⇒ không vẽ.
+4. Vẽ **hết** (bỏ bán kính 4 U, bỏ trần 2 vùng mỗi phía); chỉ bỏ vùng nằm sát vùng mạnh hơn (< 0,30 U).
+
+### 0.2 Hằng số
+
+| Tên | Giá trị | Ghi chú |
+|---|---|---|
+| `HistoryDays` | **30** (trước 35) | cửa sổ chuẩn = 30 ngày lịch trước nến đang chạy; người dùng luôn đặt range 1 tháng |
+| `NMin` | **4** (trước 3) | xem §0.9: với cả tháng, "≥ 3 lần" không còn chọn lọc |
+| `HlWeeks` | 9 | số tuần đã đóng tối đa; cửa sổ 30 ngày luôn cho đúng 3 |
+| `HlDayHvn` | 1 | chỉ lấy HVN ngày của hôm qua (trước: 5 phiên, `HvnDays`) |
+| `HlAway` | 2,0 | = `HvnAway` đang có: "đã rời đi" tính từ mép hộp, × U |
+| `HlFreshBoth` | bật | hộp "đẹp" = `HvnCluster.Lon` **và** `HvnCluster.Noi` |
+| `VnOffsetHours` | 7 | ngày trong nhãn tuần lấy theo giờ VN |
+| `HlWMax`, `HlSep`, `HlMaxNames`, `WC`, `Tol`, `WMin`, `K`, `M`, `R`, nhóm `Hvn*`, `MinDayBars`, `MinWeekBars`, `UnitDays`, `GapMinutes`, `WeekGapHours`, `SideLookback`, `VaFrac` | giữ nguyên | |
+
+**Bỏ hẳn** khỏi lớp này: `LB`, `HvnDays`, `HlRadius`, `HlMaxSide`. Không thêm ô Settings nào.
+
+Đơn vị **U giữ nguyên** (TB High − Low nến M30 của 5 phiên đã đóng): U chỉ là thước đo biên độ hiện tại để đặt bề rộng vùng và ngưỡng,
+không phải nguồn vùng. Đổi U sang TB cả tháng sẽ làm bề rộng vùng trễ theo biên độ cũ.
+
+### 0.3 Cửa sổ dữ liệu (bất biến theo khung chart)
+
+- `start = CanonicalStart(t, 30)` = nến M30 đầu tiên có `t ≥ t(nến đang chạy) − 30 ngày`. Dựng `SzSeries` trên `[start..last]` như cũ.
+- History M30 phụ vẫn tải 45 ngày. Điều kiện dùng history phụ ở `SessionZones.cs` (`TotalDays < HistoryDays + 1`) tự đổi theo `HistoryDays`.
+- **Tuần đầu của cửa sổ (`Weeks[0]`) không bao giờ dựng profile tuần**, kể cả khi nó trọn vẹn hay còn ≥ `MinWeekBars` nến
+  (từ trong cửa sổ không biết chắc nó có bị cắt hay không ⇒ bỏ luôn cho chính xác và ổn định). Hệ quả: lúc nào cũng có đúng **3 tuần đã đóng** (w1, w2, w3).
+- **Phiên đầu của cửa sổ (`Days[0]`) không bao giờ dựng profile ngày** (cùng lý do).
+- Điểm quay đầu vẫn lấy từ mọi nến của cửa sổ, kể cả trong tuần đầu (điểm quay đầu không cần profile trọn vẹn). Hai phiên đầu không có U ⇒ không có điểm (như cũ).
+- Tuần này là `Weeks[0]` (chỉ xảy ra khi dữ liệu < 30 ngày) ⇒ không có `hvn_w0`.
+
+### 0.4 Bước 1 — thành phần VP của phiên d (cache theo phiên) — `day_levels`
+
+Viết mới, **không gọi `StrongZones.DayLevels` nữa** (tên mức khác, số kỳ khác). Vẫn dùng `ProfileStats` và `HvnClusters` nguyên trạng.
+`a0 = Days[d].a`, `w = WeekOf[a0]`. Phát mức theo đúng thứ tự sau:
+
+1. **Tuần này tới hết hôm qua**: nếu `w ≥ 1` và `(a0 − 1) − Weeks[w].a + 1 ≥ MinWeekBars` ⇒ `HvnClusters` trên `[Weeks[w].a, a0 − 1]` với `HvnMassWeek` ⇒ các dải `hvn_w0`.
+2. **Tuần đã đóng** `k = 1, 2, …, HlWeeks`: `wk = w − k`; `wk < 1` ⇒ dừng. `(a, b) = Weeks[wk]`.
+   Ghi tên kỳ: `w1` = "tuần trước"; `wk` (k ≥ 2) = "tuần dd/MM" với dd/MM = ngày **giờ VN** (UTC + 7) của nến đầu tuần đó (`T[a]`), hai chữ số.
+   Tuần có < `MinWeekBars` nến ⇒ bỏ qua (vẫn ghi tên kỳ). Ngược lại: `ProfileStats(a, b)` ⇒ bốn đường `poc_wk, vah_wk, val_wk, vwap_wk` (theo thứ tự đó), rồi `HvnClusters(a, b, HvnMassWeek)` ⇒ các dải `hvn_wk`.
+3. **Hôm qua**: `y` lùi từ `d − 1` tới **1** (không lấy `Days[0]`), phiên đầu tiên có ≥ `MinDayBars` nến ⇒ kỳ `d1` = "hôm qua":
+   `ProfileStats` ⇒ `poc_d1, vah_d1, val_d1, vwap_d1`; `HvnClusters(…, HvnMassDay)` ⇒ dải `hvn_d1`.
+   (`HlDayHvn > 1` — chỉ để đo — lấy thêm `hvn_d2…` với tên kỳ "ngày dd/MM".)
+
+Mỗi dải HVN mang thêm: `end` = nến cuối của profile nguồn, `mass`, `lon`, `noi` (= `HvnCluster.Lon / .Noi`). `up` của `HvnClusters` = TB (High − Low) các nến của chính profile đó (như `DayLevels`).
+Không có VWAP ±1σ. Không áp `HvnOk` cho vùng hợp lưu.
+
+Chỗ nối hợp đồng (C#; bản Python chỉ chạy một hợp đồng): kỳ nào có nến đầu nằm trước `lastSp` (chỗ nối gần nhất ≤ `a0`) ⇒ **bỏ cả kỳ** (không cắt bớt như cũ — profile bị cắt là profile sai); riêng `hvn_w0` vẫn lấy `a = max(Weeks[w].a, lastSp)`.
+
+### 0.5 Bước 2 — cụm điểm quay đầu
+
+`Pivots(s, p)` → giữ điểm có `Conf ≤ j` (cùng `Seg` với nến đang chạy) — **không còn điều kiện `I ≥ Days[d − LB].a`** → sắp ổn định theo `Conf` rồi `Price`
+→ `Cluster(prices, WC × U)` → giữ nhóm ≥ `NMin = 4` điểm.
+
+### 0.6 Bước 3 — đi từ VP
+
+`chạm(L, cụm)` ⇔ `L.Lo ≤ pmax + Tol × U` và `L.Hi ≥ pmin − Tol × U`.
+
+Duyệt từng thành phần L (thứ tự bước 1), với từng cụm:
+- L chạm cụm ⇒ ghi L vào `hits` của cụm đó.
+- L là dải HVN, **không chạm cụm nào**, và (`L.lon` và `L.noi`) ⇒ tính `fresh_state` (bên dưới); khác None ⇒ thêm vào danh sách **hộp HVN chờ**.
+
+Sau đó mỗi cụm có `hits` khác rỗng thành **một** vùng hợp lưu (y như lần 2):
+`names` = tập tên thành phần chạm, sắp theo khoá `(kỳ tuần trước kỳ ngày, số kỳ, loại)` — tức `w0, w1, w2, w3, d1`, trong kỳ theo `hvn, poc, vah, val, vwap`;
+`band` = có dải HVN; `vp_lo` = min `L.Lo`; `vp_hi` = max `L.Hi`; kèm `pmin, pmax, n, nhigh, newest, oldest, pts`.
+
+Vì vùng hợp lưu khoá theo **cụm** nên không bao giờ vẽ trùng:
+- một hộp HVN rộng chạm hai cụm ⇒ hai vùng hẹp riêng (mỗi vùng thu hẹp theo cụm của nó; hai vùng sát nhau thì §0.7 bỏ bớt một);
+- một cụm chạm hai thành phần VP rời nhau ⇒ vẫn một vùng, nhãn ghi cả hai, mép gần lấy thành phần vươn về phía giá xa hơn rồi kẹp 0,30 U.
+
+**`fresh_state(L, j, U, a0)`** — hộp "giá đã rời đi và chưa quay lại" (chỉ dùng nến M30 **đã đóng**, `U` của phiên đang chạy):
+1. Quét `i = L.end + 1 … j`, lấy nến **đầu tiên** thoả `High[i] − L.Hi ≥ HlAway × U` (hướng rời `dir = +1`) hoặc, nếu không, `L.Lo − Low[i] ≥ HlAway × U` (`dir = −1`). Không có ⇒ None (chưa rời đi ⇒ không vẽ).
+2. Quét tiếp `i = away + 1 … j`, lấy nến **đầu tiên** có `High[i] ≥ L.Lo` và `Low[i] ≤ L.Hi` (nến chạm hộp):
+   - không có ⇒ trạng thái `moi` ("chưa quay lại");
+   - có, và `i ≥ a0` (trong phiên đang chạy) ⇒ trạng thái `lan1` ("quay lại lần đầu") — **hộp vẫn vẽ tới hết phiên** để người dùng thấy lần quay lại đầu tiên;
+   - có, và `i < a0` ⇒ None: đã quay lại từ phiên trước ⇒ hết hiệu lực. (Nếu chỗ đó sau này đủ 4 điểm quay đầu thì tự thành vùng hợp lưu.)
+
+Bước 1–3 chỉ tính lại khi có nến M30 mới.
+
+### 0.7 Bước 4–5 — biên, chọn vùng vẽ (chạy lại mỗi khi giá đổi)
+
+**Vùng hợp lưu**: phía và biên **y như lần 2** (§4 bước 4 bên dưới: mép xa = điểm quay đầu ngoài cùng, mép gần = mép VP về phía giá, kẹp `[WMin; HlWMax] × U`).
+Bỏ điều kiện `dist > HlRadius × U`. Sắp ứng viên: có dải HVN trước → nhiều tên hơn → `n` lớn hơn → `newest` lớn hơn → `lo` nhỏ hơn (ổn định);
+duyệt, giữ vùng z nếu với mọi vùng k đã giữ `max(z.lo, k.lo) − min(z.hi, k.hi) ≥ HlSep × U`.
+
+**Hộp HVN chờ** — xét **sau** khi đã chốt hết vùng hợp lưu (vùng hợp lưu luôn thắng), theo thứ tự khoá tên (w0, w1, w2, w3, d1) rồi `lo`:
+- `lo, hi` = nguyên hộp HVN (không thu hẹp, không làm tròn thêm);
+- `inside = lo ≤ now ≤ hi`; phía: `now > hi` ⇒ hỗ trợ; `now < lo` ⇒ kháng cự; `inside` ⇒ lấy `dir` (hướng đã rời đi);
+- trạng thái hiển thị = `lan1` nếu `inside` hoặc trạng thái cấu trúc là `lan1`; ngược lại `moi`;
+- giữ nếu cách mọi vùng đã giữ (cả hợp lưu lẫn hộp chờ) ≥ `HlSep × U` theo đúng công thức trên. (Hộp HVN hôm qua nằm trùng hộp HVN tuần này ⇒ chỉ còn hộp tuần.)
+
+Kết quả = mọi vùng đã giữ, sắp theo `lo`. **Không còn trần số vùng.** Mỗi vùng có `kind` = `hl` | `hvn`.
+
+### 0.8 Nhãn và cách vẽ
+
+**Nhãn vùng hợp lưu**: `"{Kháng cự|Hỗ trợ} · {n} lần · {thành phần}"`. Thành phần: **mỗi kỳ một cụm từ**, các loại trong kỳ nối bằng `/`, rồi tới tên kỳ;
+các cụm từ nối bằng ` + `, theo thứ tự kỳ `tuần này, tuần trước, tuần dd/MM (gần → xa), hôm qua`; quá `HlMaxNames = 3` cụm từ thì cắt và thêm ` +n`.
+Bỏ luật gộp "HVN ngày + tuần" của lần 2.
+
+Ví dụ thật trong fixture: `Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11` · `Hỗ trợ · 4 lần · HVN tuần trước + VWAP tuần 16/11 + VAH hôm qua` ·
+`Hỗ trợ · 6 lần · HVN/POC/VWAP hôm qua` · `Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước`.
+
+**Nhãn hộp HVN chờ**: `"HVN {tên kỳ} · chưa quay lại"` hoặc `"HVN {tên kỳ} · quay lại lần đầu"` (vd `HVN tuần trước · chưa quay lại`, `HVN tuần 16/11 · chưa quay lại`). Không ghi "Kháng cự / Hỗ trợ", không ghi số lần.
+
+**Vẽ vùng hợp lưu**: y như §7 bên dưới (nền alpha 40 / 70, mép xa nét liền 1,5 px, mép gần nét đứt nếu đã nới, tam giác tại điểm quay đầu, chữ đậm).
+
+**Vẽ hộp HVN chờ** — phải nhìn ra ngay là loại khác:
+- màu theo phía (`SupColor` / `ResColor`), nền **alpha 22** (giá trong hộp: 50);
+- **cả hai mép nét đứt** 1 px (alpha 190), không có mép liền, không có tam giác;
+- dải bắt đầu từ nến **sau** `end` (lúc profile nguồn chốt) tới mép phải;
+- nhãn chữ **thường, nghiêng** 8 pt, cùng cột nhãn sát mép phải, xếp chung bằng `LayoutLabels`.
+
+Vùng nằm ngoài khung giá đang xem thì không vẽ (như cũ) — nhờ đó bỏ bán kính mà chart M1 / M5 không rối.
+
+Ảnh mô phỏng: [thứ Hai 30/11, M30 cả cửa sổ](ui/nq_2026-11-30_2030_thu_hai_ca_thang.png) · [thứ Hai 30/11, M15 3 ngày](ui/nq_2026-11-30_2030_thu_hai_3_ngay.png) ·
+[27/11, hộp HVN quay lại lần đầu](ui/nq_2026-11-27_2130_hop_hvn_quay_lai_lan_dau.png) · [thứ Năm 03/12, M30 cả cửa sổ](ui/nq_2026-12-03_1600_thu_nam_ca_thang.png).
+
+**Telegram**: báo chạm vùng hợp lưu giữ nguyên (§8). Hộp HVN chờ: báo một lần khi hộp được vẽ chuyển sang `inside`,
+khoá `{symbol}|HVN|{round(lo / tick)}|{round(hi / tick)}|{Ticks của T[end]}`, nội dung `NQZ26: giá quay lại lần đầu hộp HVN tuần trước 26252.75–26317.75`.
+Dòng tóm tắt thêm hộp chờ dạng `HVN 26252.75–26317.75`.
+
+### 0.9 Số đo NQZ26 (1 434 thời điểm = mọi nến M30 từ 21/10 → 03/12/2026; `python do.py`)
+
+| | |
+|---|---|
+| U trung vị | 106 điểm |
+| Vùng hợp lưu mỗi thời điểm | TB 6,2 · trung vị 7 · tối đa 10 · không bao giờ 0 (bản cũ: vẽ TB 1,2) |
+| — trong 4 U quanh giá | TB 1,6 · trung vị 1 · tối đa 6 · 32 % thời điểm không có vùng nào trong 4 U |
+| Bề rộng vùng hợp lưu | trung vị 27,75 điểm (0,29 U) · p25 23,5 · p75 34 · tối đa 45,75 điểm |
+| Hộp HVN chờ mỗi thời điểm | TB 0,95 · trung vị 1 · tối đa 2 · có ít nhất một hộp ở **75 %** thời điểm |
+| — nguồn | 61 % từ profile tuần, 39 % từ hôm qua · đang "quay lại lần đầu": TB 0,27 |
+| Bề rộng hộp HVN chờ | trung vị 44,75 điểm (0,45 U) · p25 28,25 · p75 65 · tối đa 85,75 điểm |
+| Tổng vùng vẽ | TB 7,2 · trung vị 8 · tối đa 10 |
+| Khe giữa hai vùng kề | nhỏ nhất 0,30 U · p10 0,53 U · trung vị 1,68 U ⇒ không có hai vùng chồng nhau |
+| Tổng bề rộng vùng hợp lưu | 4,8 % biên độ giá của cửa sổ |
+| Cụm S/R (≥ 4 lần) | TB 21,2 mỗi thời điểm; 36 % có VP, 64 % bị loại vì đứng một mình |
+| Thành phần VP | phủ 18 % biên độ cửa sổ (kể cả ± Tol) |
+| Nhãn vùng hợp lưu | 1 cụm từ 74 % · 2 cụm từ 24 % · 3 cụm từ 2 % · có "+n" 0 % |
+| Số lần va đập mỗi vùng | trung vị 5 · tối đa 12 |
+| Ổn định | 96,8 % vùng giữ nguyên biên sang nến M30 kế tiếp |
+
+Trong dữ liệu này giá nằm gần đáy cửa sổ nên kháng cự (TB 5,2) nhiều hơn hỗ trợ (TB 1,0).
+
+**Vì sao HVN ngày chỉ lấy hôm qua** (độ chọn lọc của "có VP"; đo trên 359 thời điểm, mỗi 4 nến):
+
+| Nguồn HVN ngày | VP phủ biên độ cửa sổ | Cụm S/R "có VP" | Vùng hợp lưu TB | Hộp chờ TB |
+|---|---|---|---|---|
+| không lấy | 18 % | 36 % | 6,2 | 0,58 |
+| **hôm qua (chốt)** | 18 % | 36 % | 6,2 | 0,94 |
+| 5 phiên | 21 % | 37 % | 6,25 | 1,35 |
+| mọi phiên trong cửa sổ | **33 %** | **53 %** | 8,3 | 2,56 |
+
+Lấy HVN ngày của mọi phiên thì hơn nửa số cụm S/R tự nhiên thành "hợp lưu" và một phần ba biên độ giá đã là VP ⇒ mất ý "chỉ vùng mạnh thật". Chỉ 2 tuần đã đóng: 4,8 vùng hợp lưu (28 % cụm có VP).
+
+**Vì sao NMin 3 → 4** — số cụm thật so với khi rải ngẫu nhiên cùng số điểm quay đầu trong cùng biên độ (`python do.py nn`):
+
+| Nguồn điểm | Điểm quay đầu | ≥ 3 lần: thật / ngẫu nhiên | ≥ 4 lần | ≥ 5 lần | ≥ 6 lần |
+|---|---|---|---|---|---|
+| 5 phiên (bản cũ) | 56 | 7,3 / 6,7 = **1,08** | 1,43 | 2,09 | 3,73 |
+| cả cửa sổ 30 ngày | 205 | 34,5 / 36,6 = 0,94 | 21,1 / 20,0 = **1,06** | 1,30 | 2,32 |
+
+Với 205 điểm quay đầu, "3 điểm trong 0,30 U" xảy ra còn ít hơn ngẫu nhiên; `NMin = 4` giữ đúng mức chọn lọc của bản cũ (1,06 so với 1,08).
+`NMin = 3` cho 10,2 vùng hợp lưu (tối đa 15); `NMin = 5` cho 4,1; `NMin = 6` cho 3,4. Phép rải ngẫu nhiên là mốc thô (giá thật không rải đều), chỉ để so tương đối.
+
+**Hộp chờ "đẹp"**: mọi hộp `HvnClusters` (Lon hoặc Noi) ⇒ TB 2,2 hộp chờ, tối đa 4; chỉ hộp đạt cả Lon và Noi (39 % số hộp) ⇒ TB 0,95, tối đa 2.
+Rời đi ≥ 1 U / 3 U ⇒ TB 0,78 / 0,79 (gần như không đổi) ⇒ giữ 2 U sẵn có.
+
+`HlSep = 0` (chỉ bỏ vùng chồng hẳn) ⇒ 7,7 vùng hợp lưu nhưng có cặp vùng dính nhau; giữ 0,30 U.
+
+### 0.10 Fixture (đã xuất lại)
+
+`fixture/hl_m30_bars.csv` (1 294 nến M30 NQZ26, 25/10 → 03/12/2026) + `fixture/hl_m30_levels.csv.gz` (566 175 mức) + `fixture/hl_expected.json` (**28 ca**), tổng 2,3 MB.
+Mỗi ca: `last`, `start = CanonicalStart(t[0..last], 30)`, `j`, `now`, `u`, `ky_ten` (tên kỳ), `levels` (bước 1; dải HVN có `end, mass, lon, noi`),
+`clusters` (cụm có VP), `fresh` (hộp chờ **trước** khi lọc chồng: `state, dir, away, touch`), `zones` (thứ được vẽ: `kind, state, lo, hi, side, inside, dist, n, names, label, pmin, pmax, oldest, newest, pts`).
+Mọi chỉ số nến là chỉ số trong file. Hộp chờ trong `zones`: `n = 0`, `pts = []`, `oldest = newest = end`, `pmin = lo`, `pmax = hi`.
+
+Ca đáng chú ý: thứ Hai 30/11 (6 ca: tuần trước + tuần 16/11 + tuần 09/11; nhãn 3 cụm từ; hộp chờ `HVN tuần trước`); nến đầu tuần 29/11 23:00 UTC (profile tuần vừa đóng, chưa có nến rời đi);
+tuần 0 trọn 230 nến vẫn bỏ (24/11 06:30); tuần 0 bị cắt còn 122 nến vẫn bỏ (27/11); hộp chờ vừa đủ điều kiện (25/11 03:00), hai hộp chờ trùng chỗ chỉ giữ hộp tuần;
+nến đang chạy chạm hộp ⇒ "quay lại lần đầu" khi cấu trúc còn `moi` (27/11 14:30) và khi đã `lan1` (27/11 15:00); `now` trong hộp chờ / dưới hộp chờ (30/11 13:30);
+`now` trong lõi cụm (`SideOf`); đổi vai; bề rộng tối thiểu / tối đa; 7 vùng không cụm nào bị bỏ.
+
+Cần test dựng tay: nhãn `+n` (≥ 4 kỳ trong một vùng — không có trong dữ liệu thật), hộp chờ mà giá nhảy khoảng trống qua hộp, U = NaN, kỳ nằm vắt qua chỗ nối hợp đồng.
+
+### 0.11 Việc Opus cần port (C#)
+
+1. `StrongZoneParams`: `HistoryDays 35 → 30`; thêm `HlAway = 2.0`, `HlWeeks = 9`, `HlDayHvn = 1`, `HlFreshBoth = true`; lớp hợp lưu dùng số lần tối thiểu **4** (nếu `NMin` còn được `StrongZones.Compute` cũ và test cũ dùng thì thêm `HlNMin = 4` riêng); bỏ dùng `LB`, `HvnDays`, `HlRadius`, `HlMaxSide`.
+2. `Confluence.Levels`: viết lại theo §0.4 (không gọi `DayLevels`); trả thêm bảng tên kỳ. `SzLevel` cần `End`, `Mass`, `Lon`, `Noi` (đã có `End`, `Mass`; thêm hai cờ từ `HvnCluster`).
+3. `Confluence.Compute`: bỏ lọc `lbStart`; ghép theo §0.6; thêm `FreshState` và danh sách hộp chờ vào `HlResult`.
+4. `Confluence.Display`: bỏ bán kính và trần mỗi phía; thêm hộp chờ sau vùng hợp lưu (§0.7); `HlZone` thêm `Kind`, `State`.
+5. `Confluence.CompText` / `LabelOf`: nhãn theo kỳ (§0.8); thêm nhãn hộp chờ. Bỏ `ThuTu` / `Ten` tĩnh.
+6. `ConfluencePainter`: kiểu vẽ hộp chờ (§0.8).
+7. Telegram: thêm báo hộp chờ + dòng tóm tắt (§0.8).
+8. `ConfluenceTests.cs`: đổi sang 28 ca mới + test dựng tay ở §0.10 + test bất biến theo khung chart với cửa sổ 30 ngày.
+
+### 0.12 Chỗ dễ lệch khi port
+
+1. **Thứ tự phát mức** ở bước 1 quyết định thứ tự `fresh` trước khi sắp; so `levels` theo tập, so `zones` theo thứ tự `lo`.
+2. Khoá sắp tên: `(0 nếu kỳ tuần, 1 nếu kỳ ngày; số kỳ; chỉ số loại)`. So **số** kỳ, không so chuỗi.
+3. Ngày trong nhãn: `T[a]` là UTC ⇒ cộng 7 giờ rồi lấy `dd/MM`. Tuần mở 22:00 hoặc 23:00 UTC Chủ nhật đều ra ngày thứ Hai giờ VN.
+4. `Weeks[0]` và `Days[0]` luôn bỏ, kể cả khi đủ nến. Vòng lặp hôm qua dừng ở `y ≥ 1`.
+5. `fresh_state`: trong cùng một nến xét **High trước, Low sau**; nến chạm chỉ tính từ `away + 1`; so `i ≥ a0` với `a0 = Days[d].a` của phiên chứa nến đang chạy.
+6. `fresh_state` dùng U của phiên đang chạy ⇒ sang phiên mới U tăng thì một hộp `moi` có thể mất (không còn đủ 2 U). Đúng thiết kế, đừng cache qua phiên.
+7. Hộp chờ chỉ xét cho dải HVN **không chạm cụm nào ≥ NMin** — kể cả khi cụm đó về sau bị `HlSep` bỏ. Đừng đổi thành "không chạm vùng được vẽ".
+8. Hộp chờ có `inside`: nhãn đổi sang "quay lại lần đầu" dù trạng thái cấu trúc còn `moi` (nến chạm chưa đóng).
+9. Phép so `HlSep` dùng chung cho cả hai loại; vùng hợp lưu được duyệt hết trước rồi mới tới hộp chờ.
+10. Biên vùng hợp lưu không đổi so với lần 2 (floor / ceil ra tick, kẹp `wmax` trước rồi `wmin`). Biên hộp chờ là giá tick của `HvnClusters`, không làm tròn lại.
+11. `names.Count` (dùng để xếp hạng) đếm từng tên (`hvn_w1` và `poc_w1` là hai), còn số cụm từ trong nhãn đếm theo kỳ.
+12. "Hôm qua" vào thứ Hai là phiên thứ Sáu (phiên đã đóng gần nhất) — giữ chữ "hôm qua" như cũ.
+
+---
+
+> **Các mục 0b–11 dưới đây là bản lần 1–2.** Còn dùng: §1, §4 bước 4 (phía và biên), §7 (vẽ vùng hợp lưu), §8, §9, §11.
+> Đã bị §0 thay: §2–§3 (cửa sổ 35 ngày, `LB`, `HlRadius`, `HlMaxSide`, `NMin = 3`), §4 bước 1–3 và 5–6, §6. Số đo và fixture cũ đã gỡ (xem §0.9, §0.10).
+
+## 0b. Ý tưởng một câu (lần 1–2)
 
 Một vùng chỉ được vẽ khi **nến thật đã quay đầu ở đó ≥ 3 lần** (cụm điểm quay đầu M30) **và** cụm đó chạm ít nhất một
 thành phần volume profile của phiên / tuần đã đóng. S/R đứng một mình không vẽ. HVN / POC / VAH / VAL / VWAP đứng một mình không vẽ.
@@ -132,47 +357,9 @@ Tối đa 5 vùng (1 chứa giá + 2 + 2); trên NQ trung vị là 1.
 
 Ví dụ thật: `Kháng cự · 4 lần · HVN ngày + VAH hôm qua`, `Hỗ trợ · 4 lần · HVN ngày + tuần`.
 
-## 5. Số đo trên NQZ26 (dữ liệu 14/09 → 03/12/2026; đo 2 302 thời điểm = mỗi nến M30 từ phiên thứ 8)
+## 5. Số đo
 
-Chạy lại: `python prep.py` rồi `python do.py`.
-
-| | |
-|---|---|
-| U trung vị | 80,5 điểm (322 tick) |
-| Số vùng mỗi thời điểm | TB 1,17 · trung vị 1 · tối đa 5 · 39 % thời điểm không có vùng nào |
-| Hỗ trợ / kháng cự | TB 0,58 / 0,59 |
-| Bề rộng vùng | trung vị 103 tick = 25,75 điểm (0,29 U) · p25 81 · p75 124 · tối đa 275 tick |
-| So với hộp HVN chạm cụm | vùng rộng bằng 0,69 hộp (trung vị); hẹp hơn hộp ở 87 % ca |
-| So với hợp (union) cụm ∪ VP | 0,56 (trung vị) |
-| Cụm S/R bị loại vì đứng một mình | 49 % |
-| Thành phần VP bị loại vì không có S/R | 66 % (riêng hộp HVN: 57 %) |
-| Thành phần mỗi vùng | TB 1,7 · 50 % vùng có 1 · 14 % có ≥ 3 · 66 % vùng có hộp HVN |
-| Ổn định | 88 % vùng giữ nguyên biên sang nến M30 kế tiếp |
-
-Phản ứng giá khi chạm vùng lần đầu sau thời điểm đo (chấm trên M1, "đảo trong vùng" = bật ngược ≥ 1 U mà cực trị không vượt mép xa quá 0,1 U),
-so với chính vùng đó dời ±1,5–4 U. Khoảng [5–95 %] bootstrap theo phiên. Chỉ đo phản ứng giá, không giả lập lệnh.
-
-| Phương án | n | Đảo trong vùng | Đối chứng | Δ |
-|---|---|---|---|---|
-| **Chốt** (vùng được vẽ) | 208 | 40,4 % | 33,5 % | **+6,8 [+1,9, +12,6]** |
-| Biên chỉ là dải cụm S/R (không nới theo VP) | 213 | 33,8 % | 29,4 % | +4,4 [−0,8, +10,7] |
-| Cụm S/R đứng một mình (bị loại) | 171 | 28,1 % | 25,5 % | +2,6 [−3,9, +9,6] |
-| Vùng đổi vai / lẫn đỉnh đáy | 128 | 45,3 % | 29,2 % | +16,1 [+7,8, +25,2] |
-| Vùng giữ vai cũ (đỉnh làm kháng cự…) | 83 | 34,9 % | 38,5 % | −3,5 [−14,8, +6,2] |
-| NMin = 2 / 4 / 5 | 331 / 111 / 51 | | | +3,4 / +12,8 / +14,3 |
-| WC = 0,20 / 0,45 U | 134 / 248 | | | +8,0 / +4,5 |
-| LB = 3 / 8 / 10 phiên | 139 / 257 / 268 | | | +4,9 / +6,8 / +6,6 |
-| HlWMax = 0,3 / 0,6 / 1,0 U | | | | +3,2 / +8,4 / +7,7 |
-| HlSep = 0,15 / 0,50 U | 220 / 189 | | | +6,6 / +5,1 |
-
-Lý do chốt:
-- **Có VP hơn không có VP** (+6,8 so với +2,6) và **nới mép gần theo VP hơn chỉ lấy dải cụm** (+6,8 so với +4,4) — đúng hướng yêu cầu.
-- **Không bỏ vùng đã bị phá**: bản thử "bỏ vùng có nến đóng vượt mép xa sau điểm quay đầu mới nhất" (đo ở vòng đầu, HlWMax 0,60) cho Δ +6,8 với n = 83,
-  không hơn bản không bỏ (+7,3, n = 215) mà mất 53 % số vùng (59 % thời điểm trống). Vùng đổi vai còn phản ứng tốt hơn vùng giữ vai.
-- **NMin = 3**: NMin = 4 cho Δ cao hơn nhưng 59 % thời điểm không có vùng (TB 0,65 vùng). Nhãn đã ghi số lần nên người dùng tự thấy vùng 5–6 lần.
-- **HlWMax = 0,45 U**: bằng bề rộng đích của một hộp HVN, nên vùng hẹp hơn hộp ở 87 % ca (0,60 U chỉ 73 %); Δ gần như nhau.
-- **HlSep = 0,30 U**: bỏ được cặp vùng xếp sát nhau trông như một dải kép.
-- Mẫu nhỏ (khoảng 50 phiên, một hợp đồng); các khoảng tin cậy rộng, chênh giữa các biến thể phần lớn nằm trong nhiễu.
+Xem §0.9 (số đo cũ theo nguồn 5 phiên đã gỡ).
 
 ## 6. Khi nào vùng hết hiệu lực
 
@@ -183,13 +370,7 @@ Lý do chốt:
 
 ## 7. Giao diện
 
-Ảnh mô phỏng (nến M15, giờ VN):
-[13:30 24/11 — giá trong kháng cự](ui/nq_2026-11-24_1330_gia_trong_khang_cu.png) ·
-[23:30 27/11 — hai hỗ trợ, một kháng cự](ui/nq_2026-11-27_2330_hai_ho_tro_mot_khang_cu.png) ·
-[15:30 01/12 — hai hỗ trợ](ui/nq_2026-12-01_1530_hai_ho_tro.png) ·
-[16:00 03/12 — hỗ trợ và kháng cự](ui/nq_2026-12-03_1600_ho_tro_va_khang_cu.png) ·
-[02:00 02/12 — không có vùng](ui/nq_2026-12-02_0200_khong_co_vung.png).
-Bản `_thanh_phan.png` vẽ thêm khung cam nét đứt của thành phần VP gốc để so; **indicator không vẽ khung đó**.
+Ảnh mô phỏng: xem §0.8.
 
 Quy tắc vẽ:
 1. **Màu**: `SupColor` cho hỗ trợ, `ResColor` cho kháng cự. Không vàng, không xám.
@@ -230,21 +411,7 @@ Sửa chú thích đầu file và `Description`; **không ghi "chưa kiểm đ�
 
 ## 10. Fixture và test
 
-`fixture/hl_m30_bars.csv` + `fixture/hl_m30_levels.csv.gz` — cùng định dạng fixture vùng mạnh (`LoadFixture` đọc được với tiền tố `hl_`, tick 0,25).
-1 461 nến M30 NQZ26 (20/10 → 03/12/2026), 619 338 mức. `fixture/hl_expected.json`: 24 ca.
-
-Mỗi ca: `last` = chỉ số nến đang chạy trong file, `start` = `CanonicalStart(t[0..last], 35)`, `j = last − 1`, `now`, `u`,
-`levels` (bước 1), `clusters` (bước 2–3, chỉ cụm có VP), `zones` (bước 4–6, kèm `label`, `pts`). Mọi chỉ số nến là chỉ số trong file.
-Dựng `SzSeries` trên `[start..last]` với `SpliceJump = 0`.
-
-Ca có trong fixture: giá trong vùng kháng cự; giá trong phần nới của vùng hỗ trợ (ngoài lõi); `now` nằm trong lõi cụm (dùng `SideOf`); 3 kháng cự bị cắt còn 2;
-ba cụm cùng đổi vai khi `now` ở phía trên; không có vùng (2 ca); VP dạng đường (VAL, VAH, VAH tuần); bề rộng tối thiểu; kẹp bề rộng tối đa;
-3–4 thành phần chồng; `HVN ngày + tuần`; POC + VWAP hôm qua; hai vùng sát nhau chỉ giữ một (`HlSep`).
-
-Chưa có trong fixture, cần test dựng tay: nhãn `+n` (≥ 4 cụm từ), ví dụ 50–100 × 55–80 ⇒ 50–80 và bản đối xứng, U = NaN, `SideOf` trả 0.
-
-**Đã kiểm chéo với C# hiện có**: `U`, `j`, toàn bộ mức (HVN ngày/tuần, VAH/VAL/VWAP từ `DayLevels`; POC từ `ProfileStats`) và hình học mọi cụm
-(`pmin, pmax, n, nhigh, newest, oldest`) của Python khớp `StrongZones.Compute` ở cả 24 ca (lệch 0). Phần còn phải port là bước 3–6.
+Xem §0.10.
 
 ## 11. Điểm cần chú ý khi port
 

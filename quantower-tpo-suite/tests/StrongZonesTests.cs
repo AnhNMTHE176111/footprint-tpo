@@ -30,9 +30,9 @@ static partial class Tests
     static string FxDir() => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,
         "../../../../research/vung_manh_2026-11-25/fixture"));
 
-    static Fx LoadFixture(string pre = "", string exp = "expected_cum2.json", double tick = 0.1)
+    static Fx LoadFixture(string pre = "", string exp = "expected_cum2.json", double tick = 0.1, string dir = null)
     {
-        string dir = FxDir();
+        dir ??= FxDir();
         if (!File.Exists(Path.Combine(dir, pre + "m30_bars.csv"))) return null;
         var f = new Fx { Tick = tick, Row = 2 * tick };
         foreach (var line in File.ReadLines(Path.Combine(dir, pre + "m30_bars.csv")).Skip(1))

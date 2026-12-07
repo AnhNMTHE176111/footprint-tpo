@@ -216,6 +216,7 @@ static partial class Tests
         RealData();
         StrongZoneTests();
         ClusterZoneTests();
+        ConfluenceTests();
         Console.WriteLine(_fail == 0 ? "\n=> TAT CA PASS" : $"\n=> CO {_fail} TEST HONG");
         return _fail == 0 ? 0 : 1;
     }

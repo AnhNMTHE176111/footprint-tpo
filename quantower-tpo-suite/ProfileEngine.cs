@@ -1241,6 +1241,12 @@ namespace TpoSuite
         public int SideLookback = 400;    // giá trong vùng: lùi tối đa bấy nhiêu nến tìm phía đi vào
         public double VaFrac = 0.70;
         public int HistoryDays = 35;      // cửa sổ history chuẩn hoá (bất biến theo khung chart)
+        // Vùng hợp lưu (research/hop_luu_sr_vp_2026-12-07/SPEC.md §3)
+        public double HlWMax = 0.45;      // bề rộng vùng tối đa (×U), tính từ mép xa
+        public double HlSep = 0.30;       // hai vùng cách nhau dưới bấy nhiêu (×U) ⇒ chỉ giữ vùng mạnh hơn
+        public double HlRadius = 4.0;     // chỉ vẽ vùng có mép gần cách giá ≤ 4 U
+        public int HlMaxSide = 2;         // tối đa 2 vùng mỗi phía giá (vùng đang chứa giá không tính)
+        public int HlMaxNames = 3;        // nhãn: tối đa 3 cụm từ thành phần, còn lại "+n"
 
         public StrongZoneParams Clone() => (StrongZoneParams)MemberwiseClone();
         // Dấu vân tay của MỌI thông số — đổi input thì bộ đệm tự tính lại.
@@ -2187,6 +2193,351 @@ namespace TpoSuite
             g.FillRectangle(fill, clip.Left, top, clip.Width, Math.Max(1f, bot - top));
             if (yOuter >= clip.Top && yOuter <= clip.Bottom) g.DrawLine(dash, clip.Left, yOuter, clip.Right, yOuter);
             return true;
+        }
+    }
+
+    // ============================================================================
+    //  VÙNG HỢP LƯU (2026-12-07, research/hop_luu_sr_vp_2026-12-07/SPEC.md, hl_ref.py — bản Python là nguồn sự thật)
+    //  Kháng cự / hỗ trợ từ NẾN (cụm ≥ 3 điểm quay đầu M30, StrongZones.Pivots + Cluster) × thành phần volume profile của
+    //  phiên / tuần ĐÃ ĐÓNG (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). Chỉ vẽ cụm chạm ≥ 1 thành phần;
+    //  S/R đứng một mình hay VP đứng một mình đều không vẽ. Biên: mép XA = điểm quay đầu ngoài cùng (đỉnh cao nhất của
+    //  kháng cự / đáy thấp nhất của hỗ trợ), mép GẦN = mép vươn về phía giá xa hơn trong (cụm, thành phần VP), kẹp bề rộng
+    //  [WMin, HlWMax] × U tính từ mép xa. Ví dụ: HVN 50–100 × năm đỉnh 55–80, giá ở dưới ⇒ vẽ 50–80.
+    // ============================================================================
+    public sealed class HlPoint
+    {
+        public int I, Kind;              // Kind: +1 đỉnh, −1 đáy
+        public double Price;
+        public DateTime T, MarkT;        // T = giờ nến M30; MarkT = giờ nến CHART có High/Low đúng giá này (để đặt chấm)
+    }
+
+    public sealed class HlCluster
+    {
+        public double Pmin, Pmax, VpLo, VpHi;
+        public int N, NHigh, Newest, Oldest;
+        public List<string> Names = new List<string>();
+        public bool Band;                // có dải HVN chạm
+        public List<HlPoint> Pts = new List<HlPoint>();
+    }
+
+    public sealed class HlResult
+    {
+        public int J = -1, D = -1;
+        public double U = double.NaN;
+        public List<SzLevel> Levels = new List<SzLevel>();
+        public List<HlCluster> Clusters = new List<HlCluster>();
+        public bool Approx;
+        public double[] Closes = new double[0];
+        public DateTime DayStart;        // giờ nến đầu phiên đang chạy
+        public bool MarksDone;           // đã gán MarkT theo nến chart
+    }
+
+    public sealed class HlZone
+    {
+        public double Lo, Hi, Pmin, Pmax, Dist;
+        public int Side, N, NHigh, Newest, Oldest;
+        public bool Inside, Band;
+        public List<string> Names = new List<string>();
+        public List<HlPoint> Pts = new List<HlPoint>();
+        public string Label = "", Comp = "";   // Comp = phần thành phần của nhãn ("HVN ngày + VAH hôm qua")
+        public DateTime OldestT;
+        public double Far => Side < 0 ? Hi : Lo;          // mép xa (điểm quay đầu ngoài cùng)
+        public double Near => Side < 0 ? Lo : Hi;         // mép gần giá
+        public bool NearWidened => Side < 0 ? Math.Abs(Lo - Pmin) > 1e-9 : Math.Abs(Hi - Pmax) > 1e-9;   // mép gần đã nới ⇒ nét đứt
+    }
+
+    public static class Confluence
+    {
+        public static readonly string[] ThuTu = { "hvn_w", "hvn_d", "poc_w", "vah_w", "val_w", "vwap_w", "poc_d", "vah_d", "val_d", "vwap_d" };
+        public static readonly Dictionary<string, string> Ten = new Dictionary<string, string>
+        {
+            ["hvn_w"] = "HVN tuần", ["hvn_d"] = "HVN ngày", ["poc_w"] = "POC tuần trước", ["vah_w"] = "VAH tuần trước",
+            ["val_w"] = "VAL tuần trước", ["vwap_w"] = "VWAP tuần trước", ["poc_d"] = "POC hôm qua", ["vah_d"] = "VAH hôm qua",
+            ["val_d"] = "VAL hôm qua", ["vwap_d"] = "VWAP hôm qua",
+        };
+
+        // Bước 1 — thành phần VP của phiên d: DayLevels bỏ VWAP ±1σ, thêm POC hôm qua / tuần trước (chọn kỳ y như DayLevels).
+        public static List<SzLevel> Levels(SzSeries s, int d, StrongZoneParams p, out bool approx)
+        {
+            var outp = StrongZones.DayLevels(s, d, p, out approx).Where(L => !L.Name.EndsWith("_tren") && !L.Name.EndsWith("_duoi")).ToList();
+            bool apx = approx;
+            int a0 = s.Days[d].a;
+            int seg = s.Seg[a0];
+            int lastSp = 0; foreach (var sp in s.Splices) if (sp <= a0 && sp > lastSp) lastSp = sp;
+            int y = d - 1;
+            while (y >= 0 && (s.Days[y].b - s.Days[y].a + 1) < p.MinDayBars) y--;
+            if (y >= 0 && s.Seg[s.Days[y].a] == seg)
+            {
+                var st = StrongZones.ProfileStats(s, s.Days[y].a, s.Days[y].b, p);
+                if (st != null && !double.IsNaN(st.Poc)) { outp.Add(new SzLevel { Name = "poc_d", Lo = st.Poc, Hi = st.Poc }); apx |= st.Approx; }
+            }
+            int w = s.WeekOf[a0];
+            if (w >= 1)
+            {
+                var (a, b) = s.Weeks[w - 1];
+                a = Math.Max(a, lastSp);
+                if (b - a + 1 >= p.MinWeekBars)
+                {
+                    var st = StrongZones.ProfileStats(s, a, b, p);
+                    if (st != null && !double.IsNaN(st.Poc)) { outp.Add(new SzLevel { Name = "poc_w", Lo = st.Poc, Hi = st.Poc }); apx |= st.Approx; }
+                }
+            }
+            approx = apx;
+            return outp;
+        }
+
+        // Bước 2–3 — cụm điểm quay đầu tại j = n − 2 + thành phần VP chạm cụm (± Tol × U). Cụm không chạm gì bị bỏ.
+        public static HlResult Compute(SzSeries s, StrongZoneParams p, Dictionary<string, (List<SzLevel> lv, bool apx)> levelCache = null)
+        {
+            p ??= new StrongZoneParams();
+            var res = new HlResult { Closes = s.C };
+            if (s.N < 3) return res;
+            int j = s.N - 2, jn = s.N - 1;
+            int d = s.DayOf[jn];
+            res.J = j; res.D = d; res.DayStart = s.T[s.Days[d].a];
+            double u = s.UnitDay[d];
+            res.U = u;
+            if (double.IsNaN(u)) return res;
+
+            int a0 = s.Days[d].a;
+            string lkey = "hl:" + s.T[0].Ticks + ":" + a0 + ":" + s.T[a0].Ticks + ":" + p.Fingerprint();
+            List<SzLevel> levels; bool apx;
+            if (levelCache != null && levelCache.TryGetValue(lkey, out var hitc)) { levels = hitc.lv; apx = hitc.apx; }
+            else
+            {
+                levels = Levels(s, d, p, out apx);
+                if (levelCache != null) { if (levelCache.Count > 4) levelCache.Clear(); levelCache[lkey] = (levels, apx); }
+            }
+            res.Levels = levels; res.Approx = apx;
+
+            int lbStart = s.Days[Math.Max(0, d - p.LB)].a;
+            int segNow = s.Seg[jn];
+            var act = StrongZones.Pivots(s, p).Where(q => q.Conf <= j && q.I >= lbStart && s.Seg[q.I] == segNow)
+                                .OrderBy(q => q.Conf).ToList();
+            act = act.OrderBy(q => q.Price).ToList();          // ổn định: theo conf rồi theo giá (như Python)
+            if (act.Count == 0) return res;
+            foreach (var g in StrongZones.Cluster(act.Select(q => q.Price).ToList(), p.WC * u))
+            {
+                if (g.Count < p.NMin) continue;
+                var pts = g.Select(ix => act[ix]).ToList();
+                double pmin = pts.Min(q => q.Price), pmax = pts.Max(q => q.Price);
+                var hits = levels.Where(L => L.Lo <= pmax + p.Tol * u && L.Hi >= pmin - p.Tol * u).ToList();
+                if (hits.Count == 0) continue;                // S/R đứng một mình ⇒ không vẽ
+                res.Clusters.Add(new HlCluster
+                {
+                    Pmin = pmin, Pmax = pmax, N = pts.Count, NHigh = pts.Count(q => q.Kind > 0),
+                    Newest = pts.Max(q => q.I), Oldest = pts.Min(q => q.I),
+                    Names = ThuTu.Where(nm => hits.Any(L => L.Name == nm)).ToList(),
+                    Band = hits.Any(L => L.IsHvn),
+                    VpLo = hits.Min(L => L.Lo), VpHi = hits.Max(L => L.Hi),
+                    Pts = pts.OrderBy(q => q.I).ThenBy(q => q.Price).ThenBy(q => q.Kind)
+                             .Select(q => new HlPoint { I = q.I, Kind = q.Kind, Price = q.Price, T = s.T[q.I], MarkT = s.T[q.I] }).ToList(),
+                });
+            }
+            return res;
+        }
+
+        // Bước 4 — biên theo phía. Mép xa = pmax (kháng cự) / pmin (hỗ trợ); mép gần = mép vươn về phía giá xa hơn,
+        // kẹp wmax TRƯỚC rồi wmin (đúng thứ tự), làm tròn ra mép tick.
+        public static (double lo, double hi) Bounds(HlCluster c, int side, double u, double tick, StrongZoneParams p)
+        {
+            double wmin = Math.Ceiling(p.WMin * u / tick - 1e-6) * tick;
+            double wmax = Math.Floor(p.HlWMax * u / tick + 1e-6) * tick;
+            double lo, hi;
+            if (side < 0)
+            {
+                hi = c.Pmax;
+                lo = Math.Floor(Math.Min(c.Pmin, c.VpLo) / tick + 1e-6) * tick;
+                lo = Math.Max(lo, hi - wmax); lo = Math.Min(lo, hi - wmin);
+            }
+            else
+            {
+                lo = c.Pmin;
+                hi = Math.Ceiling(Math.Max(c.Pmax, c.VpHi) / tick - 1e-6) * tick;
+                hi = Math.Min(hi, lo + wmax); hi = Math.Max(hi, lo + wmin);
+            }
+            return (lo, hi);
+        }
+
+        // Bước 6 — "HVN ngày + tuần" gộp khi có cả hai; tối đa HlMaxNames cụm từ, còn lại " +n".
+        public static string CompText(IList<string> names, StrongZoneParams p)
+        {
+            var ten = new List<string>();
+            bool both = names.Contains("hvn_w") && names.Contains("hvn_d");
+            if (both) ten.Add("HVN ngày + tuần");
+            foreach (var x in names) if (!(both && (x == "hvn_w" || x == "hvn_d"))) ten.Add(Ten[x]);
+            int k = p.HlMaxNames;
+            string more = ten.Count > k ? " +" + (ten.Count - k) : "";
+            return string.Join(" + ", ten.Take(k)) + more;
+        }
+
+        public static string LabelOf(int side, int n, string comp) => $"{(side > 0 ? "Hỗ trợ" : "Kháng cự")} · {n} lần · {comp}";
+
+        // Bước 4–6 — chạy lại mỗi khi giá đổi (rẻ). Trả vùng ĐƯỢC VẼ, sắp theo Lo.
+        public static List<HlZone> Display(HlResult r, double now, double tick, StrongZoneParams p)
+        {
+            var outp = new List<HlZone>();
+            if (r == null || r.Clusters.Count == 0 || double.IsNaN(r.U) || double.IsNaN(now) || double.IsInfinity(now)) return outp;
+            double u = r.U;
+            var cand = new List<HlZone>();
+            foreach (var c in r.Clusters)
+            {
+                int side = now > c.Pmax ? 1 : now < c.Pmin ? -1 : StrongZones.SideOf(r.Closes, c.Pmin, c.Pmax, r.J, p.SideLookback);
+                if (side == 0) continue;
+                var (lo, hi) = Bounds(c, side, u, tick, p);
+                bool inside = lo <= now && now <= hi;
+                double dist = inside ? 0 : now > hi ? now - hi : lo - now;
+                if (dist > p.HlRadius * u) continue;
+                string comp = CompText(c.Names, p);
+                cand.Add(new HlZone
+                {
+                    Lo = lo, Hi = hi, Pmin = c.Pmin, Pmax = c.Pmax, Side = side, Inside = inside, Dist = dist, N = c.N, NHigh = c.NHigh,
+                    Newest = c.Newest, Oldest = c.Oldest, Band = c.Band, Names = new List<string>(c.Names), Pts = c.Pts,
+                    Comp = comp, Label = LabelOf(side, c.N, comp), OldestT = c.Pts.Count > 0 ? c.Pts[0].T : default,
+                });
+            }
+            var pool = cand.OrderBy(z => z.Band ? 0 : 1).ThenBy(z => -z.Names.Count).ThenBy(z => -z.N).ThenBy(z => -z.Newest).ThenBy(z => z.Lo).ToList();
+            var kept = new List<HlZone>();
+            foreach (var z in pool)
+                if (kept.All(k => Math.Max(z.Lo, k.Lo) - Math.Min(z.Hi, k.Hi) >= p.HlSep * u)) kept.Add(z);
+            outp.AddRange(kept.Where(z => z.Inside));
+            foreach (int sd in new[] { 1, -1 })
+                outp.AddRange(kept.Where(z => !z.Inside && z.Side == sd).OrderBy(z => z.Dist).ThenBy(z => z.Lo).Take(p.HlMaxSide));
+            return outp.OrderBy(z => z.Lo).ToList();
+        }
+
+        // Dòng tóm tắt Telegram: gần giá trước, tối đa 4.
+        public static string SummaryLine(IList<HlZone> shown, Func<double, string> fmt, int max = 4)
+        {
+            if (shown == null || shown.Count == 0) return null;
+            return "Vùng hợp lưu: " + string.Join(" · ", shown.OrderBy(z => z.Dist).ThenBy(z => z.Lo).Take(max)
+                       .Select(z => (z.Side > 0 ? "S " : "R ") + fmt(z.Lo) + "–" + fmt(z.Hi)));
+        }
+
+        // Khoá: mép xa + phía (biên đổi khi vùng đổi vai). Khoá file thêm giờ đầu phiên ⇒ mỗi vùng, mỗi vai, mỗi phiên tối đa 1 tin.
+        public static string StateKey(string symbol, HlZone z, double tick) => (symbol ?? "") + "|HL|" + z.Side + "|" + (long)Math.Round(z.Far / tick);
+        public static string AlertKey(string symbol, HlZone z, double tick, DateTime dayStart) => StateKey(symbol, z, tick) + "|" + dayStart.Ticks;
+
+        public static string AlertText(string symbol, HlZone z, Func<double, string> fmt)
+            => $"{symbol}: giá chạm vùng {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {fmt(z.Lo)}–{fmt(z.Hi)} – {z.N} lần + {z.Comp}, canh {(z.Side > 0 ? "buy" : "sell")}";
+
+        // Dữ liệu live: nến M30 cuối mở cách giờ thật ≤ 35 phút (Market Replay / chart cũ ⇒ không gửi).
+        public static bool IsLive(DateTime lastBarUtc, DateTime utcNow, double maxMin = 35)
+        {
+            double m = (utcNow - lastBarUtc).TotalMinutes;
+            return m <= maxMin && m >= -5;
+        }
+    }
+
+    // "Vùng được vẽ chuyển từ ngoài vào trong" giữa hai lần tính liên tiếp. Lần đầu sau khi nạp chỉ ghi trạng thái;
+    // vùng mới xuất hiện mà giá đã ở trong thì không tính (chưa từng thấy nó ở ngoài).
+    public sealed class HlTouchTracker
+    {
+        private Dictionary<string, bool> _in = new Dictionary<string, bool>();
+        private bool _primed;
+
+        public List<HlZone> Step(IList<HlZone> shown, string symbol, double tick)
+        {
+            var hits = new List<HlZone>();
+            var next = new Dictionary<string, bool>();
+            foreach (var z in shown ?? new List<HlZone>())
+            {
+                string k = Confluence.StateKey(symbol, z, tick);
+                if (_primed && z.Inside && _in.TryGetValue(k, out var was) && !was) hits.Add(z);
+                next[k] = z.Inside;
+            }
+            _in = next; _primed = true;
+            return hits;
+        }
+
+        public void Reset() { _in.Clear(); _primed = false; }
+    }
+
+    // Bộ đệm: cấu trúc chỉ tính lại khi có nến M30 mới (cùng khoá với StrongZoneEngine).
+    public sealed class HlEngine
+    {
+        public int Recomputes { get; private set; }
+        private string _key;
+        private HlResult _res;
+        private readonly Dictionary<string, (List<SzLevel> lv, bool apx)> _lvCache = new Dictionary<string, (List<SzLevel> lv, bool apx)>();
+
+        public HlResult Structure(string key, Func<SzSeries> build, StrongZoneParams p)
+        {
+            if (key == _key && _res != null) return _res;
+            var s = build();
+            _res = s == null ? new HlResult() : Confluence.Compute(s, p, _lvCache);
+            _key = key; Recomputes++;
+            return _res;
+        }
+
+        public void Reset() { _key = null; _res = null; _lvCache.Clear(); }
+    }
+
+    // Vẽ vùng hợp lưu — dùng chung cho OnPaintChart (Quantower) và test render PNG (SPEC §7).
+    public static class ConfluencePainter
+    {
+        public const int FillAlpha = 40, FillAlphaInside = 70, FarAlpha = 230, NearAlpha = 190;
+        public const float FarWidth = 1.5f, NearWidth = 1f, Tri = 4f;
+
+        // toX: giờ → hoành độ (null ⇒ dải kéo từ mép trái, không vẽ chấm). barHalf: nửa bề rộng nến chart.
+        public static void Paint(Graphics g, Rectangle clip, Func<double, float> toY, Func<DateTime, float> toX, IList<HlZone> zones,
+                                 Color sup, Color res, Font font, float barHalf = 0f)
+        {
+            if (g == null || zones == null || zones.Count == 0) return;
+            var vis = new List<(HlZone z, float top, float bot, float x0, Color col)>();
+            foreach (var z in zones)
+            {
+                float yHi = toY(z.Hi), yLo = toY(z.Lo);
+                float top = Math.Min(yHi, yLo), bot = Math.Max(yHi, yLo);
+                if (bot < clip.Top || top > clip.Bottom) continue;
+                float x0 = clip.Left;
+                if (toX != null && z.OldestT != default)
+                {
+                    float xo = toX(z.OldestT);
+                    if (!float.IsNaN(xo) && xo > clip.Left) x0 = Math.Min(xo, clip.Right - 1);
+                }
+                vis.Add((z, top, bot, x0, z.Side > 0 ? sup : res));
+            }
+            if (vis.Count == 0) return;
+            foreach (var v in vis)
+            {
+                float h = Math.Max(1f, v.bot - v.top), w = clip.Right - v.x0;
+                using (var fill = new SolidBrush(Color.FromArgb(v.z.Inside ? FillAlphaInside : FillAlpha, v.col)))
+                    g.FillRectangle(fill, v.x0, v.top, w, h);
+                float yFar = toY(v.z.Far), yNear = toY(v.z.Near);
+                using (var far = new Pen(Color.FromArgb(FarAlpha, v.col), FarWidth))
+                    g.DrawLine(far, v.x0, yFar, clip.Right, yFar);
+                using (var near = new Pen(Color.FromArgb(NearAlpha, v.col), NearWidth))
+                {
+                    if (v.z.NearWidened) near.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                    g.DrawLine(near, v.x0, yNear, clip.Right, yNear);
+                }
+                // chấm điểm quay đầu: ▼ trên đỉnh, ▲ dưới đáy — đếm được đúng "n lần"
+                if (toX != null)
+                    using (var br = new SolidBrush(Color.FromArgb(230, v.col)))
+                        foreach (var q in v.z.Pts)
+                        {
+                            float x = toX(q.MarkT) + barHalf;
+                            if (float.IsNaN(x) || x < clip.Left || x > clip.Right) continue;
+                            float y = toY(q.Price);
+                            PointF[] tri = q.Kind > 0
+                                ? new[] { new PointF(x - Tri, y - 3 - 1.5f * Tri), new PointF(x + Tri, y - 3 - 1.5f * Tri), new PointF(x, y - 3) }
+                                : new[] { new PointF(x - Tri, y + 3 + 1.5f * Tri), new PointF(x + Tri, y + 3 + 1.5f * Tri), new PointF(x, y + 3) };
+                            g.FillPolygon(br, tri);
+                        }
+            }
+            float textH = font.GetHeight(g) + 1f;
+            var ys = StrongZonePainter.LayoutLabels(vis.Select(v => (v.top, v.bot)).ToList(), textH, clip.Top, clip.Bottom);
+            for (int i = 0; i < vis.Count; i++)
+            {
+                string txt = vis[i].z.Label;
+                var sz = g.MeasureString(txt, font);
+                float x = clip.Right - sz.Width - 6f;
+                using (var bg = new SolidBrush(Color.FromArgb(215, 16, 16, 20)))
+                    g.FillRectangle(bg, x - 2f, ys[i], sz.Width + 4f, textH);
+                using (var br = new SolidBrush(vis[i].col))
+                    g.DrawString(txt, font, br, x, ys[i]);
+            }
         }
     }
 

@@ -9,14 +9,8 @@
 //      kháng cự / hỗ trợ từ NẾN (cụm ≥ 3 điểm quay đầu M30 bật lại ≥ 1 U) CHỈ khi trùng ≥ 1 thành phần volume
 //      profile của phiên / tuần đã đóng (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). S/R hay VP
 //      đứng một mình không vẽ. Mép xa = điểm quay đầu ngoài cùng, mép gần = mép thành phần VP vươn về phía giá
-//      (kẹp 0,20–0,45 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin khi giá vào vùng.
-//    HỘP HVN (2026-11-25, §10–11, v2 §13): cụm khối lượng LỚN và ĐỀU (thân chữ D, đấu giá xong) của
-//      5 phiên / tuần trước + tuần này tới hôm qua; vẽ hộp trong 8 U, tối đa 2 hộp mỗi phía giá,
-//      hộp ngày trùng hộp tuần ⇒ một hộp "HVN ngày + tuần". Vùng đệm (§14): dải cam nhạt nét đứt sát
-//      ngoài mép hộp = sườn cụm còn ≥ 50 % đỉnh (≤ 0,45 up), chỉ phía giá đang đứng; chỉ để vẽ. Giá quay lại: canh phản ứng đảo chiều HOẶC
-//      phá vỡ — chưa kiểm định. (Đo cũ trên HVN đỉnh nhọn: "đi tiếp / mục tiêu, không fade";
-//      phép đo chưa phân xử với cách dùng mới.) HVN kiểu cũ (đỉnh nhọn + nền 90 %), mục tiêu
-//      chốt lời sinh từ nó, và các lớp "Đo ·" đã BỎ HẲN.
+//      (kẹp 0,20–0,30 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin khi giá vào vùng.
+//    Hộp HVN đứng riêng và vùng mạnh / vùng cụm vol cũ đã BỎ khỏi chart (2026-12-07): HVN chỉ hiện qua vùng hợp lưu.
 //    Lớp phụ (tắt mặc định): LVN ngày, VAH/VAL hôm nay, đường VWAP tuần/ngày.
 //  Logic thuần ở ProfileEngine.cs (Confluence / StrongZones / ZonePolicy) — test C# = Python ở tests/.
 //  Mọi con số là HẰNG (người dùng không chỉnh); settings chỉ còn bật/tắt lớp, màu, Telegram, lệch giờ.
@@ -40,13 +34,11 @@ namespace SessionZonesNs
     {
         // ======================= SETTINGS (PLAN-VUNG-MANH.md §12.1) =======================
         //  Quantower bỏ qua giá trị đã lưu của ô không còn tồn tại ⇒ workspace cũ mở được.
-        //  Ô hộp HVN dùng tên thuộc tính MỚI (ShowHvnBox) để giá trị "tắt" của ô ShowHvn cũ không dính sang.
+        //  2026-12-07: bỏ hẳn lớp hộp HVN đứng riêng — HVN chỉ còn xuất hiện khi hợp lưu với kháng cự / hỗ trợ (vùng hợp lưu).
         // ---------- Hiển thị ----------
         // 2026-12-07: lớp vùng hợp lưu thay vùng cụm vol + vùng mạnh (tên thuộc tính mới ⇒ giá trị cũ không dính sang).
         [InputParameter("Hiện vùng hợp lưu (kháng cự / hỗ trợ trùng volume profile)", 9)]
         public bool ShowConfluence { get; set; } = true;
-        [InputParameter("Hiện hộp HVN (cụm khối lượng lớn của ngày/tuần trước)", 11)]
-        public bool ShowHvnBox { get; set; } = false;
         [InputParameter("Hiện LVN (chỗ khối lượng mỏng, giá hay xuyên nhanh)", 12)]
         public bool ShowLvn { get; set; } = false;
         [InputParameter("Hiện VAH/VAL hôm nay", 13)]
@@ -54,7 +46,7 @@ namespace SessionZonesNs
         [InputParameter("Vẽ đường VWAP tuần và ngày", 14)]
         public bool DrawVwapLines { get; set; } = false;
         // Công tắc chung của 3 lớp phụ ở trên (LVN, VAH/VAL hôm nay, đường VWAP): tắt ô này thì cả ba
-        // không vẽ dù đã bật. Không ảnh hưởng vùng mạnh, hộp HVN và tin Telegram.
+        // không vẽ dù đã bật. Không ảnh hưởng vùng hợp lưu và tin Telegram.
         [InputParameter("Hiện các lớp phụ đã bật ở trên (LVN, VAH/VAL, VWAP)", 15)]
         public bool ShowZones { get; set; } = true;
         // ---------- Màu ----------
@@ -62,8 +54,6 @@ namespace SessionZonesNs
         public Color SupColor { get; set; } = Color.FromArgb(0x26, 0xA6, 0x9A);
         [InputParameter("Màu kháng cự", 21)]
         public Color ResColor { get; set; } = Color.FromArgb(0xEF, 0x53, 0x50);
-        [InputParameter("Màu hộp HVN", 23)]
-        public Color HvnColor { get; set; } = Color.FromArgb(0xFF, 0x8F, 0x00);
         [InputParameter("Màu VWAP tuần", 24)]
         public Color VwapWeekColor { get; set; } = Color.FromArgb(0x1E, 0x88, 0xE5);
         [InputParameter("Màu VWAP ngày", 25)]
@@ -113,7 +103,6 @@ namespace SessionZonesNs
         private ZoneRenderState _render;
         private int _digits = 1;
         private readonly TeleReport _tele = new();  // gửi tổng hợp lên Telegram
-        private readonly StrongZoneEngine _sz = new();   // hộp HVN: bộ đệm theo nến M30 (PLAN-VUNG-MANH.md §2)
         private readonly HlEngine _hl = new();           // vùng hợp lưu: bộ đệm theo nến M30
         private readonly HlTouchTracker _hlTouch = new(); // vùng hợp lưu: phát hiện giá vừa vào vùng (Telegram)
 
@@ -127,7 +116,7 @@ namespace SessionZonesNs
         public SessionZones() : base()
         {
             Name = "Session Zones";
-            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến đã quay đầu ≥ 3 lần (đỉnh/đáy M30 bật lại ≥ 1 biên độ nến) VÀ trùng ít nhất một thành phần volume profile của phiên / tuần đã đóng (HVN ngày/tuần, POC, VAH, VAL, VWAP hôm qua và tuần trước). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin khi giá vào vùng. Hộp HVN là lớp phụ để soi thành phần gốc. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
+            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến đã quay đầu ≥ 3 lần (đỉnh/đáy M30 bật lại ≥ 1 biên độ nến) VÀ trùng ít nhất một thành phần volume profile của phiên / tuần đã đóng (HVN ngày/tuần, POC, VAH, VAL, VWAP hôm qua và tuần trước). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin khi giá vào vùng. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
             SeparateWindow = false;
         }
 
@@ -194,7 +183,7 @@ namespace SessionZonesNs
         protected override void OnClear()
         {
             if (_ownHd30 && _hd30 != null) { _hd30.NewHistoryItem -= OnHd30NewBar; _hd30.Dispose(); }
-            lock (_calc) { _vaLoaded = false; _sz.Reset(); _hl.Reset(); _hlTouch.Reset(); lock (_sync) _render = null; }
+            lock (_calc) { _vaLoaded = false; _hl.Reset(); _hlTouch.Reset(); lock (_sync) _render = null; }
         }
         protected override void OnUpdate(UpdateArgs args)
         {
@@ -293,7 +282,7 @@ namespace SessionZonesNs
                 var canhLenh = zones.Where(z => RoleOf(z) == "canh").ToList();
                 var canhRange = zones.Where(z => RoleOf(z) == "canh_range").ToList();
 
-                // ---- VÙNG HỢP LƯU (lớp chính) + HỘP HVN (lớp phụ): cấu trúc chỉ tính lại khi có nến M30 mới,
+                // ---- VÙNG HỢP LƯU: cấu trúc chỉ tính lại khi có nến M30 mới,
                 //  mỗi tick chỉ lọc hiển thị theo giá. Cả hai dựng từ cùng chuỗi M30 đã cắt 35 ngày ⇒ không đổi khi đổi khung.
                 var szp = SzParams(tick);
                 List<HlZone> hl = null;
@@ -306,14 +295,7 @@ namespace SessionZonesNs
                     if (hlr.Approx)
                         note = (note == null ? "" : note + "\n") + "⚠ Thiếu khối lượng theo giá — thành phần volume profile tính gần đúng";
                 }
-                List<SzHvnShown> hvnBoxes = null;
-                if (ShowHvnBox)
-                {
-                    var szr = StrongStructure(hd, tick, rowStep, szp);
-                    hvnBoxes = StrongZones.HvnBoxes(szr, nowPrice, szp);
-                }
-
-                lock (_sync) _render = new ZoneRenderState { Zones = zones, Confluence = ShowConfluence ? hl : null, HvnBoxes = hvnBoxes, Note = note,
+                lock (_sync) _render = new ZoneRenderState { Zones = zones, Confluence = ShowConfluence ? hl : null, Note = note,
                                                              NowPrice = nowPrice, Tick = tick };
 
                 // ---- tổng hợp GỌN cho Telegram ----
@@ -333,8 +315,6 @@ namespace SessionZonesNs
                 }
                 if (canhRange.Count > 0)
                     tele.Add($"Cạnh range Âu: {string.Join(" · ", canhRange.Select(z => $"{z.Label} {Fmt(z.Center)}"))}");
-                var hvnLine = StrongZones.HvnSummaryLine(hvnBoxes, Fmt);
-                if (hvnLine != null) tele.Add(hvnLine);
                 var hlLine = Confluence.SummaryLine(hl, Fmt);
                 if (hlLine != null) tele.Add(hlLine);
                 ConfigTele();
@@ -360,20 +340,6 @@ namespace SessionZonesNs
             GapMinutes = GapMinutes, WeekGapHours = WeekGapHours, SpliceJump = SpliceJump(tick),
         };
 
-        // Cấu trúc vùng mạnh từ history M30 — chỉ dựng lại mảng + tính lại khi khoá đổi (số nến, nến đầu,
-        // nến j = n−2 vừa đóng, nến cuối đang chạy, thông số). Nến cuối luôn coi là nến đang chạy.
-        private SzResult StrongStructure(HistoricalData hd, double tick, double rowStep, StrongZoneParams p)
-        {
-            int n = hd.Count;
-            if (n < 3) return new SzResult();
-            var first = hd[0, SeekOriginHistory.Begin] as HistoryItemBar;
-            var barJ = hd[n - 2, SeekOriginHistory.Begin] as HistoryItemBar;
-            var lastB = hd[n - 1, SeekOriginHistory.Begin] as HistoryItemBar;
-            if (first == null || barJ == null || lastB == null) return new SzResult();
-            string key = StrongZoneEngine.KeyOf(n, first.TimeLeft, barJ.TimeLeft, lastB.TimeLeft, p) + "|" + tick + "|" + rowStep;
-            return _sz.Structure(key, () => BuildSeries(hd, tick, rowStep, p), p);
-        }
-
         // Chuỗi M30 cắt về cửa sổ chuẩn 35 ngày (StrongZones.CanonicalStart) ⇒ chart M30 chính và M30 phụ ra cùng kết quả.
         private static SzSeries BuildSeries(HistoricalData hd, double tick, double rowStep, StrongZoneParams p)
         {
@@ -389,7 +355,7 @@ namespace SessionZonesNs
                 tick, rowStep, p);
         }
 
-        // Vùng hợp lưu: cùng khoá + cùng chuỗi M30 (cắt 35 ngày) như hộp HVN.
+        // Vùng hợp lưu: khoá = số nến + giờ nến đầu / nến j / nến cuối + thông số; chuỗi M30 cắt 35 ngày.
         private HlResult HlStructure(HistoricalData hd, double tick, double rowStep, StrongZoneParams p)
         {
             int n = hd.Count;
@@ -685,12 +651,9 @@ namespace SessionZonesNs
                     gr.DrawString(z.Label, f, br, clip.Right - 190, yTop - 10);
                 }
             }
-            // HỘP HVN (lớp phụ, vẽ dưới) rồi VÙNG HỢP LƯU (lớp chính, vẽ trên): dải từ lần quay đầu cũ nhất tới mép phải.
-            var boxes = ShowHvnBox ? rs.HvnBoxes : null;
+            // VÙNG HỢP LƯU: dải từ lần quay đầu cũ nhất tới mép phải.
             using (var fs = new Font("Arial", 8, FontStyle.Bold))
             {
-                if (boxes != null && boxes.Count > 0)
-                    StrongZonePainter.Paint(gr, clip, pr => (float)conv.GetChartY(pr), null, SupColor, ResColor, HvnColor, rs.Tick, fs, boxes, HvnColor);
                 if (ShowConfluence && rs.Confluence != null && rs.Confluence.Count > 0)
                 {
                     float bw2 = 0;
@@ -744,7 +707,6 @@ namespace SessionZonesNs
     {
         public List<Zone> Zones;
         public List<HlZone> Confluence;      // vùng hợp lưu đã lọc hiển thị (Confluence.Display) — vẽ bằng ConfluencePainter
-        public List<SzHvnShown> HvnBoxes;    // hộp HVN đã lọc hiển thị (StrongZones.HvnBoxes) — lớp phụ
         public string Note;  // cảnh báo 1 dòng nhỏ góc dưới-phải (thay cho bảng cũ)
         public double NowPrice;
         public double Tick;

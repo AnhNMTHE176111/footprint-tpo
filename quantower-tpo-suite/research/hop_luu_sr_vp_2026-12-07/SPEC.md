@@ -39,7 +39,7 @@ Mới:
 
 | Tên | Giá trị | Nghĩa |
 |---|---|---|
-| `HlWMax` | 0,45 | bề rộng vùng tối đa (× U), tính từ mép xa |
+| `HlWMax` | **0,30** (2026-12-07, trước là 0,45 — người dùng thấy vùng rộng quá) | bề rộng vùng tối đa (× U), tính từ mép xa |
 | `HlSep` | 0,30 | hai vùng cách nhau dưới bấy nhiêu (× U) thì chỉ giữ vùng mạnh hơn |
 | `HlRadius` | 4,0 | chỉ vẽ vùng có mép gần cách giá ≤ 4 U |
 | `HlMaxSide` | 2 | tối đa 2 vùng mỗi phía giá (vùng đang chứa giá không tính vào) |

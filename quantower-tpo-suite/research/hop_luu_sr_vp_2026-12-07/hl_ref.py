@@ -24,7 +24,7 @@ P = dict(
     HvnMaxPerProfile=2, HvnMaxStep=6.0, HvnMaxCap=4, HvnFloor=0.10,
     MinDayBars=20, UnitDays=5, MinWeekBars=60, GapMinutes=75, WeekGapHours=30, SideLookback=400, VaFrac=0.70,
     # ---- MỚI (lớp hợp lưu) ----
-    HlWMax=0.45,      # bề rộng vùng tối đa (×U), tính từ mép xa (= bề rộng đích của một hộp HVN)
+    HlWMax=0.30,      # bề rộng vùng tối đa (×U), tính từ mép xa (2026-12-07: 0,45 → 0,30 theo phản hồi "vùng rộng quá")
     HlSep=0.30,       # hai vùng cách nhau dưới bấy nhiêu (×U) ⇒ chỉ giữ vùng mạnh hơn
     HlRadius=4.0,     # hiển thị: mép gần cách giá ≤ 4 U
     HlMaxSide=2,      # hiển thị: tối đa 2 vùng mỗi phía giá

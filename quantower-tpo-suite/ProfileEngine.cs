@@ -1242,7 +1242,7 @@ namespace TpoSuite
         public double VaFrac = 0.70;
         public int HistoryDays = 35;      // cửa sổ history chuẩn hoá (bất biến theo khung chart)
         // Vùng hợp lưu (research/hop_luu_sr_vp_2026-12-07/SPEC.md §3)
-        public double HlWMax = 0.45;      // bề rộng vùng tối đa (×U), tính từ mép xa
+        public double HlWMax = 0.30;      // bề rộng vùng tối đa (×U), tính từ mép xa (2026-12-07: 0,45 → 0,30, "vùng rộng quá")
         public double HlSep = 0.30;       // hai vùng cách nhau dưới bấy nhiêu (×U) ⇒ chỉ giữ vùng mạnh hơn
         public double HlRadius = 4.0;     // chỉ vẽ vùng có mép gần cách giá ≤ 4 U
         public int HlMaxSide = 2;         // tối đa 2 vùng mỗi phía giá (vùng đang chứa giá không tính)
@@ -2202,7 +2202,7 @@ namespace TpoSuite
     //  phiên / tuần ĐÃ ĐÓNG (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). Chỉ vẽ cụm chạm ≥ 1 thành phần;
     //  S/R đứng một mình hay VP đứng một mình đều không vẽ. Biên: mép XA = điểm quay đầu ngoài cùng (đỉnh cao nhất của
     //  kháng cự / đáy thấp nhất của hỗ trợ), mép GẦN = mép vươn về phía giá xa hơn trong (cụm, thành phần VP), kẹp bề rộng
-    //  [WMin, HlWMax] × U tính từ mép xa. Ví dụ: HVN 50–100 × năm đỉnh 55–80, giá ở dưới ⇒ vẽ 50–80.
+    //  [WMin, HlWMax] = [0,20; 0,30] × U tính từ mép xa. Ví dụ: HVN 50–100 × năm đỉnh 55–80, giá ở dưới ⇒ vẽ 50–80.
     // ============================================================================
     public sealed class HlPoint
     {

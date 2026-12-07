@@ -23,16 +23,16 @@ static partial class Tests
     {
         Console.WriteLine("\n[8a] Vung hop luu - ca dung tay");
         var p = new StrongZoneParams();
-        // Ví dụ của người dùng: HVN tuần 50–100, 5 đỉnh 55–80, giá ở dưới. U = 100 ⇒ wmin 20, wmax 45.
+        // Ví dụ của người dùng: HVN tuần 50–100, 5 đỉnh 55–80, giá ở dưới. U = 100 ⇒ wmin 20, wmax 30.
         var c = Cl(55, 80, 50, 100, "hvn_w");
         var (lo, hi) = Confluence.Bounds(c, -1, 100, 0.25, p);
         Check(lo == 50 && hi == 80, "khang cu: HVN 50-100 x dinh 55-80 -> 50-80", $"{lo}-{hi}");
         // Đối xứng: hỗ trợ, đáy 20–45, HVN 0–50, giá ở trên ⇒ 20–50
         (lo, hi) = Confluence.Bounds(Cl(20, 45, 0, 50, "hvn_w"), 1, 100, 0.25, p);
         Check(lo == 20 && hi == 50, "ho tro doi xung: HVN 0-50 x day 20-45 -> 20-50", $"{lo}-{hi}");
-        // Kẹp wmax tính từ mép xa: HVN rất rộng 0–100, đỉnh 70–80 ⇒ 35–80 (0,45 U)
+        // Kẹp wmax tính từ mép xa: HVN rất rộng 0–100, đỉnh 70–80 ⇒ 50–80 (0,30 U)
         (lo, hi) = Confluence.Bounds(Cl(70, 80, 0, 100, "hvn_w"), -1, 100, 0.25, p);
-        Check(lo == 35 && hi == 80, "kep be rong toi da 0,45U tu mep xa", $"{lo}-{hi}");
+        Check(lo == 50 && hi == 80, "kep be rong toi da 0,30U tu mep xa", $"{lo}-{hi}");
         // Cụm hẹp + VP là đường trong lõi ⇒ nới về phía giá đủ wmin, mép xa giữ nguyên
         (lo, hi) = Confluence.Bounds(Cl(75, 80, 78, 78, "vah_d"), -1, 100, 0.25, p);
         Check(lo == 60 && hi == 80, "cum hep -> noi ve phia gia du 0,20U, mep xa giu", $"{lo}-{hi}");
@@ -60,13 +60,13 @@ static partial class Tests
         r0.Closes = new[] { 40.0, 70.0, 65.0 };
         var sh = Confluence.Display(r0, 66, 0.25, p);
         Check(sh.Count == 1 && sh[0].Side == -1 && sh[0].Inside && sh[0].Lo == 50 && sh[0].Hi == 80, "gia trong loi, vao tu duoi -> khang cu 50-80, inside");
-        // giá vượt lên ⇒ đổi vai thành hỗ trợ, biên đổi theo: lo = 55 (đáy... ở đây pmin), hi = min(100, 55+45) = 100
+        // giá vượt lên ⇒ đổi vai thành hỗ trợ, biên đổi theo: lo = pmin 55, hi = min(100, 55 + 30) = 85
         sh = Confluence.Display(r0, 130, 0.25, p);
-        Check(sh.Count == 1 && sh[0].Side == 1 && sh[0].Lo == 55 && sh[0].Hi == 100 && !sh[0].Inside && sh[0].Dist == 30,
-              "gia vuot len -> doi vai ho tro 55-100", sh.Count > 0 ? $"{sh[0].Lo}-{sh[0].Hi} side {sh[0].Side}" : "rong");
+        Check(sh.Count == 1 && sh[0].Side == 1 && sh[0].Lo == 55 && sh[0].Hi == 85 && !sh[0].Inside && sh[0].Dist == 45,
+              "gia vuot len -> doi vai ho tro 55-85", sh.Count > 0 ? $"{sh[0].Lo}-{sh[0].Hi} side {sh[0].Side}" : "rong");
         Check(sh[0].NearWidened, "ho tro da noi theo HVN -> mep gan net dut");
         // bán kính 4 U
-        Check(Confluence.Display(r0, 500, 0.25, p).Count == 1 && Confluence.Display(r0, 500.25, 0.25, p).Count == 0, "mep gan cach 4,0U -> ve, 4,0025U -> khong");
+        Check(Confluence.Display(r0, 485, 0.25, p).Count == 1 && Confluence.Display(r0, 485.25, 0.25, p).Count == 0, "mep gan cach 4,0U -> ve, 4,0025U -> khong");
 
         // Telegram: chỉ khi vùng đã thấy ở ngoài rồi vào trong; lần đầu chỉ ghi trạng thái
         var tr = new HlTouchTracker();

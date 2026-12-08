@@ -492,9 +492,14 @@ namespace OrderFlowBubbles
         /// <summary>2026-11-30: NQ/MNQ quay lại hàng CỐ ĐỊNH 8 tick (chart CORVEN cũ đứng 8 tick cả ngày; tự động khớp kém hơn:
         /// kiệt sức 23/32 so với 28/32, stacked imbalance 8/10 so với 10/10). Mã khác vẫn tự động.</summary>
         public const int NasdaqFixedM = 8;
+        /// <summary>2026-12-08: MBT/BTC (Bitcoin futures CME, tick 5 USD) cố định 1 tick. Đo MBTZ26 M1/M5 27/11–08/12 (research/vap_multiplier_2026-11-29/mbt_fixed.py):
+        /// chế độ tự động chọn 1 tick 62% (M1) / 60% (M5) số nến, đổi số tick 7,6 lần/ngày ở M1; cố định 1 tick giữ số hàng TB 50 nến trong band
+        /// lâu nhất (M1 36%, M5 47%; cố định 2 tick chỉ 28% / 23%).</summary>
+        public const int BitcoinFixedM = 1;
 
-        /// <summary>Số tick mỗi hàng cố định theo mã (0 = tự động): NQ/MNQ 8.</summary>
-        public static int FixedFor(string symbolName) => SymbolPreset.IsNasdaq(symbolName) ? NasdaqFixedM : 0;
+        /// <summary>Số tick mỗi hàng cố định theo mã (0 = tự động): NQ/MNQ 8, MBT/BTC 1.</summary>
+        public static int FixedFor(string symbolName)
+            => SymbolPreset.IsNasdaq(symbolName) ? NasdaqFixedM : SymbolPreset.IsBitcoin(symbolName) ? BitcoinFixedM : 0;
 
         /// <summary>Khoảng số hàng mục tiêu theo khung: (8, 16) cho nến dưới 5 phút / không theo thời gian, (20, 35) từ 5 phút.</summary>
         public static (double min, double max) BandFor(double barMinutes)
@@ -674,6 +679,22 @@ namespace OrderFlowBubbles
             if (rest == null) return false;
             if (rest.Length == 0) return true;                                        // mã liên tục /NQ, /MNQ
             // phần còn lại phải là mã tháng + năm: 1 chữ tháng (F G H J K M N Q U V X Z) + 1-2 chữ số
+            if ("FGHJKMNQUVXZ".IndexOf(rest[0]) < 0) return false;
+            string y = rest.Substring(1);
+            if (y.Length < 1 || y.Length > 2) return false;
+            foreach (char c in y) if (c < '0' || c > '9') return false;
+            return true;
+        }
+
+        /// <summary>true nếu tên mã là Bitcoin futures CME: MBT hoặc BTC (vd "MBTZ26", "/MBT:XCME", "BTCF27"). Không bắt BTCUSD.</summary>
+        public static bool IsBitcoin(string symbolName)
+        {
+            if (string.IsNullOrWhiteSpace(symbolName)) return false;
+            var s = symbolName.Trim().TrimStart('/').ToUpperInvariant();
+            int colon = s.IndexOf(':'); if (colon >= 0) s = s.Substring(0, colon);
+            string rest = s.StartsWith("MBT") ? s.Substring(3) : s.StartsWith("BTC") ? s.Substring(3) : null;
+            if (rest == null) return false;
+            if (rest.Length == 0) return true;
             if ("FGHJKMNQUVXZ".IndexOf(rest[0]) < 0) return false;
             string y = rest.Substring(1);
             if (y.Length < 1 || y.Length > 2) return false;

@@ -133,6 +133,18 @@ static class VapRowsTests
         Check(VapRows.Key(1, "NQZ26") == "vaprows-v1:fixed8/1.8/1/-1/3" && VapRows.Key(5, "NQZ26") == "vaprows-v1:fixed8/1.8/1/-1/3"
               && VapRows.Key(1, "GCZ26") == VapRows.Key(1) && VapRows.Key(1).StartsWith("vaprows-v1:8-16/"),
               "dau van tay: NQ fixed8, ma khac giu band", VapRows.Key(1, "NQZ26"));
+
+        Console.WriteLine("[Vap-9] MBT/BTC co dinh 1 tick");
+        foreach (var n in new[] { "MBTZ26", "/MBT:XCME", "/MBTZ26:XCME", "BTCF27", "/BTC:XCME", "mbtz6" })
+            Check(SymbolPreset.IsBitcoin(n) && VapRows.FixedFor(n) == 1, "la Bitcoin CME, co dinh 1: " + n);
+        foreach (var n in new[] { "BTCUSD", "BTCUSDT", "MBTX", "NQZ26", "GCZ26", null, "" })
+            Check(!SymbolPreset.IsBitcoin(n), "khong phai Bitcoin CME: " + (n ?? "null"));
+        var mbt = VapRows.NewAuto("MBTZ26", 1);
+        bool allOne = mbt.IsFixed && mbt.Grid.M == 1 && mbt.Grid.Off == 0;
+        for (int i = 0; i < 300; i++) { allOne &= mbt.ForBar(i, i) == 1; mbt.CloseBar(10000 + (i < 150 ? 4 : 400), 10000); }
+        Check(allOne, "MBT: m luon 1 du bien do doi");
+        Check(VapRows.Key(1, "MBTZ26") == "vaprows-v1:fixed1/1.8/1/-1/3" && VapRows.Key(5, "/BTC:XCME") == VapRows.Key(1, "MBTZ26"),
+              "dau van tay MBT fixed1", VapRows.Key(1, "MBTZ26"));
     }
 
     static string RepoRoot()

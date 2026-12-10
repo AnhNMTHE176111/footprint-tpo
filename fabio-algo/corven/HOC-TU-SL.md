@@ -13,15 +13,16 @@ Tổng hợp từ 4 vòng mổ SL của bot "zone Fabio + xác nhận footprint 
 4. **Viết luật sửa *trước khi* đếm.** Luật chỉ có một cách viết, một con số lấy từ nguồn. Không thử 5 con số rồi chọn con số đẹp nhất.
 5. **Đặt luật lên cả lệnh thắng.** Luật tốt phải loại nhiều lệnh thua hơn hẳn số lệnh thắng nó loại nhầm. Luật đó cũng phải đúng ở cả nửa đầu lẫn nửa sau dữ liệu.
 
-> Lệnh thua nào nhìn riêng cũng có vẻ "biết trước được". Chỉ khi đặt cạnh lệnh thắng mới biết đó là lỗi thật hay chỉ là xui. Qua 4 vòng, Fable nêu hơn 30 ý tưởng nhưng chỉ **3 ý** sống sót qua bước 5.
+> Lệnh thua nào nhìn riêng cũng có vẻ "biết trước được". Chỉ khi đặt cạnh lệnh thắng mới biết đó là lỗi thật hay chỉ là xui. Qua 5 vòng, Fable nêu gần 40 ý tưởng nhưng chỉ **4 ý** sống sót qua bước 5.
 
-## 2. Ba lỗi thật đã sửa được (đã nhận vào bot)
+## 2. Bốn lỗi thật đã sửa được (đã nhận vào bot)
 
 | Lỗi | Thấy ở | Luật sửa | Kết quả trên TRAIN |
 |---|---|---|---|
 | **Cản tàu:** buy khi giá đang rơi một mạch (hoặc sell khi đang tăng), nến tín hiệu chỉ là một nến nghỉ nhỏ | 8/30 SL vòng 0, ví dụ [11-05 04:04](rounds/vong0/sl/2026-11-05_0404_buy.png), [09-24 13:47](rounds/vong0/sl/2026-09-24_1347_buy.png) | Chưa có **nến đóng cửa** vượt đỉnh/đáy gần nhất (cấu trúc M1 chưa gãy) thì không vào ngược đà | Loại 21 SL, loại nhầm 6 TP. 50 lệnh +0,125R → 26 lệnh +0,633R |
 | **Chỉ thấy phe thắng, không thấy phe thua:** tín hiệu thứ hai chỉ là một dải stacked mới cùng phía (chuỗi mức giá lệch hẳn về một bên), không có hấp thụ, kiệt sức hay stop hunt | 5/11 SL vòng 1, ví dụ [10-05 07:57](rounds/vong1/sl/2026-10-05_0757_buy.png), [10-09 04:36](rounds/vong1/sl/2026-10-09_0436_buy.png) | Stacked mới phải đi kèm dấu hiệu một phe bị kẹt hoặc bị hấp thụ | Loại 5 SL, loại nhầm 1 TP. 26 lệnh → 20 lệnh +0,984R |
 | **Đánh ngược mà không có kiệt sức** (chỉ có hấp thụ) | 5 SL ở vòng 4, ví dụ [10-23 12:37](rounds/vong2_full/sl/2026-10-23_1237_buy.png), [11-13 14:01](rounds/vong2_full/sl/2026-11-13_1401_sell.png) | Lệnh đánh ngược phải có kiệt sức | Trên toàn bộ 54 ngày: loại 5 SL, loại nhầm 1 TP. 28 lệnh +20,4R → 22 lệnh +23,6R |
+| **Bị râu nến quét stop rồi giá chạy đúng hướng** (tháng 11 biên độ gấp đôi, đệm stop 2 điểm quá mỏng) | 3 lệnh, ví dụ [11-19 06:40](rounds/vong4_full/sl/2026-11-19_0640_sell.png), [11-19 14:15](rounds/vong0_full/sl/2026-11-19_1415_buy.png) | Chỉ thoát lỗ khi **nến M1 đóng** qua mức stop, râu thò qua rồi rút về thì giữ | 3 SL thành TP, thêm 1 lệnh thua. 22 lệnh +23,6R → 23 lệnh +31,4R; nửa sau +1,7R → +7,7R |
 
 Hai câu để mang vào trade tay:
 - CORVEN: "**Follow theo Orderflow, không cản tàu.** Ít nhất phải phá qua cái đỉnh này thì cấu trúc mới gãy."
@@ -56,7 +57,15 @@ Bài học của dòng cuối: **phá vùng khác với được chấp nhận b
 - **Sell ở VAH thì giá phải đi từ dưới lên chạm VAH.** Giá rơi xuyên qua VAH mà vẫn sell bên dưới là đuổi giá, xem [11-24 07:20](rounds/vong2_full/sl/2026-11-24_0720_sell.png).
 - **Đừng cố tìm lý do cho từng lệnh thua.** [11-12 12:56](rounds/vong2_full/tp/2026-11-12_1256_sell.png) thắng và [11-13 14:01](rounds/vong2_full/sl/2026-11-13_1401_sell.png) thua có cùng mốc, cùng tín hiệu, cùng kiểu giá chạy trước đó.
 
-## 6. Giới hạn cần nhớ
+## 6. Vòng 5 — vì sao nửa sau (23/10 → 02/12) thua nhiều
 
-- Mọi con số ở trên đo trên **chính dữ liệu đã dùng để mổ và sửa**, nên đẹp hơn thật. Bản cuối (vòng 4) chỉ có 22 lệnh trong 54 ngày, mẫu rất mỏng.
+- **Thị trường đổi tính:** nến M1 dài gấp đôi (12 → 22 điểm), vùng rộng hơn, footprint ra dấu kiệt sức dày hơn khoảng 1,6 lần. Tín hiệu dễ đạt hơn nên nhiều tín hiệu giả hơn.
+- **Ở bản chưa lọc, phần thua gần như nằm hết ở lệnh đánh ngược** (23 lệnh, −8,8R). Các luật vòng 1, 2, 4 đã tránh được 14/18 SL mới của tháng 11, ví dụ [11-16 07:24](rounds/vong0_full/sl/2026-11-16_0724_buy.png): buy sau khi giá rơi 200 điểm một mạch.
+- **Râu chọc qua stop khác với nến đóng qua stop.** Đây là luật vòng 5. Nhưng đừng tin tuyệt đối: trên 48 lệnh thua của bản chưa lọc, chờ nến đóng chỉ cứu được 5 lệnh, còn 43 lệnh lỗ nặng hơn, có lệnh mất 3,3R. Chờ nến đóng chỉ có lợi khi lệnh vốn đã đúng hướng. Khi trade thật vẫn phải có **stop cứng dự phòng**.
+- **Nới stop thêm vài điểm không miễn phí:** stop dài hơn thì đích 2R cũng xa hơn.
+- **Chạm vùng mà giá lì là vùng yếu.** [11-30 09:01](rounds/vong0_full/sl/2026-11-30_0901_sell.png): không stop nào cứu được, chỉ có thoát sớm bằng tay.
+
+## 7. Giới hạn cần nhớ
+
+- Mọi con số ở trên đo trên **chính dữ liệu đã dùng để mổ và sửa**, nên đẹp hơn thật. Bản cuối (vòng 5) chỉ có 23 lệnh trong 54 ngày, mẫu rất mỏng.
 - Toàn bộ dữ liệu tới 02/12 đã dùng để học. Kiểm tra mù thật chỉ có trên dữ liệu NQ mới, từ 03/12 trở đi, chưa ai xem.

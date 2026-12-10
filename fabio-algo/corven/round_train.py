@@ -67,10 +67,10 @@ def split(title, key):
 
 
 w('# Vòng %d — %s (%s → %s, %d ngày)\n' % (R, 'TOÀN BỘ DỮ LIỆU' if FULL else 'TRAIN', days[0].date, days[-1].date, ND))
-w('Luật thêm của vòng: %s\n' % (', '.join(n for n, _ in cfg.extra) or 'không (bản gốc SPEC-V2)'))
+w('Luật thêm của vòng: %s\n' % (', '.join([n for n, _ in cfg.extra] + [k for k in ('sl_close', 'doi_vai') if getattr(cfg, k)]) or 'không (bản gốc SPEC-V2)'))
 w('Ứng viên trước quản lý vị thế: %d (%.2f/ngày).\n' % (len(cands), len(cands) / ND))
 w(HDR); w(row('**Cả TRAIN**', tr))
-rc = CB.random_control(days, tr, cfg)
+rc = CB.random_control(days, tr, cfg, c=c)
 w('\nĐối chứng vào ngẫu nhiên: trung vị %+.3f · phân vị 95 %+.3f · vị trí lệnh thật **%.0f %%**' % (rc['med'], rc['p95'], 100 * rc['pos']))
 best2 = sorted({t['date'] for t in tr}, key=lambda d: -sum(t['r'] for t in tr if t['date'] == d))[:2]
 rest = [t for t in tr if t['date'] not in best2]

@@ -49,6 +49,7 @@ class Cfg:
     lock: bool = True
     # luật thêm của các vòng tối ưu: hàm (ctx, day, cand, zone) -> True nếu GIỮ; tên để báo cáo
     extra: tuple = ()
+    sl_close: bool = False         # giai đoạn 3 vòng 5: thoát lỗ khi NẾN M1 ĐÓNG qua SL (thoát ở open nến kế), không thoát vì râu
     doi_vai: bool = False          # giai đoạn 2 vòng 3: VAL sell ngày Giảm / VAH buy ngày Tăng (D1…D5), mốc đổi vai
 
 
@@ -307,6 +308,34 @@ def scan(c, days, cfg=Cfg()):
     return out
 
 
+def simulate_close(o, h, l, cl, hm, start, side, sl, tp_mult=2.0, cost=1.0):
+    """Như FB.simulate nhưng stop xét bằng GIÁ ĐÓNG nến M1 (Fable vòng 5, rounds/vong5_full/DE-XUAT.md).
+    Mỗi nến: giờ >= 15:55 -> TIME ở open; chạm đích -> TP (xét trước stop); Close vượt SL -> thoát ở Open nến kế (ghi 'SL').
+    Close đúng bằng SL chưa thoát. r có thể < -1."""
+    entry = o[start]
+    R = abs(entry - sl)
+    if R <= 0 or (sl - entry) * side >= 0:
+        return None
+    tp = FB.rnd_tick(entry + side * tp_mult * R)
+    n = len(o)
+    for i in range(start, n):
+        if hm[i] >= FB.EXIT_HM:
+            return FB._res(entry, R, o[i], i, 'TIME', side, cost, False)
+        if (h[i] >= tp) if side == 1 else (l[i] <= tp):
+            return FB._res(entry, R, tp, i, 'TP', side, cost, True)
+        if (cl[i] < sl) if side == 1 else (cl[i] > sl):
+            if i + 1 < n:
+                return FB._res(entry, R, o[i + 1], i + 1, 'SL', side, cost, False)
+            return FB._res(entry, R, cl[i], i, 'SL', side, cost, False)
+    return FB._res(entry, R, cl[n - 1], n - 1, 'TIME', side, cost, False)
+
+
+def _sim(c, day, start, s, sl, cfg):
+    if cfg.sl_close:
+        return simulate_close(day.s_o, day.s_h, day.s_l, c.c[day.s_i], day.s_hm, start, s, sl, tp_mult=cfg.tp_mult, cost=cfg.cost)
+    return FB.simulate(day.s_o, day.s_h, day.s_l, day.s_hm, start, s, sl, tp_mult=cfg.tp_mult, cost=cfg.cost)
+
+
 def run(c, days, cands, cfg=Cfg()):
     """Quản lý vị thế (SPEC-V2 mục 5)."""
     dd = {d.date: d for d in days}
@@ -330,7 +359,7 @@ def run(c, days, cands, cfg=Cfg()):
             sl = pick['sl']
             if (entry - sl) * s < cfg.FLOOR:
                 sl = entry - s * cfg.FLOOR
-            r = FB.simulate(day.s_o, day.s_h, day.s_l, day.s_hm, start, s, sl, tp_mult=cfg.tp_mult, cost=cfg.cost)
+            r = _sim(c, day, start, s, sl, cfg)
             if r is None:
                 continue
             t = dict(date=date, t_sig=x['t'], i_sig=x['i'], j_sig=x['j'], t_entry=day.s_t[start], hm=int(day.s_hm[start]),
@@ -395,7 +424,7 @@ def scan_confirm_only(c, days, cfg=Cfg()):
     return out
 
 
-def random_control(days, trades, cfg=Cfg(), n_per=200, n_sets=1000, seed=SEED):
+def random_control(days, trades, cfg=Cfg(), n_per=200, n_sets=1000, seed=SEED, c=None):
     if not trades:
         return None
     rnd = random.Random(seed)
@@ -412,7 +441,9 @@ def random_control(days, trades, cfg=Cfg(), n_per=200, n_sets=1000, seed=SEED):
                 continue
             j = int(js[0])
             e = d.s_o[j]
-            r = FB.simulate(d.s_o, d.s_h, d.s_l, d.s_hm, j, t['side'], e - t['side'] * t['R'], tp_mult=cfg.tp_mult, cost=cfg.cost)
+            if cfg.sl_close:
+                assert c is not None, 'random_control cần c khi sl_close'
+            r = _sim(c, d, j, t['side'], e - t['side'] * t['R'], cfg)
             rs.append(r['r'])
         pools.append(rs)
     pools = np.array(pools)

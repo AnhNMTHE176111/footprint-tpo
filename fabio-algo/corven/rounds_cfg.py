@@ -16,6 +16,7 @@ ROUND_RULES = {
 
 
 ROUND_CFG = {
+    5: dict(sl_close=True),   # vòng 5 (giai đoạn 3): thoát lỗ theo giá đóng nến M1
     # 3: dict(doi_vai=True),   # vòng 3: mốc đổi vai (nới) — KHÔNG NHẬN (biến thể 5: Tổng R 19,7 → 15,4)
 }
 

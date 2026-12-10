@@ -293,3 +293,35 @@ def test_doi_vai_val_sell_ngay_giam():
     assert z[0]['sl'] == max(99.0, 105.0) + 2.0
     assert CB.zone_cands(_mirror(approach_ctx(pre=105.0)), d, 39, -1, -1, on) == []   # không có nến đóng dưới vùng
     assert CB.zone_cands(x, mkday(H='Tang', backs=[('D1', back(100.0, 120.0, 140.0))]), 39, -1, -1, on) == []
+
+
+# ---------------------------------------------------------------- giai đoạn 3 vòng 5: stop theo giá đóng nến
+def _sc(o, h, l, cl, side=1, sl=95.0, hm=None):
+    hm = hm or [600] * len(o)
+    return CB.simulate_close(np.array(o, float), np.array(h, float), np.array(l, float), np.array(cl, float),
+                             np.array(hm), 0, side, sl, tp_mult=2.0, cost=1.0)
+
+
+def test_sl_close_rau_khong_thoat():
+    # buy vào 100, SL 95, TP 110. Nến 1 râu xuống 93 nhưng đóng 97 -> chưa thoát; nến 2 chạm 110 -> TP
+    r = _sc([100, 98, 104], [101, 99, 111], [99, 93, 103], [100, 97, 108])
+    assert r['outcome'] == 'TP' and r['exit_px'] == 110.0 and r['exit_i'] == 2
+
+
+def test_sl_close_dong_qua_thoat_open_ke():
+    r = _sc([100, 98, 92, 90], [101, 99, 93, 91], [99, 94, 90, 89], [100, 94.75, 91, 90])
+    assert r['outcome'] == 'SL' and r['exit_i'] == 2 and r['exit_px'] == 92.0
+    assert abs(r['r'] - (-8 - 1) / 5) < 1e-9                      # lỗ hơn 1R vì thoát ở open nến kế
+
+
+def test_sl_close_bang_sl_chua_thoat_va_sell_va_1555():
+    r = _sc([100, 98, 104], [101, 99, 111], [99, 94, 103], [100, 95, 108])
+    assert r['outcome'] == 'TP'                                     # đóng đúng bằng SL: chưa thoát
+    r = _sc([100, 102, 96], [101, 106, 97], [99, 101, 89], [100, 104, 90], side=-1, sl=105.0)
+    assert r['outcome'] == 'TP' and r['exit_px'] == 90.0            # sell: râu 106 > SL, đóng 104 < SL
+    r = _sc([100, 99, 98], [101, 100, 99], [99, 98, 97], [100, 99, 98], hm=[600, 954, 955])
+    assert r['outcome'] == 'TIME' and r['exit_i'] == 2 and r['exit_px'] == 98.0
+
+
+def test_sl_close_tat_co_giu_nguyen():
+    assert Cfg().sl_close is False

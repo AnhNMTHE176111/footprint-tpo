@@ -45,7 +45,7 @@ for r in sorted({0, 1, R}):
     cf = RC.cfg_of(r)
     tr = CB.run(c, days, CB.scan(c, days, cf), cf)
     s = CB.stats(tr, ND)
-    rc = CB.random_control(days, tr, cf) if tr else None
+    rc = CB.random_control(days, tr, cf, c=c) if tr else None
     rows.append((r, s, rc))
     if r == R:
         final = tr

@@ -7,7 +7,7 @@
 >
 > **Cách học:** Bài 0 (cài đặt) rồi 7 bài, đi theo xương sống của cả khoá: **Bias → Zone → Timing**
 > (hướng ưu tiên → vùng vào lệnh → thời điểm bấm lệnh). Mỗi bài: đọc kiến thức → xem ảnh → làm bài săn bằng chứng
-> trên Optimus Flow với **vàng (GC/MGC)**. Chưa có bằng chứng trên chart của mình thì coi như chưa học xong.
+> trên Optimus Flow với **NQ**, đúng thị trường trong video. Chưa có bằng chứng trên chart của mình thì coi như chưa học xong.
 
 ---
 
@@ -40,15 +40,14 @@
 
 ## Bài 0 — Cài đặt trước khi săn bằng chứng (làm một lần)
 
-1. **Giờ phiên chính của vàng:** sàn COMEX mở lúc **8:20 giờ New York** = **19:20 giờ VN mùa hè** (giữa tháng 3 → đầu
-   tháng 11), **20:20 giờ VN mùa đông**. Đặt profile ngày trên Optimus Flow theo mốc này
-   (xem thêm [tpo/EVIDENCE-DRILLS.md](../../tpo/EVIDENCE-DRILLS.md), Bài số 0).
-2. **Ngưỡng big trade cho GC:** ngưỡng 60–75 hợp đồng trong video là của **NQ M5**, không dùng cho vàng. Bật bong
-   bóng big trade (OrderFlowBubbles), chỉnh ngưỡng riêng cho **M1** và **M5** tới khi mỗi nến thường có **không quá
-   ~3 bong bóng**. Ghi lại hai ngưỡng này.
+1. **Giờ phiên chính (RTH) của NQ:** 9:30–16:00 giờ New York = **20:30–03:00 giờ VN mùa hè** (giữa tháng 3 → đầu
+   tháng 11), **21:30–04:00 giờ VN mùa đông**. Đặt profile ngày trên Optimus Flow theo phiên này.
+2. **Ngưỡng big trade:** bật bong bóng big trade (OrderFlowBubbles).
+   - **M5:** dùng đúng ngưỡng của video, **60–75 hợp đồng**. Luật của video: một nến có hơn ~3 bong bóng thì tăng ngưỡng.
+   - **M1:** video không cho số. Tự chỉnh theo cùng luật ~3 bong bóng mỗi nến, rồi ghi lại ngưỡng đã chọn.
 3. **Composition:** một profile gộp 3 tháng gần nhất, đặt cạnh các profile ngày.
 4. **Chốt các con số đo trước khi đếm**, để không tự điều chỉnh theo kết quả:
-   - Stop chuẩn trên GC (ví dụ 2 USD). Đây là **1R** cho mọi bài đếm.
+   - Stop chuẩn trên NQ (chọn một số điểm cố định). Đây là **1R** cho mọi bài đếm.
    - "Bật lại" = giá đi ngược ≥ 1R trước khi xuyên qua mức. "Xuyên qua" = vượt mức ≥ 1R.
    - "Được chấp nhận" = ví dụ 2 nến M30 đóng bên ngoài mức. Chọn một định nghĩa rồi giữ nguyên.
 5. Cần dữ liệu **≥ 3 tháng** (khoảng 60 phiên) thì các bài "Mức 2 — đếm" mới đủ mẫu.
@@ -79,8 +78,8 @@
 - [day01_0420_hvn-lvn.jpg](images/day01_0420_hvn-lvn.jpg): profile 2 bướu (hai khung xanh là HVN, chữ L ở giữa là LVN).
   Giá đi ngang ở HVN trên rồi rơi thẳng xuống. Chỗ dễ dừng tiếp theo là HVN dưới.
 
-**Săn bằng chứng (GC, Optimus Flow)**
-- Mức 1: tìm 1 ngày GC thoát khỏi vùng cân bằng, rồi giá quay về **POC cũ** và bật đi tiếp. Chụp ảnh, ghi giá POC.
+**Săn bằng chứng (NQ, Optimus Flow)**
+- Mức 1: tìm 1 ngày NQ thoát khỏi vùng cân bằng, rồi giá quay về **POC cũ** và bật đi tiếp. Chụp ảnh, ghi giá POC.
 - Mức 2: trên 20 lần giá chạm POC cũ sau khi đã thoát vùng, đếm số lần bật lại và số lần xuyên qua (theo định nghĩa ở Bài 0).
 - Mức 3: tìm 1 ca giá xuyên thẳng qua POC cũ. Lúc đó có tin tức hay một cụm big trade ngược chiều không?
 
@@ -127,8 +126,8 @@
 - [day07_0150_asymmetric-bias.jpg](images/day07_0150_asymmetric-bias.jpg): các profile bậc thang đi lên, vùng stacked
   là chỗ phe mua bảo vệ. Giá thủng xuống dưới vùng đó mới là đổi chiều.
 
-**Săn bằng chứng (GC)**
-- Mức 1: dựng profile RTH cho 10 ngày GC gần nhất, ghi 1 chữ cho từng ngày: **Tăng / Giảm / Chồng**.
+**Săn bằng chứng (NQ)**
+- Mức 1: dựng profile RTH cho 10 ngày NQ gần nhất, ghi 1 chữ cho từng ngày: **Tăng / Giảm / Chồng**.
 - Mức 2: ngày có bias Tăng thì hôm sau giá có chạm VAH hoặc POC hôm trước rồi bật lên không? Đếm trên ≥ 20 ngày bias
   Tăng (cần khoảng 40–60 phiên dữ liệu).
 - Mức 3: tìm 1 ngày bias Tăng mà giá xuyên thẳng xuống VAL hôm trước. Lúc đó composition đang nói gì?
@@ -162,8 +161,8 @@
   tuyến phòng thủ cuối. Giá trong vùng thì dao động, thủng đường xanh thì trượt dài xuống.
 - [day04_0340_luat-stacked.jpg](images/day04_0340_luat-stacked.jpg): 4 ngày chồng nhau, càng nhiều ngày thì phá ra càng mạnh.
 
-**Săn bằng chứng (GC)**
-- Mức 1: **trước giờ mở cửa phiên chính** (19:20 giờ VN mùa hè, 20:20 mùa đông), vẽ profile phiên đêm của GC, gọi tên
+**Săn bằng chứng (NQ)**
+- Mức 1: **trước giờ mở cửa phiên chính** (20:30 giờ VN mùa hè, 21:30 mùa đông), vẽ profile phiên đêm của NQ, gọi tên
   hình dạng D / P / b và ghi ra **trước** khi phiên mở.
 - Mức 2: ghi đủ 20 phiên. "Đi ngang" = trong 2 giờ đầu giá không được chấp nhận ngoài VA phiên đêm. Đếm số phiên D mà
   giá đi ngang, số phiên P/b mà giá chạy theo đúng hướng đó.
@@ -203,8 +202,8 @@
 - [day03_0600_balance-vs-swing.jpg](images/day03_0600_balance-vs-swing.jpg): vùng cân bằng và level hai rìa.
 - [day03_0520_vwap.jpg](images/day03_0520_vwap.jpg): đường vàng là VWAP. Giá gãy xuống dưới VWAP thì đi một mạch.
 
-**Săn bằng chứng (GC)**
-- Mức 1: chọn 1 swing GC trên M5, kéo profile từ đáy tới đỉnh của swing, đánh dấu delta level lớn nhất. Ghi giá.
+**Săn bằng chứng (NQ)**
+- Mức 1: chọn 1 swing NQ trên M5, kéo profile từ đáy tới đỉnh của swing, đánh dấu delta level lớn nhất. Ghi giá.
 - Mức 2: với 20 swing, đếm số lần giá quay lại test mức đó mà bật lại ≥ 1R (Bài 0).
 - Mức 3: tìm 1 ca giá cắt qua delta level như không có gì. Ở chiều ngược lại có big trade đối nghịch không?
 
@@ -262,9 +261,9 @@
   vùng vàng, stop trên vùng, mục tiêu là chỗ phe mua thắng lần trước) và
   [day02_0810_profile-ca-swing.jpg](images/day02_0810_profile-ca-swing.jpg) (kéo profile cả swing để tìm delta level của phe mua).
 
-**Săn bằng chứng (GC)** — cần làm Bài 0, mục 2 (ngưỡng big trade) trước.
-- Mức 1: trên GC M1, tìm 1 ca **phe bán ra tay ở đáy mà giá không xuống**, sau đó phe mua thắng. Ghi giá, khối lượng
-  và thứ tự các bong bóng như cách đọc ảnh NQ ở trên, kể cả nhịp test lại nếu có.
+**Săn bằng chứng (NQ)** — cần làm Bài 0, mục 2 (ngưỡng big trade) trước.
+- Mức 1: trên NQ M1, tìm 1 ca **phe bán ra tay ở đáy mà giá không xuống**, sau đó phe mua thắng. Ghi giá, khối lượng
+  và thứ tự các bong bóng như cách đọc ảnh ở trên, kể cả nhịp test lại nếu có.
 - Mức 2: lấy 20 ca "phe bị kẹt ở đỉnh hoặc đáy". Lần đầu giá quay lại, bao nhiêu ca bật lại ≥ 1R?
 - Mức 3: tìm 1 ca giá xuyên thẳng qua vùng phe bị kẹt ngay lần đầu. Bias dài hạn lúc đó nghiêng về phía nào?
 
@@ -321,8 +320,8 @@ có tín hiệu volume mà giá không xác nhận thì chưa đủ mạnh.
   [day03_1110_gap-model.jpg](images/day03_1110_gap-model.jpg), [day06_0200_best-effort-algo.jpg](images/day06_0200_best-effort-algo.jpg),
   [day08_0100_volume-vs-price-volume.jpg](images/day08_0100_volume-vs-price-volume.jpg).
 
-**Săn bằng chứng (GC)**
-- Mức 1: tìm 1 ca **locked value** trên GC M5 ở VAH hoặc VAL hôm trước. Ghi bias, zone, nến(s) kích hoạt, R thật.
+**Săn bằng chứng (NQ)**
+- Mức 1: tìm 1 ca **locked value** trên NQ M5 ở VAH hoặc VAL hôm trước. Ghi bias, zone, nến(s) kích hoạt, R thật.
 - Mức 2: trên 20 ca locked value, đếm bao nhiêu ca chạm +1R trước khi chạm stop.
 - Mức 3: tìm 1 ca có đủ điểm kích hoạt mà vẫn dính stop. Lỗi nằm ở bias, ở zone, hay ở chính điểm kích hoạt?
 
@@ -344,7 +343,7 @@ có tín hiệu volume mà giá không xác nhận thì chưa đủ mạnh.
 1. **Bias:** VA ngày dịch lên hay xuống, vị trí giá trên composition, chiều đi dài hạn.
 2. **Zone:** bias tăng thì dùng **POC và VAL hôm trước**. Học viên tự backtest thấy hai mức này cho kết quả cao, còn
    VAH "chỉ ~30%" (không nói rõ 30% của cái gì), nên VAH dùng để đánh ngược về POC/VAL.
-   Lưu ý: chọn POC ở đây **trái** với nhận định chung ở Bài 4, mục 5. Đây đúng là chỗ phải tự đo trên vàng.
+   Lưu ý: chọn POC ở đây **trái** với nhận định chung ở Bài 4, mục 5. Đây đúng là chỗ phải tự đo.
    Thu hẹp zone bằng delta level.
 3. **Timing:** điểm kích hoạt của Bài 6 → vào lúc đóng nến, stop dưới đáy, nhắm lên.
 
@@ -352,7 +351,7 @@ có tín hiệu volume mà giá không xác nhận thì chưa đủ mạnh.
 - [day08_0500_model-2026.jpg](images/day08_0500_model-2026.jpg): toàn bộ quy trình 3 bước trên một hình.
 - [day07_0640_important-points.jpg](images/day07_0640_important-points.jpg): 4 điểm kỷ luật.
 
-**Săn bằng chứng (GC)**
+**Săn bằng chứng (NQ)**
 - Mức 1: nhật ký 5 phiên liền. Trước phiên ghi bias + 2 zone. Trong phiên chỉ vào khi có điểm kích hoạt.
 - Mức 2: gom đủ **30 lệnh** (không tính theo số phiên). Tách hai nhóm: bias đối xứng và không đối xứng. So **R trung bình
   mỗi lệnh** của từng nhóm.
@@ -361,7 +360,7 @@ có tín hiệu volume mà giá không xác nhận thì chưa đủ mạnh.
 ---
 
 ## Ghi nhớ khi dùng giáo án này
-- Mọi con số (75%, 30%, 60–75 hợp đồng, range 40) đều là **lời người dạy trên NQ**, chưa đo trên vàng. Chưa qua Mức 2
+- Mọi con số (75%, 30%, 60–75 hợp đồng, range 40) đều là **lời người dạy**, chưa được kiểm chứng. Chưa qua Mức 2
   thì không dùng làm luật vào lệnh.
 - Ảnh trong thư mục [images/](images/) là khung hình cắt từ video. Tên file cho biết **video số mấy và phút nào**,
   muốn xem lại đoạn nào thì mở đúng mốc đó.

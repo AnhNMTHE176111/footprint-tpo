@@ -198,6 +198,11 @@ Test trên dữ liệu thật:
 | — | Fable | 8 tổ hợp giờ × cửa sổ chấm (1/3 nến) × cửa sổ hấp thụ (3/10 nến) | Không, chỉ đếm ứng viên | 0,42 → 4,58 /ngày | Chọn bản đúng chữ CORVEN nhất (1 nến, 3 nến) |
 | — | Fable | Vòng 1: "vùng đã bị nến đóng xuyên trong 33 nến trước" | Không, chỉ đếm trên 50 lệnh vòng 0 | loại 13 TP / 14 SL, nhóm bị loại +0,39 | **Bỏ** (không tách được lệnh thua), chưa mô phỏng |
 | 3 | Opus | Vòng 1: không vào khi cấu trúc M1 còn ngược hướng lệnh (`round_rules.cau_truc_m1`) | Có | 26 lệnh, +0,633, vị trí 99%; hai nửa +0,688 / +0,578; bỏ 2 ngày lời nhất +0,453 | **Không nhận**: còn 26 < 30 lệnh (mục 8.3) ⇒ dừng tối ưu (mục 8.5), bản cuối = vòng 0 |
+| — | Fable | Vòng 2, chỉ đếm (không mô phỏng): hoà vốn tại +1R · chờ gãy cấu trúc thêm 1–2 nến · lọc đuổi giá (đóng ngoài vùng) · giá chưa rời vùng · mỗi mốc một lệnh/ngày · kiệt sức hiệu lực 5 nến · lọc giờ sát 09:30/03:00 | Đếm trên lệnh/ứng viên vòng 1 (đã thấy kết quả) | xem rounds/vong2/DE-XUAT.md | Bỏ cả 7, không mô phỏng |
+| 4 | Opus | Giai đoạn 2 vòng 2: tín hiệu thứ hai chỉ có `stacked_moi` thì không vào (`round_rules.stacked_can_kem`) | Có | 20 lệnh, +0,984, Tổng +19,7R, vị trí 100%; hai nửa +1,122 / +0,872; bỏ 2 ngày lời nhất +0,749. Nhóm bị loại 1 TP / 5 SL, nửa đầu −0,29, nửa sau −1,03 | **Nhận** (mục 13.5, đúng sàn 20 lệnh) |
+| — | Fable | Vòng 3, chỉ đếm: TP = POC · hoà vốn +1R riêng lệnh đánh ngược · POC ngày Cân bằng hai hướng · luật đích 1,7R · không đánh ngược ngày Giảm · "đang giảm mạnh" · đóng lệnh trước 09:30 | Đếm trên lệnh vòng 0–2 | xem rounds/vong3/DE-XUAT.md | Bỏ cả 7 |
+| 5 | Opus | Giai đoạn 2 vòng 3: mốc đổi vai — VAL cho sell ngày Giảm, VAH cho buy ngày Tăng (`Cfg.doi_vai`) | Có | 27 lệnh, +0,571, Tổng +15,4R (từ +19,7); nửa đầu +7,4 (từ +9,6), nửa sau +8,0 (từ +10,1). 7 lệnh mới: 1 TP / 6 SL | **Không nhận** (Tổng R giảm). Hoàn về vòng 2 |
+| — | Opus | Vòng 3 đề xuất 2: lệnh đánh ngược phải có kiệt sức | Không mô phỏng | Chỉ chạy khi đề xuất 1 nhận và còn ≥ 24 lệnh; đứng một mình còn 16 < 20 | **Không chạy** ⇒ dừng giai đoạn 2 (mục 13.6), cấu hình cuối = vòng 2 |
 
 Ghi chú biến thể 3: số đẹp nhưng luật dừng đã chốt trước khi chạy; không chỉnh luật để cứu số lệnh. Kết quả lưu ở `rounds/vong1/` để tham khảo, không dùng cho TEST.
 
@@ -212,3 +217,21 @@ Trung thực: việc chuyển từ RTH sang 03:00–15:30 có lý do tần suấ
 5. Mốc `DEV` gần như không ra lệnh (1/50): trần stop và luật đích loại gần hết.
 6. Mô phỏng khớp SL đúng giá stop kể cả khi nến mở nhảy qua; phiên Âu có thể có khoảng trống giữa hai nến M1.
 7. 38 ngày, 50 lệnh: sai số chuẩn của R/lệnh khoảng ±0,2R. Mọi khác biệt nhỏ hơn mức đó giữa hai biến thể là nhiễu.
+
+## 13. Giai đoạn 2 — thêm 3 vòng mổ SL theo yêu cầu người học (chốt 2026-12-10, trước khi mổ)
+
+Người học yêu cầu sau khi đã thấy TEST (27 lệnh, −0,035R): "mổ SL tiếp 3 vòng nữa". Giai đoạn 2 vì vậy **không còn kiểm tra mù**; mọi số đọc kèm ghi chú này.
+
+1. **Điểm xuất phát:** vòng 1 (`cau_truc_m1`) được **nhận theo yêu cầu người học**, phá điều kiện ≥ 30 lệnh của mục 8.3 (26 lệnh). Ghi rõ đây là quyết định sau khi đã thấy số.
+2. **Vòng 2, 3, 4** chỉ chạy TRAIN 2026-09-16 → 11-06. Không mở chart/lệnh nào ≥ 2026-11-07.
+3. Mỗi vòng:
+   - Opus mổ **mọi** lệnh SL của cấu hình hiện tại + xem lướt TP + xem lại các lệnh mà vòng trước loại (để biết đã loại nhầm TP nào). Viết `rounds/vong<r>/VONG-<r>-MO-SL.md`.
+   - Fable brainstorm: liệt kê **≥ 6 giả thuyết** trước khi đếm/đo; mỗi giả thuyết có cơ chế + nguồn (Fabio/CORVEN) + cách viết một con số + dự đoán lệnh nào bị ảnh hưởng. Rồi chọn **≤ 2** để mô phỏng.
+   - Loại sửa đổi được phép: **lọc** (bỏ lệnh), **quản lý lệnh** (SL, TP, thoát sớm, hoà vốn), **nới vào lệnh** (thêm lệnh).
+4. **Điều kiện 2a giai đoạn 2:** lọc — nhóm lỗi thấy trên chart ở **≥ 3 SL**; quản lý/nới — thấy trên chart ở ≥ 3 lệnh. 2b, 2c giữ nguyên (nguồn cơ chế; một cách viết, một con số, không quét).
+5. **Nhận:**
+   - lọc: nhóm bị loại R/lệnh < 0 ở cả hai nửa TRAIN (nửa có < 2 lệnh bị loại không tính), số TP bị loại < số SL bị loại, còn **≥ 20 lệnh**;
+   - quản lý / nới: **Tổng R** TRAIN tăng và không nửa nào giảm Tổng R; còn ≥ 20 lệnh.
+6. **Ngân sách:** tối đa **6 biến thể có mô phỏng** (biến thể 4–9). **Dừng** khi không có đề xuất đạt 2a hoặc Tổng R TRAIN giảm sau vòng.
+7. **Cuối giai đoạn:** chạy lại TEST 11-09 → 12-02 **một lần** với cấu hình cuối, ghi "**lần nhìn thứ hai — không mù**" (quyết định tối ưu tiếp đã được đưa ra sau khi thấy TEST âm). Kiểm tra mù thật chỉ có trên dữ liệu NQ mới ≥ 2026-12-03 chưa ai xem.
+8. Mỗi vòng ghi thêm bài học vào `HOC-TU-SL.md` (cách mổ SL → giả thuyết → luật → kiểm chứng, bằng ví dụ thật của vòng).

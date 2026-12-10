@@ -65,3 +65,17 @@ def test_du_lieu_that_khop_nq_setup():
     c = pickle.load(open(os.path.join(CACHE, 'corven_train_ctx.pkl'), 'rb'))
     a = slice(0, 20000)
     assert (RR.structure_dir(c.h[a], c.l[a], c.c[a]) == _ref(c.h[a], c.l[a], c.c[a])).all()
+
+
+def test_stacked_can_kem():
+    f = RR.stacked_can_kem
+    assert not f(None, None, {}, dict(sec='stacked_moi'))
+    for s in ('stacked_moi+hap_thu', 'kiet_suc+stacked_moi', 'hap_thu', 'stop_hunt', 'kiet_suc'):
+        assert f(None, None, {}, dict(sec=s))
+
+
+def test_cfg_vong():
+    import rounds_cfg as RC
+    assert [n for n, _ in RC.cfg_of(0).extra] == []
+    assert [n for n, _ in RC.cfg_of(1).extra] == ['cau_truc_m1']
+    assert [n for n, _ in RC.cfg_of(2).extra] == ['cau_truc_m1', 'stacked_can_kem']

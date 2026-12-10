@@ -8,12 +8,15 @@ import round_rules as RR
 
 ROUND_RULES = {
     0: [],          # bản gốc SPEC-V2
-    # Vòng 1 — KHÔNG NHẬN (biến thể 3, SPEC-V2 mục 11): cấu trúc M1 ngược hướng lệnh -> 26 lệnh < 30.
-    # 1: [('cau_truc_m1', RR.cau_truc_m1)],
+    # Vòng 1 — giai đoạn 1 KHÔNG NHẬN (26 < 30 lệnh); giai đoạn 2 NHẬN theo yêu cầu người học (SPEC-V2 mục 13.1).
+    1: [('cau_truc_m1', RR.cau_truc_m1)],
+    2: [('stacked_can_kem', RR.stacked_can_kem)],   # vòng 2: stacked mới một mình không đủ xác nhận
 }
 
 
-REJECTED = {1: [('cau_truc_m1', RR.cau_truc_m1)]}   # chỉ để tái lập rounds/vong1/, không dùng cho TEST
+ROUND_CFG = {
+    # 3: dict(doi_vai=True),   # vòng 3: mốc đổi vai (nới) — KHÔNG NHẬN (biến thể 5: Tổng R 19,7 → 15,4)
+}
 
 
 def cfg_of(r):
@@ -21,4 +24,5 @@ def cfg_of(r):
     for k in sorted(ROUND_RULES):
         if k <= r:
             extra += ROUND_RULES[k]
-    return replace(Cfg(), extra=tuple(extra))
+    kw = {k: v for q in sorted(ROUND_CFG) if q <= r for k, v in ROUND_CFG[q].items()}
+    return replace(Cfg(), extra=tuple(extra), **kw)

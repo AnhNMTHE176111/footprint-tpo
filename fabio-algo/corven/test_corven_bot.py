@@ -264,3 +264,32 @@ def test_mo_phong_cung_nen_va_1555_va_qua_0930():
                                     (929, True), (930, False)])
 def test_khung_gio(hm, ok):
     assert CB.in_window(hm, CFG) == ok
+
+
+# ---------------------------------------------------------------- giai đoạn 2 vòng 3: mốc đổi vai
+def _mirror(x):
+    return ctx(200 - x.o, 200 - x.l, 200 - x.h, 200 - x.c)
+
+
+def test_doi_vai_vah_buy_ngay_tang():
+    x = approach_ctx()                                               # giá từ trên (120) về mốc 100
+    on = Cfg(doi_vai=True)
+    d = mkday(H='Tang', backs=[('D1', back(60.0, 80.0, 100.0))])     # mốc 100 là VAH
+    assert CB.zone_cands(x, d, 39, 1, -1, CFG) == []                 # tắt cờ: VAH không cho buy
+    z = CB.zone_cands(x, d, 39, 1, -1, on)
+    assert len(z) == 1 and z[0]['moc'] == 'VAH' and z[0]['danh_nguoc'] == 0
+    assert z[0]['sl'] == min(101.0, 95.0) - 2.0
+    assert CB.zone_cands(x, mkday(H='Giam', backs=[('D1', back(60.0, 80.0, 100.0))]), 39, 1, -1, on) == []
+    assert CB.zone_cands(x, mkday(H='CanBang', backs=[('D1', back(60.0, 80.0, 100.0))]), 39, 1, -1, on) == []
+
+
+def test_doi_vai_val_sell_ngay_giam():
+    x = _mirror(approach_ctx())                                      # giá từ dưới (80) lên mốc 100
+    on = Cfg(doi_vai=True)
+    d = mkday(H='Giam', backs=[('D1', back(100.0, 120.0, 140.0))])   # mốc 100 là VAL
+    assert CB.zone_cands(x, d, 39, -1, -1, CFG) == []
+    z = CB.zone_cands(x, d, 39, -1, -1, on)
+    assert len(z) == 1 and z[0]['moc'] == 'VAL' and z[0]['danh_nguoc'] == 0
+    assert z[0]['sl'] == max(99.0, 105.0) + 2.0
+    assert CB.zone_cands(_mirror(approach_ctx(pre=105.0)), d, 39, -1, -1, on) == []   # không có nến đóng dưới vùng
+    assert CB.zone_cands(x, mkday(H='Tang', backs=[('D1', back(100.0, 120.0, 140.0))]), 39, -1, -1, on) == []

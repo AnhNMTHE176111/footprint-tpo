@@ -47,6 +47,7 @@ class Cfg:
     lock: bool = True
     # luật thêm của các vòng tối ưu: hàm (ctx, day, cand, zone) -> True nếu GIỮ; tên để báo cáo
     extra: tuple = ()
+    doi_vai: bool = False          # giai đoạn 2 vòng 3: VAL sell ngày Giảm / VAH buy ngày Tăng (D1…D5), mốc đổi vai
 
 
 # ---------------------------------------------------------------- dữ liệu
@@ -234,11 +235,12 @@ def zone_cands(c, day, i, s, k5, cfg):
     pc = c.c[a0:w0]
     out = []
     for z in FB.zones_of(day, k5):
-        if z.moc == 'VAH' and s != -1:
-            continue
-        if z.moc == 'VAL' and s != 1:
-            continue
         withbias = (H == 'Tang' and s == 1) or (H == 'Giam' and s == -1)
+        flip = cfg.doi_vai and withbias and z.nhom != 'DEV'
+        if z.moc == 'VAH' and s != -1 and not flip:
+            continue
+        if z.moc == 'VAL' and s != 1 and not flip:
+            continue
         if z.moc == 'POC' and not withbias:
             continue
         L = z.L

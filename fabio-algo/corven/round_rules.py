@@ -43,3 +43,9 @@ def cau_truc_m1(c, day, cand, zone):
     """Vòng 1 (Fable, rounds/vong1/DE-XUAT.md): không vào khi cấu trúc M1 tại nến tín hiệu còn NGƯỢC hướng lệnh
     (không cản tàu). dir = 0 thì giữ."""
     return dir_m1(c)[cand['i']] != -cand['side']
+
+
+def stacked_can_kem(c, day, cand, zone):
+    """Vòng 2 (Fable, rounds/vong2/DE-XUAT.md): tín hiệu thứ hai CHỈ có vùng stacked mới thì không vào;
+    phải kèm hấp thụ / kiệt sức / stop hunt (một phe thua + một phe thắng). Xét theo từng mốc."""
+    return zone['sec'] != 'stacked_moi'

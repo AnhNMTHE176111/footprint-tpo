@@ -11,6 +11,7 @@ ROUND_RULES = {
     # Vòng 1 — giai đoạn 1 KHÔNG NHẬN (26 < 30 lệnh); giai đoạn 2 NHẬN theo yêu cầu người học (SPEC-V2 mục 13.1).
     1: [('cau_truc_m1', RR.cau_truc_m1)],
     2: [('stacked_can_kem', RR.stacked_can_kem)],   # vòng 2: stacked mới một mình không đủ xác nhận
+    4: [('nguoc_can_kiet_suc', RR.nguoc_can_kiet_suc)],   # vòng 4 (giai đoạn 3, toàn bộ dữ liệu): đánh ngược phải có kiệt sức
 }
 
 

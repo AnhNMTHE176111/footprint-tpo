@@ -79,3 +79,17 @@ def test_cfg_vong():
     assert [n for n, _ in RC.cfg_of(0).extra] == []
     assert [n for n, _ in RC.cfg_of(1).extra] == ['cau_truc_m1']
     assert [n for n, _ in RC.cfg_of(2).extra] == ['cau_truc_m1', 'stacked_can_kem']
+
+
+def test_nguoc_can_kiet_suc():
+    f = RR.nguoc_can_kiet_suc
+    assert f(None, None, {}, dict(danh_nguoc=0, sec='hap_thu'))
+    assert not f(None, None, {}, dict(danh_nguoc=1, sec='hap_thu'))
+    assert not f(None, None, {}, dict(danh_nguoc=1, sec='stacked_moi+hap_thu'))
+    assert f(None, None, {}, dict(danh_nguoc=1, sec='kiet_suc+stacked_moi'))
+
+
+def test_cfg_vong4():
+    import rounds_cfg as RC
+    assert [n for n, _ in RC.cfg_of(3).extra] == ['cau_truc_m1', 'stacked_can_kem'] and not RC.cfg_of(3).doi_vai
+    assert [n for n, _ in RC.cfg_of(4).extra] == ['cau_truc_m1', 'stacked_can_kem', 'nguoc_can_kiet_suc']

@@ -203,6 +203,9 @@ Test trên dữ liệu thật:
 | — | Fable | Vòng 3, chỉ đếm: TP = POC · hoà vốn +1R riêng lệnh đánh ngược · POC ngày Cân bằng hai hướng · luật đích 1,7R · không đánh ngược ngày Giảm · "đang giảm mạnh" · đóng lệnh trước 09:30 | Đếm trên lệnh vòng 0–2 | xem rounds/vong3/DE-XUAT.md | Bỏ cả 7 |
 | 5 | Opus | Giai đoạn 2 vòng 3: mốc đổi vai — VAL cho sell ngày Giảm, VAH cho buy ngày Tăng (`Cfg.doi_vai`) | Có | 27 lệnh, +0,571, Tổng +15,4R (từ +19,7); nửa đầu +7,4 (từ +9,6), nửa sau +8,0 (từ +10,1). 7 lệnh mới: 1 TP / 6 SL | **Không nhận** (Tổng R giảm). Hoàn về vòng 2 |
 | — | Opus | Vòng 3 đề xuất 2: lệnh đánh ngược phải có kiệt sức | Không mô phỏng | Chỉ chạy khi đề xuất 1 nhận và còn ≥ 24 lệnh; đứng một mình còn 16 < 20 | **Không chạy** ⇒ dừng giai đoạn 2 (mục 13.6), cấu hình cuối = vòng 2 |
+| — | Opus | Giai đoạn 3: cấu hình vòng 2 chạy lại trên toàn bộ dữ liệu 09-16 → 12-02 (điểm xuất phát, không phải biến thể) | Có | 28 lệnh, +0,728, Tổng +20,4R; nửa đầu +20,8R, nửa sau −0,4R | Điểm xuất phát giai đoạn 3 |
+| — | Fable | Vòng 4, chỉ đếm: cấu trúc M5/M15 · trần stop 3 × mbr · trần stop 26 điểm · trần theo medr dài hạn · phải chạm chính mốc · mở khoá mốc sau SL · Z làm mượt 5 phiên · mốc chắn trước đích 2R · đệm stop co giãn · ngưỡng stop 34–37 điểm (không nguồn) | Đếm trên lệnh vòng 2 toàn bộ dữ liệu | xem rounds/vong4_full/DE-XUAT.md | Bỏ cả 10 |
+| 6 | Opus | Giai đoạn 3 vòng 4: lệnh đánh ngược phải có kiệt sức (`round_rules.nguoc_can_kiet_suc`) | Có | 22 lệnh, WR 73 %, +1,073, Tổng +23,6R; nửa đầu +21,9R, nửa sau +1,7R. Nhóm bị loại 1 TP / 5 SL, nửa sau −0,43R/lệnh (nửa đầu 1 lệnh, không tính) | **Nhận**. Dừng giai đoạn 3 (còn 22 lệnh, không còn chỗ cho luật lọc; Fable đề nghị đóng băng) |
 
 Ghi chú biến thể 3: số đẹp nhưng luật dừng đã chốt trước khi chạy; không chỉnh luật để cứu số lệnh. Kết quả lưu ở `rounds/vong1/` để tham khảo, không dùng cho TEST.
 
@@ -235,3 +238,14 @@ Người học yêu cầu sau khi đã thấy TEST (27 lệnh, −0,035R): "mổ
 6. **Ngân sách:** tối đa **6 biến thể có mô phỏng** (biến thể 4–9). **Dừng** khi không có đề xuất đạt 2a hoặc Tổng R TRAIN giảm sau vòng.
 7. **Cuối giai đoạn:** chạy lại TEST 11-09 → 12-02 **một lần** với cấu hình cuối, ghi "**lần nhìn thứ hai — không mù**" (quyết định tối ưu tiếp đã được đưa ra sau khi thấy TEST âm). Kiểm tra mù thật chỉ có trên dữ liệu NQ mới ≥ 2026-12-03 chưa ai xem.
 8. Mỗi vòng ghi thêm bài học vào `HOC-TU-SL.md` (cách mổ SL → giả thuyết → luật → kiểm chứng, bằng ví dụ thật của vòng).
+
+## 14. Giai đoạn 3 — học trên toàn bộ dữ liệu, kiểm tra mù trên dữ liệu mới của người học (chốt 2026-12-10, trước khi chạy)
+
+Người học: "train luôn trên toàn bộ dữ liệu, học từ các SL; sau tôi đưa data mới để test". TEST 11-09 → 12-02 thôi làm vai kiểm tra, nhập vào dữ liệu học.
+
+1. **Dữ liệu học:** 2026-09-16 → 12-02 (`CB.FULL`), chạy `python round_train.py <cache> <r> full`, ra `rounds/vong<r>_full/`. Hai nửa = chia đôi số ngày.
+2. **Điểm xuất phát:** cấu hình vòng 2 (cấu trúc M1 + stacked phải kèm phe thua), chạy lại trên toàn bộ dữ liệu → `rounds/vong2_full/`.
+3. **Vòng 4, 5, 6** (tối đa 3 vòng, mỗi vòng ≤ 2 sửa đổi, tổng ≤ 6 biến thể có mô phỏng — biến thể 6–11). Quy trình mỗi vòng như mục 13.3 (Opus mổ mọi SL + xem TP; Fable ≥ 6 giả thuyết trước khi đếm; chọn ≤ 2).
+4. **Điều kiện 2a, 2b, 2c và điều kiện nhận:** như mục 13.4–13.5, sàn **20 lệnh**. Các luật đã thử và bỏ ở giai đoạn 1–2 (nhật ký mục 11) không được thử lại nguyên dạng; muốn thử lại phải có cơ chế mới thấy trên chart mới.
+5. **Dừng:** không có đề xuất đạt, hoặc Tổng R giảm sau vòng (hoàn bản trước), hoặc hết 3 vòng.
+6. **Sau vòng cuối:** đóng băng (`rounds/DONG-BANG-3.md`, hash file). Kiểm tra mù **chỉ** trên dữ liệu NQ người học đưa sau, có ngày ≥ 2026-12-03, chạy một lần, luật kết luận mục 9 (n ≥ 30, R/lệnh > 0, vượt p95 ngẫu nhiên; n < 30 → "không đủ mẫu", có thể gộp nhiều đợt dữ liệu mới liên tiếp cho đủ 30 lệnh nhưng phải chốt trước cách gộp).

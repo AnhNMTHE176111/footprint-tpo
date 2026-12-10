@@ -16,17 +16,27 @@ import corven_bot as CB
 import rounds_cfg as RC
 
 CACHE, R = sys.argv[1], int(sys.argv[2])
+FULL = len(sys.argv) > 3 and sys.argv[3] == 'full'     # giai đoạn 3 (SPEC-V2 mục 14): học trên toàn bộ dữ liệu 09-16 → 12-02
 cfg = RC.cfg_of(R)
-OUT = os.path.join(CB.HERE, 'rounds', 'vong%d' % R)
+OUT = os.path.join(CB.HERE, 'rounds', 'vong%d%s' % (R, '_full' if FULL else ''))
 os.makedirs(os.path.join(OUT, 'sl'), exist_ok=True); os.makedirs(os.path.join(OUT, 'tp'), exist_ok=True)
 
-pk = os.path.join(CACHE, 'corven_train_ctx.pkl')
-if os.path.exists(pk):
-    c = pickle.load(open(pk, 'rb'))
+if FULL:
+    pk = os.path.join(CACHE, 'corven_full_ctx.pkl')
+    if os.path.exists(pk):
+        c = pickle.load(open(pk, 'rb'))
+    else:
+        c = CB.build(CACHE, until=CB.FULL_END, allow_test=True); pickle.dump(c, open(pk, 'wb'), protocol=4)
+    assert c.until == CB.FULL_END
+    days = CB.trading_days(c, CB.FULL)
 else:
-    c = CB.build(CACHE); pickle.dump(c, open(pk, 'wb'), protocol=4)
-assert c.until == CB.TRAIN_END
-days = CB.trading_days(c, CB.TRAIN)
+    pk = os.path.join(CACHE, 'corven_train_ctx.pkl')
+    if os.path.exists(pk):
+        c = pickle.load(open(pk, 'rb'))
+    else:
+        c = CB.build(CACHE); pickle.dump(c, open(pk, 'wb'), protocol=4)
+    assert c.until == CB.TRAIN_END
+    days = CB.trading_days(c, CB.TRAIN)
 ND = len(days)
 cands = CB.scan(c, days, cfg)
 tr = CB.run(c, days, cands, cfg)
@@ -56,7 +66,7 @@ def split(title, key):
         w(row(k, g[k]))
 
 
-w('# Vòng %d — TRAIN (%s → %s, %d ngày)\n' % (R, days[0].date, days[-1].date, ND))
+w('# Vòng %d — %s (%s → %s, %d ngày)\n' % (R, 'TOÀN BỘ DỮ LIỆU' if FULL else 'TRAIN', days[0].date, days[-1].date, ND))
 w('Luật thêm của vòng: %s\n' % (', '.join(n for n, _ in cfg.extra) or 'không (bản gốc SPEC-V2)'))
 w('Ứng viên trước quản lý vị thế: %d (%.2f/ngày).\n' % (len(cands), len(cands) / ND))
 w(HDR); w(row('**Cả TRAIN**', tr))

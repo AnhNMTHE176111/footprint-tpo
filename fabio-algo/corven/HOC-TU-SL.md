@@ -13,14 +13,15 @@ Tổng hợp từ 4 vòng mổ SL của bot "zone Fabio + xác nhận footprint 
 4. **Viết luật sửa *trước khi* đếm.** Luật chỉ có một cách viết, một con số lấy từ nguồn. Không thử 5 con số rồi chọn con số đẹp nhất.
 5. **Đặt luật lên cả lệnh thắng.** Luật tốt phải loại nhiều lệnh thua hơn hẳn số lệnh thắng nó loại nhầm. Luật đó cũng phải đúng ở cả nửa đầu lẫn nửa sau dữ liệu.
 
-> Lệnh thua nào nhìn riêng cũng có vẻ "biết trước được". Chỉ khi đặt cạnh lệnh thắng mới biết đó là lỗi thật hay chỉ là xui. Qua 3 vòng, Fable nêu hơn 20 ý tưởng nhưng chỉ **2 ý** sống sót qua bước 5.
+> Lệnh thua nào nhìn riêng cũng có vẻ "biết trước được". Chỉ khi đặt cạnh lệnh thắng mới biết đó là lỗi thật hay chỉ là xui. Qua 4 vòng, Fable nêu hơn 30 ý tưởng nhưng chỉ **3 ý** sống sót qua bước 5.
 
-## 2. Hai lỗi thật đã sửa được (đã nhận vào bot)
+## 2. Ba lỗi thật đã sửa được (đã nhận vào bot)
 
 | Lỗi | Thấy ở | Luật sửa | Kết quả trên TRAIN |
 |---|---|---|---|
 | **Cản tàu:** buy khi giá đang rơi một mạch (hoặc sell khi đang tăng), nến tín hiệu chỉ là một nến nghỉ nhỏ | 8/30 SL vòng 0, ví dụ [11-05 04:04](rounds/vong0/sl/2026-11-05_0404_buy.png), [09-24 13:47](rounds/vong0/sl/2026-09-24_1347_buy.png) | Chưa có **nến đóng cửa** vượt đỉnh/đáy gần nhất (cấu trúc M1 chưa gãy) thì không vào ngược đà | Loại 21 SL, loại nhầm 6 TP. 50 lệnh +0,125R → 26 lệnh +0,633R |
 | **Chỉ thấy phe thắng, không thấy phe thua:** tín hiệu thứ hai chỉ là một dải stacked mới cùng phía (chuỗi mức giá lệch hẳn về một bên), không có hấp thụ, kiệt sức hay stop hunt | 5/11 SL vòng 1, ví dụ [10-05 07:57](rounds/vong1/sl/2026-10-05_0757_buy.png), [10-09 04:36](rounds/vong1/sl/2026-10-09_0436_buy.png) | Stacked mới phải đi kèm dấu hiệu một phe bị kẹt hoặc bị hấp thụ | Loại 5 SL, loại nhầm 1 TP. 26 lệnh → 20 lệnh +0,984R |
+| **Đánh ngược mà không có kiệt sức** (chỉ có hấp thụ) | 5 SL ở vòng 4, ví dụ [10-23 12:37](rounds/vong2_full/sl/2026-10-23_1237_buy.png), [11-13 14:01](rounds/vong2_full/sl/2026-11-13_1401_sell.png) | Lệnh đánh ngược phải có kiệt sức | Trên toàn bộ 54 ngày: loại 5 SL, loại nhầm 1 TP. 28 lệnh +20,4R → 22 lệnh +23,6R |
 
 Hai câu để mang vào trade tay:
 - CORVEN: "**Follow theo Orderflow, không cản tàu.** Ít nhất phải phá qua cái đỉnh này thì cấu trúc mới gãy."
@@ -46,7 +47,16 @@ Bài học của dòng cuối: **phá vùng khác với được chấp nhận b
 - **Giá nằm lì quanh một mốc thì mốc đó chưa có giá trị.** CORVEN: "Khi giá đi ra rồi quay lại test mới chơi được." Ví dụ [10-01 12:44](rounds/vong1/sl/2026-10-01_1244_buy.png).
 - **Không mở lệnh vài phút trước 09:30 New York.** [10-23 09:21](rounds/vong2/sl/2026-10-23_0921_buy.png): ý tưởng đúng nhưng nhịp giật lúc mở cửa quét stop trước.
 
-## 5. Giới hạn cần nhớ
+## 5. Vòng 4 — học trên toàn bộ dữ liệu 16/09 → 02/12
 
-- Mọi con số ở trên đo trên **chính dữ liệu đã dùng để mổ và sửa**, nên đẹp hơn thật. Bản cuối chỉ còn 20 lệnh trong 38 ngày, mẫu rất mỏng.
-- Bộ dữ liệu TEST (09/11 → 02/12) đã được nhìn một lần trước giai đoạn này. Muốn kiểm tra mù thật phải dùng dữ liệu NQ mới, từ 03/12 trở đi, chưa ai xem.
+- Bản vòng 2 chạy trên 54 ngày: nửa đầu +20,8R, **nửa sau −0,4R**. Luật chọn trên tháng 9–10 gần như hết tác dụng ở tháng 11. Đây là dấu hiệu điển hình của luật khớp quá mức với dữ liệu đã dùng để sửa.
+- Luật thêm và giữ lại: **lệnh đánh ngược phải có kiệt sức.** Trong 13 lệnh đánh ngược, có kiệt sức được 4 thắng / 3 thua; chỉ có hấp thụ thì 1 thắng / 5 thua. So [10-21 03:01](rounds/vong2_full/tp/2026-10-21_0301_buy.png) (thắng) với [10-23 12:37](rounds/vong2_full/sl/2026-10-23_1237_buy.png) (thua). Sau luật: 22 lệnh, +23,6R, nửa sau +1,7R, vẫn chỉ quanh hoà vốn.
+- **Stop dài bất thường thì bỏ lệnh.** Năm lệnh có stop từ 38 điểm trở lên đều thua, ví dụ [11-24 07:20](rounds/vong2_full/sl/2026-11-24_0720_sell.png) stop 58 điểm. CORVEN: "SL bị xa quá thì thôi." Con số 35–38 điểm là nhìn sau mới thấy, nên chỉ dùng làm thói quen khi trade tay.
+- **Biên độ đổi thì mọi thứ đo bằng điểm đều đổi.** Tháng 11 nến M1 dài trung bình 22 điểm so với 12 điểm trước đó, và footprint ra dấu dày hơn khoảng 1,6 lần. Ngày biên độ lớn thì giảm khối lượng hoặc đứng ngoài.
+- **Sell ở VAH thì giá phải đi từ dưới lên chạm VAH.** Giá rơi xuyên qua VAH mà vẫn sell bên dưới là đuổi giá, xem [11-24 07:20](rounds/vong2_full/sl/2026-11-24_0720_sell.png).
+- **Đừng cố tìm lý do cho từng lệnh thua.** [11-12 12:56](rounds/vong2_full/tp/2026-11-12_1256_sell.png) thắng và [11-13 14:01](rounds/vong2_full/sl/2026-11-13_1401_sell.png) thua có cùng mốc, cùng tín hiệu, cùng kiểu giá chạy trước đó.
+
+## 6. Giới hạn cần nhớ
+
+- Mọi con số ở trên đo trên **chính dữ liệu đã dùng để mổ và sửa**, nên đẹp hơn thật. Bản cuối (vòng 4) chỉ có 22 lệnh trong 54 ngày, mẫu rất mỏng.
+- Toàn bộ dữ liệu tới 02/12 đã dùng để học. Kiểm tra mù thật chỉ có trên dữ liệu NQ mới, từ 03/12 trở đi, chưa ai xem.

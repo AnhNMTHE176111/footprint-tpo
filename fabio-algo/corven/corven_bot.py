@@ -21,6 +21,8 @@ import fabio_bot as FB  # noqa: E402
 TRAIN_END = '2026-11-07 00:00:00'
 TRAIN = ('2026-09-16', '2026-11-06')
 TEST = ('2026-11-09', '2026-12-02')
+FULL_END = '2026-12-03 00:00:00'          # giai đoạn 3: học trên toàn bộ dữ liệu đang có
+FULL = ('2026-09-16', '2026-12-02')
 SIG = os.path.join(HERE, 'signals')
 SEED = 20261210
 

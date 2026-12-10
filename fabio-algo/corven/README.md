@@ -31,3 +31,15 @@
 - TEST lần 2: [ket-qua.md](rounds/TEST2/ket-qua.md), chart từng lệnh ở `rounds/TEST2/sl`, `rounds/TEST2/tp`. Cả ba cấu hình đều "không đủ mẫu"; R/lệnh của từng cấu hình bằng đúng trung vị vào lệnh ngẫu nhiên (vì cùng số lệnh thắng), tức **chưa có dấu hiệu lợi thế ngoài TRAIN**.
 - Bài học cho người trade tay: [HOC-TU-SL.md](HOC-TU-SL.md).
 - Kiểm tra mù thật: chỉ trên dữ liệu NQ mới (≥ 2026-12-03) chưa ai xem, chạy `run_test2.py`-kiểu với cấu hình vòng 2 đã đóng băng ([DONG-BANG-2.md](rounds/DONG-BANG-2.md)).
+
+## Giai đoạn 3 — học trên toàn bộ dữ liệu 09-16 → 12-02 (SPEC-V2 mục 14) — **bản hiện hành**
+
+| Cấu hình (54 ngày) | Lệnh | WR | R/lệnh | Tổng R | Nửa đầu / nửa sau (mốc 10-23) |
+|---|---|---|---|---|---|
+| Vòng 2 | 28 | 61 % | +0,728 | +20,4 | +20,8 / −0,4 |
+| **Vòng 4: + đánh ngược phải có kiệt sức** | **22** | **73 %** | **+1,073** | **+23,6** | +21,9 / +1,7 |
+
+- Mổ SL: [VONG-4-MO-SL.md](rounds/vong4_full/VONG-4-MO-SL.md); đề xuất Fable: [DE-XUAT.md](rounds/vong4_full/DE-XUAT.md); số: [bang.md](rounds/vong4_full/bang.md).
+- Dừng sau vòng 4: còn 22 lệnh, không còn chỗ cho luật lọc; hơn 10 giả thuyết khác (cấu trúc M5, trần stop theo biên độ…) đếm ra đều không tách được lệnh thua.
+- **Cảnh báo:** nửa sau (gần như toàn bộ tháng 11) chỉ quanh hoà vốn. Số đẹp chủ yếu đến từ dữ liệu đã dùng để sửa luật.
+- Đóng băng: [DONG-BANG-3.md](rounds/DONG-BANG-3.md). Kiểm tra mù: dữ liệu NQ mới ≥ 2026-12-03. Cần ghép file mới vào `merge_ab.py`/`fabio_bot.load_raw`, chạy lại lõi C# tạo `signals/`, rồi chạy cấu hình vòng 4 trên giai đoạn mới **một lần**.

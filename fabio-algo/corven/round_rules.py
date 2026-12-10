@@ -49,3 +49,9 @@ def stacked_can_kem(c, day, cand, zone):
     """Vòng 2 (Fable, rounds/vong2/DE-XUAT.md): tín hiệu thứ hai CHỈ có vùng stacked mới thì không vào;
     phải kèm hấp thụ / kiệt sức / stop hunt (một phe thua + một phe thắng). Xét theo từng mốc."""
     return zone['sec'] != 'stacked_moi'
+
+
+def nguoc_can_kiet_suc(c, day, cand, zone):
+    """Vòng 4 giai đoạn 3 (Fable, rounds/vong4_full/DE-XUAT.md): lệnh đánh ngược phải có kiệt sức trong tín hiệu thứ hai
+    (CORVEN: "đảo chiều thì cần kiệt sức, với lại quan trọng phải phá được cấu trúc"). Lệnh thuận không đổi."""
+    return (not zone['danh_nguoc']) or ('kiet_suc' in zone['sec'].split('+'))

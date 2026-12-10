@@ -45,3 +45,12 @@
 - **Cảnh báo:** nửa sau (gần như toàn bộ tháng 11) chỉ quanh hoà vốn. Số đẹp chủ yếu đến từ dữ liệu đã dùng để sửa luật.
 - Vòng 5 (vì sao nửa sau thua + mổ 18 SL tháng 11): [NUA-SAU-MO-SL.md](rounds/vong5_full/NUA-SAU-MO-SL.md), [DE-XUAT.md](rounds/vong5_full/DE-XUAT.md), [bang.md](rounds/vong5_full/bang.md). Lỗ một lệnh không còn trần cứng (tệ nhất −1,11R trên dữ liệu học, −3,3R nếu áp cho bản chưa lọc) — chạy thật cần stop cứng dự phòng.
 - Đóng băng bản hiện hành: [DONG-BANG-4.md](rounds/DONG-BANG-4.md) (vòng 5). Bản cũ [DONG-BANG-3.md](rounds/DONG-BANG-3.md) (vòng 4). Kiểm tra mù: dữ liệu NQ mới ≥ 2026-12-03. Cần ghép file mới vào `merge_ab.py`/`fabio_bot.load_raw`, chạy lại lõi C# tạo `signals/`, rồi chạy cấu hình vòng 5 trên giai đoạn mới **một lần**.
+
+## Kiểm tra mù trên dữ liệu mới
+
+| Đợt | Ngày | Bản vòng 5 | Bản gốc (để so) |
+|---|---|---|---|
+| [BLIND1](rounds/BLIND1/ket-qua.md) | 03/12 → 09/12 (5 ngày) | **0 lệnh** | 9 lệnh, 3 TP / 6 SL, −0,4R |
+
+- Quy trình: `merge_abc.py` ghép A+B+C → lõi C# `perf/Golden stophunt --marks` tạo tín hiệu → `run_blind.py <thư mục> <tên đợt> <ngày đầu> <ngày cuối>`. Tín hiệu trước 12-03 trùng khít bản cũ; dữ liệu học dựng lại cho đúng 23 lệnh của bản đóng băng.
+- Cộng dồn các đợt tới ≥ 30 lệnh mới kết luận (cách gộp chốt trong ket-qua.md của BLIND1).

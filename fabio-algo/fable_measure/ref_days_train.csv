@@ -1,0 +1,39 @@
+day,hom_qua,net5,dai_han,huong,nhom_bias,Z,medr_prev,poc1,vah1,val1
+2026-09-16,Chong,,ChuaDu,CanBang,can bang,5.5,21.75,29282.5,29325.0,29220.0
+2026-09-17,Chong,,ChuaDu,CanBang,can bang,7.5,29.625,29467.5,29540.0,29265.0
+2026-09-18,Tang,,ChuaDu,Tang,chi bias ngay,4.25,17.0,29737.5,29760.0,29675.0
+2026-09-21,Chong,,ChuaDu,CanBang,can bang,4.75,18.5,29732.5,29825.0,29700.0
+2026-09-22,Tang,2.0,Tang,Tang,doi xung,5.0,19.625,30677.5,30830.0,30485.0
+2026-09-23,Tang,3.0,Tang,Tang,doi xung,6.0,23.625,30922.5,30985.0,30890.0
+2026-09-24,Giam,2.0,Tang,Tang,khong doi xung,7.0,27.875,30747.5,30790.0,30655.0
+2026-09-25,Chong,1.0,TrungTinh,CanBang,can bang,10.0,39.625,30772.5,30815.0,30570.0
+2026-09-28,Tang,2.0,Tang,Tang,doi xung,8.75,35.125,30912.5,30935.0,30800.0
+2026-09-29,Giam,0.0,TrungTinh,Giam,chi bias ngay,8.5,34.125,30632.5,30675.0,30500.0
+2026-09-30,Chong,-1.0,TrungTinh,CanBang,can bang,8.75,34.875,30617.5,30650.0,30555.0
+2026-10-01,Tang,1.0,TrungTinh,Tang,chi bias ngay,8.25,32.625,30832.5,30875.0,30780.0
+2026-10-02,Giam,0.0,TrungTinh,Giam,chi bias ngay,13.0,51.625,30632.5,30785.0,30550.0
+2026-10-05,Tang,0.0,TrungTinh,Tang,chi bias ngay,7.75,30.625,31067.5,31170.0,31005.0
+2026-10-06,Tang,2.0,Tang,Tang,doi xung,5.25,20.875,31227.5,31360.0,31195.0
+2026-10-07,Tang,3.0,Tang,Tang,doi xung,4.75,19.25,31532.5,31555.0,31480.0
+2026-10-08,Giam,1.0,TrungTinh,Giam,chi bias ngay,5.75,22.75,31352.5,31415.0,31240.0
+2026-10-09,Chong,2.0,Tang,Tang,dai han + hom qua chong,9.25,37.25,31237.5,31370.0,30945.0
+2026-10-12,Chong,1.0,TrungTinh,CanBang,can bang,5.5,21.875,31092.5,31125.0,31040.0
+2026-10-13,Giam,-1.0,TrungTinh,Giam,chi bias ngay,4.75,19.375,30892.5,30955.0,30850.0
+2026-10-14,Giam,-3.0,Giam,Giam,doi xung,6.0,24.0,30772.5,30795.0,30700.0
+2026-10-15,Giam,-3.0,Giam,Giam,doi xung,10.25,40.625,30172.5,30485.0,30090.0
+2026-10-16,Giam,-4.0,Giam,Giam,doi xung,10.0,39.875,29957.5,30190.0,29815.0
+2026-10-19,Giam,-5.0,Giam,Giam,doi xung,12.5,50.25,29397.5,29820.0,29265.0
+2026-10-20,Chong,-4.0,Giam,Giam,dai han + hom qua chong,8.75,35.125,29772.5,29865.0,29720.0
+2026-10-21,Chong,-3.0,Giam,Giam,dai han + hom qua chong,9.0,35.5,29757.5,29850.0,29605.0
+2026-10-22,Tang,-1.0,TrungTinh,Tang,chi bias ngay,8.25,33.0,30032.5,30085.0,29880.0
+2026-10-23,Giam,-1.0,TrungTinh,Giam,chi bias ngay,11.25,44.5,29137.5,29350.0,29055.0
+2026-10-26,Chong,0.0,TrungTinh,CanBang,can bang,9.75,39.25,29157.5,29260.0,29095.0
+2026-10-27,Tang,1.0,TrungTinh,Tang,chi bias ngay,8.5,34.125,29497.5,29570.0,29345.0
+2026-10-28,Tang,2.0,Tang,Tang,doi xung,6.25,25.125,29807.5,29880.0,29635.0
+2026-10-29,Chong,1.0,TrungTinh,CanBang,can bang,8.75,34.5,29842.5,29915.0,29810.0
+2026-10-30,Giam,1.0,TrungTinh,Giam,chi bias ngay,10.0,39.75,29562.5,29615.0,29470.0
+2026-11-02,Giam,0.0,TrungTinh,Giam,chi bias ngay,11.25,45.375,28777.5,28860.0,28445.0
+2026-11-03,Chong,-1.0,TrungTinh,CanBang,can bang,12.25,48.875,28697.5,28890.0,28335.0
+2026-11-04,Giam,-3.0,Giam,Giam,doi xung,9.0,35.625,28312.5,28385.0,28290.0
+2026-11-05,Tang,-2.0,Giam,Giam,khong doi xung,12.75,50.75,28632.5,28795.0,28560.0
+2026-11-06,Giam,-2.0,Giam,Giam,doi xung,25.75,102.5,26902.5,27365.0,26830.0

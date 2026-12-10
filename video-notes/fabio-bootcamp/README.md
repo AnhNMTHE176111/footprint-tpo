@@ -14,16 +14,32 @@ Người làm video là học viên kể lại bootcamp của Fabio Valentini. T
 | Day 7 | [DRIivo9cehc](https://www.youtube.com/watch?v=DRIivo9cehc) | 8:23 | Bias không đối xứng, phản ứng mạnh/yếu, công cụ big volume, 4 điểm kỷ luật |
 | Day 8 | [nsCrsRsW1XI](https://www.youtube.com/watch?v=nsCrsRsW1XI) | 6:36 | Volume vs giá + volume, trigger point, quy trình 2026 của học viên |
 
+## Nguồn bổ sung: 7 video hướng dẫn của Pavlovic (cách làm riêng, không phải lời Fabio)
+
+| Mã | Video | Dài | Chủ đề | Ghép vào |
+|---|---|---|---|---|
+| g01 | [Cyj4_mXDgjQ](https://www.youtube.com/watch?v=Cyj4_mXDgjQ) | 4:00 | Vẽ profile: PB framework, bỏ giờ | Bài 4 mục 7 |
+| g02 | [g4hi8lp7ppA](https://www.youtube.com/watch?v=g4hi8lp7ppA) | 3:11 | VAH/VAL + delta level, không đánh ở POC | Bài 4 mục 8–10 |
+| g03 | [kUVOEGJlpJ4](https://www.youtube.com/watch?v=kUVOEGJlpJ4) | 2:14 | CVD divergence | Bài 8 |
+| g04 | [3bT4zpns0gc](https://www.youtube.com/watch?v=3bT4zpns0gc) | 2:55 | IVB 30 phút, protection level 62% | Bài 9 |
+| g05 | [lOlSJ7WfHEU](https://www.youtube.com/watch?v=lOlSJ7WfHEU) | 2:39 | Bias 2 ngày + composition | Bài 2 mục 9–10 |
+| g06 | [qJSQCwR5Iuc](https://www.youtube.com/watch?v=qJSQCwR5Iuc) | 1:54 | Đánh ngược ở rìa range | Bài 6 (bảng) |
+| g07 | [OHRtvwtW-UE](https://www.youtube.com/watch?v=OHRtvwtW-UE) | 2:22 | Vẽ profile theo swing lớn / trung gian | Bài 4 mục 7–8 |
+
 ## Trong repo
-- [GIAO-AN.md](GIAO-AN.md): giáo án 7 bài.
-- `images/dayNN_mmss_ten.jpg`: khung hình đã chọn. `NN` = số video, `mmss` = phút:giây trong video đó.
+- [GIAO-AN.md](GIAO-AN.md): giáo án Bài 0–7 (bootcamp) + Phần 2: Bài 8–9 (Pavlovic).
+- `images/dayNN_mmss_ten.jpg` (bootcamp) và `images/gNN_mmss_ten.jpg` (video hướng dẫn): khung hình đã chọn,
+  `mmss` = phút:giây trong video đó. Ảnh `gNN` đã cắt bỏ phần mặt người nói bên phải.
 
 ## Chỉ có trên laptop (không commit: nội dung của người khác, repo public)
 Thư mục `D:\Learning\yt-daytrading-1200\`:
 - `0N_<id>.mp4`: video 1080p (AV1) + `.info.json`, `.description`, phụ đề `.vtt`.
 - `h264/`: bản H.264 không tiếng, chỉ dùng để cắt ảnh nhanh.
 - `frames/dayNN/s_XXXX.jpg`: ảnh cắt 5 giây một khung. Khung `s_XXXX` ứng với giây `(XXXX − 1) × 5`.
-- `transcripts/dayNN.txt`: lời thoại tiếng Anh (phụ đề YouTube), gộp đoạn 30 giây, có mốc `[mm:ss]`.
+- `transcripts/dayNN.txt`, `transcripts/gNN.txt`: lời thoại tiếng Anh (phụ đề YouTube), gộp đoạn 30 giây, có mốc `[mm:ss]`.
+- `gNN_<id>.mp4` + `h264/gNN_…`, `frames/gNN/`: 7 video hướng dẫn.
+- `g07` không lấy được phụ đề (YouTube chặn "xác nhận không phải bot"), nên chạy faster-whisper `small.en` trên mp4.
+  Chữ hay sai: "cell" = sell, "data level" = delta level.
 
 ## Cách trích lại
 ```bash

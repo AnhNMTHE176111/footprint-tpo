@@ -56,7 +56,13 @@
 2. **Ngưỡng big trade:** bật bong bóng big trade (OrderFlowBubbles).
    - **M5:** dùng đúng ngưỡng của video, **60–75 hợp đồng**. Luật của video: một nến có hơn ~3 bong bóng thì tăng ngưỡng.
    - **M1:** video không cho số. Tự chỉnh theo cùng luật ~3 bong bóng mỗi nến, rồi ghi lại ngưỡng đã chọn.
-3. **Composition:** một profile gộp 3 tháng gần nhất, đặt cạnh các profile ngày.
+3. **Composition:** một profile gộp 3 tháng gần nhất, đặt cạnh các profile ngày. Trên Optimus Flow:
+   - Bấm **RIGHT PROFILE** (góc dưới chart), mở **Volume Analysis settings → Right profile**. **Data type** chọn Volume,
+     bật **POC** và **VALUE AREA**.
+   - Trong **PERIODS** chỉ tick **một** ô. Tick nhiều ô thì các profile chồng lên nhau, mỗi profile một màu.
+   - **Custom range**: From = ngày cách đây 3 tháng, To = hôm nay. Mỗi tuần dời From lên để giữ đúng 3 tháng.
+   - Chart phải **tải đủ dữ liệu** của khoảng đó (kéo chart về quá khứ hoặc tăng lịch sử tải), nếu không profile chỉ
+     gộp phần đã tải.
 4. **Chốt các con số đo trước khi đếm**, để không tự điều chỉnh theo kết quả:
    - Stop chuẩn trên NQ (chọn một số điểm cố định). Đây là **1R** cho mọi bài đếm.
    - "Bật lại" = giá đi ngược ≥ 1R trước khi xuyên qua mức. "Xuyên qua" = vượt mức ≥ 1R.

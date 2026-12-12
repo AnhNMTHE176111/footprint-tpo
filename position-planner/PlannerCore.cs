@@ -723,4 +723,171 @@ namespace PositionPlannerNs
             Mode = VlMode.Idle; PendingSide = 0; Draft = null; DraftShape = null;
         }
     }
+    // ========================================================================
+    //  GIỜ NÉ TRADE (chỉ NQ / MNQ): nền xám từ 15' trước tới 15' sau giờ mở cửa phiên Mỹ (9:30 New York, tự theo
+    //  giờ mùa hè / mùa đông) và ±15' quanh tin USD mức cao của lịch Forex Factory. Lõi thuần — lớp Quantower chỉ tải lịch + vẽ.
+    // ========================================================================
+    public sealed class VlNews { public DateTime Utc; public string Title = ""; }
+    public sealed class VlAvoidWin { public DateTime A, B; public string Label = ""; }
+    public sealed class VlAvoidSpan { public DateTime First, Last; public string Label = ""; }
+
+    public static class VlAvoid
+    {
+        public const int OpenPadMin = 15, NewsPadMin = 15, KeepDays = 120;
+        public static readonly TimeSpan CashOpen = new TimeSpan(9, 30, 0);
+        public const string OpenLabel = "Mở cửa Mỹ";
+
+        /// <summary>NQ / MNQ (vd "/NQZ26:XCME", "MNQZ26").</summary>
+        public static bool IsNq(string sym)
+        {
+            if (string.IsNullOrEmpty(sym)) return false;
+            var s = sym.Trim().TrimStart('/').ToUpperInvariant();
+            return s.StartsWith("NQ") || s.StartsWith("MNQ");
+        }
+
+        public static TimeZoneInfo NewYork()
+        {
+            foreach (var id in new[] { "Eastern Standard Time", "America/New_York" })
+                try { return TimeZoneInfo.FindSystemTimeZoneById(id); } catch { }
+            return null;
+        }
+
+        /// <summary>Các khoảng né trade giao với [fromUtc, toUtc], đã gộp khoảng chồng / chạm nhau, tăng dần.</summary>
+        public static List<VlAvoidWin> Windows(DateTime fromUtc, DateTime toUtc, IList<VlNews> news, TimeZoneInfo ny)
+        {
+            var raw = new List<VlAvoidWin>();
+            if (ny != null)
+            {
+                var d = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(fromUtc.AddDays(-1), DateTimeKind.Utc), ny).Date;
+                var dEnd = TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(toUtc.AddDays(1), DateTimeKind.Utc), ny).Date;
+                for (; d <= dEnd; d = d.AddDays(1))
+                {
+                    if (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday) continue;
+                    var o = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(d + CashOpen, DateTimeKind.Unspecified), ny);
+                    raw.Add(new VlAvoidWin { A = o.AddMinutes(-OpenPadMin), B = o.AddMinutes(OpenPadMin), Label = OpenLabel });
+                }
+            }
+            if (news != null)
+                foreach (var e in news)
+                    raw.Add(new VlAvoidWin { A = e.Utc.AddMinutes(-NewsPadMin), B = e.Utc.AddMinutes(NewsPadMin), Label = "Tin " + e.Title });
+            raw.RemoveAll(w => w.B <= fromUtc || w.A >= toUtc);
+            raw.Sort((x, y) => x.A != y.A ? x.A.CompareTo(y.A) : x.B.CompareTo(y.B));
+            var outp = new List<VlAvoidWin>();
+            foreach (var w in raw)
+            {
+                var c = outp.Count > 0 ? outp[outp.Count - 1] : null;
+                if (c != null && w.A <= c.B)
+                {
+                    if (w.B > c.B) c.B = w.B;
+                    if (!(" · " + c.Label + " · ").Contains(" · " + w.Label + " · ")) c.Label += " · " + w.Label;
+                }
+                else outp.Add(new VlAvoidWin { A = w.A, B = w.B, Label = w.Label });
+            }
+            return outp;
+        }
+
+        /// <summary>Nến [open, open + bar) giao với từng khoảng né ⇒ (nến đầu, nến cuối). opens tăng dần. Khoảng không có nến nào thì bỏ.</summary>
+        public static List<VlAvoidSpan> Spans(IList<DateTime> opens, TimeSpan bar, IList<VlAvoidWin> wins)
+        {
+            var outp = new List<VlAvoidSpan>();
+            if (opens == null || opens.Count == 0 || wins == null || bar.Ticks <= 0) return outp;
+            foreach (var w in wins)
+            {
+                int lo = 0, hi = opens.Count;               // nến đầu có open + bar > A
+                while (lo < hi) { int mid = (lo + hi) / 2; if (opens[mid] + bar > w.A) hi = mid; else lo = mid + 1; }
+                if (lo >= opens.Count || opens[lo] >= w.B) continue;
+                int k = lo;
+                while (k + 1 < opens.Count && opens[k + 1] < w.B) k++;
+                outp.Add(new VlAvoidSpan { First = opens[lo], Last = opens[k], Label = w.Label });
+            }
+            return outp;
+        }
+
+        /// <summary>Feed JSON Forex Factory (mảng object, giá trị là chuỗi) ⇒ chỉ tin USD mức "High" có giờ cụ thể.</summary>
+        public static List<VlNews> ParseFf(string json)
+        {
+            var res = new List<VlNews>();
+            if (string.IsNullOrEmpty(json)) return res;
+            int i = 0;
+            while (true)
+            {
+                int s = json.IndexOf('{', i); if (s < 0) break;
+                int e = json.IndexOf('}', s); if (e < 0) break;
+                var f = Fields(json.Substring(s + 1, e - s - 1));
+                i = e + 1;
+                if (Get(f, "country") != "USD" || Get(f, "impact") != "High") continue;
+                if (!DateTimeOffset.TryParse(Get(f, "date"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var dto)) continue;
+                res.Add(new VlNews { Utc = DateTime.SpecifyKind(dto.UtcDateTime, DateTimeKind.Utc), Title = Get(f, "title").Trim() });
+            }
+            res.Sort((a, b) => a.Utc.CompareTo(b.Utc));
+            return res;
+        }
+
+        /// <summary>Gộp lịch cũ + lịch mới (trùng giờ + tên thì bỏ), bỏ tin cũ hơn KeepDays ngày so với nowUtc.</summary>
+        public static List<VlNews> Merge(IList<VlNews> a, IList<VlNews> b, DateTime nowUtc)
+        {
+            var seen = new HashSet<string>(); var res = new List<VlNews>();
+            foreach (var src in new[] { a, b })
+                if (src != null)
+                    foreach (var e in src)
+                        if (e.Utc >= nowUtc.AddDays(-KeepDays) && seen.Add(e.Utc.Ticks + "|" + e.Title)) res.Add(e);
+            res.Sort((x, y) => x.Utc.CompareTo(y.Utc));
+            return res;
+        }
+
+        /// <summary>File lịch tích luỹ: mỗi dòng "yyyy-MM-ddTHH:mm:ssZ|tên tin".</summary>
+        public static string Save(IList<VlNews> news)
+        {
+            var sb = new StringBuilder();
+            foreach (var e in news) sb.Append(e.Utc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)).Append("Z|").Append(e.Title.Replace('|', '/').Replace('\n', ' ')).Append('\n');
+            return sb.ToString();
+        }
+
+        public static List<VlNews> Load(string txt)
+        {
+            var res = new List<VlNews>();
+            if (string.IsNullOrEmpty(txt)) return res;
+            foreach (var line in txt.Split('\n'))
+            {
+                int k = line.IndexOf('|'); if (k < 20) continue;
+                if (!DateTime.TryParseExact(line.Substring(0, 20), "yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture,
+                        DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var t)) continue;
+                res.Add(new VlNews { Utc = DateTime.SpecifyKind(t, DateTimeKind.Utc), Title = line.Substring(k + 1).TrimEnd('\r') });
+            }
+            return res;
+        }
+
+        private static string Get(Dictionary<string, string> d, string k) => d.TryGetValue(k, out var v) ? v : "";
+
+        private static Dictionary<string, string> Fields(string obj)
+        {
+            var d = new Dictionary<string, string>(); int i = 0;
+            while (i < obj.Length)
+            {
+                string k = Str(obj, ref i); if (k == null) break;
+                int c = obj.IndexOf(':', i); if (c < 0) break;
+                i = c + 1;
+                string v = Str(obj, ref i);
+                d[k] = v ?? "";
+                if (v == null) break;
+            }
+            return d;
+        }
+
+        private static string Str(string s, ref int i)
+        {
+            while (i < s.Length && s[i] != '"') i++;
+            if (i >= s.Length) return null;
+            i++;
+            var sb = new StringBuilder();
+            while (i < s.Length && s[i] != '"')
+            {
+                if (s[i] == '\\' && i + 1 < s.Length) { char n = s[++i]; sb.Append(n == 'n' ? ' ' : n); }
+                else sb.Append(s[i]);
+                i++;
+            }
+            i++;
+            return sb.ToString();
+        }
+    }
 }

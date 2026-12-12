@@ -7,6 +7,8 @@
 //  Zone: bấm 2 góc, hộp có nền tự kéo dài sang phải tới hết chart (extend right), 8 điểm kéo.
 //  Lệnh + hình vẽ được lưu theo mã ở %LOCALAPPDATA%\PositionPlanner\<mã>.txt (tự chép từ thư mục VeLenh cũ nếu có).
 //  Phím tắt (khi chuột ở trên chart): Esc huỷ/bỏ chọn (Arrow: kết thúc) · Delete xoá cái đang chọn · Ctrl+Z hoàn tác.
+//  Chart NQ / MNQ: nền xám từ 15' trước tới 15' sau giờ mở cửa phiên Mỹ (9:30 New York) và ±15' quanh tin USD mức cao
+//  (lịch Forex Factory, tích luỹ ở %LOCALAPPDATA%\PositionPlanner\news_history.txt) = khung giờ né trade.
 //  Không có ô Settings nào.
 // ============================================================================
 namespace PositionPlannerNs
@@ -16,6 +18,8 @@ namespace PositionPlannerNs
     using System.Drawing;
     using System.Drawing.Drawing2D;
     using System.IO;
+    using System.Net.Http;
+    using System.Threading.Tasks;
     using System.Runtime.InteropServices;
     using System.Threading;
     using TradingPlatform.BusinessLayer;
@@ -30,6 +34,7 @@ namespace PositionPlannerNs
         private readonly DateTime _last; private readonly float _xLast, _px, _half;
         private readonly double _p0; private readonly float _y0, _y1;
         public TimeSpan Bar { get; }
+        public float Slot => _px;          // bề ngang một ô nến (px)
 
         public QwMap(IChartWindowCoordinatesConverter c, DateTime lastBar, TimeSpan bar, float pxPerBar, double priceRef, float barsWidth)
         {
@@ -127,6 +132,64 @@ namespace PositionPlannerNs
         public void Dispose() { var id = _tid; if (id != 0) PostThreadMessageW(id, WM_QUIT, IntPtr.Zero, IntPtr.Zero); }
     }
 
+    /// <summary>Lịch tin Forex Factory cho nền xám né trade: tải nền mỗi 60' (lỗi thì 10'), gộp vào file tích luỹ để tuần cũ vẫn có tin.
+    /// Dùng chung mọi chart (static). Luồng vẽ chỉ đọc Snapshot, không bao giờ chờ mạng.</summary>
+    internal static class PlannerNews
+    {
+        private const string Url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json";
+        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        private static readonly object Gate = new();
+        private static List<VlNews> _news;
+        private static DateTime _next = DateTime.MinValue;
+        private static bool _loading;
+        private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PositionPlanner");
+        private static string HistFile => Path.Combine(Dir, "news_history.txt");
+
+        public static List<VlNews> Snapshot() { lock (Gate) return _news; }
+
+        public static void Refresh()
+        {
+            lock (Gate)
+            {
+                if (_news == null) _news = LoadDisk();
+                if (_loading || DateTime.UtcNow < _next) return;
+                _loading = true; _next = DateTime.UtcNow.AddMinutes(60);
+            }
+            Task.Run(async () =>
+            {
+                try
+                {
+                    var req = new HttpRequestMessage(HttpMethod.Get, Url);
+                    req.Headers.TryAddWithoutValidation("User-Agent", "Mozilla/5.0");
+                    var resp = await Http.SendAsync(req).ConfigureAwait(false);
+                    string body = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+                    var fresh = resp.IsSuccessStatusCode ? VlAvoid.ParseFf(body) : null;
+                    if (fresh == null || fresh.Count == 0) { lock (Gate) _next = DateTime.UtcNow.AddMinutes(10); return; }
+                    List<VlNews> merged;
+                    lock (Gate) { merged = VlAvoid.Merge(_news, fresh, DateTime.UtcNow); _news = merged; }
+                    try { Directory.CreateDirectory(Dir); File.WriteAllText(HistFile, VlAvoid.Save(merged)); } catch { }
+                }
+                catch { lock (Gate) _next = DateTime.UtcNow.AddMinutes(10); }
+                finally { lock (Gate) _loading = false; }
+            });
+        }
+
+        // Khởi động: file tích luỹ + lịch tuần mà TPO Suite / Benzo Trader đã tải sẵn (nếu có).
+        private static List<VlNews> LoadDisk()
+        {
+            var res = new List<VlNews>();
+            try { if (File.Exists(HistFile)) res = VlAvoid.Load(File.ReadAllText(HistFile)); } catch { }
+            foreach (var other in new[] { "TpoSuite", "BenzoTrader" })
+                try
+                {
+                    var f = Path.Combine(Path.GetDirectoryName(Dir), other, "news_cache.json");
+                    if (File.Exists(f)) res = VlAvoid.Merge(res, VlAvoid.ParseFf(File.ReadAllText(f)), DateTime.UtcNow);
+                }
+                catch { }
+            return res;
+        }
+    }
+
     public class PositionPlanner : Indicator
     {
         private readonly object _lk = new();
@@ -137,6 +200,9 @@ namespace PositionPlannerNs
         private SynchronizationContext _ui;
         private string _file;
         private DateTime _fileStamp;      // lần ghi file đã biết (chart khác cùng mã ghi thì nạp lại)
+        private bool _isNq;               // NQ / MNQ ⇒ tô nền xám giờ né trade
+        private static readonly TimeZoneInfo NyTz = VlAvoid.NewYork();
+        private static readonly Color CAvoid = Color.FromArgb(42, 128, 128, 128), CAvoidText = Color.FromArgb(170, 110, 110, 110);
 
         private static readonly Color CTp = Color.FromArgb(0, 150, 120), CSl = Color.FromArgb(225, 40, 40), CHandle = Color.FromArgb(100, 100, 255), CShape = Color.FromArgb(110, 100, 255);
 
@@ -152,6 +218,7 @@ namespace PositionPlannerNs
             lock (_lk)
             {
                 _ed.Tick = Symbol?.TickSize > 0 ? Symbol.TickSize : 0.25;
+                _isNq = VlAvoid.IsNq(Symbol?.Name);
                 string sym = Symbol?.Name ?? "chart";
                 foreach (var ch in Path.GetInvalidFileNameChars()) sym = sym.Replace(ch, '_');
                 var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PositionPlanner");
@@ -319,6 +386,7 @@ namespace PositionPlannerNs
                 gr.SetClip(clip);
                 try
                 {
+                    if (_isNq) DrawAvoid(gr, m, clip);
                     gr.SmoothingMode = SmoothingMode.AntiAlias;
                     using var fLbl = new Font("Segoe UI", 11f, FontStyle.Bold);
                     using var fBtn = new Font("Segoe UI", 8f, FontStyle.Bold);
@@ -340,6 +408,33 @@ namespace PositionPlannerNs
                 finally { gr.Clip = prev; }
             }
             catch { }
+        }
+
+        /// <summary>Nền xám giờ né trade: phủ hết chiều cao cửa sổ chính, từ mép trái nến đầu tới mép phải nến cuối giao khoảng né
+        /// (gồm cả phần tương lai bên phải nến cuối). Nhãn nhỏ ở đáy, chỉ khi đủ chỗ.</summary>
+        private void DrawAvoid(Graphics gr, QwMap m, Rectangle clip)
+        {
+            PlannerNews.Refresh();
+            var bar = m.Bar;
+            DateTime tL = m.Time(clip.Left) - bar, tR = m.Time(clip.Right) + bar;
+            var opens = new List<DateTime>();
+            for (int i = 0; i < Count && i < 40000; i++) { var t = Time(i); if (t < tL) break; opens.Add(t); }
+            opens.Reverse();
+            if (Count > 0) { var t = Time(0); for (int k = 0; k < 5000 && (t = t + bar) <= tR; k++) opens.Add(t); }
+            var spans = VlAvoid.Spans(opens, bar, VlAvoid.Windows(tL, tR, PlannerNews.Snapshot(), NyTz));
+            if (spans.Count == 0) return;
+            float half = m.Slot / 2f;
+            using var b = new SolidBrush(CAvoid);
+            using var tb = new SolidBrush(CAvoidText);
+            using var f = new Font("Segoe UI", 8f);
+            foreach (var sp in spans)
+            {
+                float x0 = m.X(sp.First) - half, x1 = m.X(sp.Last) + half;
+                if (x1 < clip.Left || x0 > clip.Right) continue;
+                gr.FillRectangle(b, x0, clip.Top, Math.Max(1, x1 - x0), clip.Height);
+                var sz = gr.MeasureString(sp.Label, f);
+                if (sz.Width + 4 <= x1 - x0) gr.DrawString(sp.Label, f, tb, x0 + 2, clip.Bottom - sz.Height - 4);
+            }
         }
 
         private void DrawPos(Graphics gr, IVlMap m, VlPos p, Font f, bool draft, List<VlBar> bars)

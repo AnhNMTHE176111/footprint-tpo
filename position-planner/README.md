@@ -15,5 +15,10 @@
    - trên-trái, dưới-trái (TP / SL): chỉ kéo cao thấp;
    - giữa-phải: chỉ kéo ngang.
 7. ✕ cạnh góc trên-phải hộp để xoá. Lệnh tự lưu theo mã ở `%LOCALAPPDATA%\PositionPlanner\<mã>.txt`.
+8. **Giờ né trade (chỉ chart NQ / MNQ, tự bật):** nền xám phủ hết chiều cao chart ở
+   - 15 phút trước tới 15 phút sau giờ mở cửa phiên Mỹ 9:30 New York (21:15–21:45 giờ VN mùa đông, 20:15–20:45 mùa hè, tự đổi), thứ Hai–thứ Sáu;
+   - ±15 phút quanh tin USD mức cao (đỏ) của lịch Forex Factory. Hai dải chạm nhau thì gộp một. Có cả phần sắp tới bên phải nến cuối.
+   Nhãn nhỏ ở đáy dải ("Mở cửa Mỹ", "Tin CPI m/m") chỉ hiện khi dải đủ rộng (khung M1/M5). Lịch tải nền mỗi giờ, tích luỹ ở
+   `%LOCALAPPDATA%\PositionPlanner\news_history.txt` (giữ 120 ngày) — Forex Factory chỉ cho lịch tuần hiện tại, nên tuần cũ chỉ có tin từ lúc bắt đầu tích luỹ.
 
 Code: `PlannerCore.cs` (lõi, test `dotnet run --project position-planner/tests`), `PositionPlanner.cs` (lớp dán Quantower), `bash position-planner/build.sh` (test → build → deploy).

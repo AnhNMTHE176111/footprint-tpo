@@ -50,6 +50,12 @@ static class AvoidTests
             "tin 10:00 NY chạm dải mở cửa: gộp một dải 14:15–15:15", w.Count > 0 ? $"{w[0].A:HH:mm}-{w[0].B:HH:mm} {w[0].Label}" : "");
         Check(VlAvoid.Windows(U(2026, 12, 11, 14, 40), U(2026, 12, 11, 14, 50), null, ny).Count == 1, "khoảng nhìn cắt ngang dải vẫn lấy dải");
 
+        var ll = VlAvoid.LabelLines("Tin CPI m/m · Tin Core CPI m/m");
+        Check(ll.Count == 2 && ll[0] == "Tin CPI m/m" && ll[1] == "Tin Core CPI m/m", "nhãn tin: mỗi tin một dòng");
+        ll = VlAvoid.LabelLines("Tin A · Tin B · Tin C · Tin D · Tin E");
+        Check(ll.Count == 3 && ll[1] == "Tin B" && ll[2] == "+3 tin", "nhãn nhiều tin: tối đa 3 dòng, dư ghi \"+n tin\"", string.Join("|", ll));
+        Check(VlAvoid.LabelLines("Mở cửa Mỹ").Count == 1 && VlAvoid.LabelLines("").Count == 0, "nhãn mở cửa một dòng; rỗng thì không vẽ");
+
         // lịch tích luỹ (để tuần cũ vẫn có tin)
         var now = U(2026, 12, 12, 0, 0);
         var old = new List<VlNews> { new VlNews { Utc = U(2026, 12, 3, 13, 30), Title = "Non-Farm Employment Change" }, new VlNews { Utc = U(2026, 6, 1, 13, 30), Title = "rất cũ" } };

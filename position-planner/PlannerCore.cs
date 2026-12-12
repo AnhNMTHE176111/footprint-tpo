@@ -786,6 +786,19 @@ namespace PositionPlannerNs
             return outp;
         }
 
+        /// <summary>Nhãn dải ⇒ các dòng vẽ (mỗi thành phần một dòng, tối đa max dòng, dư thì dòng cuối "+n tin").</summary>
+        public static List<string> LabelLines(string label, int max = 3)
+        {
+            var parts = new List<string>();
+            if (string.IsNullOrEmpty(label)) return parts;
+            foreach (var x in label.Split(new[] { " · " }, StringSplitOptions.RemoveEmptyEntries)) parts.Add(x);
+            if (parts.Count <= max) return parts;
+            int rest = parts.Count - (max - 1);
+            parts.RemoveRange(max - 1, rest);
+            parts.Add("+" + rest + " tin");
+            return parts;
+        }
+
         /// <summary>Nến [open, open + bar) giao với từng khoảng né ⇒ (nến đầu, nến cuối). opens tăng dần. Khoảng không có nến nào thì bỏ.</summary>
         public static List<VlAvoidSpan> Spans(IList<DateTime> opens, TimeSpan bar, IList<VlAvoidWin> wins)
         {

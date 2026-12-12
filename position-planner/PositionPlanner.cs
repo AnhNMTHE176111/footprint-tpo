@@ -202,6 +202,7 @@ namespace PositionPlannerNs
         private DateTime _fileStamp;      // lần ghi file đã biết (chart khác cùng mã ghi thì nạp lại)
         private bool _isNq;               // NQ / MNQ ⇒ tô nền xám giờ né trade
         private static readonly TimeZoneInfo NyTz = VlAvoid.NewYork();
+        private static readonly StringFormat AvoidFmt = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter };
         private static readonly Color CAvoid = Color.FromArgb(42, 128, 128, 128), CAvoidText = Color.FromArgb(170, 110, 110, 110);
 
         private static readonly Color CTp = Color.FromArgb(0, 150, 120), CSl = Color.FromArgb(225, 40, 40), CHandle = Color.FromArgb(100, 100, 255), CShape = Color.FromArgb(110, 100, 255);
@@ -432,8 +433,12 @@ namespace PositionPlannerNs
                 float x0 = m.X(sp.First) - half, x1 = m.X(sp.Last) + half;
                 if (x1 < clip.Left || x0 > clip.Right) continue;
                 gr.FillRectangle(b, x0, clip.Top, Math.Max(1, x1 - x0), clip.Height);
-                var sz = gr.MeasureString(sp.Label, f);
-                if (sz.Width + 4 <= x1 - x0) gr.DrawString(sp.Label, f, tb, x0 + 2, clip.Bottom - sz.Height - 4);
+                // mỗi thành phần một dòng, xếp từ đáy lên; dòng dài hơn dải thì cắt "…" (dải quá hẹp cho chữ "Tin" thì thôi nhãn)
+                float w = x1 - x0 - 4;
+                if (w < gr.MeasureString("Tin…", f).Width) continue;
+                var lines = VlAvoid.LabelLines(sp.Label);
+                float lh = f.GetHeight(gr) + 1, y = clip.Bottom - 4 - lh * lines.Count;
+                foreach (var ln in lines) { gr.DrawString(ln, f, tb, new RectangleF(x0 + 2, y, w, lh), AvoidFmt); y += lh; }
             }
         }
 

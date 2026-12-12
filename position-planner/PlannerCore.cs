@@ -154,21 +154,21 @@ namespace PositionPlannerNs
         public static string Pts(double v) => Math.Round(v, 6).ToString(Math.Abs(v) >= 1 ? "0.##" : "0.######", Vi);
         public static string SlText(VlPos p) => "SL " + Pts(p.SlPts) + " điểm";
         public static string TpText(VlPos p) => "TP " + Pts(p.TpPts) + " điểm";
-        /// <summary>Nhãn thước đo: "+35,25 điểm (141 tick) · +0,13%" và "12 nến". Dấu theo hướng điểm đầu → điểm cuối.</summary>
-        public static string MeasureText(VlShape s, double tick)
+        /// <summary>Nhãn thước đo, một dòng: khoảng giá + thời gian, vd "+35,25 điểm · 1 giờ 30 phút". Dấu theo hướng điểm đầu → điểm cuối.</summary>
+        public static string MeasureText(VlShape s)
         {
             if (s == null || s.Pts.Count < 2) return "";
             double d = s.Pts[1].P - s.Pts[0].P;
             string sg = d > 0 ? "+" : d < 0 ? "−" : "";
-            long tk = tick > 0 ? (long)Math.Round(Math.Abs(d) / tick) : 0;
-            string pct = s.Pts[0].P != 0 ? " · " + sg + Math.Abs(d / s.Pts[0].P * 100).ToString("0.00", Vi) + "%" : "";
-            return sg + Pts(Math.Abs(d)) + " điểm (" + tk.ToString("#,0", Vi) + " tick)" + pct;
+            return sg + Pts(Math.Abs(d)) + " điểm · " + Dur(s.Pts[1].T - s.Pts[0].T);
         }
-        public static string MeasureBars(VlShape s, TimeSpan bar)
+        public static string Dur(TimeSpan t)
         {
-            if (s == null || s.Pts.Count < 2 || bar.Ticks <= 0) return "";
-            long n = (long)Math.Round(Math.Abs((s.Pts[1].T - s.Pts[0].T).Ticks) / (double)bar.Ticks);
-            return n + " nến";
+            long min = (long)Math.Round(Math.Abs(t.TotalMinutes));
+            long dd = min / 1440, hh = min % 1440 / 60, mm = min % 60;
+            if (dd > 0) return dd + " ngày" + (hh > 0 ? " " + hh + " giờ" : "");
+            if (hh > 0) return hh + " giờ" + (mm > 0 ? " " + mm + " phút" : "");
+            return mm + " phút";
         }
         public static string RrText(VlPos p) => "R:R 1 : " + Math.Round(p.RR, 2).ToString("0.00", Vi);
 

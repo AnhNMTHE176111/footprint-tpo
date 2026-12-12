@@ -20,20 +20,18 @@ static class MeasureTests
         ed.Down(100, m.Y(28200), true, m, out cap);
         Check(ed.DraftShape != null && ed.DraftShape.Kind == VlShapeKind.Measure && ed.Hint.StartsWith("Bấm điểm cuối"), "bấm điểm đầu");
         ed.Move(220, m.Y(28235.1), m);
-        Check(ed.DraftShape.Pts[1].P == 28235 && VlFmt.MeasureText(ed.DraftShape, 0.25).StartsWith("+35 điểm"), "rê chuột: điểm cuối bám tick, nhãn chạy theo",
-            VlFmt.MeasureText(ed.DraftShape, 0.25));
+        Check(ed.DraftShape.Pts[1].P == 28235 && VlFmt.MeasureText(ed.DraftShape).StartsWith("+35 điểm"), "rê chuột: điểm cuối bám tick, nhãn chạy theo",
+            VlFmt.MeasureText(ed.DraftShape));
         ed.Down(220, m.Y(28235.25), true, m, out cap);
         Check(ed.Mode == VlMode.Idle && ed.Shapes.Count == 1 && ed.Shapes[0].Kind == VlShapeKind.Measure && ed.Dirty, "bấm điểm cuối: tạo thước đo");
         var s = ed.Shapes[0];
-        string t = VlFmt.MeasureText(s, 0.25);
-        Check(t == "+35,25 điểm (141 tick) · +0,13%", "nhãn đi lên: điểm, tick, %", t);
-        Check(VlFmt.MeasureBars(s, m.Bar) == "12 nến", "số nến giữa 2 điểm", VlFmt.MeasureBars(s, m.Bar));
+        string t = VlFmt.MeasureText(s);
+        Check(t == "+35,25 điểm · 12 phút", "nhãn đi lên: khoảng giá + thời gian, một dòng", t);
         var dn = new VlShape { Kind = VlShapeKind.Measure };
-        dn.Pts.Add(new VlPt(LinMap.T0, 28200)); dn.Pts.Add(new VlPt(LinMap.T0.AddMinutes(3), 28187.5));
-        Check(VlFmt.MeasureText(dn, 0.25) == "−12,5 điểm (50 tick) · −0,04%", "nhãn đi xuống có dấu trừ", VlFmt.MeasureText(dn, 0.25));
-        var big = new VlShape { Kind = VlShapeKind.Measure };
-        big.Pts.Add(new VlPt(LinMap.T0, 28000)); big.Pts.Add(new VlPt(LinMap.T0, 28500));
-        Check(VlFmt.MeasureText(big, 0.25) == "+500 điểm (2.000 tick) · +1,79%" && VlFmt.MeasureBars(big, m.Bar) == "0 nến", "số tick có dấu chấm ngăn nghìn", VlFmt.MeasureText(big, 0.25));
+        dn.Pts.Add(new VlPt(LinMap.T0, 28200)); dn.Pts.Add(new VlPt(LinMap.T0.AddMinutes(90), 28187.5));
+        Check(VlFmt.MeasureText(dn) == "−12,5 điểm · 1 giờ 30 phút", "nhãn đi xuống có dấu trừ", VlFmt.MeasureText(dn));
+        Check(VlFmt.Dur(TimeSpan.FromHours(2)) == "2 giờ" && VlFmt.Dur(TimeSpan.FromHours(27.5)) == "1 ngày 3 giờ" && VlFmt.Dur(TimeSpan.FromHours(-1)) == "1 giờ"
+              && VlFmt.Dur(TimeSpan.Zero) == "0 phút", "định dạng thời gian (vẽ ngược chiều vẫn dương)");
 
         // chọn / dời bằng thân hộp (có nền nên bấm trong hộp là chọn)
         ed.SelectedId = -1;

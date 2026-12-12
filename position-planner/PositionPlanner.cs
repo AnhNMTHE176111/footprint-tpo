@@ -1,7 +1,7 @@
 // ============================================================================
 //  PositionPlanner — indicator "Position Planner" cho Optimus Flow (lớp dán Quantower)
 // ============================================================================
-//  Thanh nút góc trên-phải: ▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết. ↕ Đo: bấm điểm đầu → điểm cuối, nhãn khoảng giá. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
+//  Thanh nút góc trên-phải: ▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết. ↕ Đo: bấm điểm đầu → điểm cuối, nhãn khoảng giá + thời gian. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
 //  Bấm vào hộp để chọn, giữ + kéo thân hộp để dời lệnh, chuột phải khi đang kéo = huỷ. Nét đứt = giá chạy từ nến chạm giá vào tới khi chạm SL/TP.
 //  Arrow: bấm trái thêm điểm, chuột phải kết thúc; rê/bấm vào đường để hiện khớp và kéo. Range: bấm 2 góc, hộp nét đứt không nền.
 //  Zone: bấm 2 góc, hộp có nền tự kéo dài sang phải tới hết chart (extend right), 8 điểm kéo.
@@ -568,15 +568,14 @@ namespace PositionPlannerNs
                 if (Math.Abs(b.Y - a.Y) > 8) gr.DrawLine(pe, mx, a.Y, mx, b.Y);
                 if (Math.Abs(b.X - a.X) > 8) gr.DrawLine(pe, a.X, my, b.X, my);
             }
-            string l1 = VlFmt.MeasureText(s, _ed.Tick), l2 = VlFmt.MeasureBars(s, m.Bar);
+            string l1 = VlFmt.MeasureText(s);
             using var f = new Font("Segoe UI", 9f, FontStyle.Bold);
-            var s1 = gr.MeasureString(l1, f); var s2 = gr.MeasureString(l2, f);
-            float w = Math.Max(s1.Width, s2.Width) + 10, h = s1.Height + s2.Height + 6;
+            var s1 = gr.MeasureString(l1, f);
+            float w = s1.Width + 10, h = s1.Height + 4;
             float lx = (x0 + x1) / 2 - w / 2, ly = up ? y0 - h - 6 : y1 + 6;
             using (var br = new SolidBrush(Color.FromArgb(230, col))) gr.FillRectangle(br, lx, ly, w, h);
             using var tb = new SolidBrush(Color.White);
-            gr.DrawString(l1, f, tb, lx + (w - s1.Width) / 2, ly + 3);
-            gr.DrawString(l2, f, tb, lx + (w - s2.Width) / 2, ly + 3 + s1.Height);
+            gr.DrawString(l1, f, tb, lx + 5, ly + 2);
         }
 
         /// <summary>Nến (tăng dần) trong khoảng T0..T1 của lệnh. Tìm nhị phân theo thời gian (Time(k) giảm dần theo k) nên không duyệt cả lịch sử.</summary>

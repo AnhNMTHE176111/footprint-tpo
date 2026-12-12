@@ -103,7 +103,11 @@ namespace PositionPlannerNs
     {
         public long Id; public VlShapeKind Kind;
         public List<VlPt> Pts = new();
-        public VlShape Clone() => new VlShape { Id = Id, Kind = Kind, Pts = new List<VlPt>(Pts) };
+        /// <summary>Ghi chú người dùng gõ (chỉ Zone): vd "HVN tuần + VWAP".</summary>
+        public string Text = "";
+        public VlShape Clone() => new VlShape { Id = Id, Kind = Kind, Pts = new List<VlPt>(Pts), Text = Text };
+        public double Lo => Pts.Count < 2 ? double.NaN : Math.Min(Pts[0].P, Pts[1].P);
+        public double Hi => Pts.Count < 2 ? double.NaN : Math.Max(Pts[0].P, Pts[1].P);
 
         public bool IsBox => Kind == VlShapeKind.Range || Kind == VlShapeKind.Zone || Kind == VlShapeKind.Measure;
         /// <summary>Điểm kéo: Arrow = từng khớp; Range = 4 góc (0 = Pts[0], 1 = Pts[1], 2 = (T0, P1), 3 = (T1, P0));
@@ -194,6 +198,8 @@ namespace PositionPlannerNs
                     sb.Append("S;").Append(s.Id).Append(';').Append((int)s.Kind);
                     foreach (var q in s.Pts) sb.Append(';').Append(q.T.Ticks).Append(';').Append(q.P.ToString("R", inv));
                     sb.Append('\n');
+                    if (!string.IsNullOrEmpty(s.Text))
+                        sb.Append("N;").Append(s.Id).Append(';').Append(s.Text.Replace("\\", "\\\\").Replace("\r", "").Replace("\n", "\\n")).Append('\n');
                 }
             return sb.ToString();
         }
@@ -218,6 +224,22 @@ namespace PositionPlannerNs
                     list.Add(s);
                 }
                 catch { }
+            }
+            // ghi chú: "N;id;chữ" (\n = xuống dòng, \\ = gạch chéo)
+            foreach (var raw in text.Split('\n'))
+            {
+                var line = raw.TrimEnd('\r');
+                if (!line.StartsWith("N;")) continue;
+                int k = line.IndexOf(';', 2); if (k < 0) continue;
+                if (!long.TryParse(line.Substring(2, k - 2), NumberStyles.Integer, inv, out long id)) continue;
+                var sh = list.Find(q => q.Id == id); if (sh == null) continue;
+                var t = line.Substring(k + 1); var sb = new StringBuilder();
+                for (int i = 0; i < t.Length; i++)
+                {
+                    if (t[i] == '\\' && i + 1 < t.Length) { i++; sb.Append(t[i] == 'n' ? '\n' : t[i]); }
+                    else sb.Append(t[i]);
+                }
+                sh.Text = sb.ToString();
             }
             return list;
         }
@@ -328,8 +350,21 @@ namespace PositionPlannerNs
             VlMode.PlaceRange => DraftShape == null ? "Bấm góc thứ nhất của range box · chuột phải để huỷ" : "Bấm góc thứ hai · chuột phải để huỷ",
             VlMode.PlaceZone => DraftShape == null ? "Bấm góc thứ nhất của zone (tự kéo dài sang phải) · chuột phải để huỷ" : "Bấm góc thứ hai · chuột phải để huỷ",
             VlMode.PlaceMeasure => DraftShape == null ? "Bấm điểm đầu để đo khoảng giá · chuột phải để huỷ" : "Bấm điểm cuối · chuột phải để huỷ",
-            _ => null
+            _ => SelectedZone != null ? "Bấm đúp vào zone (hoặc Enter) để ghi chú · Delete để xoá" : null
         };
+
+        /// <summary>Zone đang chọn (null nếu không có).</summary>
+        public VlShape SelectedZone => Mode == VlMode.Idle ? Shapes.Find(q => q.Id == SelectedId && q.Kind == VlShapeKind.Zone) : null;
+
+        /// <summary>Đặt ghi chú cho zone (có hoàn tác). Trả true nếu đổi.</summary>
+        public bool SetText(long id, string text)
+        {
+            var sh = Shapes.Find(q => q.Id == id && q.Kind == VlShapeKind.Zone);
+            text = (text ?? "").Replace("\r", "").Trim();
+            if (sh == null || sh.Text == text) return false;
+            PushUndo(); sh.Text = text; Dirty = true;
+            return true;
+        }
 
         public double Snap(double price) => Tick > 0 ? Math.Round(Math.Round(price / Tick) * Tick, 8) : price;
         private VlPt PtAt(float x, float y, IVlMap m) => new VlPt(m.Time(x), Snap(m.Price(y)));
@@ -926,6 +961,118 @@ namespace PositionPlannerNs
             }
             i++;
             return sb.ToString();
+        }
+    }
+    // ========================================================================
+    //  BÁO CHẠM ZONE QUA TELEGRAM: zone (hộp kéo dài sang phải) = vùng canh vào lệnh.
+    //  Giá đi từ TRÊN xuống chạm zone ⇒ canh MUA (hỗ trợ); từ DƯỚI lên ⇒ canh BÁN (kháng cự).
+    //  Mỗi lần chạm 1 tin; báo lại chỉ khi giá đã ra khỏi zone và đã qua ReArmMin phút kể từ tin trước.
+    //  Lúc mới thấy zone mà giá đang nằm trong zone ⇒ chưa báo (chờ giá ra rồi quay lại).
+    // ========================================================================
+    public sealed class VlZoneHit { public VlShape Zone; public int Side; public DateTime Utc; }
+
+    public sealed class VlZoneAlert
+    {
+        public const int ReArmMin = 15;
+        private sealed class St { public double Lo, Hi; public bool Armed; public int Side; public DateTime Last = DateTime.MinValue; }
+        private readonly Dictionary<long, St> _st = new();
+        private double _prev = double.NaN;
+
+        /// <summary>Phía hiện tại của zone với giá: +1 canh mua (giá trên zone), −1 canh bán (giá dưới), 0 chưa biết.</summary>
+        public int SideOf(VlShape z) => z != null && _st.TryGetValue(z.Id, out var st) ? st.Side : 0;
+
+        public static int SideNow(double lo, double hi, double price) => price > hi ? 1 : price < lo ? -1 : 0;
+
+        /// <summary>Một nhịp giá mới (live). Đoạn [giá trước, giá này] giao zone đang canh ⇒ báo.</summary>
+        public List<VlZoneHit> Step(IEnumerable<VlShape> shapes, double price, DateTime nowUtc)
+        {
+            var hits = new List<VlZoneHit>();
+            if (double.IsNaN(price) || double.IsInfinity(price)) return hits;
+            double prev = double.IsNaN(_prev) ? price : _prev;
+            double a = Math.Min(prev, price), b = Math.Max(prev, price);
+            var seen = new HashSet<long>();
+            foreach (var z in shapes)
+            {
+                if (z.Kind != VlShapeKind.Zone || z.Pts.Count < 2) continue;
+                if (Math.Min(z.Pts[0].T.Ticks, z.Pts[1].T.Ticks) > nowUtc.Ticks) continue;     // zone vẽ ở tương lai: chưa canh
+                double lo = z.Lo, hi = z.Hi;
+                seen.Add(z.Id);
+                if (!_st.TryGetValue(z.Id, out var st) || st.Lo != lo || st.Hi != hi)
+                {
+                    // zone mới / vừa kéo đổi biên: canh lại theo giá hiện tại
+                    int sd = SideNow(lo, hi, price);
+                    _st[z.Id] = new St { Lo = lo, Hi = hi, Armed = sd != 0, Side = sd != 0 ? sd : (st?.Side ?? 0), Last = st?.Last ?? DateTime.MinValue };
+                    continue;
+                }
+                if (st.Armed && a <= hi && b >= lo)
+                {
+                    int side = prev > hi ? 1 : prev < lo ? -1 : st.Side;
+                    st.Armed = false; st.Last = nowUtc; st.Side = side;
+                    hits.Add(new VlZoneHit { Zone = z, Side = side, Utc = nowUtc });
+                    continue;
+                }
+                int s2 = SideNow(lo, hi, price);
+                if (s2 != 0)
+                {
+                    st.Side = s2;
+                    if (!st.Armed && (nowUtc - st.Last).TotalMinutes >= ReArmMin) st.Armed = true;
+                }
+            }
+            foreach (var id in new List<long>(_st.Keys)) if (!seen.Contains(id)) _st.Remove(id);
+            _prev = price;
+            return hits;
+        }
+
+        public static string SideText(int side) => side > 0 ? "Canh mua" : side < 0 ? "Canh bán" : "";
+
+        /// <summary>Nhãn trên chart: "Canh mua · HVN + VWAP" (phía chưa rõ thì chỉ ghi chú).</summary>
+        public static string Label(int side, string text)
+        {
+            string a = SideText(side), b = (text ?? "").Replace("\n", " · ").Trim();
+            return a.Length == 0 ? b : b.Length == 0 ? a : a + " · " + b;
+        }
+
+        public static string AlertText(string sym, VlShape z, int side, Func<double, string> fmt)
+        {
+            string dir = side > 0 ? "từ trên xuống → canh mua" : side < 0 ? "từ dưới lên → canh bán" : "";
+            string t = "🔔 " + (sym ?? "") + ": giá chạm zone " + fmt(z.Lo) + "–" + fmt(z.Hi) + (dir.Length > 0 ? " " + dir : "");
+            if (!string.IsNullOrWhiteSpace(z.Text)) t += "\n📝 " + z.Text.Trim();
+            return t;
+        }
+
+        /// <summary>Khoá chống gửi trùng (nhiều chart cùng mã): mã + zone + phút chạm.</summary>
+        public static string Key(string sym, VlZoneHit h)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in (sym ?? "") + "_" + h.Zone.Id + "_" + h.Utc.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture))
+                sb.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
+            return sb.ToString();
+        }
+    }
+
+    /// <summary>Lấy token bot + chat id Telegram mà người dùng đã điền ở indicator khác (lưu trong file workspace Optimus):
+    /// cặp (giá trị dạng token, rồi ô "Chat ID" ngay sau) xuất hiện nhiều nhất.</summary>
+    public static class VlTele
+    {
+        private static readonly System.Text.RegularExpressions.Regex Rx = new System.Text.RegularExpressions.Regex(
+            @"<Value>(\d{6,12}:[A-Za-z0-9_-]{30,})</Value>\s*</Item>\s*<Item>\s*<Name>Chat ID</Name>\s*<Type>[^<]*</Type>\s*<Value>(-?\d{3,20})</Value>",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        public static (string token, string chat) Extract(IEnumerable<string> xmls)
+        {
+            var cnt = new Dictionary<string, int>();
+            foreach (var x in xmls)
+                if (!string.IsNullOrEmpty(x))
+                    foreach (System.Text.RegularExpressions.Match m in Rx.Matches(x))
+                    {
+                        string k = m.Groups[1].Value + "\n" + m.Groups[2].Value;
+                        cnt[k] = cnt.TryGetValue(k, out var c) ? c + 1 : 1;
+                    }
+            string best = null; int bc = 0;
+            foreach (var kv in cnt) if (kv.Value > bc || (kv.Value == bc && string.CompareOrdinal(kv.Key, best) < 0)) { best = kv.Key; bc = kv.Value; }
+            if (best == null) return ("", "");
+            int i = best.IndexOf('\n');
+            return (best.Substring(0, i), best.Substring(i + 1));
         }
     }
 }

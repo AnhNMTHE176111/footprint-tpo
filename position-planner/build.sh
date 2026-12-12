@@ -7,7 +7,7 @@ dotnet run --project "$(cygpath -w "$HERE/tests" 2>/dev/null || echo "$HERE/test
 TMP="$(mktemp -d)"
 cat "$HERE/PlannerCore.cs" "$HERE/PositionPlanner.cs" > "$TMP/PositionPlanner.cs"
 LOG="$TMP/build.log"
-bash "$QW" "$TMP/PositionPlanner.cs" PositionPlanner | tee "$LOG"
+QW_EXTRA_PROPS="    <UseWindowsForms>true</UseWindowsForms>" bash "$QW" "$TMP/PositionPlanner.cs" PositionPlanner | tee "$LOG"
 grep -qE "0 Warning\(s\)|0 cảnh báo" "$LOG" || { echo "build.sh: CÓ CẢNH BÁO hoặc lỗi" >&2; exit 1; }
 mkdir -p "$HERE/dist"
 cp "$TMP/dist/PositionPlanner.dll" "$HERE/dist/PositionPlanner.dll"

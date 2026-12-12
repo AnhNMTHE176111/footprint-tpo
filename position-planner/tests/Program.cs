@@ -179,6 +179,7 @@ static class Tests
         ZoneTests.Run();
         AvoidTests.Run();
         MeasureTests.Run();
+        ZoneAlertTests.Run();
         Console.WriteLine($"\n{_ok} OK, {_fail} FAIL");
         return _fail == 0 ? 0 : 1;
     }

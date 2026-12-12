@@ -9,6 +9,9 @@
 //  Phím tắt (khi chuột ở trên chart): Esc huỷ/bỏ chọn (Arrow: kết thúc) · Delete xoá cái đang chọn · Ctrl+Z hoàn tác.
 //  Chart NQ / MNQ: nền xám từ 15' trước tới 15' sau giờ mở cửa phiên Mỹ (9:30 New York) và ±15' quanh tin USD mức cao
 //  (lịch Forex Factory, tích luỹ ở %LOCALAPPDATA%\PositionPlanner\news_history.txt) = khung giờ né trade.
+//  Zone: bấm đúp (hoặc Enter khi đang chọn) để ghi chú (vd "HVN tuần + VWAP"); nhãn "Canh mua / Canh bán · ghi chú" nằm ở mép trái
+//  phần zone đang thấy trên màn hình. Giá chạm zone ⇒ Telegram (từ trên xuống = canh mua, từ dưới lên = canh bán), dùng token + chat id
+//  đã điền ở indicator khác (đọc từ file workspace Optimus) hoặc file %LOCALAPPDATA%\PositionPlanner\telegram.txt (dòng 1 token, dòng 2 chat id).
 //  Không có ô Settings nào.
 // ============================================================================
 namespace PositionPlannerNs
@@ -190,6 +193,95 @@ namespace PositionPlannerNs
         }
     }
 
+    /// <summary>Gửi Telegram cho báo chạm zone. Token + chat id: file telegram.txt (nếu có) hoặc lấy từ workspace Optimus
+    /// (ô "Token bot" / "Chat ID" đã điền ở SessionZones / OrderFlow Bubbles…). Đọc lại mỗi 10 phút. Khoá file chống gửi trùng nhiều chart.</summary>
+    internal static class PlannerTele
+    {
+        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        private static readonly object Gate = new();
+        private static (string token, string chat) _cred = ("", "");
+        private static DateTime _credAt = DateTime.MinValue;
+        private static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PositionPlanner");
+
+        private static void Log(string msg)
+        {
+            try { Directory.CreateDirectory(Dir); File.AppendAllText(Path.Combine(Dir, "telegram_log.txt"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + "\n"); } catch { }
+        }
+
+        private static (string token, string chat) Cred()
+        {
+            lock (Gate)
+            {
+                if ((DateTime.UtcNow - _credAt).TotalMinutes < 10) return _cred;
+                _credAt = DateTime.UtcNow;
+                try
+                {
+                    var f = Path.Combine(Dir, "telegram.txt");
+                    if (File.Exists(f))
+                    {
+                        var ln = File.ReadAllLines(f);
+                        if (ln.Length >= 2 && ln[0].Trim().Length > 0 && ln[1].Trim().Length > 0) return _cred = (ln[0].Trim(), ln[1].Trim());
+                    }
+                }
+                catch { }
+                try
+                {
+                    var xmls = new List<string>();
+                    foreach (var ws in WorkspaceDirs())
+                        if (Directory.Exists(ws)) foreach (var x in Directory.GetFiles(ws, "*.xml")) try { xmls.Add(File.ReadAllText(x)); } catch { }
+                    _cred = VlTele.Extract(xmls);
+                }
+                catch { }
+                return _cred;
+            }
+        }
+
+        // ...\Settings\Scripts\Indicators\PositionPlanner\PositionPlanner.dll ⇒ ...\Settings\Workspaces; dự phòng C:\OptimusFLOW\Settings\Workspaces
+        private static IEnumerable<string> WorkspaceDirs()
+        {
+            string loc = null;
+            try { loc = typeof(PlannerTele).Assembly.Location; } catch { }
+            if (!string.IsNullOrEmpty(loc))
+            {
+                var d = Path.GetDirectoryName(loc);
+                for (int i = 0; i < 4 && d != null; i++)
+                {
+                    var w = Path.Combine(d, "Workspaces");
+                    if (Directory.Exists(w)) { yield return w; break; }
+                    d = Path.GetDirectoryName(d);
+                }
+            }
+            yield return @"C:\OptimusFLOW\Settings\Workspaces";
+        }
+
+        public static void SendOnce(string key, string text)
+        {
+            var (token, chat) = Cred();
+            if (token.Length == 0 || chat.Length == 0) { Log("BỎ QUA (chưa có token / chat id): " + text.Replace("\n", " | ")); return; }
+            string lk;
+            try
+            {
+                var d = Path.Combine(Dir, "telegram"); Directory.CreateDirectory(d);
+                lk = Path.Combine(d, key + ".lock");
+                using (new FileStream(lk, FileMode.CreateNew, FileAccess.Write)) { }
+            }
+            catch (IOException) { return; }                 // chart khác đã gửi
+            catch (Exception ex) { Log("LỖI khoá: " + ex.Message); return; }
+            var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["chat_id"] = chat, ["text"] = text, ["disable_web_page_preview"] = "true" });
+            string url = $"https://api.telegram.org/bot{token}/sendMessage";
+            Task.Run(async () =>
+            {
+                try
+                {
+                    var resp = await Http.PostAsync(url, form).ConfigureAwait(false);
+                    Log($"HTTP {(int)resp.StatusCode}: " + text.Replace("\n", " | "));
+                    if (!resp.IsSuccessStatusCode) try { File.Delete(lk); } catch { }
+                }
+                catch (Exception ex) { Log("HTTP LỖI: " + ex.Message); try { File.Delete(lk); } catch { } }
+            });
+        }
+    }
+
     public class PositionPlanner : Indicator
     {
         private readonly object _lk = new();
@@ -201,6 +293,12 @@ namespace PositionPlannerNs
         private string _file;
         private DateTime _fileStamp;      // lần ghi file đã biết (chart khác cùng mã ghi thì nạp lại)
         private bool _isNq;               // NQ / MNQ ⇒ tô nền xám giờ né trade
+        private readonly VlZoneAlert _alert = new();   // báo chạm zone (Telegram)
+        private volatile bool _editing;               // đang mở hộp nhập ghi chú ⇒ phím tắt không bắt phím
+        private long _clickId = -1, _pendingEdit = -1;
+        private DateTime _clickAt;
+        private DateTime _reloadAt;
+        private Rectangle _clip;
         private static readonly TimeZoneInfo NyTz = VlAvoid.NewYork();
         private static readonly StringFormat AvoidFmt = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter };
         private static readonly Color CAvoid = Color.FromArgb(42, 128, 128, 128), CAvoidText = Color.FromArgb(170, 110, 110, 110);
@@ -230,7 +328,64 @@ namespace PositionPlannerNs
             }
         }
 
-        protected override void OnUpdate(UpdateArgs args) { }
+        // Giá live (từng tick): báo chạm zone. Nạp lại file (chart khác cùng mã vừa vẽ / sửa zone) tối đa 5 giây một lần.
+        protected override void OnUpdate(UpdateArgs args)
+        {
+            try
+            {
+                if (args.Reason != UpdateReason.NewTick && args.Reason != UpdateReason.NewBar) return;
+                if (Count < 1) return;
+                double px = Close(0);
+                List<VlZoneHit> hits;
+                lock (_lk)
+                {
+                    if ((DateTime.UtcNow - _reloadAt).TotalSeconds >= 5) { _reloadAt = DateTime.UtcNow; ReloadIfChanged(); }
+                    hits = _alert.Step(_ed.Shapes, px, DateTime.UtcNow);
+                }
+                if (hits.Count == 0) return;
+                string sym = Symbol?.Name ?? "";
+                foreach (var h in hits) PlannerTele.SendOnce(VlZoneAlert.Key(sym, h), VlZoneAlert.AlertText(sym, h.Zone, h.Side, VlFmt.Pts));
+                RequestRedraw();
+            }
+            catch { }
+        }
+
+        /// <summary>Hộp nhập ghi chú cho zone (WinForms, chạy trên luồng giao diện). Enter = lưu, Esc = huỷ.</summary>
+        private void EditZone(long id)
+        {
+            if (_editing) return;
+            string cur;
+            lock (_lk) { var z = _ed.Shapes.Find(q => q.Id == id && q.Kind == VlShapeKind.Zone); if (z == null) return; cur = z.Text; }
+            _editing = true;
+            try
+            {
+                using var f = new System.Windows.Forms.Form
+                {
+                    Text = "Ghi chú zone (vd HVN tuần + VWAP)", FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow,
+                    StartPosition = System.Windows.Forms.FormStartPosition.Manual, TopMost = true, ShowInTaskbar = false,
+                    ClientSize = new Size(360, 64), MinimizeBox = false, MaximizeBox = false, KeyPreview = true
+                };
+                var tb = new System.Windows.Forms.TextBox { Left = 8, Top = 8, Width = 344, Text = cur ?? "", Font = new Font("Segoe UI", 10f) };
+                var ok = new System.Windows.Forms.Button { Text = "Lưu", Left = 196, Top = 36, Width = 76, DialogResult = System.Windows.Forms.DialogResult.OK };
+                var no = new System.Windows.Forms.Button { Text = "Huỷ", Left = 276, Top = 36, Width = 76, DialogResult = System.Windows.Forms.DialogResult.Cancel };
+                f.Controls.Add(tb); f.Controls.Add(ok); f.Controls.Add(no);
+                f.AcceptButton = ok; f.CancelButton = no;
+                var c = System.Windows.Forms.Cursor.Position;
+                f.Location = new Point(Math.Max(0, c.X - 180), Math.Max(0, c.Y - 90));
+                f.Shown += (_, _) => { tb.Focus(); tb.SelectAll(); };
+                if (f.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                lock (_lk) { if (_ed.SetText(id, tb.Text)) SaveIfDirty(); }
+                RequestRedraw();
+            }
+            catch { }
+            finally { _editing = false; }
+        }
+
+        private void PostEdit(long id)
+        {
+            void Do(object _) => EditZone(id);
+            if (_ui != null) _ui.Post(Do, null); else Do(null);
+        }
 
         protected override void OnClear() => Detach();
         public override void Dispose() { Detach(); base.Dispose(); }
@@ -261,7 +416,15 @@ namespace PositionPlannerNs
         /// nếu không thì để phím đi tiếp cho Optimus.</summary>
         private bool OnKey(int vk, bool ctrl)
         {
-            if (!_hover) return false;
+            if (!_hover || _editing) return false;
+            if (vk == 0x0D)                                     // Enter khi đang chọn zone: mở hộp ghi chú
+            {
+                long zid = -1;
+                if (Monitor.TryEnter(_lk, 50)) try { zid = _ed.SelectedZone?.Id ?? -1; } finally { Monitor.Exit(_lk); }
+                if (zid < 0) return false;
+                PostEdit(zid);
+                return true;
+            }
             VlKey k;
             if (vk == 0x1B) k = VlKey.Esc;
             else if (vk == 0x2E) k = VlKey.Delete;
@@ -331,7 +494,15 @@ namespace PositionPlannerNs
                 if (e.Window == null || !e.Window.IsMainWindow) return;
                 var m = MakeMap(); if (m == null) return;
                 bool used, cap;
-                lock (_lk) { ReloadIfChanged(); used = _ed.Down(e.X, e.Y, e.Button == NativeMouseButtons.Left, m, out cap); SaveIfDirty(); }
+                lock (_lk)
+                {
+                    ReloadIfChanged(); used = _ed.Down(e.X, e.Y, e.Button == NativeMouseButtons.Left, m, out cap); SaveIfDirty();
+                    // bấm đúp vào zone (2 lần bấm trái trúng cùng zone trong 450 ms) ⇒ mở hộp ghi chú khi nhả chuột
+                    var z = used && e.Button == NativeMouseButtons.Left ? _ed.Shapes.Find(q => q.Id == _ed.SelectedId && q.Kind == VlShapeKind.Zone) : null;
+                    var now = DateTime.UtcNow;
+                    if (z != null && z.Id == _clickId && (now - _clickAt).TotalMilliseconds <= 450) { _pendingEdit = z.Id; _clickId = -1; }
+                    else { _clickId = z?.Id ?? -1; _clickAt = now; }
+                }
                 bool rd; lock (_lk) { rd = _ed.Redraw; _ed.Redraw = false; }
                 if (rd) e.NeedRedraw = true;
                 if (!used) return;
@@ -365,7 +536,9 @@ namespace PositionPlannerNs
             try
             {
                 bool used;
-                lock (_lk) { used = _ed.Up(); SaveIfDirty(); }
+                long pe;
+                lock (_lk) { used = _ed.Up(); SaveIfDirty(); pe = _pendingEdit; _pendingEdit = -1; }
+                if (pe >= 0) PostEdit(pe);
                 if (used) { e.Handled = true; e.NeedRedraw = true; }
             }
             catch { }
@@ -382,7 +555,7 @@ namespace PositionPlannerNs
                 if (!win.IsMainWindow) return;
                 Attach();
                 var m = MakeMap(); if (m == null) return;
-                var gr = args.Graphics; var clip = win.ClientRectangle;
+                var gr = args.Graphics; var clip = win.ClientRectangle; _clip = clip;
                 using var prev = gr.Clip;
                 gr.SetClip(clip);
                 try
@@ -541,6 +714,7 @@ namespace PositionPlannerNs
                     gr.DrawRectangle(pe, x0, y0, Math.Max(1, x1 - x0), Math.Max(1, y1 - y0));
                 }
             }
+            if (s.Kind == VlShapeKind.Zone && !draft) DrawZoneLabel(gr, s, pts[0], pts[1]);
             if (!draft && !_ed.ShowHandles(s)) return;
             for (int i = 0; i < s.HandleCount; i++)
                 Handle(gr, VlEditor.Px(s.Handle(i), m), hov && _ed.HoverPart == VlPart.Point && _ed.HoverPt == i);
@@ -552,6 +726,30 @@ namespace PositionPlannerNs
                 gr.DrawLine(pe, c.X + 4, c.Y + 4, c.Right - 4, c.Bottom - 4);
                 gr.DrawLine(pe, c.Right - 4, c.Y + 4, c.X + 4, c.Bottom - 4);
             }
+        }
+
+        /// <summary>Nhãn zone "Canh mua / Canh bán · ghi chú": ở mép trái PHẦN ZONE ĐANG THẤY (cuộn chart thì chữ đi theo),
+        /// giữa chiều cao phần thấy được; zone ra khỏi màn hình thì không vẽ.</summary>
+        private void DrawZoneLabel(Graphics gr, VlShape s, PointF a, PointF b)
+        {
+            var clip = _clip;
+            float x0 = Math.Min(a.X, b.X), y0 = Math.Min(a.Y, b.Y), y1 = Math.Max(a.Y, b.Y);
+            float vt = Math.Max(y0, clip.Top), vb = Math.Min(y1, clip.Bottom);
+            if (vb < vt || x0 > clip.Right - 20) return;
+            int side = _alert.SideOf(s);
+            if (side == 0 && Count > 0) side = VlZoneAlert.SideNow(s.Lo, s.Hi, Close(0));
+            string pre = VlZoneAlert.SideText(side), txt = (s.Text ?? "").Replace("\n", " · ").Trim();
+            if (pre.Length == 0 && txt.Length == 0) return;
+            using var f = new Font("Segoe UI", 9f, FontStyle.Bold);
+            float h = f.GetHeight(gr), x = Math.Max(x0, clip.Left) + 6, y = (vt + vb) / 2 - h / 2;
+            if (pre.Length > 0)
+            {
+                using var bp = new SolidBrush(side > 0 ? CTp : CSl);
+                string p2 = txt.Length > 0 ? pre + " · " : pre;
+                gr.DrawString(p2, f, bp, x, y);
+                x += gr.MeasureString(p2, f).Width - 4;
+            }
+            if (txt.Length > 0) { using var bt = new SolidBrush(Color.FromArgb(240, CShape)); gr.DrawString(txt, f, bt, x, y); }
         }
 
         /// <summary>Thước đo: hộp nền xanh (đi lên) / đỏ (đi xuống) từ điểm đầu tới điểm cuối, mũi tên dọc + ngang ở giữa hộp,

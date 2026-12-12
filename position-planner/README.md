@@ -9,6 +9,11 @@
 6a. **↗ Arrow**: bấm chuột trái từng điểm để nối các điểm, mũi tên ở điểm cuối; **chuột phải** (hoặc Esc) để kết thúc (cần ≥ 2 điểm). Rê chuột hoặc bấm vào đường để hiện các khớp, kéo khớp để chỉnh, kéo đường để dời cả hình. Đang vẽ mà Ctrl+Z thì bỏ khớp vừa bấm.
 6a2. **Range**: bấm 2 góc chéo → hộp nét đứt, không nền. Bấm sát viền để chọn (bên trong hộp vẫn kéo chart bình thường), kéo 4 góc để chỉnh, kéo viền để dời. Hình đang chọn có ✕, Delete cũng xoá được.
 6a3. **Zone**: bấm 2 góc chéo → hộp có nền tím, tự kéo dài sang phải tới hết chart (extend right). 8 điểm kéo: 4 góc + 4 giữa cạnh (giữa cạnh chỉ đổi cạnh đó). Bấm trong phần hộp đã vẽ để chọn/dời; phần kéo dài chỉ bắt ở cạnh trên/dưới để vẫn kéo chart được.
+6a3b. **Zone để canh vào lệnh:**
+   - **Ghi chú:** bấm đúp vào zone (hoặc chọn zone rồi Enter) → hộp nhập chữ (gõ tiếng Việt được), Enter = lưu, Esc = huỷ. Ctrl+Z hoàn tác.
+   - **Nhãn trên chart:** `Canh mua · HVN tuần + VWAP` (giá đang trên zone = canh mua, dưới zone = canh bán) nằm ở mép trái phần zone đang thấy, cuộn chart thì chữ đi theo, zone ra khỏi màn hình thì chữ mất.
+   - **Telegram khi giá chạm zone:** `🔔 NQZ26: giá chạm zone 21450–21480 từ trên xuống → canh mua` + dòng `📝 ghi chú`. Chỉ khi giá live; mỗi lần chạm 1 tin, báo lại khi giá đã ra khỏi zone và qua 15 phút; lúc vừa vẽ mà giá đang nằm trong zone thì chờ giá ra rồi quay lại. Nhiều chart cùng mã chỉ 1 tin.
+     Token + chat id lấy tự động từ ô "Token bot" / "Chat ID" đã điền ở indicator khác (file workspace Optimus); muốn dùng bot khác thì tạo `%LOCALAPPDATA%\PositionPlanner\telegram.txt` (dòng 1 token, dòng 2 chat id). Log: `telegram_log.txt` cùng thư mục.
 6a4. **↕ Đo** (thước đo khoảng giá): bấm điểm đầu rồi điểm cuối → hộp nền xanh (đi lên) / đỏ (đi xuống), mũi tên dọc + ngang, nhãn ngay cạnh: `+35,25 điểm · 1 giờ 30 phút`. Giá bám tick. Thước đo được giữ lại như hình vẽ khác: bấm trong hộp để chọn/dời, kéo 4 góc, ✕ / Delete để xoá, Ctrl+Z hoàn tác.
 6b. Phím tắt như TradingView (khi chuột ở trên chart): **Esc** huỷ lệnh đang đặt / huỷ đang kéo / bỏ chọn · **Delete** xoá lệnh đang chọn · **Ctrl+Z** hoàn tác (đặt, kéo, dời, ✕, Xoá hết, Delete; tối đa 100 bước). Phím chỉ bị giữ lại khi công cụ có việc để làm, còn lại vẫn tới Optimus. Đang kéo mà bấm chuột phải = huỷ, lệnh về chỗ cũ. Mở 2 chart cùng mã thì lệnh vẽ bên này hiện bên kia sau cú bấm kế tiếp.
 6. 4 điểm kéo (khi đang chọn):
@@ -22,4 +27,4 @@
    Nhãn nhỏ ở đáy dải ("Mở cửa Mỹ", "Tin CPI m/m") chỉ hiện khi dải đủ rộng (khung M1/M5). Lịch tải nền mỗi giờ, tích luỹ ở
    `%LOCALAPPDATA%\PositionPlanner\news_history.txt` (giữ 120 ngày) — Forex Factory chỉ cho lịch tuần hiện tại, nên tuần cũ chỉ có tin từ lúc bắt đầu tích luỹ.
 
-Code: `PlannerCore.cs` (lõi, test `dotnet run --project position-planner/tests`), `PositionPlanner.cs` (lớp dán Quantower), `bash position-planner/build.sh` (test → build → deploy).
+Code: `PlannerCore.cs` (lõi, test `dotnet run --project position-planner/tests`), `PositionPlanner.cs` (lớp dán Quantower), `bash position-planner/build.sh` (test → build → deploy; build bật WinForms qua `QW_EXTRA_PROPS` của `~/quantower-libs/qw-build.sh` để mở hộp nhập ghi chú).

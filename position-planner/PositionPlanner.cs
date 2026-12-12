@@ -1,7 +1,7 @@
 // ============================================================================
 //  PositionPlanner — indicator "Position Planner" cho Optimus Flow (lớp dán Quantower)
 // ============================================================================
-//  Thanh nút góc trên-phải: ▲ Long · ▼ Short · ↗ Arrow · Range · Zone · Xoá hết. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
+//  Thanh nút góc trên-phải: ▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết. ↕ Đo: bấm điểm đầu → điểm cuối, nhãn khoảng giá. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
 //  Bấm vào hộp để chọn, giữ + kéo thân hộp để dời lệnh, chuột phải khi đang kéo = huỷ. Nét đứt = giá chạy từ nến chạm giá vào tới khi chạm SL/TP.
 //  Arrow: bấm trái thêm điểm, chuột phải kết thúc; rê/bấm vào đường để hiện khớp và kéo. Range: bấm 2 góc, hộp nét đứt không nền.
 //  Zone: bấm 2 góc, hộp có nền tự kéo dài sang phải tới hết chart (extend right), 8 điểm kéo.
@@ -526,7 +526,8 @@ namespace PositionPlannerNs
             else
             {
                 float x0 = Math.Min(pts[0].X, pts[1].X), x1 = Math.Max(pts[0].X, pts[1].X), y0 = Math.Min(pts[0].Y, pts[1].Y), y1 = Math.Max(pts[0].Y, pts[1].Y);
-                if (s.Kind == VlShapeKind.Zone)
+                if (s.Kind == VlShapeKind.Measure) DrawMeasure(gr, m, s, pts[0], pts[1], wdt);
+                else if (s.Kind == VlShapeKind.Zone)
                 {
                     // zone: nền + viền từ mép trái tới hết chart (extend right); cạnh trái đóng, không có cạnh phải
                     float xr = Math.Max(x1, _ed.RightEdge < float.MaxValue ? _ed.RightEdge : x1);
@@ -551,6 +552,31 @@ namespace PositionPlannerNs
                 gr.DrawLine(pe, c.X + 4, c.Y + 4, c.Right - 4, c.Bottom - 4);
                 gr.DrawLine(pe, c.Right - 4, c.Y + 4, c.X + 4, c.Bottom - 4);
             }
+        }
+
+        /// <summary>Thước đo: hộp nền xanh (đi lên) / đỏ (đi xuống) từ điểm đầu tới điểm cuối, mũi tên dọc + ngang ở giữa hộp,
+        /// nhãn khoảng giá đặt ngay cạnh điểm cuối (trên hộp nếu đi lên, dưới hộp nếu đi xuống).</summary>
+        private void DrawMeasure(Graphics gr, IVlMap m, VlShape s, PointF a, PointF b, float wdt)
+        {
+            bool up = s.Pts[1].P >= s.Pts[0].P;
+            var col = up ? Color.FromArgb(41, 98, 255) : Color.FromArgb(225, 40, 40);
+            float x0 = Math.Min(a.X, b.X), x1 = Math.Max(a.X, b.X), y0 = Math.Min(a.Y, b.Y), y1 = Math.Max(a.Y, b.Y);
+            using (var br = new SolidBrush(Color.FromArgb(45, col))) gr.FillRectangle(br, x0, y0, Math.Max(1, x1 - x0), Math.Max(1, y1 - y0));
+            using (var pe = new Pen(Color.FromArgb(235, col), wdt) { CustomEndCap = new AdjustableArrowCap(4, 5) })
+            {
+                float mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+                if (Math.Abs(b.Y - a.Y) > 8) gr.DrawLine(pe, mx, a.Y, mx, b.Y);
+                if (Math.Abs(b.X - a.X) > 8) gr.DrawLine(pe, a.X, my, b.X, my);
+            }
+            string l1 = VlFmt.MeasureText(s, _ed.Tick), l2 = VlFmt.MeasureBars(s, m.Bar);
+            using var f = new Font("Segoe UI", 9f, FontStyle.Bold);
+            var s1 = gr.MeasureString(l1, f); var s2 = gr.MeasureString(l2, f);
+            float w = Math.Max(s1.Width, s2.Width) + 10, h = s1.Height + s2.Height + 6;
+            float lx = (x0 + x1) / 2 - w / 2, ly = up ? y0 - h - 6 : y1 + 6;
+            using (var br = new SolidBrush(Color.FromArgb(230, col))) gr.FillRectangle(br, lx, ly, w, h);
+            using var tb = new SolidBrush(Color.White);
+            gr.DrawString(l1, f, tb, lx + (w - s1.Width) / 2, ly + 3);
+            gr.DrawString(l2, f, tb, lx + (w - s2.Width) / 2, ly + 3 + s1.Height);
         }
 
         /// <summary>Nến (tăng dần) trong khoảng T0..T1 của lệnh. Tìm nhị phân theo thời gian (Time(k) giảm dần theo k) nên không duyệt cả lịch sử.</summary>

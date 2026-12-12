@@ -15,8 +15,8 @@ static class ZoneTests
         var ed = new VlEditor { Tick = 0.25, RightEdge = 1200 };
         float bw = VlEditor.ButtonsWidth;
         ed.LayoutButtons(1300 - 8 - bw, 8);
-        Check(ed.Buttons.Count == 6 && Math.Abs(ed.Buttons[5].Box.Right - (1300 - 8)) < 0.01f && ed.Buttons[0].Box.Height == VlEditor.BtnH && VlEditor.BtnH < 24,
-            "6 nút, căn sát mép phải, cao nhỏ hơn bản cũ (24 px)");
+        Check(ed.Buttons.Count == 7 && Math.Abs(ed.Buttons[6].Box.Right - (1300 - 8)) < 0.01f && ed.Buttons[0].Box.Height == VlEditor.BtnH && VlEditor.BtnH < 24,
+            "7 nút, căn sát mép phải, cao nhỏ hơn bản cũ (24 px)");
         Check(ed.Btn("zone") != null, "có nút Zone");
 
         Click(ed, "zone", m);

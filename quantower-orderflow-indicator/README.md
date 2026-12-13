@@ -27,15 +27,8 @@ CORVEN: thuật toán nổ bóng phụ thuộc cách chia hàng footprint (VAP m
 - Góc dưới-trái chart hiện m đang dùng. Chế độ "Không theo CORVEN (thống kê)" giữ nguyên theo từng tick.
 - Số đo + spec: `research/vap_multiplier_2026-11-29/SPEC.md`; parity C# = Python (`ref_vap.py`): `cs_parity.py` + `tests/VapRowsTests.cs`.
 
-## 📨 Telegram nến mạnh (2026-11-30)
-Settings → "Telegram nến mạnh · Bật" + Bot token + Chat ID ("Gửi thử ngay" để kiểm). Khi một nến vừa ĐÓNG có đủ:
-stacked imbalance cùng phía và chấm Bid/Ask cùng phía, CẢ HAI nằm trong vùng hợp lệ (bản 2026-12-02): nến buy bỏ râu trên,
-chia thân làm 6 phần, bỏ 2 phần trên → giữ từ râu dưới tới 4 phần dưới của thân (giá chấm / điểm giữa vùng ≤ mở + 4/6 × thân);
-nến sell ngược lại (≥ mở − 4/6 × thân). Chấm và vùng không cần nằm cùng chỗ với nhau; delta cả nến cùng chiều và nến cùng màu
-→ gửi 1 tin một dòng "🟢 NQZ26 M1 · Nến mạnh thuận xu hướng TĂNG · nến 21:35 30/11".
-Không xét xu hướng lớn, không tính vòng Big Trade. Nhiều tab cùng mã + khung chỉ gửi 1 tin (khoá file ở
-`%AppData%\OrderFlowBubbles\telegram`, log `tele_log.txt`). Đo NQ M1 04–06/11: khoảng 30 tin mỗi ngày (buy 54, sell 35 trên 3 ngày; luật cũ "thân + râu" 91 / 85).
-Luật: `StrongBarAlert` trong `StackedImbalance.cs`, test `tests/StrongBarTests.cs`. Không phải lợi thế đã kiểm định.
+## 📨 Telegram nến mạnh — ĐÃ BỎ (2026-12-13)
+Người dùng chỉ muốn báo khi giá chạm zone (Position Planner), bớt tin nhiễu → gỡ hẳn báo nến mạnh và 4 ô Telegram trong Settings.
 
 ## 🔑 Vì sao "ngưỡng tương đối" — câu chuyện số delta lệch ~4 lần
 Cùng 1 nến GC M1, số delta trên ATAS của bạn lớn ~3–4× số của bạn (Sierra). Đó là **tích của nhiều

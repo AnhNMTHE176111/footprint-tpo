@@ -36,6 +36,16 @@ static class ZoneAlertTests
         ed.SetItems(new List<VlPos>(), new List<VlShape> { r });
         Check(!ed.SetText(8, "x"), "chỉ zone mới có ghi chú");
 
+        // bấm đúp: tìm zone dưới chuột, cả phần kéo dài sang phải
+        var m = new LinMap();
+        var ez = new VlEditor { Tick = 0.25, RightEdge = 1200 };
+        var za = Z(11, 28180, 28200, t0); var zb = Z(12, 28190, 28210, t0.AddMinutes(5));
+        ez.SetItems(new List<VlPos>(), new List<VlShape> { za, zb });
+        Check(ez.ZoneAt(100, m.Y(28185), m) == 11, "bấm trong phần zone đã vẽ");
+        Check(ez.ZoneAt(1100, m.Y(28185), m) == 11, "bấm trong phần kéo dài sang phải vẫn nhận zone");
+        Check(ez.ZoneAt(150, m.Y(28195), m) == 12, "hai zone chồng nhau: lấy zone nằm trên");
+        Check(ez.ZoneAt(1100, m.Y(28300), m) == -1 && ez.ZoneAt(-50, m.Y(28185), m) == -1, "ngoài zone / trước mép trái: không nhận");
+
         // nhãn
         Check(VlZoneAlert.Label(1, "HVN + VWAP") == "Canh mua · HVN + VWAP" && VlZoneAlert.Label(-1, "") == "Canh bán" && VlZoneAlert.Label(0, "a\nb") == "a · b",
             "nhãn chart: phía + ghi chú");

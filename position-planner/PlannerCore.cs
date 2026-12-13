@@ -356,6 +356,22 @@ namespace PositionPlannerNs
         /// <summary>Zone đang chọn (null nếu không có).</summary>
         public VlShape SelectedZone => Mode == VlMode.Idle ? Shapes.Find(q => q.Id == SelectedId && q.Kind == VlShapeKind.Zone) : null;
 
+        /// <summary>Zone chứa điểm (x, y), tính CẢ phần kéo dài sang phải tới RightEdge (để bấm đúp chỗ nào trong zone cũng được).
+        /// Nhiều zone chồng nhau: lấy zone vẽ sau (nằm trên). Không có: −1.</summary>
+        public long ZoneAt(float x, float y, IVlMap m)
+        {
+            for (int i = Shapes.Count - 1; i >= 0; i--)
+            {
+                var s = Shapes[i];
+                if (s.Kind != VlShapeKind.Zone || s.Pts.Count < 2) continue;
+                var a = Px(s.Pts[0], m); var b = Px(s.Pts[1], m);
+                float l = Math.Min(a.X, b.X), r = Math.Max(Math.Max(a.X, b.X), RightEdge < float.MaxValue ? RightEdge : Math.Max(a.X, b.X));
+                float t = Math.Min(a.Y, b.Y) - LineHitR, btm = Math.Max(a.Y, b.Y) + LineHitR;
+                if (x >= l - LineHitR && x <= r && y >= t && y <= btm) return s.Id;
+            }
+            return -1;
+        }
+
         /// <summary>Đặt ghi chú cho zone (có hoàn tác). Trả true nếu đổi.</summary>
         public bool SetText(long id, string text)
         {

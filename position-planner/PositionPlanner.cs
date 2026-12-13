@@ -296,6 +296,7 @@ namespace PositionPlannerNs
         private readonly VlZoneAlert _alert = new();   // báo chạm zone (Telegram)
         private volatile bool _editing;               // đang mở hộp nhập ghi chú ⇒ phím tắt không bắt phím
         private long _clickId = -1, _pendingEdit = -1;
+        private int _clickX, _clickY;
         private DateTime _clickAt;
         private DateTime _reloadAt;
         private Rectangle _clip;
@@ -350,41 +351,56 @@ namespace PositionPlannerNs
             catch { }
         }
 
-        /// <summary>Hộp nhập ghi chú cho zone (WinForms, chạy trên luồng giao diện). Enter = lưu, Esc = huỷ.</summary>
+        /// <summary>Hộp nhập ghi chú cho zone: chạy trên LUỒNG STA RIÊNG (không phụ thuộc luồng giao diện của Optimus), luôn nổi trên cùng.
+        /// Enter = lưu, Esc = huỷ. Lỗi ghi vào planner_log.txt.</summary>
         private void EditZone(long id)
         {
             if (_editing) return;
             string cur;
-            lock (_lk) { var z = _ed.Shapes.Find(q => q.Id == id && q.Kind == VlShapeKind.Zone); if (z == null) return; cur = z.Text; }
+            lock (_lk) { var z = _ed.Shapes.Find(q => q.Id == id && q.Kind == VlShapeKind.Zone); if (z == null) return; cur = z.Text ?? ""; }
             _editing = true;
-            try
+            var th = new Thread(() =>
             {
-                using var f = new System.Windows.Forms.Form
+                try
                 {
-                    Text = "Ghi chú zone (vd HVN tuần + VWAP)", FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow,
-                    StartPosition = System.Windows.Forms.FormStartPosition.Manual, TopMost = true, ShowInTaskbar = false,
-                    ClientSize = new Size(360, 64), MinimizeBox = false, MaximizeBox = false, KeyPreview = true
-                };
-                var tb = new System.Windows.Forms.TextBox { Left = 8, Top = 8, Width = 344, Text = cur ?? "", Font = new Font("Segoe UI", 10f) };
-                var ok = new System.Windows.Forms.Button { Text = "Lưu", Left = 196, Top = 36, Width = 76, DialogResult = System.Windows.Forms.DialogResult.OK };
-                var no = new System.Windows.Forms.Button { Text = "Huỷ", Left = 276, Top = 36, Width = 76, DialogResult = System.Windows.Forms.DialogResult.Cancel };
-                f.Controls.Add(tb); f.Controls.Add(ok); f.Controls.Add(no);
-                f.AcceptButton = ok; f.CancelButton = no;
-                var c = System.Windows.Forms.Cursor.Position;
-                f.Location = new Point(Math.Max(0, c.X - 180), Math.Max(0, c.Y - 90));
-                f.Shown += (_, _) => { tb.Focus(); tb.SelectAll(); };
-                if (f.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
-                lock (_lk) { if (_ed.SetText(id, tb.Text)) SaveIfDirty(); }
-                RequestRedraw();
-            }
-            catch { }
-            finally { _editing = false; }
+                    string res = AskText(cur);
+                    if (res != null) { lock (_lk) { if (_ed.SetText(id, res)) { _ed.Dirty = true; SaveIfDirty(); } } RequestRedraw(); }
+                }
+                catch (Exception ex) { PlannerLog("LỖI hộp ghi chú: " + ex); }
+                finally { _editing = false; }
+            }) { IsBackground = true, Name = "PositionPlanner note" };
+            th.SetApartmentState(ApartmentState.STA);
+            th.Start();
         }
 
-        private void PostEdit(long id)
+        private static string AskText(string cur)
         {
-            void Do(object _) => EditZone(id);
-            if (_ui != null) _ui.Post(Do, null); else Do(null);
+            using var f = new System.Windows.Forms.Form
+            {
+                Text = "Ghi chú zone (vd HVN tuần + VWAP)", FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow,
+                StartPosition = System.Windows.Forms.FormStartPosition.Manual, TopMost = true, ShowInTaskbar = false,
+                ClientSize = new Size(360, 64), MinimizeBox = false, MaximizeBox = false
+            };
+            var tb = new System.Windows.Forms.TextBox { Left = 8, Top = 8, Width = 344, Text = cur, Font = new Font("Segoe UI", 10f) };
+            var ok = new System.Windows.Forms.Button { Text = "Lưu", Left = 196, Top = 36, Width = 76, DialogResult = System.Windows.Forms.DialogResult.OK };
+            var no = new System.Windows.Forms.Button { Text = "Huỷ", Left = 276, Top = 36, Width = 76, DialogResult = System.Windows.Forms.DialogResult.Cancel };
+            f.Controls.Add(tb); f.Controls.Add(ok); f.Controls.Add(no);
+            f.AcceptButton = ok; f.CancelButton = no;
+            var c = System.Windows.Forms.Cursor.Position;
+            f.Location = new Point(Math.Max(0, c.X - 180), Math.Max(0, c.Y - 90));
+            f.Shown += (_, _) => { f.Activate(); tb.Focus(); tb.SelectAll(); };
+            return f.ShowDialog() == System.Windows.Forms.DialogResult.OK ? tb.Text : null;
+        }
+
+        private static void PlannerLog(string msg)
+        {
+            try
+            {
+                var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PositionPlanner");
+                Directory.CreateDirectory(d);
+                File.AppendAllText(Path.Combine(d, "planner_log.txt"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + "\n");
+            }
+            catch { }
         }
 
         protected override void OnClear() => Detach();
@@ -422,7 +438,7 @@ namespace PositionPlannerNs
                 long zid = -1;
                 if (Monitor.TryEnter(_lk, 50)) try { zid = _ed.SelectedZone?.Id ?? -1; } finally { Monitor.Exit(_lk); }
                 if (zid < 0) return false;
-                PostEdit(zid);
+                EditZone(zid);
                 return true;
             }
             VlKey k;
@@ -497,12 +513,18 @@ namespace PositionPlannerNs
                 lock (_lk)
                 {
                     ReloadIfChanged(); used = _ed.Down(e.X, e.Y, e.Button == NativeMouseButtons.Left, m, out cap); SaveIfDirty();
-                    // bấm đúp vào zone (2 lần bấm trái trúng cùng zone trong 450 ms) ⇒ mở hộp ghi chú khi nhả chuột
-                    var z = used && e.Button == NativeMouseButtons.Left ? _ed.Shapes.Find(q => q.Id == _ed.SelectedId && q.Kind == VlShapeKind.Zone) : null;
+                    // bấm đúp vào zone (2 lần bấm trái trong cùng zone — kể cả phần kéo dài — trong 500 ms, lệch ≤ 6 px) ⇒ mở hộp ghi chú
+                    long zid = e.Button == NativeMouseButtons.Left && _ed.Mode != VlMode.PlaceEntry && _ed.Mode != VlMode.PlaceSl ? _ed.ZoneAt(e.X, e.Y, m) : -1;
                     var now = DateTime.UtcNow;
-                    if (z != null && z.Id == _clickId && (now - _clickAt).TotalMilliseconds <= 450) { _pendingEdit = z.Id; _clickId = -1; }
-                    else { _clickId = z?.Id ?? -1; _clickAt = now; }
+                    if (zid >= 0 && zid == _clickId && (now - _clickAt).TotalMilliseconds <= 500 && Math.Abs(e.X - _clickX) <= 6 && Math.Abs(e.Y - _clickY) <= 6)
+                    {
+                        _pendingEdit = zid; _clickId = -1; _ed.SelectedId = zid;
+                        if (!used) { used = true; cap = false; }
+                    }
+                    else { _clickId = zid; _clickAt = now; _clickX = e.X; _clickY = e.Y; }
                 }
+                long pe; lock (_lk) { pe = _pendingEdit; _pendingEdit = -1; }
+                if (pe >= 0) { lock (_lk) { if (_ed.Mode == VlMode.Drag) _ed.Up(); } EditZone(pe); e.Handled = true; e.NeedRedraw = true; return; }
                 bool rd; lock (_lk) { rd = _ed.Redraw; _ed.Redraw = false; }
                 if (rd) e.NeedRedraw = true;
                 if (!used) return;
@@ -536,9 +558,7 @@ namespace PositionPlannerNs
             try
             {
                 bool used;
-                long pe;
-                lock (_lk) { used = _ed.Up(); SaveIfDirty(); pe = _pendingEdit; _pendingEdit = -1; }
-                if (pe >= 0) PostEdit(pe);
+                lock (_lk) { used = _ed.Up(); SaveIfDirty(); }
                 if (used) { e.Handled = true; e.NeedRedraw = true; }
             }
             catch { }

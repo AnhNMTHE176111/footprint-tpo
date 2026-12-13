@@ -10,7 +10,7 @@
 6a2. **Range**: bấm 2 góc chéo → hộp nét đứt, không nền. Bấm sát viền để chọn (bên trong hộp vẫn kéo chart bình thường), kéo 4 góc để chỉnh, kéo viền để dời. Hình đang chọn có ✕, Delete cũng xoá được.
 6a3. **Zone**: bấm 2 góc chéo → hộp có nền tím, tự kéo dài sang phải tới hết chart (extend right). 8 điểm kéo: 4 góc + 4 giữa cạnh (giữa cạnh chỉ đổi cạnh đó). Bấm trong phần hộp đã vẽ để chọn/dời; phần kéo dài chỉ bắt ở cạnh trên/dưới để vẫn kéo chart được.
 6a3b. **Zone để canh vào lệnh:**
-   - **Ghi chú:** bấm đúp vào zone (hoặc chọn zone rồi Enter) → hộp nhập chữ (gõ tiếng Việt được), Enter = lưu, Esc = huỷ. Ctrl+Z hoàn tác.
+   - **Ghi chú:** bấm đúp vào bất kỳ chỗ nào trong zone, kể cả phần kéo dài sang phải (hoặc chọn zone rồi Enter) → hộp nhập chữ (gõ tiếng Việt được), Enter = lưu, Esc = huỷ. Ctrl+Z hoàn tác.
    - **Nhãn trên chart:** `Canh mua · HVN tuần + VWAP` (giá đang trên zone = canh mua, dưới zone = canh bán) nằm ở mép trái phần zone đang thấy, cuộn chart thì chữ đi theo, zone ra khỏi màn hình thì chữ mất.
    - **Telegram khi giá chạm zone:** `🔔 NQZ26: giá chạm zone 21450–21480 từ trên xuống → canh mua` + dòng `📝 ghi chú`. Chỉ khi giá live; mỗi lần chạm 1 tin, báo lại khi giá đã ra khỏi zone và qua 15 phút; lúc vừa vẽ mà giá đang nằm trong zone thì chờ giá ra rồi quay lại. Nhiều chart cùng mã chỉ 1 tin.
      Token + chat id lấy tự động từ ô "Token bot" / "Chat ID" đã điền ở indicator khác (file workspace Optimus); muốn dùng bot khác thì tạo `%LOCALAPPDATA%\PositionPlanner\telegram.txt` (dòng 1 token, dòng 2 chat id). Log: `telegram_log.txt` cùng thư mục.

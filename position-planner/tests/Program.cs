@@ -180,6 +180,7 @@ static class Tests
         AvoidTests.Run();
         MeasureTests.Run();
         ZoneAlertTests.Run();
+        LockTests.Run();
         Console.WriteLine($"\n{_ok} OK, {_fail} FAIL");
         return _fail == 0 ? 0 : 1;
     }

@@ -1,7 +1,7 @@
 # Position Planner — công cụ vẽ lệnh cho Optimus Flow
 
 1. Mở lại Optimus Flow → Add indicator **"Position Planner"** vào chart (mọi mã, mọi khung). Không có ô Settings.
-2. Góc trên-phải có 7 nút nhỏ: **▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết** (Xoá hết xoá cả lệnh lẫn hình vẽ).
+2. Góc trên-phải có 7 nút nhỏ + 1 ô: **▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết · ☐ Cả khoá** (Xoá hết xoá lệnh lẫn hình vẽ **chưa khoá**; tick ô "Cả khoá" thì xoá luôn cái đã khoá — ô tự tắt sau mỗi lần Xoá hết).
 3. Bấm Long/Short rồi bấm 2 lần trên chart: **giá vào → SL**, TP tự đặt 2R (muốn khác thì kéo point TP). Chuột phải để huỷ khi đang đặt.
 4. Nhãn `TP 35,25 điểm`, `SL 15 điểm`, `R:R 1 : 2,35` (1 điểm = 1,0 giá; NQ 1 điểm = 4 tick) chỉ hiện khi lệnh **đang chọn** hoặc rê chuột lên hộp.
    Bấm vào hộp để chọn; bấm giữ thân hộp rồi kéo để dời cả lệnh; bấm ra ngoài thì nhãn, điểm kéo, ✕ ẩn đi.
@@ -20,6 +20,7 @@
    - giữa-trái (giá vào): co giãn giá vào + mép trái; TP, SL, mép phải đứng yên, chỉ bị đẩy theo khi kéo vượt qua;
    - trên-trái, dưới-trái (TP / SL): chỉ kéo cao thấp;
    - giữa-phải: chỉ kéo ngang.
+7a. **Khoá chống kéo nhầm:** chọn lệnh / hình vẽ → bấm **ổ khoá** ngay dưới ✕ (nền vàng cam = đã khoá). Đã khoá: không kéo, không có điểm kéo, không có ✕, Delete không xoá, Xoá hết bỏ qua; bấm vào chỉ chọn (chart vẫn kéo/cuộn bình thường); zone đã khoá vẫn ghi chú + báo Telegram. Bấm ổ khoá lần nữa để mở. Ctrl+Z hoàn tác được. Lưu trong file theo mã (dòng `L;id`).
 7. ✕ cạnh góc trên-phải hộp để xoá. Lệnh tự lưu theo mã ở `%LOCALAPPDATA%\PositionPlanner\<mã>.txt`.
 8. **Giờ né trade (chỉ chart NQ / MNQ, tự bật):** nền xám phủ hết chiều cao chart ở
    - 15 phút trước tới 15 phút sau giờ mở cửa phiên Mỹ 9:30 New York (21:15–21:45 giờ VN mùa đông, 20:15–20:45 mùa hè, tự đổi), thứ Hai–thứ Sáu;

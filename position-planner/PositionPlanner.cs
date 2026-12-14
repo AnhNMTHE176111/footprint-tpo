@@ -1,7 +1,7 @@
 // ============================================================================
 //  PositionPlanner — indicator "Position Planner" cho Optimus Flow (lớp dán Quantower)
 // ============================================================================
-//  Thanh nút góc trên-phải: ▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết. ↕ Đo: bấm điểm đầu → điểm cuối, nhãn khoảng giá + thời gian. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
+//  Thanh nút góc trên-phải: ▲ Long · ▼ Short · ↗ Arrow · Range · Zone · ↕ Đo · Xoá hết · ☐ Cả khoá. Chọn hình / lệnh rồi bấm ổ khoá (dưới ✕) để khoá: không kéo, không xoá được; Xoá hết bỏ qua cái đã khoá trừ khi tick "Cả khoá". ↕ Đo: bấm điểm đầu → điểm cuối, nhãn khoảng giá + thời gian. Bấm Long/Short rồi bấm 2 lần trên chart: giá vào → SL, TP tự đặt 2R (kéo để chỉnh).
 //  Bấm vào hộp để chọn, giữ + kéo thân hộp để dời lệnh, chuột phải khi đang kéo = huỷ. Nét đứt = giá chạy từ nến chạm giá vào tới khi chạm SL/TP.
 //  Arrow: bấm trái thêm điểm, chuột phải kết thúc; rê/bấm vào đường để hiện khớp và kéo. Range: bấm 2 góc, hộp nét đứt không nền.
 //  Zone: bấm 2 góc, hộp có nền tự kéo dài sang phải tới hết chart (extend right), 8 điểm kéo.
@@ -678,6 +678,8 @@ namespace PositionPlannerNs
 
             if (!sel) return;
             bool hov = _ed.HoverId == p.Id;
+            DrawLock(gr, g.Lock, p.Locked, hov && _ed.HoverPart == VlPart.Lock);
+            if (p.Locked) return;
             Handle(gr, g.HTp, hov && _ed.HoverPart == VlPart.Tp);
             Handle(gr, g.HSl, hov && _ed.HoverPart == VlPart.Sl);
             Handle(gr, g.HEntry, hov && _ed.HoverPart == VlPart.Entry);
@@ -735,6 +737,7 @@ namespace PositionPlannerNs
                 }
             }
             if (s.Kind == VlShapeKind.Zone && !draft) DrawZoneLabel(gr, s, pts[0], pts[1]);
+            if (sel) DrawLock(gr, VlEditor.ShapeLock(s, m), s.Locked, hov && _ed.HoverPart == VlPart.Lock);
             if (!draft && !_ed.ShowHandles(s)) return;
             for (int i = 0; i < s.HandleCount; i++)
                 Handle(gr, VlEditor.Px(s.Handle(i), m), hov && _ed.HoverPart == VlPart.Point && _ed.HoverPt == i);
@@ -831,6 +834,18 @@ namespace PositionPlannerNs
             using (var tb = new SolidBrush(Color.White)) gr.DrawString(text, f, tb, r.X + 5, r.Y + 2);
         }
 
+        /// <summary>Nút ổ khoá 14×14: đã khoá = nền vàng cam, quai đóng; chưa khoá = nền xám, quai mở.</summary>
+        private static void DrawLock(Graphics gr, RectangleF c, bool locked, bool hover)
+        {
+            var bg = locked ? Color.FromArgb(hover ? 255 : 230, 215, 140, 20) : Color.FromArgb(hover ? 230 : 150, 60, 60, 70);
+            using (var b = new SolidBrush(bg)) gr.FillRectangle(b, c);
+            using var w = new SolidBrush(Color.White);
+            gr.FillRectangle(w, c.X + 3.5f, c.Y + 6.5f, 7f, 5f);                      // thân khoá
+            using var pe = new Pen(Color.White, 1.4f);
+            if (locked) gr.DrawArc(pe, c.X + 4.5f, c.Y + 2.5f, 5f, 7f, 180, 180);      // quai đóng
+            else { gr.DrawArc(pe, c.X + 6.5f, c.Y + 1.5f, 5f, 7f, 180, 180); }          // quai mở (lệch phải)
+        }
+
         private static void Handle(Graphics gr, PointF h, bool hover)
         {
             float r = hover ? VlEditor.HandleR + 2 : VlEditor.HandleR;
@@ -844,6 +859,20 @@ namespace PositionPlannerNs
             foreach (var bt in _ed.Buttons)
             {
                 bool on = _ed.ButtonOn(bt.Key);
+                if (bt.Key == "clearlk")
+                {
+                    // ô đánh dấu "Cả khoá" (cạnh Xoá hết): bật = Xoá hết xoá luôn cái đã khoá
+                    using (var b = new SolidBrush(Color.FromArgb(on ? 235 : 150, on ? Color.FromArgb(190, 60, 60) : Color.FromArgb(70, 70, 80)))) gr.FillRectangle(b, bt.Box);
+                    var cb = new RectangleF(bt.Box.X + 5, bt.Box.Y + (bt.Box.Height - 10) / 2f, 10, 10);
+                    using (var pw = new Pen(Color.White, 1.2f))
+                    {
+                        gr.DrawRectangle(pw, cb.X, cb.Y, cb.Width, cb.Height);
+                        if (on) { gr.DrawLine(pw, cb.X + 2, cb.Y + 5, cb.X + 4.5f, cb.Y + 8); gr.DrawLine(pw, cb.X + 4.5f, cb.Y + 8, cb.X + 8.5f, cb.Y + 2); }
+                    }
+                    var ts = gr.MeasureString(bt.Text, f);
+                    using (var tb2 = new SolidBrush(Color.White)) gr.DrawString(bt.Text, f, tb2, cb.Right + 3, bt.Box.Y + (bt.Box.Height - ts.Height) / 2f);
+                    continue;
+                }
                 Color bg = bt.Key == "long" ? CTp : bt.Key == "short" ? CSl : bt.Key == "arrow" || bt.Key == "range" || bt.Key == "zone" ? CShape : Color.FromArgb(70, 70, 80);
                 using (var b = new SolidBrush(Color.FromArgb(on ? 255 : 190, bg))) gr.FillRectangle(b, bt.Box);
                 if (on) using (var pe = new Pen(Color.White, 1.5f)) gr.DrawRectangle(pe, bt.Box.X, bt.Box.Y, bt.Box.Width, bt.Box.Height);

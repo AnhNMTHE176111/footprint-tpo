@@ -1248,7 +1248,8 @@ namespace TpoSuite
         public int HlHistoryDays = 30;    // cửa sổ chuẩn của vùng hợp lưu = 30 ngày lịch trước nến đang chạy
         public int HlNMin = 4;            // số lần quay đầu tối thiểu của cụm (nguồn cả tháng ⇒ 4 mới giữ được độ chọn lọc)
         public int HlWeeks = 9;           // số tuần đã đóng tối đa lấy profile tuần (cửa sổ 30 ngày luôn cho 3)
-        public int HlDayHvn = 1;          // HVN ngày: chỉ hôm qua
+        public int HlDayHvn = 1;          // HVN ngày: hôm qua
+        public bool HlDayWeek = true;     // + HVN ngày của mọi phiên đã đóng trong tuần này (2026-12-15)
         public double HlAway = 2.0;       // hộp HVN chờ: giá đã rời mép hộp ≥ 2 U
         public bool HlFreshBoth = true;   // hộp HVN "đẹp" = đạt cả Lon và Noi của HvnClusters
         public int VnOffsetHours = 7;     // ngày ghi trong nhãn tuần = ngày giờ VN của nến đầu tuần
@@ -2338,9 +2339,11 @@ namespace TpoSuite
             // --- ngày
             {
                 int k = 0, y = d - 1;
-                while (y >= 1 && k < Math.Max(1, p.HlDayHvn))      // Days[0] = phiên đầu cửa sổ ⇒ bỏ
+                while (y >= 1)                                      // Days[0] = phiên đầu cửa sổ ⇒ bỏ
                 {
                     var (a, b) = s.Days[y];
+                    bool inwk = p.HlDayWeek && s.WeekOf[a] == w;    // 2026-12-15: mọi phiên đã đóng của TUẦN NÀY đều lấy HVN ngày
+                    if (k >= Math.Max(1, p.HlDayHvn) && !inwk) break;
                     if (b - a + 1 >= p.MinDayBars)
                     {
                         k++; string ky = "d" + k;
@@ -2348,7 +2351,7 @@ namespace TpoSuite
                         if (a >= lastSp)
                         {
                             if (k == 1) AddPoints(a, b, ky);
-                            if (k <= p.HlDayHvn) AddHvn(a, b, ky, p.HvnMassDay);
+                            if (k <= p.HlDayHvn || inwk) AddHvn(a, b, ky, p.HvnMassDay);
                         }
                     }
                     y--;

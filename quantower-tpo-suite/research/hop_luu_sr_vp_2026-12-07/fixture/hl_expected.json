@@ -36,6 +36,7 @@
   "NMin": 4,
   "HlWeeks": 9,
   "HlDayHvn": 1,
+  "HlDayWeek": 1,
   "HlAway": 2.0,
   "HlFreshBoth": 1,
   "HlWMax": 0.3,
@@ -1689,7 +1690,8 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 23/11"
    },
    "levels": [
     {
@@ -1867,6 +1869,16 @@
      "mass": 0.24452574525745258,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [],
@@ -1923,28 +1935,30 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
      "band": true,
-     "vp_lo": 26804.25,
-     "vp_hi": 26873.5
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
     {
      "kind": "hl",
      "state": "",
-     "lo": 26804.25,
+     "lo": 26801.5,
      "hi": 26841.0,
      "side": -1,
      "inside": false,
-     "dist": 641.75,
+     "dist": 639.0,
      "n": 4,
      "nhigh": 0,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này",
+     "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11",
      "pmin": 26805.0,
      "pmax": 26841.0,
      "oldest": 406,
@@ -2101,7 +2115,8 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 23/11"
    },
    "levels": [
     {
@@ -2279,6 +2294,16 @@
      "mass": 0.24452574525745258,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [],
@@ -2335,28 +2360,30 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
      "band": true,
-     "vp_lo": 26804.25,
-     "vp_hi": 26873.5
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
     {
      "kind": "hl",
      "state": "",
-     "lo": 26804.25,
+     "lo": 26801.5,
      "hi": 26841.0,
      "side": -1,
      "inside": false,
-     "dist": 735.75,
+     "dist": 733.0,
      "n": 4,
      "nhigh": 0,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này",
+     "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11",
      "pmin": 26805.0,
      "pmax": 26841.0,
      "oldest": 406,
@@ -2513,7 +2540,8 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 23/11"
    },
    "levels": [
     {
@@ -2691,6 +2719,16 @@
      "mass": 0.24452574525745258,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -2768,11 +2806,12 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
      "band": true,
-     "vp_lo": 26804.25,
-     "vp_hi": 26873.5
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
@@ -2799,17 +2838,18 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26804.25,
+     "lo": 26801.5,
      "hi": 26841.0,
      "side": -1,
      "inside": false,
-     "dist": 801.0,
+     "dist": 798.25,
      "n": 4,
      "nhigh": 0,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này",
+     "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11",
      "pmin": 26805.0,
      "pmax": 26841.0,
      "oldest": 406,
@@ -2966,7 +3006,9 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 24/11",
+    "d3": "ngày 23/11"
    },
    "levels": [
     {
@@ -3144,6 +3186,26 @@
      "mass": 0.1465366420554668,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true,
+     "end": 1011,
+     "mass": 0.24452574525745258,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -3155,6 +3217,16 @@
      "state": "moi",
      "dir": 1,
      "away": 1058,
+     "touch": -1
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "end": 1011,
+     "state": "moi",
+     "dir": -1,
+     "away": 1019,
      "touch": -1
     }
    ],
@@ -3225,11 +3297,12 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
      "band": true,
-     "vp_lo": 26804.0,
-     "vp_hi": 26873.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
@@ -3254,19 +3327,40 @@
      "pts": []
     },
     {
+     "kind": "hvn",
+     "state": "moi",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "side": -1,
+     "inside": false,
+     "dist": 133.0,
+     "n": 0,
+     "nhigh": 0,
+     "names": [
+      "hvn_d2"
+     ],
+     "label": "HVN ngày 24/11 · chưa quay lại",
+     "pmin": 26249.5,
+     "pmax": 26312.75,
+     "oldest": 1011,
+     "newest": 1011,
+     "pts": []
+    },
+    {
      "kind": "hl",
      "state": "",
-     "lo": 26804.0,
+     "lo": 26801.5,
      "hi": 26841.0,
      "side": -1,
      "inside": false,
-     "dist": 687.5,
+     "dist": 685.0,
      "n": 4,
      "nhigh": 0,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này",
+     "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11",
      "pmin": 26805.0,
      "pmax": 26841.0,
      "oldest": 406,
@@ -3423,7 +3517,10 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 25/11",
+    "d3": "ngày 24/11",
+    "d4": "ngày 23/11"
    },
    "levels": [
     {
@@ -3601,6 +3698,36 @@
      "mass": 0.25707738931184865,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true,
+     "end": 1057,
+     "mass": 0.1465366420554668,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true,
+     "end": 1011,
+     "mass": 0.24452574525745258,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d4",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -3622,6 +3749,16 @@
      "state": "moi",
      "dir": 1,
      "away": 1102,
+     "touch": -1
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "end": 1057,
+     "state": "moi",
+     "dir": 1,
+     "away": 1058,
      "touch": -1
     }
    ],
@@ -3678,14 +3815,35 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
+    {
+     "kind": "hvn",
+     "state": "moi",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "side": 1,
+     "inside": false,
+     "dist": 1659.0,
+     "n": 0,
+     "nhigh": 0,
+     "names": [
+      "hvn_d2"
+     ],
+     "label": "HVN ngày 25/11 · chưa quay lại",
+     "pmin": 25115.5,
+     "pmax": 25186.25,
+     "oldest": 1057,
+     "newest": 1057,
+     "pts": []
+    },
     {
      "kind": "hvn",
      "state": "moi",
@@ -3717,9 +3875,10 @@
      "n": 4,
      "nhigh": 0,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d4"
      ],
-     "label": "Hỗ trợ · 4 lần · HVN tuần này",
+     "label": "Hỗ trợ · 4 lần · HVN tuần này + HVN ngày 23/11",
      "pmin": 26805.0,
      "pmax": 26841.0,
      "oldest": 406,
@@ -3876,7 +4035,10 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 25/11",
+    "d3": "ngày 24/11",
+    "d4": "ngày 23/11"
    },
    "levels": [
     {
@@ -4054,6 +4216,36 @@
      "mass": 0.25707738931184865,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true,
+     "end": 1057,
+     "mass": 0.1465366420554668,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true,
+     "end": 1011,
+     "mass": 0.24452574525745258,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d4",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -4075,6 +4267,16 @@
      "state": "moi",
      "dir": 1,
      "away": 1102,
+     "touch": -1
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "end": 1057,
+     "state": "moi",
+     "dir": 1,
+     "away": 1058,
      "touch": -1
     }
    ],
@@ -4131,11 +4333,12 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     },
     {
      "pmin": 26864.25,
@@ -4146,14 +4349,35 @@
      "oldest": 463,
      "names": [
       "hvn_w0",
-      "vwap_w1"
+      "vwap_w1",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
+    {
+     "kind": "hvn",
+     "state": "moi",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "side": 1,
+     "inside": false,
+     "dist": 1600.75,
+     "n": 0,
+     "nhigh": 0,
+     "names": [
+      "hvn_d2"
+     ],
+     "label": "HVN ngày 25/11 · chưa quay lại",
+     "pmin": 25115.5,
+     "pmax": 25186.25,
+     "oldest": 1057,
+     "newest": 1057,
+     "pts": []
+    },
     {
      "kind": "hvn",
      "state": "moi",
@@ -4186,9 +4410,10 @@
      "nhigh": 3,
      "names": [
       "hvn_w0",
-      "vwap_w1"
+      "vwap_w1",
+      "hvn_d4"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước",
+     "label": "Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước + HVN ngày 23/11",
      "pmin": 26864.25,
      "pmax": 26893.75,
      "oldest": 463,
@@ -4345,7 +4570,10 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 25/11",
+    "d3": "ngày 24/11",
+    "d4": "ngày 23/11"
    },
    "levels": [
     {
@@ -4523,6 +4751,36 @@
      "mass": 0.25707738931184865,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true,
+     "end": 1057,
+     "mass": 0.1465366420554668,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true,
+     "end": 1011,
+     "mass": 0.24452574525745258,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d4",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -4544,6 +4802,16 @@
      "state": "moi",
      "dir": 1,
      "away": 1102,
+     "touch": -1
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "end": 1057,
+     "state": "moi",
+     "dir": 1,
+     "away": 1058,
      "touch": -1
     }
    ],
@@ -4600,11 +4868,12 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     },
     {
      "pmin": 26864.25,
@@ -4615,14 +4884,35 @@
      "oldest": 463,
      "names": [
       "hvn_w0",
-      "vwap_w1"
+      "vwap_w1",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
+    {
+     "kind": "hvn",
+     "state": "moi",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "side": 1,
+     "inside": false,
+     "dist": 1065.5,
+     "n": 0,
+     "nhigh": 0,
+     "names": [
+      "hvn_d2"
+     ],
+     "label": "HVN ngày 25/11 · chưa quay lại",
+     "pmin": 25115.5,
+     "pmax": 25186.25,
+     "oldest": 1057,
+     "newest": 1057,
+     "pts": []
+    },
     {
      "kind": "hvn",
      "state": "lan1",
@@ -4655,9 +4945,10 @@
      "nhigh": 3,
      "names": [
       "hvn_w0",
-      "vwap_w1"
+      "vwap_w1",
+      "hvn_d4"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước",
+     "label": "Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước + HVN ngày 23/11",
      "pmin": 26864.25,
      "pmax": 26893.75,
      "oldest": 463,
@@ -4814,7 +5105,10 @@
     "w1": "tuần trước",
     "w2": "tuần 09/11",
     "w3": "tuần 02/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 25/11",
+    "d3": "ngày 24/11",
+    "d4": "ngày 23/11"
    },
    "levels": [
     {
@@ -4992,6 +5286,36 @@
      "mass": 0.25707738931184865,
      "lon": true,
      "noi": true
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "band": true,
+     "end": 1057,
+     "mass": 0.1465366420554668,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 26249.5,
+     "hi": 26312.75,
+     "band": true,
+     "end": 1011,
+     "mass": 0.24452574525745258,
+     "lon": true,
+     "noi": true
+    },
+    {
+     "name": "hvn_d4",
+     "lo": 26801.5,
+     "hi": 26876.5,
+     "band": true,
+     "end": 965,
+     "mass": 0.2935987446371382,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -5014,6 +5338,16 @@
      "dir": 1,
      "away": 1102,
      "touch": 1127
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "end": 1057,
+     "state": "moi",
+     "dir": 1,
+     "away": 1058,
+     "touch": -1
     }
    ],
    "clusters": [
@@ -5069,11 +5403,12 @@
      "newest": 778,
      "oldest": 406,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     },
     {
      "pmin": 26864.25,
@@ -5084,14 +5419,35 @@
      "oldest": 463,
      "names": [
       "hvn_w0",
-      "vwap_w1"
+      "vwap_w1",
+      "hvn_d4"
      ],
      "band": true,
-     "vp_lo": 26806.25,
-     "vp_hi": 26868.75
+     "vp_lo": 26801.5,
+     "vp_hi": 26876.5
     }
    ],
    "zones": [
+    {
+     "kind": "hvn",
+     "state": "moi",
+     "lo": 25115.5,
+     "hi": 25186.25,
+     "side": 1,
+     "inside": false,
+     "dist": 1223.0,
+     "n": 0,
+     "nhigh": 0,
+     "names": [
+      "hvn_d2"
+     ],
+     "label": "HVN ngày 25/11 · chưa quay lại",
+     "pmin": 25115.5,
+     "pmax": 25186.25,
+     "oldest": 1057,
+     "newest": 1057,
+     "pts": []
+    },
     {
      "kind": "hvn",
      "state": "lan1",
@@ -5124,9 +5480,10 @@
      "nhigh": 3,
      "names": [
       "hvn_w0",
-      "vwap_w1"
+      "vwap_w1",
+      "hvn_d4"
      ],
-     "label": "Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước",
+     "label": "Kháng cự · 4 lần · HVN tuần này + VWAP tuần trước + HVN ngày 23/11",
      "pmin": 26864.25,
      "pmax": 26893.75,
      "oldest": 463,
@@ -9130,7 +9487,8 @@
     "w1": "tuần trước",
     "w2": "tuần 16/11",
     "w3": "tuần 09/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 30/11"
    },
    "levels": [
     {
@@ -9298,6 +9656,16 @@
      "mass": 0.12823688727990878,
      "lon": true,
      "noi": false
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true,
+     "end": 1180,
+     "mass": 0.2345409754554084,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -9321,10 +9689,11 @@
      "newest": 1196,
      "oldest": 438,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
      "band": true,
-     "vp_lo": 27005.25,
+     "vp_lo": 27004.0,
      "vp_hi": 27047.0
     },
     {
@@ -9460,9 +9829,10 @@
      "n": 8,
      "nhigh": 2,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần này",
+     "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11",
      "pmin": 27022.5,
      "pmax": 27049.5,
      "oldest": 438,
@@ -9642,7 +10012,8 @@
     "w1": "tuần trước",
     "w2": "tuần 16/11",
     "w3": "tuần 09/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 30/11"
    },
    "levels": [
     {
@@ -9810,6 +10181,16 @@
      "mass": 0.12823688727990878,
      "lon": true,
      "noi": false
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true,
+     "end": 1180,
+     "mass": 0.2345409754554084,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -9833,10 +10214,11 @@
      "newest": 1196,
      "oldest": 438,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
      "band": true,
-     "vp_lo": 27005.25,
+     "vp_lo": 27004.0,
      "vp_hi": 27047.0
     },
     {
@@ -9972,9 +10354,10 @@
      "n": 8,
      "nhigh": 2,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d2"
      ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần này",
+     "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11",
      "pmin": 27022.5,
      "pmax": 27049.5,
      "oldest": 438,
@@ -10159,7 +10542,9 @@
     "w1": "tuần trước",
     "w2": "tuần 16/11",
     "w3": "tuần 09/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 01/12",
+    "d3": "ngày 30/11"
    },
    "levels": [
     {
@@ -10337,6 +10722,26 @@
      "mass": 0.18288657307837694,
      "lon": true,
      "noi": false
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true,
+     "end": 1226,
+     "mass": 0.12823688727990878,
+     "lon": true,
+     "noi": false
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true,
+     "end": 1180,
+     "mass": 0.2345409754554084,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -10374,10 +10779,11 @@
      "newest": 1196,
      "oldest": 426,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
      "band": true,
-     "vp_lo": 27006.75,
+     "vp_lo": 27004.0,
      "vp_hi": 27046.5
     },
     {
@@ -10494,9 +10900,10 @@
      "n": 8,
      "nhigh": 3,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần này",
+     "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11",
      "pmin": 27036.0,
      "pmax": 27059.5,
      "oldest": 426,
@@ -10686,7 +11093,9 @@
     "w1": "tuần trước",
     "w2": "tuần 16/11",
     "w3": "tuần 09/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 01/12",
+    "d3": "ngày 30/11"
    },
    "levels": [
     {
@@ -10864,6 +11273,26 @@
      "mass": 0.18288657307837694,
      "lon": true,
      "noi": false
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true,
+     "end": 1226,
+     "mass": 0.12823688727990878,
+     "lon": true,
+     "noi": false
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true,
+     "end": 1180,
+     "mass": 0.2345409754554084,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -10901,10 +11330,11 @@
      "newest": 1196,
      "oldest": 426,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
      "band": true,
-     "vp_lo": 27006.75,
+     "vp_lo": 27004.0,
      "vp_hi": 27046.5
     },
     {
@@ -11021,9 +11451,10 @@
      "n": 8,
      "nhigh": 3,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần này",
+     "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11",
      "pmin": 27036.0,
      "pmax": 27059.5,
      "oldest": 426,
@@ -11213,7 +11644,9 @@
     "w1": "tuần trước",
     "w2": "tuần 16/11",
     "w3": "tuần 09/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 01/12",
+    "d3": "ngày 30/11"
    },
    "levels": [
     {
@@ -11391,6 +11824,26 @@
      "mass": 0.18288657307837694,
      "lon": true,
      "noi": false
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true,
+     "end": 1226,
+     "mass": 0.12823688727990878,
+     "lon": true,
+     "noi": false
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true,
+     "end": 1180,
+     "mass": 0.2345409754554084,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -11428,10 +11881,11 @@
      "newest": 1196,
      "oldest": 426,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
      "band": true,
-     "vp_lo": 27006.75,
+     "vp_lo": 27004.0,
      "vp_hi": 27046.5
     },
     {
@@ -11548,9 +12002,10 @@
      "n": 8,
      "nhigh": 3,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần này",
+     "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11",
      "pmin": 27036.0,
      "pmax": 27059.5,
      "oldest": 426,
@@ -11740,7 +12195,9 @@
     "w1": "tuần trước",
     "w2": "tuần 16/11",
     "w3": "tuần 09/11",
-    "d1": "hôm qua"
+    "d1": "hôm qua",
+    "d2": "ngày 01/12",
+    "d3": "ngày 30/11"
    },
    "levels": [
     {
@@ -11918,6 +12375,26 @@
      "mass": 0.18288657307837694,
      "lon": true,
      "noi": false
+    },
+    {
+     "name": "hvn_d2",
+     "lo": 27451.0,
+     "hi": 27492.75,
+     "band": true,
+     "end": 1226,
+     "mass": 0.12823688727990878,
+     "lon": true,
+     "noi": false
+    },
+    {
+     "name": "hvn_d3",
+     "lo": 27004.0,
+     "hi": 27045.75,
+     "band": true,
+     "end": 1180,
+     "mass": 0.2345409754554084,
+     "lon": true,
+     "noi": true
     }
    ],
    "fresh": [
@@ -11969,10 +12446,11 @@
      "newest": 1196,
      "oldest": 442,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
      "band": true,
-     "vp_lo": 27006.75,
+     "vp_lo": 27004.0,
      "vp_hi": 27046.5
     },
     {
@@ -11989,6 +12467,20 @@
      "band": true,
      "vp_lo": 26805.25,
      "vp_hi": 26865.0
+    },
+    {
+     "pmin": 27421.75,
+     "pmax": 27445.0,
+     "n": 5,
+     "nhigh": 4,
+     "newest": 1287,
+     "oldest": 445,
+     "names": [
+      "hvn_d2"
+     ],
+     "band": true,
+     "vp_lo": 27451.0,
+     "vp_hi": 27492.75
     }
    ],
    "zones": [
@@ -12075,9 +12567,10 @@
      "n": 7,
      "nhigh": 2,
      "names": [
-      "hvn_w0"
+      "hvn_w0",
+      "hvn_d3"
      ],
-     "label": "Hỗ trợ · 7 lần · HVN tuần này",
+     "label": "Hỗ trợ · 7 lần · HVN tuần này + HVN ngày 30/11",
      "pmin": 27022.5,
      "pmax": 27049.0,
      "oldest": 442,
@@ -12244,6 +12737,52 @@
        1189,
        27317.5,
        1
+      ]
+     ]
+    },
+    {
+     "kind": "hl",
+     "state": "",
+     "lo": 27421.75,
+     "hi": 27445.0,
+     "side": -1,
+     "inside": false,
+     "dist": 27.0,
+     "n": 5,
+     "nhigh": 4,
+     "names": [
+      "hvn_d2"
+     ],
+     "label": "Kháng cự · 5 lần · HVN ngày 01/12",
+     "pmin": 27421.75,
+     "pmax": 27445.0,
+     "oldest": 445,
+     "newest": 1287,
+     "pts": [
+      [
+       445,
+       27425.0,
+       1
+      ],
+      [
+       804,
+       27424.5,
+       1
+      ],
+      [
+       863,
+       27429.75,
+       1
+      ],
+      [
+       1206,
+       27421.75,
+       1
+      ],
+      [
+       1287,
+       27445.0,
+       -1
       ]
      ]
     }

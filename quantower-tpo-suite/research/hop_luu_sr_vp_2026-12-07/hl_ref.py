@@ -31,6 +31,7 @@ P = dict(
     NMin=4,           # LẦN 3: 3 → 4 lần va đập (nguồn điểm tăng từ 5 phiên lên cả cửa sổ; đo ở SPEC §0.6)
     HlWeeks=9,        # LẦN 3: số tuần ĐÃ ĐÓNG tối đa lấy profile tuần (9 = lấy hết; cửa sổ 30 ngày luôn cho đúng 3 tuần)
     HlDayHvn=1,       # LẦN 3: số phiên đã đóng gần nhất lấy HVN ngày (1 = chỉ hôm qua; trước là 5)
+    HlDayWeek=1,      # 2026-12-15: thêm HVN ngày của MỌI phiên đã đóng trong tuần này (thứ 4 ⇒ thứ 3 + thứ 2); tuần cũ dùng HVN tuần
     HlAway=2.0,       # LẦN 3 — hộp HVN "chưa quay lại": sau khi profile chốt, giá từng cách MÉP hộp ≥ 2 U (= HvnAway đang có)
     HlFreshBoth=1,    # LẦN 3 — hộp "đẹp" = đạt CẢ HAI điều kiện của HvnClusters (Lon và Noi); 0 = đạt một trong hai là đủ
     HlWMax=0.30,      # bề rộng vùng tối đa (×U), tính từ mép xa
@@ -191,7 +192,7 @@ def day_levels(S, d, p=P, cache=None):
     Trả (levels, ky_ten): levels = list dict(name, lo, hi, band [, end, mass, lon, noi]); ky_ten = {kỳ: chữ ghi trong nhãn}.
       tuần đã đóng k = 1 (tuần trước), 2, 3, … : hvn_wk (dải), poc_wk / vah_wk / val_wk / vwap_wk (đường)
       tuần này tới hết hôm qua                 : hvn_w0 (dải)
-      k phiên đã đóng gần nhất (k ≤ HlDayHvn)  : hvn_dk (dải); riêng d1 = hôm qua có thêm poc_d1 / vah_d1 / val_d1 / vwap_d1 (đường)
+      k phiên đã đóng gần nhất (k ≤ HlDayHvn, và mọi phiên đã đóng của tuần này nếu HlDayWeek) : hvn_dk (dải); riêng d1 = hôm qua có thêm poc_d1 / vah_d1 / val_d1 / vwap_d1 (đường)
     Tuần đầu của cửa sổ (Weeks[0]) và phiên đầu của cửa sổ (Days[0]) có thể bị cắt ⇒ KHÔNG BAO GIỜ dựng profile từ chúng.
     end = nến cuối của profile nguồn (chỉ số trong cửa sổ). cache: chỉ để ĐO nhanh — kết quả không đổi."""
     out = []; ky_ten = {}
@@ -236,13 +237,15 @@ def day_levels(S, d, p=P, cache=None):
         add_hvn(a, b, ky, p['HvnMassWeek'])
     # --- ngày
     k, y = 0, d - 1
-    while y >= 1 and k < max(1, p['HlDayHvn']):            # Days[0] = phiên đầu cửa sổ ⇒ bỏ
+    while y >= 1:                                          # Days[0] = phiên đầu cửa sổ ⇒ bỏ
         a, b = S.days[y]
+        inwk = bool(p['HlDayWeek']) and int(S.week_of[a]) == w   # 2026-12-15: mọi phiên đã đóng của TUẦN NÀY đều lấy HVN ngày
+        if k >= max(1, p['HlDayHvn']) and not inwk: break
         if b - a + 1 >= p['MinDayBars']:
             k += 1; ky = 'd%d' % k
             ky_ten[ky] = 'hôm qua' if k == 1 else 'ngày ' + vn_date(S, a, p)
             if k == 1: add_points(a, b, ky)
-            if k <= p['HlDayHvn']: add_hvn(a, b, ky, p['HvnMassDay'])
+            if k <= p['HlDayHvn'] or inwk: add_hvn(a, b, ky, p['HvnMassDay'])
         y -= 1
     ky_ten.setdefault('d1', 'hôm qua')
     return out, ky_ten

@@ -134,17 +134,29 @@ static class VapRowsTests
               && VapRows.Key(1, "GCZ26") == VapRows.Key(1) && VapRows.Key(1).StartsWith("vaprows-v1:8-16/"),
               "dau van tay: NQ fixed8, ma khac giu band", VapRows.Key(1, "NQZ26"));
 
-        Console.WriteLine("[Vap-9] MBT/BTC co dinh 1 tick");
+        Console.WriteLine("[Vap-9] MBT/BTC: hang VAP tu dong + bo cham rieng (2026-12-15)");
         foreach (var n in new[] { "MBTZ26", "/MBT:XCME", "/MBTZ26:XCME", "BTCF27", "/BTC:XCME", "mbtz6" })
-            Check(SymbolPreset.IsBitcoin(n) && VapRows.FixedFor(n) == 1, "la Bitcoin CME, co dinh 1: " + n);
+            Check(SymbolPreset.IsBitcoin(n) && VapRows.FixedFor(n) == 0, "la Bitcoin CME, hang tu dong: " + n);
         foreach (var n in new[] { "BTCUSD", "BTCUSDT", "MBTX", "NQZ26", "GCZ26", null, "" })
             Check(!SymbolPreset.IsBitcoin(n), "khong phai Bitcoin CME: " + (n ?? "null"));
         var mbt = VapRows.NewAuto("MBTZ26", 1);
-        bool allOne = mbt.IsFixed && mbt.Grid.M == 1 && mbt.Grid.Off == 0;
-        for (int i = 0; i < 300; i++) { allOne &= mbt.ForBar(i, i) == 1; mbt.CloseBar(10000 + (i < 150 ? 4 : 400), 10000); }
-        Check(allOne, "MBT: m luon 1 du bien do doi");
-        Check(VapRows.Key(1, "MBTZ26") == "vaprows-v1:fixed1/1.8/1/-1/3" && VapRows.Key(5, "/BTC:XCME") == VapRows.Key(1, "MBTZ26"),
-              "dau van tay MBT fixed1", VapRows.Key(1, "MBTZ26"));
+        for (int i = 0; i < 60; i++) { mbt.ForBar(i, i); mbt.CloseBar(10400, 10000); }
+        Check(!mbt.IsFixed && mbt.ForBar(60, 60) > 8, "MBT: bien do 400 tick -> m tu tang", $"m {mbt.M}");
+        var bs = VapRows.DotSettings(true, 9, "/MBTZ26:XCME");
+        Check(bs.DotMedianRatio == 3.0 && bs.DotLocalTicks == 2 && bs.DotHideBuyNearSellTicks == 2 && bs.MinSide == 9, "MBT: bo cham 3,0 / +-2 hang / che 2, san nguoi dung");
+        var gs = VapRows.DotSettings(true, 9, "GCZ26");
+        Check(gs.DotMedianRatio == 1.8 && gs.DotLocalTicks == 1 && gs.DotHideBuyNearSellTicks == -1, "GC: bo cham chung giu nguyen");
+        // hang 0..4: bid 10, 0, 12 -> MBT (+-2) chi giu hang 2; bo chung (+-1) giu ca hang 0 va 2
+        var lv = new List<CellLevel> { new CellLevel(0, 0, 10, 10, 1), new CellLevel(1, 0, 1, 1, 1), new CellLevel(2, 0, 12, 12, 1), new CellLevel(3, 0, 1, 1, 1) };
+        var mm = CellBigLogic.Evaluate(lv, true, 3, VapRows.DotSettings(true, 0, "MBTZ26"));
+        var mg = CellBigLogic.Evaluate(lv, true, 3, VapRows.DotSettings(true, 0, "GCZ26"));
+        Check(mm.Count == 1 && mm[0].Tick == 2 && mg.Count == 2, "MBT cua so +-2 hang bo cham phu", $"MBT {mm.Count} GC {mg.Count}");
+        // che: xanh hang 5 cach do hang 3 la 2 hang -> MBT bo xanh
+        var lv2 = new List<CellLevel> { new CellLevel(3, 0, 20, 20, 1), new CellLevel(5, 20, 0, 20, 1) };
+        var m2 = CellBigLogic.Evaluate(lv2, true, 3, VapRows.DotSettings(true, 0, "MBTZ26"));
+        Check(m2.Count == 1 && m2[0].Side < 0, "MBT che cham xanh cach cham do <= 2 hang");
+        Check(VapRows.Key(1, "MBTZ26") != VapRows.Key(1, "GCZ26") && VapRows.Key(1, "MBTZ26").EndsWith("/3/2/2/3") && VapRows.Key(1, "GCZ26") == VapRows.Key(1),
+              "dau van tay MBT doi, ma khac giu", VapRows.Key(1, "MBTZ26"));
     }
 
     static string RepoRoot()
@@ -167,6 +179,8 @@ static class VapRowsTests
             ("m_NQ_M1_1104-1106_band20-35.csv", "fp_NQZ26_XCME_Time_20260826-20261124_90d_bars.csv", 0.25, "NQZ26", 1.0, 20, 35, "2026-11-04 00:00", "2026-11-06 23:59"),
             ("m_GC_M1_1104-1106.csv", "fp_GCZ26_XCEC_Time_20260811-20261109_90d_bars.csv", 0.1, "GCZ26", 1.0, 0, 0, "2026-11-04 00:00", "2026-11-06 23:59"),
             ("m_GC_M5_1108-1118.csv", "fp_GCZ26_XCEC_Time_20261108-20261118_9d16h_bars.csv", 0.1, "GCZ26", 5.0, 0, 0, null, null),
+            ("m_MBT_M1_1209-1211.csv", "fp_MBTZ26_XCME_Time_20261115-20261215_30d11h_bars.csv", 5.0, "MBTZ26", 1.0, 0, 0, "2026-12-09 00:00", "2026-12-11 23:59"),
+            ("m_MBT_M1as5_1209-1211.csv", "fp_MBTZ26_XCME_Time_20261115-20261215_30d11h_bars.csv", 5.0, "MBTZ26", 5.0, 0, 0, "2026-12-09 00:00", "2026-12-11 23:59"),
         };
         foreach (var cs in cases)
         {

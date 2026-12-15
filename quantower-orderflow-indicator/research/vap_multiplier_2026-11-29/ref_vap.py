@@ -131,15 +131,35 @@ def bar_stats(cells, m):
     return med, tot / n, tot
 
 # ---------------- Phần 3: dấu theo hàng ----------------
-def dots(g, base_median, k=DOT_K, floor=DOT_FLOOR):
-    """Trả list (side, row, giá trị bên xét, ask, bid): xanh (side +1, hàng tăng dần) rồi đỏ (side -1, hàng tăng dần)."""
+def is_bitcoin(symbol):
+    """MBT / BTC (Bitcoin futures CME), như SymbolPreset.IsBitcoin."""
+    s = (symbol or '').strip().lstrip('/').upper().split(':')[0]
+    for p in ('MBT', 'BTC'):
+        if s.startswith(p):
+            r = s[3:]
+            return r == '' or (r[0] in 'FGHJKMNQUVXZ' and 1 <= len(r) - 1 <= 2 and r[1:].isdigit())
+    return False
+
+def dot_params(symbol):
+    """(k, cửa sổ ±w hàng, che) — 2026-12-15 MBT/BTC bộ riêng 3,0 / 2 / 2 (research/mbt_dots_2026-12-15), mã khác 1,8 / 1 / không che."""
+    return (3.0, 2, 2) if is_bitcoin(symbol) else (DOT_K, 1, -1)
+
+def dots(g, base_median, k=DOT_K, floor=DOT_FLOOR, w=1, hide=-1):
+    """Trả list (side, row, giá trị bên xét, ask, bid): xanh (side +1, hàng tăng dần) rồi đỏ (side -1, hàng tăng dần).
+    Bên xét phải lớn hơn hẳn cùng bên của mọi hàng trong ±w; hide >= 0: bỏ chấm xanh cách chấm đỏ <= hide hàng."""
     if base_median is None or not base_median > 0: return []
     thr = max(k * base_median, floor); blues = []; reds = []
+    def lmax(r, v, j):
+        for o in range(1, w + 1):
+            for q in (r - o, r + o):
+                x = g.get(q)
+                if x is not None and x[j] >= v: return False
+        return True
     for r in sorted(g):
         a, b, v = g[r]
-        up = g.get(r + 1); dn = g.get(r - 1)
-        if b > 0 and b >= thr and (up is None or up[1] < b) and (dn is None or dn[1] < b): reds.append((-1, r, b, a, b))
-        if a > 0 and a >= thr and (up is None or up[0] < a) and (dn is None or dn[0] < a): blues.append((1, r, a, a, b))
+        if b > 0 and b >= thr and lmax(r, b, 1): reds.append((-1, r, b, a, b))
+        if a > 0 and a >= thr and lmax(r, a, 0): blues.append((1, r, a, a, b))
+    if hide >= 0: blues = [x for x in blues if not any(abs(x[1] - y[1]) <= hide for y in reds)]
     return blues + reds
 
 def stacked_imbalance(g, ratio_pct=SI_RATIO_PCT, run=SI_RUN, min_vol=SI_MIN_VOL):
@@ -207,7 +227,8 @@ def run(bars, symbol, minutes, tmin=None, tmax=None, fixed_m=0, dot_floor=DOT_FL
         m = vap.next_m(t)
         if fixed_m and fixed_m > 0: m = int(fixed_m)
         g = group_rows(cells, m)
-        d = dots(g, base.mean(m, DOT_BASE_BARS, 0), floor=dot_floor) if g else []
+        dk, dw, dh = dot_params(symbol)
+        d = dots(g, base.mean(m, DOT_BASE_BARS, 0), k=dk, floor=dot_floor, w=dw, hide=dh) if g else []
         z = stacked_imbalance(g)
         e = exhaustion(o, h, l, c, g, m, base.mean(m, n_exh, 1), base.mean(m, n_exh, 2))
         out.append(dict(m=m, avg=vap.last_avg, dots=d, si=z, exh=e))

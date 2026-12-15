@@ -492,14 +492,17 @@ namespace OrderFlowBubbles
         /// <summary>2026-11-30: NQ/MNQ quay lại hàng CỐ ĐỊNH 8 tick (chart CORVEN cũ đứng 8 tick cả ngày; tự động khớp kém hơn:
         /// kiệt sức 23/32 so với 28/32, stacked imbalance 8/10 so với 10/10). Mã khác vẫn tự động.</summary>
         public const int NasdaqFixedM = 8;
-        /// <summary>2026-12-08: MBT/BTC (Bitcoin futures CME, tick 5 USD) cố định 1 tick. Đo MBTZ26 M1/M5 27/11–08/12 (research/vap_multiplier_2026-11-29/mbt_fixed.py):
-        /// chế độ tự động chọn 1 tick 62% (M1) / 60% (M5) số nến, đổi số tick 7,6 lần/ngày ở M1; cố định 1 tick giữ số hàng TB 50 nến trong band
-        /// lâu nhất (M1 36%, M5 47%; cố định 2 tick chỉ 28% / 23%).</summary>
-        public const int BitcoinFixedM = 1;
+        /// <summary>2026-12-15: MBT/BTC (Bitcoin futures CME, tick 5 USD) bỏ cố định 1 tick (2026-12-08), quay lại hàng VAP TỰ ĐỘNG như mã khác,
+        /// và dùng BỘ CHẤM RIÊNG (k 3,0 x trung vị mỗi hàng, lớn hơn hẳn ±2 hàng, che chấm xanh cách chấm đỏ &lt;= 2 hàng).
+        /// Lý do (research/mbt_dots_2026-12-15/, MBTZ26 16/11–15/12, sàn 9): cố định 1 tick + bộ chung nổ 3,26 chấm/nến M5 (NQ hàng 8 tick: 1,05);
+        /// chỉ bật VAP tự động còn 2,46; VAP tự động + bộ MBT: M1 0,43 · M5 1,08 · M15 1,00 (NQ 0,57 · 1,05 · 2,14).
+        /// Khớp MẬT ĐỘ hiển thị với NQ, không phải lợi thế đã kiểm định.</summary>
+        public const double BitcoinDotMedianRatio = 3.0;
+        public const int BitcoinDotLocalRows = 2, BitcoinDotHide = 2;
 
-        /// <summary>Số tick mỗi hàng cố định theo mã (0 = tự động): NQ/MNQ 8, MBT/BTC 1.</summary>
+        /// <summary>Số tick mỗi hàng cố định theo mã (0 = tự động): NQ/MNQ 8, mã khác (cả MBT/BTC từ 2026-12-15) tự động.</summary>
         public static int FixedFor(string symbolName)
-            => SymbolPreset.IsNasdaq(symbolName) ? NasdaqFixedM : SymbolPreset.IsBitcoin(symbolName) ? BitcoinFixedM : 0;
+            => SymbolPreset.IsNasdaq(symbolName) ? NasdaqFixedM : 0;
 
         /// <summary>Khoảng số hàng mục tiêu theo khung: (8, 16) cho nến dưới 5 phút / không theo thời gian, (20, 35) từ 5 phút.</summary>
         public static (double min, double max) BandFor(double barMinutes)
@@ -515,10 +518,18 @@ namespace OrderFlowBubbles
             return new VapAutoMultiplier(tmin, tmax, SeedFor(symbolName), barMinutes, FixedFor(symbolName));
         }
 
-        public static CellBigSettings DotSettings(bool dotEnabled, double floor) => new CellBigSettings
+        /// <summary>Bộ chấm trên hàng: MBT/BTC dùng bộ riêng (3,0 / ±2 hàng / che 2), mã khác 1,8 / ±1 / không che. Sàn = ô người dùng.</summary>
+        public static CellBigSettings DotSettings(bool dotEnabled, double floor, string symbolName = null)
         {
-            DotEnabled = dotEnabled, DotMedianRatio = DotMedianRatio, DotLocalTicks = DotLocalRows, DotHideBuyNearSellTicks = DotHide, MinSide = floor
-        };
+            bool btc = SymbolPreset.IsBitcoin(symbolName);
+            return new CellBigSettings
+            {
+                DotEnabled = dotEnabled, MinSide = floor,
+                DotMedianRatio = btc ? BitcoinDotMedianRatio : DotMedianRatio,
+                DotLocalTicks = btc ? BitcoinDotLocalRows : DotLocalRows,
+                DotHideBuyNearSellTicks = btc ? BitcoinDotHide : DotHide
+            };
+        }
 
         public static string Key(double barMinutes, string symbolName = null)
         {
@@ -526,8 +537,9 @@ namespace OrderFlowBubbles
             if (fx > 0)
                 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:fixed{0}/{1}/{2}/{3}/{4}", fx, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
             var (tmin, tmax) = BandFor(barMinutes);
+            var d = DotSettings(true, 0, symbolName);
             return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:{0}-{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}",
-                tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
+                tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes, d.DotMedianRatio, d.DotLocalTicks, d.DotHideBuyNearSellTicks, ImbMinVolume);
         }
     }
 

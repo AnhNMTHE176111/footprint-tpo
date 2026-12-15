@@ -24,6 +24,8 @@ CORVEN: thuật toán nổ bóng phụ thuộc cách chia hàng footprint (VAP m
   stacked imbalance (sàn 3) và kiệt sức đều tính trên hàng này; m đổi thì nền 20 nến trước tính lại theo hàng mới. Big Trade giữ từng tick.
 - **NQ/MNQ (từ 2026-11-30): cố định 8 tick**, không tự đổi (`VapRows.FixedFor`). Chart CORVEN cũ đứng 8 tick cả ngày; tự động
   khớp kém hơn trên NQ (kiệt sức 23/32 so với 28/32, stacked imbalance 8/10 so với 10/10, chấm 65% so với 68%). Mã khác vẫn tự động.
+- **MBT/BTC (từ 2026-12-15): hàng VAP tự động + bộ chấm riêng** (k 3,0 × trung vị mỗi hàng, lớn hơn hẳn ±2 hàng, che chấm xanh cách chấm đỏ ≤ 2 hàng).
+  Bản cố định 1 tick (08/12) nổ 3,26 chấm/nến M5; bản mới 1,08 (NQ 1,05), M1 0,43, M15 1,00. Số đo: [research/mbt_dots_2026-12-15/](research/mbt_dots_2026-12-15/README.md).
 - Góc dưới-trái chart hiện m đang dùng. Chế độ "Không theo CORVEN (thống kê)" giữ nguyên theo từng tick.
 - Số đo + spec: `research/vap_multiplier_2026-11-29/SPEC.md`; parity C# = Python (`ref_vap.py`): `cs_parity.py` + `tests/VapRowsTests.cs`.
 

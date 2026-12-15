@@ -3,6 +3,8 @@
 Fable viết 2026-12-07 để Opus port sang C#. **Đọc §0 trước** (thay đổi lần 3). Nguồn sự thật: `hl_ref.py`. Fixture: `fixture/`. Ảnh mô phỏng: `ui/`.
 Chỉ đo trên NQZ26; mọi ngưỡng tính theo U nên mã khác vẫn chạy.
 
+> **2026-12-15 (người dùng chốt): mọi vùng hợp lưu BẮT BUỘC có HVN.** Cụm S/R chỉ thành vùng khi có ít nhất một HVN (ngày / tuần này / tuần đã đóng) chạm nó; POC / VAH / VAL / VWAP chỉ được đi kèm (vd "HVN tuần trước + VWAP tuần 16/11"). "Kháng cự + VAL" không có HVN ⇒ không vẽ. Hộp HVN chờ giữ nguyên. Fixture 28 ca: 175 → 107 vùng.
+
 ## 0. THAY ĐỔI 2026-12-07 LẦN 3 — đi từ volume profile, nguồn là cả cửa sổ 1 tháng, vẽ đủ vùng
 
 Mục này **thắng** mọi mục phía dưới (bản lần 1–2). Nguồn sự thật: `hl_ref.py`. Chỉ đo hình học vùng, không đo phản ứng giá.

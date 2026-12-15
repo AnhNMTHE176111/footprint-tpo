@@ -2206,7 +2206,7 @@ namespace TpoSuite
     // ============================================================================
     //  VÙNG HỢP LƯU (2026-12-07, research/hop_luu_sr_vp_2026-12-07/SPEC.md, hl_ref.py — bản Python là nguồn sự thật)
     //  Kháng cự / hỗ trợ từ NẾN (cụm ≥ 3 điểm quay đầu M30, StrongZones.Pivots + Cluster) × thành phần volume profile của
-    //  phiên / tuần ĐÃ ĐÓNG (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). Chỉ vẽ cụm chạm ≥ 1 thành phần;
+    //  phiên / tuần ĐÃ ĐÓNG (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). Chỉ vẽ cụm có ≥ 1 HVN chạm (2026-12-15);
     //  S/R đứng một mình hay VP đứng một mình đều không vẽ. Biên: mép XA = điểm quay đầu ngoài cùng (đỉnh cao nhất của
     //  kháng cự / đáy thấp nhất của hỗ trợ), mép GẦN = mép vươn về phía giá xa hơn trong (cụm, thành phần VP), kẹp bề rộng
     //  [WMin, HlWMax] = [0,20; 0,30] × U tính từ mép xa. Ví dụ: HVN 50–100 × năm đỉnh 55–80, giá ở dưới ⇒ vẽ 50–80.
@@ -2429,7 +2429,8 @@ namespace TpoSuite
             }
             foreach (var c in cls)
             {
-                if (c.hits.Count == 0) continue;                  // S/R đứng một mình ⇒ không vẽ
+                // 2026-12-15: vùng hợp lưu BẮT BUỘC có HVN chạm cụm (vd HVN tuần + VWAP); S/R + VAL/POC/VAH/VWAP mà không có HVN ⇒ không vẽ
+                if (!c.hits.Any(L => L.IsHvn)) continue;
                 res.Clusters.Add(new HlCluster
                 {
                     Pmin = c.pmin, Pmax = c.pmax, N = c.pts.Count, NHigh = c.pts.Count(q => q.Kind > 0),

@@ -350,7 +350,8 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
         if fs: res['fresh'].append(dict(name=L['name'], lo=L['lo'], hi=L['hi'], end=L['end'], mass=L['mass'], **fs))
     for c in cls:
         hits, pts = c['hits'], c['pts']
-        if not hits and not keep_all: continue                                    # S/R đứng một mình ⇒ không vẽ
+        # 2026-12-15: vùng hợp lưu BẮT BUỘC có HVN chạm cụm (vd HVN tuần + VWAP); "kháng cự + VAL" không HVN ⇒ không vẽ
+        if not any(L['band'] for L in hits) and not keep_all: continue
         names = sorted({L['name'] for L in hits}, key=thu_tu_key)
         res['clusters'].append(dict(
             pmin=c['pmin'], pmax=c['pmax'], n=len(pts), nhigh=sum(1 for q in pts if q[2] > 0), newest=max(q[0] for q in pts),

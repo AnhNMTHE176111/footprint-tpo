@@ -1261,6 +1261,7 @@ namespace TpoSuite
         public int HlNMin = 4;            // số lần quay đầu tối thiểu của cụm (nguồn cả tháng ⇒ 4 mới giữ được độ chọn lọc)
         public int HlWeeks = 9;           // số tuần đã đóng tối đa lấy profile tuần (cửa sổ 30 ngày luôn cho 3)
         public int HlDayHvn = 1;          // HVN ngày: hôm qua
+        public double HlWC = 0.35;        // bề rộng gom điểm quay đầu của vùng hợp lưu (×U), 2026-12-15 (vùng mạnh vẫn WC 0,30)
         public bool HlDayWeek = true;     // + HVN ngày của mọi phiên đã đóng trong tuần này (2026-12-15)
         public double HlAway = 2.0;       // hộp HVN chờ: giá đã rời mép hộp ≥ 2 U
         public bool HlFreshBoth = true;   // hộp HVN "đẹp" = đạt cả Lon và Noi của HvnClusters
@@ -2424,7 +2425,7 @@ namespace TpoSuite
             act = act.OrderBy(q => q.Price).ToList();          // ổn định: theo conf rồi theo giá (như Python)
             var cls = new List<(double pmin, double pmax, List<SzPivot> pts, List<SzLevel> hits)>();
             if (act.Count > 0)
-                foreach (var g in StrongZones.Cluster(act.Select(q => q.Price).ToList(), p.WC * u))
+                foreach (var g in StrongZones.Cluster(act.Select(q => q.Price).ToList(), p.HlWC * u))
                 {
                     if (g.Count < p.HlNMin) continue;
                     var pts = g.Select(ix => act[ix]).ToList();

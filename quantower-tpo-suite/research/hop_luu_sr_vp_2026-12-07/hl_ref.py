@@ -34,6 +34,7 @@ P = dict(
     HlDayWeek=1,      # 2026-12-15: thêm HVN ngày của MỌI phiên đã đóng trong tuần này (thứ 4 ⇒ thứ 3 + thứ 2); tuần cũ dùng HVN tuần
     HlAway=2.0,       # LẦN 3 — hộp HVN "chưa quay lại": sau khi profile chốt, giá từng cách MÉP hộp ≥ 2 U (= HvnAway đang có)
     HlFreshBoth=1,    # LẦN 3 — hộp "đẹp" = đạt CẢ HAI điều kiện của HvnClusters (Lon và Noi); 0 = đạt một trong hai là đủ
+    HlWC=0.35,        # 2026-12-15: bề rộng gom điểm quay đầu của vùng hợp lưu (×U); WC 0,30 của vùng mạnh giữ nguyên
     HlWMax=0.30,      # bề rộng vùng tối đa (×U), tính từ mép xa
     HlSep=0.30,       # hai vùng cách nhau dưới bấy nhiêu (×U) ⇒ chỉ giữ vùng mạnh hơn
     HlMaxNames=3,     # nhãn: tối đa 3 cụm từ (mỗi kỳ một cụm từ), còn lại ghi "+n"
@@ -338,7 +339,7 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
     act.sort(key=lambda q: q[1]); act.sort(key=lambda q: q[3])      # ổn định: theo conf rồi theo giá
     cls = []
     if act:
-        for g in cluster([q[3] for q in act], p['WC'] * u):
+        for g in cluster([q[3] for q in act], p['HlWC'] * u):
             if len(g) < p['NMin']: continue
             pts = [act[ix] for ix in g]
             cls.append(dict(pmin=min(q[3] for q in pts), pmax=max(q[3] for q in pts), pts=pts, hits=[]))

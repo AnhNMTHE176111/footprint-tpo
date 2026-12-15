@@ -6,6 +6,8 @@ Chỉ đo trên NQZ26; mọi ngưỡng tính theo U nên mã khác vẫn chạy.
 > **2026-12-15 (người dùng chốt): mọi vùng hợp lưu BẮT BUỘC có HVN.** Cụm S/R chỉ thành vùng khi có ít nhất một HVN (ngày / tuần này / tuần đã đóng) chạm nó; POC / VAH / VAL / VWAP chỉ được đi kèm (vd "HVN tuần trước + VWAP tuần 16/11"). "Kháng cự + VAL" không có HVN ⇒ không vẽ. Hộp HVN chờ giữ nguyên. Fixture 28 ca: 175 → 107 vùng.
 >
 > **2026-12-15 (lần 2): HVN ngày của MỌI phiên đã đóng trong tuần này** (thứ 4 ⇒ HVN ngày thứ 3 + thứ 2), không chỉ hôm qua (`HlDayWeek`). Tuần đã đóng vẫn dùng HVN tuần (đã bao các ngày của nó). POC/VAH/VAL/VWAP ngày vẫn chỉ hôm qua. Fixture: 113 vùng, 31 hộp chờ.
+>
+> **2026-12-15 (lần 3): gom điểm quay đầu của vùng hợp lưu trong 0,35 U** (`HlWC`, trước dùng chung WC 0,30 với vùng mạnh — vùng mạnh giữ 0,30). Ca NQZ26 21/10: 4 điểm 29 727,5 → 29 754 trải 26,5 điểm (> 0,30 U = 24) nên rớt; nay thành "Hỗ trợ · HVN tuần này + HVN/POC hôm qua + HVN ngày 19/10". Fixture: 96 vùng hợp lưu + 22 hộp chờ (trước 87 + 26).
 
 ## 0. THAY ĐỔI 2026-12-07 LẦN 3 — đi từ volume profile, nguồn là cả cửa sổ 1 tháng, vẽ đủ vùng
 

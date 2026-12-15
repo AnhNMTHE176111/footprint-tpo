@@ -16,6 +16,8 @@ Thiết kế: [KE-HOACH-DO.md](KE-HOACH-DO.md). Dữ liệu: [DATA-CHECK.md](DAT
 5. "Gần HVN bật kém" trên NQ **không lặp lại** trên GC (−0,3 điểm %, không khác 0) ⇒ không dùng.
 6. **Bề rộng cho M5:** nến M5 giờ chính NQ có biên độ trung vị **0,49 U** (p75 0,75 U); ngoài giờ chính 0,30 U. Vùng hiện tại tối đa 0,30 U hẹp hơn một cây nến M5. Vì vị trí vùng không tạo lợi thế, bề rộng chỉ nên chọn theo dừng lỗ chịu được: **≈ 0,5 U** khớp M5.
 
+7. **Đã đo thêm Fail Break (giá phá vùng rồi quay lại) — kết luận 1 vẫn đứng.** Tính cả "bật" lẫn "Fail Break tới đích 1 U", vùng thật vẫn bằng vùng dời ngẫu nhiên (GC: 0,525 / 0,525); 0 / 16 phép thử đạt. Khoảng 2/3 số lần phá có nến M5 đóng lại vào trong ở **bất kỳ** chỗ nào. Chi tiết: [KET-QUA-FAILBREAK.md](KET-QUA-FAILBREAK.md).
+
 ## 1. Cách đo (tóm tắt)
 
 - Đứng ở mỗi thời điểm, mốc chỉ dùng dữ liệu trước đó. Giá phải rời mốc ≥ 1 U rồi mới tính một lần chạm.

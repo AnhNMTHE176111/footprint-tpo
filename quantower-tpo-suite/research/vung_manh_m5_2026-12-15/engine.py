@@ -42,7 +42,15 @@ FAMS = ('S', 'V', 'R', 'C')
 COLS = ['run', 'i0', 'side', 'u', 'E', 'F', 'W_u', 'gapthru', 'gapin', 'touch_no', 'prev_brk', 'age_bars', 'rth0', 'hour_ny',
         'appr30_u', 'appr120_u', 'away_u', 'trend1d_u', 'trend5d_u', 'sesspos',
         'bnc_05', 'bnc_10', 'bnc_15', 'bnc_20', 'bnc_30', 'r1', 'r2', 'r3', 'mfe_u', 'depth_u', 'brk', 't_res', 'turn_ref_u',
-        'cf', 'c_wait', 'c_risk_u', 'c_ext_u', 'c_r1', 'c_r2', 'c_r3', 't_brk']
+        'cf', 'c_wait', 'c_risk_u', 'c_ext_u', 'c_r1', 'c_r2', 'c_r3', 't_brk',
+        # Fail Break (KE-HOACH-FAILBREAK.md §3) — nối cuối, không dịch cột cũ
+        'fb', 'fb_wait', 'fb_acc', 'fb_ext_u', 'fb_ent_u', 'fb_risk_u', 'fb_10', 'fb_20', 'fb_r1', 'fb_r2', 'fb_r3',
+        'home_10', 'fbE', 'fbE_10', 'fbE_r2', 'fbE_risk_u']
+FB0 = 41               # chỉ số cột 'fb'
+N_RC = 12              # số nến M5 chờ nến quay lại (Jb … Jb + 12)
+FB_PAD = 0.05
+BK = 1.0
+HZ_HOME = 1440
 CI = {k: j for j, k in enumerate(COLS)}
 NC = len(COLS)
 _TG = np.array(TG)
@@ -103,6 +111,102 @@ def _zone(mode, ref, lo, hi, u):
 
 
 @nb.njit(cache=True)
+def _fb_one(useE, Ep, Fp, s, i0, kb, u, l, h, seg, seg_hi, m5_of, m5_c, m5_a, m5_b, m5_seg):
+    """Fail Break của một sự kiện đã PHÁ (giá lật theo phía: phá = đi xuống dưới Fp).
+    useE: nến quay lại phải đóng > Ep (biến thể mép gần), ngược lại > Fp (bộ chính).
+    Trả (fb, wait, acc, ext_u, ent_u, risk_u, f10, f20, r1, r2, r3)."""
+    nan = np.nan
+    thrC = Ep if useE else Fp
+    X = np.inf
+    for k in range(i0, kb):
+        lk = l[k] if s == 1 else -h[k]
+        if lk < X: X = lk
+    Jb = m5_of[kb]; sg = seg[i0]; nm5 = m5_a.shape[0]
+    fin1 = False; fin2 = False
+    Jr = -1
+    for J in range(Jb, Jb + N_RC + 1):
+        if J >= nm5 or m5_seg[J] != sg:
+            return (nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan)
+        a = kb if J == Jb else m5_a[J]
+        b = m5_b[J]
+        for k in range(a, b + 1):
+            lk = l[k] if s == 1 else -h[k]
+            if lk <= Fp - BK * u:
+                return (0.0, nan, nan, nan, nan, nan, 0.0, 0.0, nan, nan, nan)
+            if lk < X: X = lk
+            if k > kb:
+                hk = h[k] if s == 1 else -l[k]
+                if hk >= Ep + 1.0 * u: fin1 = True
+                if hk >= Ep + 2.0 * u: fin2 = True
+        if s * m5_c[J] > thrC:
+            Jr = J
+            break
+    if Jr < 0:
+        return (0.0, nan, nan, nan, nan, nan, 0.0, 0.0, nan, nan, nan)
+    P = s * m5_c[Jr]
+    S = X - FB_PAD * u
+    R = P - S
+    acc = 0.0
+    for J in range(m5_of[i0], Jr):
+        if s * m5_c[J] < Fp: acc += 1.0
+    f10 = 1.0 if fin1 else nan
+    f20 = 1.0 if fin2 else nan
+    r1 = nan; r2 = nan; r3 = nan
+    en2 = min(m5_b[Jr] + HZ, seg_hi[i0])
+    for k in range(m5_b[Jr] + 1, en2 + 1):
+        lk = l[k] if s == 1 else -h[k]
+        if lk <= S:
+            if r1 != r1: r1 = -1.0
+            if r2 != r2: r2 = -1.0
+            if r3 != r3: r3 = -1.0
+            if f10 != f10: f10 = 0.0
+            if f20 != f20: f20 = 0.0
+            break
+        hk = h[k] if s == 1 else -l[k]
+        if r1 != r1 and hk >= P + 1.0 * R: r1 = 1.0
+        if r2 != r2 and hk >= P + 2.0 * R: r2 = 2.0
+        if r3 != r3 and hk >= P + 3.0 * R: r3 = 3.0
+        if f10 != f10 and hk >= Ep + 1.0 * u: f10 = 1.0
+        if f20 != f20 and hk >= Ep + 2.0 * u: f20 = 1.0
+        if r3 == r3 and f20 == f20:
+            break
+    return (1.0, float(Jr - Jb), acc, (Fp - X) / u, (P - Fp) / u, R / u, f10, f20, r1, r2, r3)
+
+
+@nb.njit(cache=True)
+def _failbreak(out, row, i0, s, Ep, Fp, u, l, h, seg, seg_hi, m5_of, m5_c, m5_a, m5_b, m5_seg):
+    """Ghi các cột Fail Break (FB0 …) cho sự kiện out[row] (đã có bnc_10, t_brk)."""
+    nan = np.nan
+    # home_10: cuộc đua E' + 1 U trước F' − 1 U, hạn HZ_HOME
+    end = min(i0 + HZ_HOME, seg_hi[i0])
+    home = nan
+    for k in range(i0, end + 1):
+        lk = l[k] if s == 1 else -h[k]
+        if lk <= Fp - BK * u:
+            home = 0.0
+            break
+        if k > i0:
+            hk = h[k] if s == 1 else -l[k]
+            if hk >= Ep + 1.0 * u:
+                home = 1.0
+                break
+    out[row, FB0 + 11] = home
+    b10 = out[row, 21]
+    if b10 != b10:
+        return
+    if b10 == 1.0:
+        out[row, FB0 + 0] = 0.0; out[row, FB0 + 6] = 0.0; out[row, FB0 + 7] = 0.0
+        out[row, FB0 + 12] = 0.0; out[row, FB0 + 13] = 0.0
+        return
+    kb = i0 + int(out[row, 40])
+    r = _fb_one(False, Ep, Fp, s, i0, kb, u, l, h, seg, seg_hi, m5_of, m5_c, m5_a, m5_b, m5_seg)
+    for j in range(11):
+        out[row, FB0 + j] = r[j]
+    q = _fb_one(True, Ep, Fp, s, i0, kb, u, l, h, seg, seg_hi, m5_of, m5_c, m5_a, m5_b, m5_seg)
+    out[row, FB0 + 12] = q[0]; out[row, FB0 + 13] = q[6]; out[row, FB0 + 14] = q[9]; out[row, FB0 + 15] = q[5]
+
+
+@nb.njit(cache=True)
 def _event(out, row, run, i0, s, zlo, zhi, u, ref, ik, arm_i, ext, touch_no, prev_brk,
            o, h, l, c, seg, seg_lo, seg_hi, sess, s_a, rth, hour, m5_of, m5_o, m5_c, m5_a, m5_b, m5_seg, TGa):
     """Ghi một sự kiện vào out[row]. Giá được 'lật' theo phía: side +1 dùng (l, h), side −1 dùng (−h, −l) ⇒ một công thức.
@@ -159,6 +263,7 @@ def _event(out, row, run, i0, s, zlo, zhi, u, ref, ik, arm_i, ext, touch_no, pre
         out[row, 28] = 0.0
         out[row, 29] = (Ep - (l[i0] if s == 1 else -h[i0])) / u
         out[row, 30] = 1.0; out[row, 31] = 0.0; out[row, 33] = 0.0; out[row, 40] = 0.0
+        _failbreak(out, row, i0, s, Ep, Fp, u, l, h, seg, seg_hi, m5_of, m5_c, m5_a, m5_b, m5_seg)
         return 1
     # ---- kết quả đánh ngược tại E
     thr = W + B * u
@@ -230,6 +335,7 @@ def _event(out, row, run, i0, s, zlo, zhi, u, ref, ik, arm_i, ext, touch_no, pre
             for q in range(3): out[row, 37 + q] = cr[q]
             break
     out[row, 33] = cf
+    _failbreak(out, row, i0, s, Ep, Fp, u, l, h, seg, seg_hi, m5_of, m5_c, m5_a, m5_b, m5_seg)
     return brk
 
 

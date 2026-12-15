@@ -338,7 +338,7 @@ def ref_event(R, i0, side, zlo, zhi, u, ref, ik, arm_i, touch_no, prev_brk):
     return e
 
 
-CMP_COLS = [k for k in E.COLS if k != 'run']
+CMP_COLS = [k for k in E.COLS[:E.FB0] if k != 'run']      # cột Fail Break do test_failbreak.py kiểm
 
 
 # ============================================================================ dữ liệu thật

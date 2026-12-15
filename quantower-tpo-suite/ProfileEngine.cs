@@ -1160,6 +1160,18 @@ namespace TpoSuite
             return anchor.AddDays(-Math.Abs(days));
         }
 
+        // Mốc KẾT THÚC xin history M30 phụ (2026-12-15). Chart tải theo khoảng ngày cố định ở quá khứ (vd 16/09 → 21/10)
+        // mà xin M30 "tới bây giờ" ⇒ vùng tính ở nến M30 mới nhất (tháng 12), giá khác hẳn ⇒ không vùng nào lọt vào chart.
+        // Chart có ToTime hợp lệ và đã qua (> 1 giờ trước bây giờ) ⇒ cắt M30 phụ tại nến cuối của chart (+30' để lấy trọn nến M30 chứa nó).
+        // Chart live / Market Replay (ToTime không đặt hoặc ở tương lai) ⇒ null = không chặn, như cũ.
+        public static DateTime? AuxHistoryTo(DateTime? lastChartBarUtc, DateTime chartFromUtc, DateTime chartToUtc, DateTime nowUtc)
+        {
+            if (!lastChartBarUtc.HasValue) return null;
+            if (chartToUtc.Year < 2000 || chartToUtc <= chartFromUtc) return null;
+            if (chartToUtc >= nowUtc.AddHours(-1)) return null;
+            return lastChartBarUtc.Value.AddMinutes(30);
+        }
+
         public static int VaEdgeSessionIndex(IList<string> labels, bool europeOnly)
         {
             if (labels == null || labels.Count == 0) return -1;

@@ -162,7 +162,11 @@ namespace SessionZonesNs
                 // Neo theo nến mới nhất của CHART (Market Replay ở quá khứ) — ZonePolicy.AuxHistoryFrom.
                 DateTime? lastBar = HistoricalData != null && HistoricalData.Count > 0
                     ? HistoricalData[0, SeekOriginHistory.End]?.TimeLeft : null;
-                _hd30 = Symbol.GetHistory(Period30, histType, ZonePolicy.AuxHistoryFrom(lastBar, DateTime.UtcNow, 45));
+                var fromT = ZonePolicy.AuxHistoryFrom(lastBar, DateTime.UtcNow, 45);
+                // Chart tải theo khoảng ngày cố định ở quá khứ ⇒ cắt M30 phụ tại nến cuối của chart (ZonePolicy.AuxHistoryTo).
+                var toT = HistoricalData != null ? ZonePolicy.AuxHistoryTo(lastBar, HistoricalData.FromTime, HistoricalData.ToTime, DateTime.UtcNow) : null;
+                _hd30 = toT.HasValue ? Symbol.GetHistory(Period30, histType, fromT, toT.Value)
+                                     : Symbol.GetHistory(Period30, histType, fromT);
                 _ownHd30 = true;
                 _hd30.NewHistoryItem += OnHd30NewBar;
                 var prog = _hd30.CalculateVolumeProfile(new VolumeAnalysisCalculationParameters { CalculatePriceLevels = true });
@@ -277,6 +281,11 @@ namespace SessionZonesNs
                 string note = _daySpliced
                     ? "⚠ Mã liên tục vừa đổi hợp đồng — LVN 24h đã cắt bỏ phần trước chỗ nối."
                     : null;
+                // M30 phụ chạy quá nến cuối của chart (chart ở quá khứ) ⇒ báo thẳng, không để chart trống im lặng.
+                if (_ownHd30 && HistoricalData != null && HistoricalData.Count > 0
+                    && HistoricalData[0, SeekOriginHistory.End] is HistoryItemBar cb && hd[n - 1, SeekOriginHistory.Begin] is HistoryItemBar hb
+                    && hb.TimeLeft > cb.TimeLeft.AddHours(1))
+                    note = (note == null ? "" : note + "\n") + $"⚠ Vùng đang tính tới nến M30 {hb.TimeLeft.AddHours(7):dd/MM HH:mm} (giờ VN), sau nến cuối của chart {cb.TimeLeft.AddHours(7):dd/MM HH:mm} ⇒ vùng không khớp khoảng chart đang xem.";
                 // v3 (2026-10-17): phân nhóm theo VAI TRÒ đo được (ZonePolicy.Role).
                 string RoleOf(Zone z) => ZonePolicy.Role(z.Type);
                 var canhLenh = zones.Where(z => RoleOf(z) == "canh").ToList();

@@ -138,6 +138,16 @@ static partial class Tests
         Check(ZonePolicy.AuxHistoryFrom(replay, now, 45) == replay.AddDays(-45), "replay: neo nen cuoi cua chart", ZonePolicy.AuxHistoryFrom(replay, now, 45).ToString("u"));
         Check(ZonePolicy.AuxHistoryFrom(null, now, 45) == now.AddDays(-45), "khong co nen chart -> dong ho that");
         Check(ZonePolicy.AuxHistoryFrom(now.AddDays(1), now, 45) == now.AddDays(-45), "nen chart o tuong lai -> dong ho that");
+        // 2026-12-15: chart tai theo khoang ngay o qua khu (16/09 -> 21/10) ⇒ cat M30 phu tai nen cuoi cua chart
+        var now2 = new DateTime(2026, 12, 15, 15, 0, 0, DateTimeKind.Utc);
+        var cFrom = new DateTime(2026, 9, 16, 0, 0, 0, DateTimeKind.Utc);
+        var cTo = new DateTime(2026, 10, 21, 13, 30, 0, DateTimeKind.Utc);
+        var cLast = new DateTime(2026, 10, 21, 13, 25, 0, DateTimeKind.Utc);
+        Check(ZonePolicy.AuxHistoryTo(cLast, cFrom, cTo, now2) == cLast.AddMinutes(30), "chart khoang ngay qua khu -> cat M30 tai nen cuoi chart + 30'");
+        Check(ZonePolicy.AuxHistoryTo(cLast, cFrom, default, now2) == null, "ToTime chua dat (live / replay) -> khong chan");
+        Check(ZonePolicy.AuxHistoryTo(now2.AddMinutes(-5), cFrom, now2.AddDays(1), now2) == null, "ToTime o tuong lai (live) -> khong chan");
+        Check(ZonePolicy.AuxHistoryTo(now2.AddMinutes(-5), cFrom, now2.AddMinutes(-20), now2) == null, "ToTime vua qua < 1 gio -> khong chan");
+        Check(ZonePolicy.AuxHistoryTo(null, cFrom, cTo, now2) == null, "khong co nen chart -> khong chan");
     }
 
     // ---- 2. chay tren DU LIEU THAT 2 nam ---------------------------------

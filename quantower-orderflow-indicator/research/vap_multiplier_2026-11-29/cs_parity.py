@@ -22,7 +22,14 @@ CASES = [
     # 2026-12-15: MBT/BTC hàng VAP tự động + bộ chấm riêng (3,0 / ±2 hàng / che 2). File M1; bản 'as5' chạy cùng file với --minutes 5 (band 20–35).
     ('MBT_M1_1209-1211', 'fp_MBTZ26_XCME_Time_20261115-20261215_30d11h.csv', '5', 'MBTZ26', '1', '2026-12-09 00:00', '2026-12-11 23:59'),
     ('MBT_M1as5_1209-1211', 'fp_MBTZ26_XCME_Time_20261115-20261215_30d11h.csv', '5', 'MBTZ26', '5', '2026-12-09 00:00', '2026-12-11 23:59'),
+    # khung M5 THẬT: gộp từ file M1 bằng research/mbt_dots_2026-12-15/make_m5.py (tự tạo trong thư mục tạm nếu chưa có)
+    ('MBT_M5_1208-1215', os.path.join(TMP, 'MBT_M5_1208-1215_src.csv'), '5', 'MBTZ26', '5', None, None),
 ]
+
+_m5 = os.path.join(TMP, 'MBT_M5_1208-1215_src.csv')
+if not os.path.exists(_m5):
+    subprocess.run([sys.executable, os.path.join(HERE, '..', 'mbt_dots_2026-12-15', 'make_m5.py'),
+                    os.path.join(FP, 'fp_MBTZ26_XCME_Time_20261115-20261215_30d11h.csv'), _m5, '2026-12-08 00:00'], check=True)
 
 def slice_csv(src, dst, t_from, t_to):
     if os.path.exists(dst): return

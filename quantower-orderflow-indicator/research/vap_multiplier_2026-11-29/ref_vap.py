@@ -140,13 +140,18 @@ def is_bitcoin(symbol):
             return r == '' or (r[0] in 'FGHJKMNQUVXZ' and 1 <= len(r) - 1 <= 2 and r[1:].isdigit())
     return False
 
-def dot_params(symbol):
-    """(k, cửa sổ ±w hàng, che) — 2026-12-15 MBT/BTC bộ riêng 3,0 / 2 / 2 (research/mbt_dots_2026-12-15), mã khác 1,8 / 1 / không che."""
-    return (3.0, 2, 2) if is_bitcoin(symbol) else (DOT_K, 1, -1)
+def dot_params(symbol, minutes=0, avg_range_rows=0.0):
+    """(k, cửa sổ ±w hàng, che, tối đa mỗi phía). Mã khác 1,8 / 1 / không che / không giới hạn.
+    MBT/BTC (2026-12-15, research/mbt_dots_2026-12-15/tf_scale2.py): k 3,0 (dưới 5 phút) / 5,0 (từ 5 phút),
+    w = max(2, làm tròn(biên độ TB 20 nến trước theo hàng / 4)), che = w, tối đa 1 chấm mỗi phía."""
+    if not is_bitcoin(symbol): return (DOT_K, 1, -1, 0)
+    w = max(2, round_half_up(avg_range_rows / 4.0)) if avg_range_rows > 0 else 2
+    return (5.0 if (minutes and minutes >= BIG_TF_MINUTES) else 3.0, w, w, 1)
 
-def dots(g, base_median, k=DOT_K, floor=DOT_FLOOR, w=1, hide=-1):
+def dots(g, base_median, k=DOT_K, floor=DOT_FLOOR, w=1, hide=-1, cap=0):
     """Trả list (side, row, giá trị bên xét, ask, bid): xanh (side +1, hàng tăng dần) rồi đỏ (side -1, hàng tăng dần).
-    Bên xét phải lớn hơn hẳn cùng bên của mọi hàng trong ±w; hide >= 0: bỏ chấm xanh cách chấm đỏ <= hide hàng."""
+    Bên xét phải lớn hơn hẳn cùng bên của mọi hàng trong ±w; hide >= 0: bỏ chấm xanh cách chấm đỏ <= hide hàng;
+    cap > 0: mỗi phía giữ cap chấm lớn nhất (bằng nhau: hàng thấp), áp sau luật che."""
     if base_median is None or not base_median > 0: return []
     thr = max(k * base_median, floor); blues = []; reds = []
     def lmax(r, v, j):
@@ -160,6 +165,9 @@ def dots(g, base_median, k=DOT_K, floor=DOT_FLOOR, w=1, hide=-1):
         if b > 0 and b >= thr and lmax(r, b, 1): reds.append((-1, r, b, a, b))
         if a > 0 and a >= thr and lmax(r, a, 0): blues.append((1, r, a, a, b))
     if hide >= 0: blues = [x for x in blues if not any(abs(x[1] - y[1]) <= hide for y in reds)]
+    if cap > 0:
+        top = lambda xs: sorted(sorted(xs, key=lambda x: (-x[2], x[1]))[:cap], key=lambda x: x[1])
+        blues, reds = top(blues), top(reds)
     return blues + reds
 
 def stacked_imbalance(g, ratio_pct=SI_RATIO_PCT, run=SI_RUN, min_vol=SI_MIN_VOL):
@@ -222,17 +230,18 @@ def run(bars, symbol, minutes, tmin=None, tmax=None, fixed_m=0, dot_floor=DOT_FL
     Trả list dict(m, avg, dots, si, exh) cho từng nến. tmin/tmax None = band mặc định theo khung."""
     band = (tmin, tmax) if tmin and tmax else default_band(minutes)
     vap = VapMultiplier(band[0], band[1], seed_m(symbol), minutes)
-    n_exh = exh_base_bars(minutes); base = RowBaseline(max(DOT_BASE_BARS, n_exh)); out = []
+    n_exh = exh_base_bars(minutes); base = RowBaseline(max(DOT_BASE_BARS, n_exh)); out = []; rng = []
     for t, o, h, l, c, cells in bars:
         m = vap.next_m(t)
         if fixed_m and fixed_m > 0: m = int(fixed_m)
         g = group_rows(cells, m)
-        dk, dw, dh = dot_params(symbol)
-        d = dots(g, base.mean(m, DOT_BASE_BARS, 0), k=dk, floor=dot_floor, w=dw, hide=dh) if g else []
+        rr = [x / m for x in rng[-DOT_BASE_BARS:]]
+        dk, dw, dh, dc = dot_params(symbol, minutes, sum(rr) / len(rr) if len(rr) >= BASE_MIN_BARS else 0.0)
+        d = dots(g, base.mean(m, DOT_BASE_BARS, 0), k=dk, floor=dot_floor, w=dw, hide=dh, cap=dc) if g else []
         z = stacked_imbalance(g)
         e = exhaustion(o, h, l, c, g, m, base.mean(m, n_exh, 1), base.mean(m, n_exh, 2))
         out.append(dict(m=m, avg=vap.last_avg, dots=d, si=z, exh=e))
-        vap.close_bar(h, l); base.add(cells)
+        vap.close_bar(h, l); base.add(cells); rng.append(h - l)
     return out
 
 # ---------------- đọc file + ghi kết quả ----------------

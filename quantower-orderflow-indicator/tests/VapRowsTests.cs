@@ -155,8 +155,23 @@ static class VapRowsTests
         var lv2 = new List<CellLevel> { new CellLevel(3, 0, 20, 20, 1), new CellLevel(5, 20, 0, 20, 1) };
         var m2 = CellBigLogic.Evaluate(lv2, true, 3, VapRows.DotSettings(true, 0, "MBTZ26"));
         Check(m2.Count == 1 && m2[0].Side < 0, "MBT che cham xanh cach cham do <= 2 hang");
-        Check(VapRows.Key(1, "MBTZ26") != VapRows.Key(1, "GCZ26") && VapRows.Key(1, "MBTZ26").EndsWith("/3/2/2/3") && VapRows.Key(1, "GCZ26") == VapRows.Key(1),
-              "dau van tay MBT doi, ma khac giu", VapRows.Key(1, "MBTZ26"));
+        Check(VapRows.Key(1, "MBTZ26") != VapRows.Key(1, "GCZ26") && VapRows.Key(1, "MBTZ26").Contains("btc-tf:3/") && VapRows.Key(5, "MBTZ26").Contains("btc-tf:5/")
+              && VapRows.Key(1, "GCZ26") == VapRows.Key(1), "dau van tay MBT theo khung, ma khac giu", VapRows.Key(5, "MBTZ26"));
+        // co dan theo khung: M1 k 3, M5 k 5; w = max(2, lam tron(bien do hang / 4)); che = w; toi da 1 cham moi phia
+        var b1 = VapRows.DotSettings(true, 9, "MBTZ26", 1, 30); var b5 = VapRows.DotSettings(true, 9, "MBTZ26", 5, 30);
+        Check(b1.DotMedianRatio == 3.0 && b5.DotMedianRatio == 5.0 && b5.DotLocalTicks == 8 && b5.DotHideBuyNearSellTicks == 8 && b5.MaxPerSide == 1
+              && VapRows.DotSettings(true, 9, "MBTZ26", 5, 6).DotLocalTicks == 2 && VapRows.DotSettings(true, 9, "MBTZ26", 5, 10).DotLocalTicks == 3,
+              "MBT: k 3/5 theo khung, w theo bien do (30 -> 8, 6 -> 2, 10 -> 3)");
+        // toi da 1 cham moi phia: 3 dinh bid tach xa -> giu dinh lon nhat
+        var lv3 = new List<CellLevel> { new CellLevel(0, 0, 20, 20, 1), new CellLevel(10, 0, 30, 30, 1), new CellLevel(20, 0, 25, 25, 1), new CellLevel(30, 15, 0, 15, 1) };
+        var m3 = CellBigLogic.Evaluate(lv3, true, 2, VapRows.DotSettings(true, 0, "MBTZ26", 5, 8));
+        var g3 = CellBigLogic.Evaluate(lv3, true, 2, VapRows.DotSettings(true, 0, "GCZ26"));
+        Check(m3.Count == 2 && m3.Exists(x => x.Side < 0 && x.Tick == 10) && m3.Exists(x => x.Side > 0 && x.Tick == 30) && g3.Count == 4,
+              "MBT toi da 1 cham moi phia (giu lon nhat)", $"MBT {m3.Count} GC {g3.Count}");
+        var mv = VapRows.NewAuto("MBTZ26", 5);
+        for (int i = 0; i < 10; i++) { mv.ForBar(i, i * 5); mv.CloseBar(10000 + 10 * (i + 1), 10000); }
+        mv.ForBar(10, 50);
+        Check(Math.Abs(mv.AvgRangeRows() - 55.0 / mv.M) < 1e-9 && VapRows.NewAuto("MBTZ26", 5).AvgRangeRows() == 0, "AvgRangeRows: TB (cao-thap)/m, chua du 5 nen = 0", $"{mv.AvgRangeRows()} m {mv.M}");
     }
 
     static string RepoRoot()

@@ -868,7 +868,7 @@ namespace OrderFlowBubbles
                 {
                     // "Theo CORVEN": chấm xét trên HÀNG tự động; mức nền = trung vị volume mỗi hàng, TB 20 nến đóng trước (dựng lại khi số tick mỗi hàng đổi)
                     double rowMed = 0; bool hasRowB = _rowBase != null && _rowBase.TryGetMedian(out rowMed);
-                    marks = CellBigLogic.Evaluate(rowLevels, hasRowB, rowMed, VapRows.DotSettings(CellDotEnabled, CellDotFloorEnabled ? CellBigMinSide : 0, SymbolNameNow));
+                    marks = CellBigLogic.Evaluate(rowLevels, hasRowB, rowMed, VapRows.DotSettings(CellDotEnabled, CellDotFloorEnabled ? CellBigMinSide : 0, SymbolNameNow, BarMinutesNow, _vap.AvgRangeRows()));
                 }
                 else if (statDots)
                 {

@@ -37,6 +37,7 @@ namespace OrderFlowBubbles
         public double MinSide = 9;            // sàn tuyệt đối cho giá trị của bên đang xét (Dot)
         public bool FixedMode;                // true: dùng FixedThreshold thay cho các mức nền
         public double FixedThreshold = 10;
+        public int MaxPerSide;                // > 0: mỗi phía giữ tối đa số chấm này (lớn nhất trước, bằng nhau lấy tick thấp), áp SAU luật che
     }
 
     public struct CellMark
@@ -122,9 +123,21 @@ namespace OrderFlowBubbles
             }
             if (s.DotHideBuyNearSellTicks >= 0)
                 blues.RemoveAll(bm => reds.Exists(rm => Math.Abs(rm.Tick - bm.Tick) <= s.DotHideBuyNearSellTicks));
+            if (s.MaxPerSide > 0) { blues = TopPerSide(blues, s.MaxPerSide, true); reds = TopPerSide(reds, s.MaxPerSide, false); }
             res.AddRange(blues);
             res.AddRange(reds);
             return res;
+        }
+
+        // giữ n chấm lớn nhất của một phía (bằng nhau: tick thấp trước), trả lại theo tick tăng dần
+        static List<CellMark> TopPerSide(List<CellMark> xs, int n, bool buy)
+        {
+            if (xs.Count <= n) return xs;
+            var o = new List<CellMark>(xs);
+            o.Sort((a, b) => { int c = (buy ? b.Buy : b.Sell).CompareTo(buy ? a.Buy : a.Sell); return c != 0 ? c : a.Tick.CompareTo(b.Tick); });
+            o = o.GetRange(0, n);
+            o.Sort((a, b) => a.Tick.CompareTo(b.Tick));
+            return o;
         }
 
         static CellMark Mark(CellLevel l, int dir, double sideVal, double medianBaseline, double thr, CellBigSettings s)
@@ -493,12 +506,17 @@ namespace OrderFlowBubbles
         /// kiệt sức 23/32 so với 28/32, stacked imbalance 8/10 so với 10/10). Mã khác vẫn tự động.</summary>
         public const int NasdaqFixedM = 8;
         /// <summary>2026-12-15: MBT/BTC (Bitcoin futures CME, tick 5 USD) bỏ cố định 1 tick (2026-12-08), quay lại hàng VAP TỰ ĐỘNG như mã khác,
-        /// và dùng BỘ CHẤM RIÊNG (k 3,0 x trung vị mỗi hàng, lớn hơn hẳn ±2 hàng, che chấm xanh cách chấm đỏ &lt;= 2 hàng).
-        /// Lý do (research/mbt_dots_2026-12-15/, MBTZ26 16/11–15/12, sàn 9): cố định 1 tick + bộ chung nổ 3,26 chấm/nến M5 (NQ hàng 8 tick: 1,05);
-        /// chỉ bật VAP tự động còn 2,46; VAP tự động + bộ MBT: M1 0,43 · M5 1,08 · M15 1,00 (NQ 0,57 · 1,05 · 2,14).
-        /// Khớp MẬT ĐỘ hiển thị với NQ, không phải lợi thế đã kiểm định.</summary>
-        public const double BitcoinDotMedianRatio = 3.0;
-        public const int BitcoinDotLocalRows = 2, BitcoinDotHide = 2;
+        /// và dùng BỘ CHẤM RIÊNG CO DÃN THEO KHUNG (research/mbt_dots_2026-12-15/tf_scale2.py, MBTZ26 16/11–15/12, sàn 9):
+        ///   k = 3,0 (nến dưới 5 phút) / 5,0 (từ 5 phút) x trung vị mỗi hàng; lớn hơn hẳn ±w hàng, w = max(2, làm tròn(biên độ TB 20 nến trước theo hàng / 4));
+        ///   che chấm xanh cách chấm đỏ &lt;= w hàng; mỗi nến tối đa 1 chấm mỗi phía (lớn nhất).
+        /// Chấm/nến cả tháng: M1 0,34 · M5 0,35 · M15 0,32 (bản 15/12 sáng: 0,43 · 1,08 · 1,00; bản cố định 1 tick: 1,03 · 3,26 · 5,95).
+        /// Khớp MẬT ĐỘ hiển thị (M5 sạch như M1), không phải lợi thế đã kiểm định.</summary>
+        public const double BitcoinDotK = 3.0, BitcoinDotKBigTf = 5.0, BitcoinRangeRowsPerWindow = 4.0;
+        public const int BitcoinDotWindowMin = 2, BitcoinDotMaxPerSide = 1;
+
+        /// <summary>Cửa sổ ±w hàng của MBT: max(2, làm tròn(biên độ TB theo hàng / 4)); chưa có biên độ (0) -> 2.</summary>
+        public static int BitcoinWindow(double avgRangeRows)
+            => avgRangeRows > 0 ? Math.Max(BitcoinDotWindowMin, BaselineWindow.RoundHalfUp(avgRangeRows / BitcoinRangeRowsPerWindow)) : BitcoinDotWindowMin;
 
         /// <summary>Số tick mỗi hàng cố định theo mã (0 = tự động): NQ/MNQ 8, mã khác (cả MBT/BTC từ 2026-12-15) tự động.</summary>
         public static int FixedFor(string symbolName)
@@ -518,16 +536,22 @@ namespace OrderFlowBubbles
             return new VapAutoMultiplier(tmin, tmax, SeedFor(symbolName), barMinutes, FixedFor(symbolName));
         }
 
-        /// <summary>Bộ chấm trên hàng: MBT/BTC dùng bộ riêng (3,0 / ±2 hàng / che 2), mã khác 1,8 / ±1 / không che. Sàn = ô người dùng.</summary>
-        public static CellBigSettings DotSettings(bool dotEnabled, double floor, string symbolName = null)
+        /// <summary>Bộ chấm trên hàng. Mã khác: 1,8 / ±1 / không che. MBT/BTC: co dãn theo khung (xem BitcoinDotK) — barMinutes = phút một nến,
+        /// avgRangeRows = biên độ TB 20 nến đóng trước tính theo HÀNG (VapAutoMultiplier.AvgRangeRows). Sàn = ô người dùng.</summary>
+        public static CellBigSettings DotSettings(bool dotEnabled, double floor, string symbolName = null, double barMinutes = 0, double avgRangeRows = 0)
         {
-            bool btc = SymbolPreset.IsBitcoin(symbolName);
+            if (SymbolPreset.IsBitcoin(symbolName))
+            {
+                int w = BitcoinWindow(avgRangeRows);
+                return new CellBigSettings
+                {
+                    DotEnabled = dotEnabled, MinSide = floor, DotMedianRatio = barMinutes >= BigTfMinutes ? BitcoinDotKBigTf : BitcoinDotK,
+                    DotLocalTicks = w, DotHideBuyNearSellTicks = w, MaxPerSide = BitcoinDotMaxPerSide
+                };
+            }
             return new CellBigSettings
             {
-                DotEnabled = dotEnabled, MinSide = floor,
-                DotMedianRatio = btc ? BitcoinDotMedianRatio : DotMedianRatio,
-                DotLocalTicks = btc ? BitcoinDotLocalRows : DotLocalRows,
-                DotHideBuyNearSellTicks = btc ? BitcoinDotHide : DotHide
+                DotEnabled = dotEnabled, MinSide = floor, DotMedianRatio = DotMedianRatio, DotLocalTicks = DotLocalRows, DotHideBuyNearSellTicks = DotHide
             };
         }
 
@@ -537,9 +561,12 @@ namespace OrderFlowBubbles
             if (fx > 0)
                 return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:fixed{0}/{1}/{2}/{3}/{4}", fx, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
             var (tmin, tmax) = BandFor(barMinutes);
-            var d = DotSettings(true, 0, symbolName);
+            if (SymbolPreset.IsBitcoin(symbolName))
+                return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:{0}-{1}/{2}/{3}/{4}/btc-tf:{5}/{6}/{7}/{8}/{9}",
+                    tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes,
+                    barMinutes >= BigTfMinutes ? BitcoinDotKBigTf : BitcoinDotK, BitcoinRangeRowsPerWindow, BitcoinDotWindowMin, BitcoinDotMaxPerSide, ImbMinVolume);
             return string.Format(System.Globalization.CultureInfo.InvariantCulture, "vaprows-v1:{0}-{1}/{2}/{3}/{4}/{5}/{6}/{7}/{8}",
-                tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes, d.DotMedianRatio, d.DotLocalTicks, d.DotHideBuyNearSellTicks, ImbMinVolume);
+                tmin, tmax, VapAutoMultiplier.Lookback, VapAutoMultiplier.MinValid, VapAutoMultiplier.AnchorGapMinutes, DotMedianRatio, DotLocalRows, DotHide, ImbMinVolume);
         }
     }
 
@@ -635,6 +662,16 @@ namespace OrderFlowBubbles
             M = Settle(anchor ? 1 : M);
             AvgLevels = Avg(M).avg;
             return M;
+        }
+
+        /// <summary>Biên độ TB theo HÀNG của n nến đóng gần nhất: TB của (cao - thấp) / M, cộng từ cũ tới mới; dưới 5 nến -> 0.</summary>
+        public double AvgRangeRows(int n = 20)
+        {
+            int cnt = _hl.Count, skip = Math.Max(0, cnt - n), k = 0, used = 0;
+            if (cnt - skip < 5) return 0;
+            double s = 0;
+            foreach (var (h, l) in _hl) { if (k++ < skip) continue; s += (h - l) / (double)M; used++; }
+            return s / used;
         }
 
         /// <summary>Nộp (tick cao, tick thấp) của nến vừa ĐÓNG.</summary>

@@ -299,6 +299,9 @@ namespace OrderFlowBubbles
             return true;
         }
 
+        /// <summary>Bản ghi không có dấu nào và không tô nến.</summary>
+        public static bool IsEmpty(CachedBarData d) => d == null || (d.Tint == 0 && (d.Bubbles == null || d.Bubbles.Count == 0));
+
         /// <summary>Bản ghi file cũ chắc chắn là của nến M1: phút KHÔNG chia hết cho 5 (M5/M15/M30/H1 không mở ở đó).</summary>
         public static bool IsSafeLegacyM1(long timeTicks) => new DateTime(timeTicks).Minute % 5 != 0;
 

@@ -601,6 +601,18 @@ namespace OrderFlowBubbles
             _rBarAbsDelta = new RollingRobust(BaselineBars);
         }
 
+        // FIX 2026-12-16 (đổi mã sang /NQ là mất hết chấm): lúc vừa đổi mã, OnUpdate có thể chạy khi nến CHƯA có volume theo giá
+        // (cờ VA "Finished" là của mã trước) -> mọi nến ra rỗng và bị NIÊM PHONG rỗng, data về rồi vẫn khôi phục bản rỗng.
+        // Giờ: nến chưa có volume theo giá thì KHÔNG niêm phong; data về sau thì tính lại; bản ghi rỗng gặp nến có data thì tính lại.
+        private int _missFirst = -1, _missLast = -1;   // nến đóng đầu / cuối đã xử lý mà chưa có volume theo giá (-1 = không có)
+        private DateTime _missRetryAt;
+        internal int TestMissRetrySec = 10;
+        private static bool HasLevels(HistoryItemBar bar)
+        {
+            var va = bar?.VolumeAnalysisData;
+            return va != null && va.Total != null && va.PriceLevels != null && va.PriceLevels.Count > 0;
+        }
+
         private void ResetState()
         {
             lock (_sync) { _bubbles.Clear(); _barTint.Clear(); _zones.Clear(); _activeZones.Clear(); }
@@ -609,6 +621,7 @@ namespace OrderFlowBubbles
             InitBaselines();
             _cvd.Clear();
             _processedClosedCount = 0;
+            _missFirst = _missLast = -1;
             _lastDivPivot = int.MinValue;
                 _exhRecs.Clear();
         }
@@ -642,6 +655,11 @@ namespace OrderFlowBubbles
                 if (total == 0) return;
 
                 if (DLineEnabled != _trackAbsDelta) ResetState();   // baseline |Delta| chỉ nạp khi DLine bật: đổi cờ mà không qua OnClear -> nạp lại từ đầu
+                if (_missLast >= 0 && (DateTime.UtcNow - _missRetryAt).TotalSeconds >= TestMissRetrySec)   // volume theo giá về muộn -> tính lại (tối đa 10 giây một lần)
+                {
+                    _missRetryAt = DateTime.UtcNow;
+                    if ((_missLast < total && HasLevels(Bar(_missLast))) || (_missFirst < total && HasLevels(Bar(_missFirst)))) ResetState();
+                }
                 int closedCount = total - 1;               // trừ nến đang hình thành
                 EnsureCvd(total);
 
@@ -668,13 +686,17 @@ namespace OrderFlowBubbles
                     // định) là hành động CHỦ Ý của người dùng, phải tính lại; khác với feed nạp lại
                     // dữ liệu (tham số không đổi) — trường hợp đó mới cần niêm phong bất di bất dịch.
                     // FitsBar: bản ghi có bóng nằm ngoài biên độ nến = của nến khác → tính lại, ghi đè bản hỏng
-                    if (_cache != null && _cache.TryGet(timeKey, out var cached) && cached.SettingsFingerprint == _settingsFingerprint
-                        && SignalCache.FitsBar(cached, bar.High, bar.Low, 2 * tick))
+                    bool hasLevels = HasLevels(bar);
+                    if (!hasLevels) { if (_missFirst < 0) _missFirst = i; _missLast = i; }
+                    CachedBarData cached = null;
+                    bool sealedOk = _cache != null && _cache.TryGet(timeKey, out cached) && cached.SettingsFingerprint == _settingsFingerprint
+                        && SignalCache.FitsBar(cached, bar.High, bar.Low, 2 * tick);
+                    if (sealedOk && !(hasLevels && SignalCache.IsEmpty(cached)))
                         RestoreFromCache(i, bar, cached);
                     else
                     {
                         ComputeBar(i, bar, tick, ready, isClosed: true);
-                        PersistBar(i, bar, timeKey);
+                        if (hasLevels && !(sealedOk && NothingAt(i))) PersistBar(i, bar, timeKey);   // bản rỗng tính lại vẫn rỗng -> khỏi ghi thêm dòng
                     }
 
                     ApplyStopHunt(i, bar, tick);           // stop hunt CORVEN: dấu đặt ở nến fail break = nến vừa đóng (TRƯỚC AddToBaseline: B của nến i)
@@ -1779,6 +1801,11 @@ namespace OrderFlowBubbles
                         // v2 NQ: dấu khôi phục cũng làm mốc "ủng hộ đà" (kể cả đã bị quét — mốc tự bỏ khi nến sau quét qua, như lúc tính)
                         _exhCtx?.AddMark(idx, b.Shape == Shape.ExhTop, lvT, (long)Math.Round(bar.Close / tk));
                     }
+        }
+
+        private bool NothingAt(int idx)
+        {
+            lock (_sync) return !(_bubbles.TryGetValue(idx, out var l) && l.Count > 0) && !(_barTint.TryGetValue(idx, out int t) && t != 0);
         }
 
         // Nến vừa tính XONG lần đầu -> niêm phong (lưu bộ nhớ + ghi file).

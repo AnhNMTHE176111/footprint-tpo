@@ -72,6 +72,7 @@ namespace GoldenPerf
             Console.WriteLine($"da nap {bars.Count} nen trong {sw.ElapsedMilliseconds} ms");
             if (mode == "stophunt") return StopHuntList(bars, work, Arg(args, "--out", Path.Combine(work, "sh_cs_signals.csv")));
             if (mode == "inccheck") return IncCheck(bars, work, int.Parse(Arg(args, "--sub", "6000"), Inv));
+            if (mode == "latecheck") return LateCheck(bars, work);
             if (mode == "warmcheck") return WarmCheck(bars, work, int.Parse(Arg(args, "--sub", "6000"), Inv));
             return mode == "bench" ? Bench(bars, work, baseline) : Golden(args, bars, work, baseline, perfDir);
         }
@@ -160,6 +161,33 @@ namespace GoldenPerf
 
         // 2026-12-02: nạp ẤM MỘT PHẦN = nạp nguội: bản A nạp nguội `sub`/2 nến đầu (ghi niêm phong), bản B nạp `sub` nến với file đó
         // (nửa đầu KHÔI PHỤC, nửa sau TÍNH). Kiểm trạng thái dựng lại từ niêm phong (vd mốc "ủng hộ đà" của kiệt sức v2) đúng như lúc tính.
+// Volume theo giá về MUỘN (đổi mã): chạy khi mọi nến còn rỗng, rồi gắn data -> phải ra y như chạy từ đầu; kể cả khi file niêm phong đã bị ghi rỗng bởi bản cũ (--poison FILE).
+        static int LateCheck(List<HistoryItemBar> bars, string work)
+        {
+            string c0 = Path.Combine(work, "LC0.jsonl"), c1 = Path.Combine(work, "LC1.jsonl"), c2 = Path.Combine(work, "LC2.jsonl");
+            foreach (var f in new[] { c0, c1, c2 }) if (File.Exists(f)) File.Delete(f);
+            var cold = Make(bars, 0, bars.Count, c0, SetArgs); cold.Ind.VolumeAnalysisData_Loaded();
+            var d0 = new Dig(); string h0 = StateHash(cold.Ind, d0);
+            var keep = bars.Select(x => x.VolumeAnalysisData).ToList();
+            foreach (var x in bars) x.VolumeAnalysisData = null;
+            var r = Make(bars, 0, bars.Count, c1, SetArgs); r.Ind.TestMissRetrySec = 0; r.Ind.VolumeAnalysisData_Loaded();
+            long sealedEmpty = File.Exists(c1) ? File.ReadLines(c1).LongCount() : 0;
+            for (int i = 0; i < bars.Count; i++) bars[i].VolumeAnalysisData = keep[i];
+            r.Process();
+            var d1 = new Dig(); string h1 = StateHash(r.Ind, d1);
+            // file niêm phong toàn bản rỗng (như bản cũ đã ghi)
+            string fp = (string)typeof(Ind).GetField("_settingsFingerprint", NP).GetValue(r.Ind);
+            var pc = new SC(c2); foreach (var x in bars) pc.Put(new OrderFlowBubbles.CachedBarData { TimeTicks = x.TimeLeft.Ticks, SettingsFingerprint = fp }); pc.Flush();
+            var p = Make(bars, 0, bars.Count, c2, SetArgs); p.Ind.VolumeAnalysisData_Loaded();
+            var d2 = new Dig(); string h2 = StateHash(p.Ind, d2);
+            typeof(Ind).GetMethod("Dispose", NP, Type.EmptyTypes)?.Invoke(p.Ind, null); long n1 = File.ReadLines(c2).LongCount();
+            var q = Make(bars, 0, bars.Count, c2, SetArgs); q.Ind.VolumeAnalysisData_Loaded();
+            var d3 = new Dig(); string h3 = StateHash(q.Ind, d3); typeof(Ind).GetMethod("Dispose", NP, Type.EmptyTypes)?.Invoke(q.Ind, null); long n2 = File.ReadLines(c2).LongCount();
+            bool ok = h0 == h1 && h0 == h2 && h0 == h3 && sealedEmpty == 0 && n2 - n1 < bars.Count / 100;
+            Console.WriteLine($"chuan {d0.Lines} dong | data ve muon: {(h0 == h1 ? "KHOP" : "LECH")} (niem phong rong {sealedEmpty}) | file rong cua ban cu: {(h0 == h2 ? "KHOP" : "LECH")} | mo lai: {(h0 == h3 ? "KHOP" : "LECH")}, dong file {n1} -> {n2}");
+            return ok ? 0 : 1;
+        }
+
         static int WarmCheck(List<HistoryItemBar> bars, string work, int sub)
         {
             sub = Math.Min(sub, bars.Count); int off = bars.Count - sub;

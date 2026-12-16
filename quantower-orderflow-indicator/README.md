@@ -204,3 +204,6 @@ GC lớn → có thể nâng). Ít tín hiệu → hạ z; nhiễu → tăng z.
 
 ## Tốc độ nạp (2026-11-11)
 Nạp lại nguội 87.362 nến M1 (đổi tham số / bản DLL mới → tính lại + niêm phong) nhanh hơn ~10 lần nhờ ghi niêm phong theo lô, median+MAD cuốn, danh sách vùng đang hoạt động; đọc file niêm phong nhanh hơn và file tự nén khi nhiều dòng thừa. Dữ liệu không đổi (golden hash khớp). Số đo + cách chạy: `perf/README.md`, `research/PERF-RESEARCH-2026-11-11.md`.
+
+## Sửa 2026-12-16: đổi mã (vd NQZ26 → /NQ) thì mất hết chấm
+Lúc vừa đổi mã, indicator chạy khi nến chưa có volume theo giá nên ra rỗng và bị lưu rỗng vào `signal-cache`. Giờ nến chưa có volume theo giá thì không lưu; data về sau thì tính lại; bản lưu rỗng gặp nến có data thì tính lại. Kiểm: `Golden.dll latecheck --levels <csv> --tick 0.25 --symbol /NQ:XCME --minutes 5`.

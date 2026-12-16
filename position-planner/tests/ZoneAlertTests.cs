@@ -93,6 +93,27 @@ static class ZoneAlertTests
         Check(k1 == "_NQZ26_XCME_1_202611271500" && k1 == VlZoneAlert.Key("/NQZ26:XCME", new VlZoneHit { Zone = zs[0], Utc = now.AddSeconds(30) }),
             "khoá chống trùng: cùng zone cùng phút = 1 tin (nhiều chart)", k1);
 
+        // gọi điện (CallMeBot)
+        Check(VlCall.ParseUser("@abc_123\r\n") == "@abc_123" && VlCall.ParseUser("\uFEFFabc_123") == "@abc_123" && VlCall.ParseUser("+84912345678") == "+84912345678", "call.txt: username / số điện thoại");
+        Check(VlCall.ParseUser("") == "" && VlCall.ParseUser(null) == "" && VlCall.ParseUser("a b&x=1") == "", "call.txt rỗng / sai dạng: không gọi");
+        Check(VlCall.SpeakSym("/NQZ26:XCME") == "NQ" && VlCall.SpeakSym("/MBTZ26:XCME") == "MBT" && VlCall.SpeakSym("GCG7") == "GC" && VlCall.SpeakSym("/NQ:XCME") == "NQ", "đọc mã gọn");
+        string sp = VlCall.SpeechText("/NQZ26:XCME", zs[0], 1, x => VlFmt.Pts(x));
+        Check(sp == "NQ chạm zone 28180 đến 28200, canh mua. HVN", "lời đọc", sp);
+        Check(VlCall.Url("@ab_c", "chạm & x").Contains("user=%40ab_c&text=ch%E1%BA%A1m%20%26%20x&lang=vi-VN"), "link gọi mã hoá UTF-8", VlCall.Url("@ab_c", "chạm & x"));
+        Check(VlCall.Classify("Autorization OK ... Result: Line is busy (call queued).") == VlCallResult.Ok
+            && VlCall.Classify("ERROR: Two calls to the same user (@x) within 65 seconds is not allowed.") == VlCallResult.TooSoon
+            && VlCall.Classify("Authorization for user @x is not received. Warning! User not authorized.") == VlCallResult.NotAuthorized
+            && VlCall.Classify("Starting Telegram Audio Call. Error: Calls are not allowed in your Telegram Settings.") == VlCallResult.Blocked
+            && VlCall.Classify("Text to speech: Something went wrong: -Error hidden-") == VlCallResult.Error && VlCall.Classify("") == VlCallResult.Error, "đọc kết quả CallMeBot");
+        var cq = new VlCallQueue();
+        cq.Add("A", now);
+        Check(cq.Take(now) == "A" && cq.Count == 0, "hàng chờ: cuộc đầu gọi ngay");
+        cq.Add("B", now.AddSeconds(5)); cq.Add("C", now.AddSeconds(20)); cq.Add("C", now.AddSeconds(21));
+        Check(cq.Take(now.AddSeconds(30)) == null && cq.Count == 3 && Math.Abs(cq.WaitSec(now.AddSeconds(30)) - 40) < 1e-6, "hàng chờ: chưa đủ 70 giây thì đợi");
+        Check(cq.Take(now.AddSeconds(70)) == "C. B" && cq.Count == 0, "hàng chờ: gộp các lần chạm, mới nhất trước, bỏ trùng");
+        cq.Add("D", now.AddSeconds(80));
+        Check(cq.Take(now.AddSeconds(80 + 181)) == null && cq.Count == 0, "hàng chờ: quá 3 phút thì bỏ");
+
         // token từ workspace
         string item(string n, string v) => $"<Item>\n  <Name>{n}</Name>\n  <Type>SettingItemString</Type>\n  <Value>{v}</Value>\n</Item>\n";
         string tok = "123456789:AAH" + new string('x', 32);

@@ -12,6 +12,7 @@
 //  Zone: bấm đúp (hoặc Enter khi đang chọn) để ghi chú (vd "HVN tuần + VWAP"); nhãn "Canh mua / Canh bán · ghi chú" nằm ở mép trái
 //  phần zone đang thấy trên màn hình. Giá chạm zone ⇒ Telegram (từ trên xuống = canh mua, từ dưới lên = canh bán), dùng token + chat id
 //  đã điền ở indicator khác (đọc từ file workspace Optimus) hoặc file %LOCALAPPDATA%\PositionPlanner\telegram.txt (dòng 1 token, dòng 2 chat id).
+//  Gọi điện khi chạm zone (CallMeBot): %LOCALAPPDATA%\PositionPlanner\call.txt, dòng 1 = @username Telegram; xoá file = tắt gọi.
 //  Không có ô Settings nào.
 // ============================================================================
 namespace PositionPlannerNs
@@ -254,10 +255,60 @@ namespace PositionPlannerNs
             yield return @"C:\OptimusFLOW\Settings\Workspaces";
         }
 
-        public static void SendOnce(string key, string text)
+        // ---- gọi điện (CallMeBot): call.txt dòng 1 = @username; không có file ⇒ không gọi
+        private static readonly HttpClient CallHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
+        private static readonly VlCallQueue Calls = new();
+        private static bool _calling;
+
+        private static string CallUser()
+        {
+            try { var f = Path.Combine(Dir, "call.txt"); return File.Exists(f) ? VlCall.ParseUser(File.ReadAllText(f)) : ""; } catch { return ""; }
+        }
+
+        private static void Call(string speech)
+        {
+            if (CallUser().Length == 0) return;
+            lock (Calls)
+            {
+                Calls.Add(speech, DateTime.UtcNow);
+                if (_calling) return;
+                _calling = true;
+            }
+            Task.Run(CallLoop);
+        }
+
+        private static async Task CallLoop()
+        {
+            while (true)
+            {
+                string text; double wait;
+                lock (Calls)
+                {
+                    text = Calls.Take(DateTime.UtcNow);
+                    if (text == null && Calls.Count == 0) { _calling = false; return; }
+                    wait = Calls.WaitSec(DateTime.UtcNow);
+                }
+                if (text == null) { await Task.Delay(TimeSpan.FromSeconds(Math.Max(1, wait))).ConfigureAwait(false); continue; }
+                try
+                {
+                    string user = CallUser();
+                    if (user.Length == 0) continue;
+                    var asked = DateTime.UtcNow;
+                    var r = VlCall.Classify(await CallHttp.GetStringAsync(VlCall.Url(user, text)).ConfigureAwait(false));
+                    Log("GỌI " + (r == VlCallResult.Ok ? "đã nhận lệnh" : r == VlCallResult.TooSoon ? "bị từ chối (chưa đủ 65 giây), thử lại"
+                        : r == VlCallResult.NotAuthorized ? "LỖI: chưa cấp quyền CallMeBot" : r == VlCallResult.Blocked ? "LỖI: Telegram đang chặn cuộc gọi từ bot" : "LỖI CallMeBot") + ": " + text);
+                    if (r == VlCallResult.TooSoon) lock (Calls) Calls.Add(text, asked);
+                }
+                catch (Exception ex) { Log("GỌI LỖI: " + ex.Message); }
+            }
+        }
+
+        public static void SendOnce(string key, string text, string speech)
         {
             var (token, chat) = Cred();
-            if (token.Length == 0 || chat.Length == 0) { Log("BỎ QUA (chưa có token / chat id): " + text.Replace("\n", " | ")); return; }
+            bool noTele = token.Length == 0 || chat.Length == 0;
+            if (noTele) Log("BỎ QUA tin nhắn (chưa có token / chat id): " + text.Replace("\n", " | "));
+            if (noTele && CallUser().Length == 0) return;
             string lk;
             try
             {
@@ -267,6 +318,8 @@ namespace PositionPlannerNs
             }
             catch (IOException) { return; }                 // chart khác đã gửi
             catch (Exception ex) { Log("LỖI khoá: " + ex.Message); return; }
+            Call(speech);
+            if (noTele) return;
             var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["chat_id"] = chat, ["text"] = text, ["disable_web_page_preview"] = "true" });
             string url = $"https://api.telegram.org/bot{token}/sendMessage";
             Task.Run(async () =>
@@ -345,7 +398,7 @@ namespace PositionPlannerNs
                 }
                 if (hits.Count == 0) return;
                 string sym = Symbol?.Name ?? "";
-                foreach (var h in hits) PlannerTele.SendOnce(VlZoneAlert.Key(sym, h), VlZoneAlert.AlertText(sym, h.Zone, h.Side, VlFmt.Pts));
+                foreach (var h in hits) PlannerTele.SendOnce(VlZoneAlert.Key(sym, h), VlZoneAlert.AlertText(sym, h.Zone, h.Side, VlFmt.Pts), VlCall.SpeechText(sym, h.Zone, h.Side, VlFmt.Pts));
                 RequestRedraw();
             }
             catch { }

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PositionPlannerNs;
+using ZoneCallNs;
 
 static class ZoneAlertTests
 {
@@ -97,7 +98,7 @@ static class ZoneAlertTests
         Check(VlCall.ParseUser("@abc_123\r\n") == "@abc_123" && VlCall.ParseUser("\uFEFFabc_123") == "@abc_123" && VlCall.ParseUser("+84912345678") == "+84912345678", "call.txt: username / số điện thoại");
         Check(VlCall.ParseUser("") == "" && VlCall.ParseUser(null) == "" && VlCall.ParseUser("a b&x=1") == "", "call.txt rỗng / sai dạng: không gọi");
         Check(VlCall.SpeakSym("/NQZ26:XCME") == "NQ" && VlCall.SpeakSym("/MBTZ26:XCME") == "MBT" && VlCall.SpeakSym("GCG7") == "GC" && VlCall.SpeakSym("/NQ:XCME") == "NQ", "đọc mã gọn");
-        string sp = VlCall.SpeechText("/NQZ26:XCME", zs[0], 1, x => VlFmt.Pts(x));
+        string sp = VlZoneAlert.SpeechText("/NQZ26:XCME", zs[0], 1, x => VlFmt.Pts(x));
         Check(sp == "NQ chạm zone 28180 đến 28200, canh mua. HVN", "lời đọc", sp);
         Check(VlCall.Url("@ab_c", "chạm & x").Contains("user=%40ab_c&text=ch%E1%BA%A1m%20%26%20x&lang=vi-VN"), "link gọi mã hoá UTF-8", VlCall.Url("@ab_c", "chạm & x"));
         Check(VlCall.Classify("Autorization OK ... Result: Line is busy (call queued).") == VlCallResult.Ok
@@ -113,6 +114,16 @@ static class ZoneAlertTests
         Check(cq.Take(now.AddSeconds(70)) == "C. B" && cq.Count == 0, "hàng chờ: gộp các lần chạm, mới nhất trước, bỏ trùng");
         cq.Add("D", now.AddSeconds(80));
         Check(cq.Take(now.AddSeconds(80 + 181)) == null && cq.Count == 0, "hàng chờ: quá 3 phút thì bỏ");
+
+        // hai indicator (hai DLL) chung một giờ gọi
+        string gf = System.IO.Path.GetTempFileName();
+        Check(VlCallGate.Reserve(gf, now) == 0, "giờ gọi chung: cuộc đầu được gọi");
+        Check(Math.Abs(VlCallGate.Reserve(gf, now.AddSeconds(30)) - 40) < 1e-6, "giờ gọi chung: indicator kia gọi sau 30 giây thì chờ thêm 40 giây");
+        Check(VlCallGate.Reserve(gf, now.AddSeconds(70)) == 0 && VlCallGate.Reserve(gf, now.AddSeconds(71)) > 0, "giờ gọi chung: đủ 70 giây thì gọi và ghi giờ mới");
+        Check(VlCallGate.Reserve(gf, now.AddHours(-1)) == 0, "giờ gọi chung: đồng hồ bị chỉnh lùi thì không kẹt");
+        using (new System.IO.FileStream(gf, System.IO.FileMode.Open, System.IO.FileAccess.ReadWrite, System.IO.FileShare.None))
+            Check(VlCallGate.Reserve(gf, now.AddHours(1)) == 1, "giờ gọi chung: file đang bị giữ thì thử lại sau 1 giây");
+        System.IO.File.Delete(gf);
 
         // token từ workspace
         string item(string n, string v) => $"<Item>\n  <Name>{n}</Name>\n  <Type>SettingItemString</Type>\n  <Value>{v}</Value>\n</Item>\n";

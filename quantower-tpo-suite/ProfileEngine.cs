@@ -2573,6 +2573,12 @@ namespace TpoSuite
                 ? $"{symbol}: giá quay lại lần đầu hộp {z.Label.Split('·')[0].Trim()} {fmt(z.Lo)}–{fmt(z.Hi)}"
                 : $"{symbol}: giá chạm vùng {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {fmt(z.Lo)}–{fmt(z.Hi)} – {z.N} lần + {z.Comp}, canh {(z.Side > 0 ? "buy" : "sell")}";
 
+        // Lời đọc khi gọi điện (sym = mã đã rút gọn, vd "NQ"): ngắn, không ký hiệu.
+        public static string SpeechText(string sym, HlZone z, Func<double, string> fmt)
+            => z.Kind == "hvn"
+                ? $"{sym} quay lại hộp {z.Label.Split('·')[0].Trim()} {fmt(z.Lo)} đến {fmt(z.Hi)}"
+                : $"{sym} chạm vùng {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {fmt(z.Lo)} đến {fmt(z.Hi)}, canh {(z.Side > 0 ? "mua" : "bán")}";
+
         // Dữ liệu live: nến M30 cuối mở cách giờ thật ≤ 35 phút (Market Replay / chart cũ ⇒ không gửi).
         public static bool IsLive(DateTime lastBarUtc, DateTime utcNow, double maxMin = 35)
         {

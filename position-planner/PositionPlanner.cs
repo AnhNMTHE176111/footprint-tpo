@@ -29,6 +29,7 @@ namespace PositionPlannerNs
     using TradingPlatform.BusinessLayer;
     using TradingPlatform.BusinessLayer.Chart;
     using TradingPlatform.BusinessLayer.Native;
+    using ZoneCallNs;
 
     /// <summary>Ánh xạ toạ độ theo cửa sổ chính của chart; thời gian sau nến cuối thì tự ngoại suy theo bề rộng nến.
     /// X(t) = TÂM nến (trục râu) như TradingView: GetChartX trả mép trái nến, cộng nửa BarsWidth.</summary>
@@ -255,60 +256,12 @@ namespace PositionPlannerNs
             yield return @"C:\OptimusFLOW\Settings\Workspaces";
         }
 
-        // ---- gọi điện (CallMeBot): call.txt dòng 1 = @username; không có file ⇒ không gọi
-        private static readonly HttpClient CallHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-        private static readonly VlCallQueue Calls = new();
-        private static bool _calling;
-
-        private static string CallUser()
-        {
-            try { var f = Path.Combine(Dir, "call.txt"); return File.Exists(f) ? VlCall.ParseUser(File.ReadAllText(f)) : ""; } catch { return ""; }
-        }
-
-        private static void Call(string speech)
-        {
-            if (CallUser().Length == 0) return;
-            lock (Calls)
-            {
-                Calls.Add(speech, DateTime.UtcNow);
-                if (_calling) return;
-                _calling = true;
-            }
-            Task.Run(CallLoop);
-        }
-
-        private static async Task CallLoop()
-        {
-            while (true)
-            {
-                string text; double wait;
-                lock (Calls)
-                {
-                    text = Calls.Take(DateTime.UtcNow);
-                    if (text == null && Calls.Count == 0) { _calling = false; return; }
-                    wait = Calls.WaitSec(DateTime.UtcNow);
-                }
-                if (text == null) { await Task.Delay(TimeSpan.FromSeconds(Math.Max(1, wait))).ConfigureAwait(false); continue; }
-                try
-                {
-                    string user = CallUser();
-                    if (user.Length == 0) continue;
-                    var asked = DateTime.UtcNow;
-                    var r = VlCall.Classify(await CallHttp.GetStringAsync(VlCall.Url(user, text)).ConfigureAwait(false));
-                    Log("GỌI " + (r == VlCallResult.Ok ? "đã nhận lệnh" : r == VlCallResult.TooSoon ? "bị từ chối (chưa đủ 65 giây), thử lại"
-                        : r == VlCallResult.NotAuthorized ? "LỖI: chưa cấp quyền CallMeBot" : r == VlCallResult.Blocked ? "LỖI: Telegram đang chặn cuộc gọi từ bot" : "LỖI CallMeBot") + ": " + text);
-                    if (r == VlCallResult.TooSoon) lock (Calls) Calls.Add(text, asked);
-                }
-                catch (Exception ex) { Log("GỌI LỖI: " + ex.Message); }
-            }
-        }
-
         public static void SendOnce(string key, string text, string speech)
         {
             var (token, chat) = Cred();
             bool noTele = token.Length == 0 || chat.Length == 0;
             if (noTele) Log("BỎ QUA tin nhắn (chưa có token / chat id): " + text.Replace("\n", " | "));
-            if (noTele && CallUser().Length == 0) return;
+            if (noTele && !ZoneCaller.On) return;
             string lk;
             try
             {
@@ -318,7 +271,7 @@ namespace PositionPlannerNs
             }
             catch (IOException) { return; }                 // chart khác đã gửi
             catch (Exception ex) { Log("LỖI khoá: " + ex.Message); return; }
-            Call(speech);
+            ZoneCaller.Call(speech);
             if (noTele) return;
             var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["chat_id"] = chat, ["text"] = text, ["disable_web_page_preview"] = "true" });
             string url = $"https://api.telegram.org/bot{token}/sendMessage";
@@ -398,7 +351,7 @@ namespace PositionPlannerNs
                 }
                 if (hits.Count == 0) return;
                 string sym = Symbol?.Name ?? "";
-                foreach (var h in hits) PlannerTele.SendOnce(VlZoneAlert.Key(sym, h), VlZoneAlert.AlertText(sym, h.Zone, h.Side, VlFmt.Pts), VlCall.SpeechText(sym, h.Zone, h.Side, VlFmt.Pts));
+                foreach (var h in hits) PlannerTele.SendOnce(VlZoneAlert.Key(sym, h), VlZoneAlert.AlertText(sym, h.Zone, h.Side, VlFmt.Pts), VlZoneAlert.SpeechText(sym, h.Zone, h.Side, VlFmt.Pts));
                 RequestRedraw();
             }
             catch { }

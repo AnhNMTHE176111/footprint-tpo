@@ -112,6 +112,10 @@ static partial class Tests
         Check(msg == "NQZ26: giá chạm vùng kháng cự 27532–27560 – 4 lần + VAH hôm qua, canh sell", "mau tin vung hop luu", msg);
         msg = Confluence.AlertText("NQZ26", hz, x => x.ToString("0.00", IC));
         Check(msg == "NQZ26: giá quay lại lần đầu hộp HVN tuần trước 26252.75–26317.75", "mau tin hop HVN cho", msg);
+        msg = Confluence.SpeechText(ZoneCallNs.VlCall.SpeakSym("/NQZ26:XCME"), new HlZone { Lo = 27532, Hi = 27560, Side = -1, N = 4, Comp = "VAH hôm qua" }, x => x.ToString("0.##", IC));
+        Check(msg == "NQ chạm vùng kháng cự 27532 đến 27560, canh bán", "loi doc khi goi dien: vung hop luu", msg);
+        msg = Confluence.SpeechText("NQ", hz, x => x.ToString("0.##", IC));
+        Check(msg == "NQ quay lại hộp HVN tuần trước 26252.75 đến 26317.75", "loi doc khi goi dien: hop HVN cho", msg);
         var now = new DateTime(2026, 12, 3, 10, 0, 0);
         Check(Confluence.IsLive(now.AddMinutes(-20), now) && !Confluence.IsLive(now.AddMinutes(-40), now), "chi gui khi du lieu live (nen M30 cuoi <= 35')");
         var line = Confluence.SummaryLine(new List<HlZone> { new HlZone { Lo = 1, Hi = 2, Side = 1, Dist = 5 }, new HlZone { Lo = 9, Hi = 10, Side = -1, Dist = 2 },

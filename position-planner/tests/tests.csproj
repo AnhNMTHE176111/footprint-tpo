@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../PlannerCore.cs" />
+    <Compile Include="../../shared/ZoneCall.cs" />
   </ItemGroup>
 </Project>

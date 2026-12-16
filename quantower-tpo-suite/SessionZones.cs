@@ -9,7 +9,7 @@
 //      kháng cự / hỗ trợ từ NẾN (cụm ≥ 3 điểm quay đầu M30 bật lại ≥ 1 U) CHỈ khi trùng ≥ 1 thành phần volume
 //      profile của phiên / tuần đã đóng (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). S/R hay VP
 //      đứng một mình không vẽ. Mép xa = điểm quay đầu ngoài cùng, mép gần = mép thành phần VP vươn về phía giá
-//      (kẹp 0,20–0,30 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin khi giá vào vùng.
+//      (kẹp 0,20–0,30 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin + gọi điện (shared/ZoneCall.cs) khi giá vào vùng.
 //    Hộp HVN đứng riêng và vùng mạnh / vùng cụm vol cũ đã BỎ khỏi chart (2026-12-07): HVN chỉ hiện qua vùng hợp lưu.
 //    Lớp phụ (tắt mặc định): LVN ngày, VAH/VAL hôm nay, đường VWAP tuần/ngày.
 //  Logic thuần ở ProfileEngine.cs (Confluence / StrongZones / ZonePolicy) — test C# = Python ở tests/.
@@ -18,7 +18,7 @@
 //  Giờ phiên = phút-trong-ngày, giờ local = bar.TimeLeft + TzOffset (giả định
 //  TimeLeft là UTC; nếu feed trả local, đặt TzOffset=0). Mặc định VN (+7):
 //  Á 05:00–12:30, Âu 12:30–19:00, Mỹ 19:00–04:00. Cần Volume Analysis.
-//  Build: concat ProfileEngine.cs + file này. Chi tiết: PLAN.md.
+//  Build: concat shared/ZoneCall.cs + ProfileEngine.cs + file này. Chi tiết: PLAN.md.
 // ============================================================================
 namespace SessionZonesNs
 {
@@ -29,6 +29,7 @@ namespace SessionZonesNs
     using System.Linq;
     using TradingPlatform.BusinessLayer;
     using TpoSuite;
+    using ZoneCallNs;
 
     public class SessionZones : Indicator, IVolumeAnalysisIndicator
     {
@@ -336,7 +337,8 @@ namespace SessionZonesNs
                     var lastBar = hd[n - 1, SeekOriginHistory.Begin] as HistoryItemBar;
                     if (TeleEnabled && TeleTouchAlert && lastBar != null && Confluence.IsLive(lastBar.TimeLeft, DateTime.UtcNow))
                         foreach (var z in touched)
-                            _tele.SendOnce(Confluence.AlertKey(Symbol?.Name, z, tick, hlr.DayStart), Confluence.AlertText(Symbol?.Name, z, Fmt));
+                            if (_tele.SendOnce(Confluence.AlertKey(Symbol?.Name, z, tick, hlr.DayStart), Confluence.AlertText(Symbol?.Name, z, Fmt)))
+                                ZoneCaller.Call(Confluence.SpeechText(VlCall.SpeakSym(Symbol?.Name), z, Fmt));   // kèm cuộc gọi (call.txt)
                 }
             }
         }

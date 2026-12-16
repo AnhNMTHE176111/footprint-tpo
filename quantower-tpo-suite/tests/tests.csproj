@@ -17,5 +17,6 @@
       <HintPath>$(HOME)/quantower-libs/System.Private.Windows.Core.dll</HintPath><Private>true</Private>
     </Reference>
     <Compile Include="../ProfileEngine.cs" />
+    <Compile Include="../../shared/ZoneCall.cs" />
   </ItemGroup>
 </Project>

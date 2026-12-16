@@ -16,6 +16,7 @@ namespace PositionPlannerNs
     using System.Drawing;
     using System.Globalization;
     using System.Text;
+    using ZoneCallNs;
 
     public sealed class VlPos
     {
@@ -1117,88 +1118,22 @@ namespace PositionPlannerNs
         }
 
         /// <summary>Khoá chống gửi trùng (nhiều chart cùng mã): mã + zone + phút chạm.</summary>
-        public static string Key(string sym, VlZoneHit h)
-        {
-            var sb = new StringBuilder();
-            foreach (char c in (sym ?? "") + "_" + h.Zone.Id + "_" + h.Utc.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture))
-                sb.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
-            return sb.ToString();
-        }
-    }
-
-    // ========================================================================
-    //  GỌI ĐIỆN QUA TELEGRAM (CallMeBot, dịch vụ ngoài Telegram): giá chạm zone ⇒ vừa nhắn tin vừa gọi, giọng máy đọc nội dung.
-    //  CallMeBot từ chối 2 cuộc cho cùng một người trong 65 giây ⇒ xếp hàng: các lần chạm trong lúc chờ gộp vào cuộc sau,
-    //  lần chạm đã quá MaxAgeSec thì bỏ (tin nhắn vẫn có).
-    // ========================================================================
-    public enum VlCallResult { Ok, TooSoon, NotAuthorized, Blocked, Error }
-
-    public static class VlCall
-    {
-        public const int GapSec = 70, MaxAgeSec = 180, MaxJoin = 3;
-
-        /// <summary>Dòng đầu của call.txt: @username hoặc số điện thoại (+84…). Rỗng / sai dạng ⇒ "" = không gọi.</summary>
-        public static string ParseUser(string fileText)
-        {
-            string u = (fileText ?? "").TrimStart('\uFEFF').Split('\n')[0].Trim();
-            if (System.Text.RegularExpressions.Regex.IsMatch(u, @"^\+\d{8,15}$")) return u;
-            if (System.Text.RegularExpressions.Regex.IsMatch(u, @"^@?[A-Za-z][A-Za-z0-9_]{3,31}$")) return u[0] == '@' ? u : "@" + u;
-            return "";
-        }
-
-        /// <summary>"/NQZ26:XCME" → "NQ": bỏ sàn và mã tháng để máy đọc gọn.</summary>
-        public static string SpeakSym(string sym)
-        {
-            string x = (sym ?? "").TrimStart('/').Split(':')[0].Trim();
-            var m = System.Text.RegularExpressions.Regex.Match(x, @"^([A-Z0-9]{1,4}?)[FGHJKMNQUVXZ]\d{1,2}$");
-            return m.Success ? m.Groups[1].Value : x;
-        }
-
         public static string SpeechText(string sym, VlShape z, int side, Func<double, string> fmt)
         {
-            string t = SpeakSym(sym) + " chạm zone " + fmt(z.Lo) + " đến " + fmt(z.Hi);
-            string d = VlZoneAlert.SideText(side).ToLowerInvariant();
+            string t = VlCall.SpeakSym(sym) + " chạm zone " + fmt(z.Lo) + " đến " + fmt(z.Hi);
+            string d = SideText(side).ToLowerInvariant();
             if (d.Length > 0) t += ", " + d;
             string note = (z.Text ?? "").Replace("\r", "").Replace("\n", ", ").Trim();
             if (note.Length > 60) note = note.Substring(0, 60);
             return note.Length > 0 ? t + ". " + note : t;
         }
 
-        public static string Url(string user, string text) =>
-            "https://api.callmebot.com/start.php?user=" + Uri.EscapeDataString(user) + "&text=" + Uri.EscapeDataString(text) + "&lang=vi-VN-Standard-A&rpt=2";
-
-        /// <summary>CallMeBot luôn trả HTTP 200, lỗi nằm trong nội dung trang.</summary>
-        public static VlCallResult Classify(string body)
+        public static string Key(string sym, VlZoneHit h)
         {
-            bool Has(string k) => (body ?? "").IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0;
-            if (Has("within 65 seconds") || Has("Two calls to the same user")) return VlCallResult.TooSoon;
-            if (Has("not authorized") || Has("is not received")) return VlCallResult.NotAuthorized;
-            if (Has("Calls are not allowed")) return VlCallResult.Blocked;
-            if (Has("error") || Has("went wrong")) return VlCallResult.Error;
-            return Has("call queued") || Has("has been queued") || Has("Starting Telegram Audio Call") ? VlCallResult.Ok : VlCallResult.Error;
-        }
-    }
-
-    /// <summary>Hàng chờ cuộc gọi (logic thuần, giờ truyền từ ngoài). Không tự khoá luồng — nơi gọi phải lock.</summary>
-    public sealed class VlCallQueue
-    {
-        private readonly List<(DateTime at, string text)> _q = new();
-        private DateTime _last = DateTime.MinValue;
-        public int Count => _q.Count;
-        public void Add(string text, DateTime nowUtc) => _q.Add((nowUtc, text));
-
-        /// <summary>Số giây còn phải chờ trước cuộc kế tiếp (0 = gọi được ngay).</summary>
-        public double WaitSec(DateTime nowUtc) => _last == DateTime.MinValue ? 0 : Math.Max(0, VlCall.GapSec - (nowUtc - _last).TotalSeconds);
-
-        /// <summary>Lấy nội dung cuộc gọi kế tiếp (gộp, mới nhất trước) và ghi nhận giờ gọi; null = chưa tới lượt hoặc không còn gì.</summary>
-        public string Take(DateTime nowUtc)
-        {
-            _q.RemoveAll(x => (nowUtc - x.at).TotalSeconds > VlCall.MaxAgeSec);
-            if (_q.Count == 0 || WaitSec(nowUtc) > 0) return null;
-            var parts = new List<string>();
-            for (int i = _q.Count - 1; i >= 0 && parts.Count < VlCall.MaxJoin; i--) if (!parts.Contains(_q[i].text)) parts.Add(_q[i].text);
-            _q.Clear(); _last = nowUtc;
-            return string.Join(". ", parts);
+            var sb = new StringBuilder();
+            foreach (char c in (sym ?? "") + "_" + h.Zone.Id + "_" + h.Utc.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture))
+                sb.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
+            return sb.ToString();
         }
     }
 

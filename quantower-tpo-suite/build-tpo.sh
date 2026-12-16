@@ -13,7 +13,7 @@ DEPLOY="$HOME/quantower-libs/qw-deploy.sh"
 
 build_one() {
   local src="$1" asm="$2"
-  cat "$ENGINE" "$src" > "$TMP/$asm.cs"
+  cat "$HERE/../shared/ZoneCall.cs" "$ENGINE" "$src" > "$TMP/$asm.cs"
   bash "$QW" "$TMP/$asm.cs" "$asm"
   # qw-build.sh xuat vao <dirname src>/dist; gom lai ve dist cua suite
   mkdir -p "$HERE/dist"

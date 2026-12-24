@@ -29,7 +29,7 @@ Câu hỏi khi đặt SL: *"Giá về tới đâu thì ý tưởng của mình s
 |---|---|---|---|---|
 | [A](images/sl/sl_thuc_A_fabio-short-20R.png) | Fabio | short 10 NQ, giá TB 25.652,75 | 25.668,5: trên vùng vào lại và cụm mua bị chặn, dưới đỉnh nhọn ~1 điểm | 15,75 điểm (3.150 $) |
 | [B](images/sl/sl_thuc_B_fabio-long-chartfanatics.png) | Fabio | long 1 NQ @21.975 | 21.949: ngay dưới bong bóng bán lớn nhất ở đáy | 26 điểm (520 $) |
-| [C](images/sl/sl_thuc_C_pavlovic-short-ivb.png) | Pavlovic | short 1 MNQ @25.128,25 ở đáy IVB | 25.156,25: trên bong bóng mua 61 | 28 điểm (56 $) |
+| [C](images/sl/sl_thuc_C_pavlovic-short-ivb.png) | Pavlovic | short 1 MNQ @25.128,25 ở đáy IVB đang hình thành (~10 phút sau giờ mở cửa New York) | 25.156,25: trên bong bóng mua 61 | 28 điểm (56 $) |
 
 ![A](images/sl/sl_thuc_A_fabio-short-20R.png)
 ![B](images/sl/sl_thuc_B_fabio-long-chartfanatics.png)

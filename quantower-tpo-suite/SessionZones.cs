@@ -171,7 +171,15 @@ namespace SessionZonesNs
                 _ownHd30 = true;
                 _hd30.NewHistoryItem += OnHd30NewBar;
                 var prog = _hd30.CalculateVolumeProfile(new VolumeAnalysisCalculationParameters { CalculatePriceLevels = true });
-                if (prog != null) prog.StateChanged += OnVaStateChanged; else { lock (_calc) _vaLoaded = true; }
+                if (prog != null)
+                {
+                    _auxVaDone = () => prog.State == VolumeAnalysisCalculationState.Finished;
+                    _auxVaUnsub = () => prog.StateChanged -= OnVaStateChanged;
+                    prog.StateChanged += OnVaStateChanged;
+                    // VA của history này đã có sẵn (cache) ⇒ StateChanged không bắn nữa ⇒ tự tính luôn.
+                    if (prog.State == VolumeAnalysisCalculationState.Finished) { lock (_calc) _vaLoaded = true; ScheduleProcess(); }
+                }
+                else { lock (_calc) _vaLoaded = true; }
             }
         }
 
@@ -184,22 +192,50 @@ namespace SessionZonesNs
 
         private void OnHd30NewBar(object sender, HistoryEventArgs e) => Process();
 
+        // ⚠️ FIX 2026-12-24 (bật/tắt một ô trong Settings là MẤT HẾT vùng): đổi Settings ⇒ Quantower chạy
+        //  Clear() (→ OnClear: _vaLoaded = false) → Init() → Update(HistoricalBar) × N, nhưng KHÔNG gọi lại
+        //  VolumeAnalysisData_Loaded() (chỉ gọi khi VA tính xong lần đầu); history M30 phụ lấy lại thì VA thường
+        //  đã có sẵn nên StateChanged cũng không bắn. Bản cũ vì thế kẹt _vaLoaded = false ⇒ chart trắng.
+        //  Giờ VaReady() tự "mở lại" khi VA đã Finished (cùng cách OrderFlowBubbles sửa 2026-11-08), và lượt
+        //  nạp lại N nến lịch sử chỉ hẹn MỘT lần tính sau khi dừng (ScheduleProcess) — không tính N lần,
+        //  và vẫn vẽ được khi thị trường đóng (không có tick mới).
+        private Func<bool> _auxVaDone;      // VA của history M30 phụ đã tính xong chưa
+        private Action _auxVaUnsub;         // gỡ handler StateChanged của history phụ cũ
+        private System.Threading.Timer _debounce;
+
+        private bool VaReady()
+        {
+            bool done = _ownHd30
+                ? (_auxVaDone == null || _auxVaDone())
+                : HistoricalData?.VolumeAnalysisCalculationProgress?.State == VolumeAnalysisCalculationState.Finished;
+            if (!done) return false;
+            if (!_vaLoaded) lock (_calc) _vaLoaded = true;
+            return true;
+        }
+
+        private void ScheduleProcess()
+        {
+            _debounce ??= new System.Threading.Timer(_ =>
+            {
+                try { if (VaReady()) Process(); } catch { }
+            }, null, System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+            _debounce.Change(300, System.Threading.Timeout.Infinite);
+        }
+
         public void VolumeAnalysisData_Loaded() { if (!_ownHd30) { lock (_calc) { _vaLoaded = true; } Process(); } }
         protected override void OnClear()
         {
+            _debounce?.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+            _auxVaUnsub?.Invoke(); _auxVaUnsub = null; _auxVaDone = null;
             if (_ownHd30 && _hd30 != null) { _hd30.NewHistoryItem -= OnHd30NewBar; _hd30.Dispose(); }
-            lock (_calc) { _vaLoaded = false; _hl.Reset(); _hlTouch.Reset(); lock (_sync) _render = null; }
+            lock (_calc) { _hd30 = null; _vaLoaded = false; _hl.Reset(); _hlTouch.Reset(); lock (_sync) _render = null; }
         }
         protected override void OnUpdate(UpdateArgs args)
         {
             ConfigTele();
             _tele.PollTest(Symbol?.Name);        // nút gửi thử: xử lý ngay, không đợi VA
-            if (!_vaLoaded) return;
-            if (!_ownHd30)
-            {
-                var p = HistoricalData.VolumeAnalysisCalculationProgress;
-                if (p == null || p.State != VolumeAnalysisCalculationState.Finished) return;
-            }
+            if (args?.Reason == UpdateReason.HistoricalBar) { ScheduleProcess(); return; }
+            if (!VaReady()) return;
             Process();
         }
 

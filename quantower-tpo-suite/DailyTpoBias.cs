@@ -109,15 +109,25 @@ namespace DailyTpoBias
 
         public bool IsRequirePriceLevelsCalculation => true;
         public void VolumeAnalysisData_Loaded() { lock (_calc) { _vaLoaded = true; } Process(); }
-        protected override void OnClear() { _drag.Detach(); lock (_calc) { _vaLoaded = false; lock (_sync) _render = null; } }
+        private System.Threading.Timer _debounce;
+        protected override void OnClear() { _debounce?.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite); _drag.Detach(); lock (_calc) { _vaLoaded = false; lock (_sync) _render = null; } }
 
         protected override void OnUpdate(UpdateArgs args)
         {
             ConfigTele();
             _tele.PollTest(Symbol?.Name);        // nút gửi thử: xử lý ngay, không đợi VA
-            if (!_vaLoaded) return;
-            var p = HistoricalData.VolumeAnalysisCalculationProgress;
+            var p = HistoricalData?.VolumeAnalysisCalculationProgress;
             if (p == null || p.State != VolumeAnalysisCalculationState.Finished) return;
+            // FIX 2026-12-24: đổi Settings ⇒ Clear() (_vaLoaded = false) → Init() nhưng Quantower KHÔNG gọi lại
+            //  VolumeAnalysisData_Loaded() ⇒ bản cũ kẹt chart trắng. VA đã Finished thì tự mở lại.
+            if (!_vaLoaded) lock (_calc) _vaLoaded = true;
+            if (args?.Reason == UpdateReason.HistoricalBar)
+            {   // nạp lại N nến lịch sử ⇒ chỉ tính MỘT lần sau khi dừng (vẫn vẽ khi thị trường đóng, không có tick)
+                _debounce ??= new System.Threading.Timer(_ => { try { Process(); } catch { } }, null,
+                    System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+                _debounce.Change(300, System.Threading.Timeout.Infinite);
+                return;
+            }
             Process();
         }
 

@@ -1,6 +1,6 @@
 # SPEC — Lớp "Vùng hợp lưu": kháng cự / hỗ trợ từ nến × volume profile (SessionZones)
 
-Fable viết 2026-12-07 để Opus port sang C#. **Đọc §0 trước** (thay đổi lần 3). Nguồn sự thật: `hl_ref.py`. Fixture: `fixture/`. Ảnh mô phỏng: `ui/`.
+Fable viết 2026-12-07 để Opus port sang C#. **Đọc §0 trước** (thay đổi lần 3), rồi **§0c** (2026-12-24: lớp gần + chỗ nối). Nguồn sự thật: `hl_ref.py`. Fixture: `fixture/`. Ảnh mô phỏng: `ui/`.
 Chỉ đo trên NQZ26; mọi ngưỡng tính theo U nên mã khác vẫn chạy.
 
 > **2026-12-15 (người dùng chốt): mọi vùng hợp lưu BẮT BUỘC có HVN.** Cụm S/R chỉ thành vùng khi có ít nhất một HVN (ngày / tuần này / tuần đã đóng) chạm nó; POC / VAH / VAL / VWAP chỉ được đi kèm (vd "HVN tuần trước + VWAP tuần 16/11"). "Kháng cự + VAL" không có HVN ⇒ không vẽ. Hộp HVN chờ giữ nguyên. Fixture 28 ca: 175 → 107 vùng.
@@ -8,6 +8,8 @@ Chỉ đo trên NQZ26; mọi ngưỡng tính theo U nên mã khác vẫn chạy.
 > **2026-12-15 (lần 2): HVN ngày của MỌI phiên đã đóng trong tuần này** (thứ 4 ⇒ HVN ngày thứ 3 + thứ 2), không chỉ hôm qua (`HlDayWeek`). Tuần đã đóng vẫn dùng HVN tuần (đã bao các ngày của nó). POC/VAH/VAL/VWAP ngày vẫn chỉ hôm qua. Fixture: 113 vùng, 31 hộp chờ.
 >
 > **2026-12-15 (lần 3): gom điểm quay đầu của vùng hợp lưu trong 0,35 U** (`HlWC`, trước dùng chung WC 0,30 với vùng mạnh — vùng mạnh giữ 0,30). Ca NQZ26 21/10: 4 điểm 29 727,5 → 29 754 trải 26,5 điểm (> 0,30 U = 24) nên rớt; nay thành "Hỗ trợ · HVN tuần này + HVN/POC hôm qua + HVN ngày 19/10". Fixture: 96 vùng hợp lưu + 22 hộp chờ (trước 87 + 26).
+>
+> **2026-12-24 (người dùng chốt): thêm LỚP GẦN — xem §0c.** Điểm quay đầu của 5 phiên gần nhất, ≥ 2 lần, chạm HVN **hoặc** VAH / VAL của kỳ gần **hoặc** delta level ⇒ cũng thành vùng hợp lưu (nới luật "bắt buộc có HVN" riêng cho lớp này). Đỉnh / đáy bằng nhau không có thành phần VP: chưa vẽ. Lớp 30 ngày giữ nguyên. Kèm sửa bộ chặn chỗ nối hợp đồng cho mã chỉ số CME (§0c.8). Fixture: 96 vùng 30 ngày + 123 vùng lớp gần + 9 hộp chờ.
 
 ## 0. THAY ĐỔI 2026-12-07 LẦN 3 — đi từ volume profile, nguồn là cả cửa sổ 1 tháng, vẽ đủ vùng
 
@@ -228,6 +230,178 @@ Cần test dựng tay: nhãn `+n` (≥ 4 kỳ trong một vùng — không có t
 10. Biên vùng hợp lưu không đổi so với lần 2 (floor / ceil ra tick, kẹp `wmax` trước rồi `wmin`). Biên hộp chờ là giá tick của `HvnClusters`, không làm tròn lại.
 11. `names.Count` (dùng để xếp hạng) đếm từng tên (`hvn_w1` và `poc_w1` là hai), còn số cụm từ trong nhãn đếm theo kỳ.
 12. "Hôm qua" vào thứ Hai là phiên thứ Sáu (phiên đã đóng gần nhất) — giữ chữ "hôm qua" như cũ.
+
+## 0c. THAY ĐỔI 2026-12-24 — LỚP GẦN (5 phiên) + bộ chặn chỗ nối hợp đồng theo lịch
+
+Người dùng chốt 2026-12-24: (1) **cho phép** vùng lớp gần không có HVN, miễn có VAH / VAL của kỳ gần hoặc delta level;
+(2) đỉnh / đáy bằng nhau **không có** thành phần VP nào: **chưa vẽ**. Mục này **thêm vào** §0: lớp 30 ngày giữ nguyên từng số
+(kiểm: tắt lớp gần ⇒ 28 ca ra đúng bản 15/12, `zones_no_near` trong fixture). Nguồn sự thật: `hl_ref.py` (lớp gần), `splice_ref.py` (chỗ nối).
+Chỉ đo hình học vùng, không đo phản ứng giá.
+
+### 0c.1 Vì sao
+Lớp 30 ngày đòi ≥ 4 lần quay đầu + HVN ⇒ quanh giá thường trống: NQZ26, 43 % thời điểm không có vùng nào trong 4 U; vùng người dùng tự khoanh để
+canh trong ngày (7 vùng ngày 24/12, rộng 16–28 điểm) phần lớn là cấu trúc của vài phiên gần nhất (2–3 lần quay đầu) trùng VAH / VAL / HVN / delta level của phiên, tuần đang chạy.
+
+### 0c.2 Hằng số mới (không thêm ô Settings)
+
+| Tên | Giá trị | Ghi chú |
+|---|---|---|
+| `HlNearDays` | 5 | điểm quay đầu của 5 phiên **đã đóng** gần nhất + phiên đang chạy (đúng 5 phiên đang dùng tính U) |
+| `HlNearMin` | 2 | số lần quay đầu tối thiểu của cụm lớp gần; **0 = tắt lớp gần** |
+| `DltRowTicks` | 8 | delta level: hàng 8 tick (NQ = 2 điểm, cỡ hàng footprint của giáo án) |
+| `DltMult` | 3,0 | delta level: \|delta\| hàng ≥ 3 × trung vị \|delta\| các hàng |
+| `DltMinRows` | 10 | profile dưới 10 hàng ⇒ không có delta level |
+| `SpliceRoot` | "" | gốc mã (vd "NQ") — chọn luật chỗ nối, §0c.8 |
+| `SpliceRollPct` | 0,003 | chỗ nối (mã đáo hạn quý): \|nhảy\| ≥ 0,3 % giá |
+| `SpliceRollDays` | 9 | cửa sổ đổi hợp đồng = [E − 9 ngày ; E] |
+
+`LOAI = hvn, poc, vah, val, vwap, dsell, dbuy` (thêm hai loại cuối); chữ trong nhãn: `dsell` = "delta sell", `dbuy` = "delta buy".
+
+### 0c.3 Thành phần chỉ dành cho lớp gần — phát thêm ở cuối `day_levels`
+
+**Kỳ gần** (theo đúng thứ tự này): `w0` nếu `hvn_w0` được dựng (cùng điều kiện, cùng đoạn nến `[a, a0 − 1]`), rồi `d1, d2, …` = đúng các kỳ ngày được dựng HVN
+(hôm qua + mọi phiên đã đóng của tuần này). Sau **mọi** mức cũ, với từng kỳ gần `(ky, a, b)`: `st = ProfileStats(a, b)`; `st` null ⇒ bỏ kỳ. Ngược lại phát:
+1. `vah_ky`, `val_ky` (đường) — **trừ `d1`** (đã có ở mức cũ, không phát lại);
+2. các delta level của `delta_levels(a, b, st.vah, st.val)` theo đúng thứ tự hàm trả: tên `dsell_ky` (sign −1) / `dbuy_ky` (sign +1), `lo..hi` = hàng 8 tick, có `x`.
+
+Mọi mức này mang cờ `near = true`, `band = false`. **Lớp 30 ngày và hộp HVN chờ bỏ qua mức `near`** (không ghi vào `hits`, không xét hộp chờ).
+C#, chỗ nối: kỳ ngày chỉ phát khi `a ≥ lastSp` (như `AddHvn`); `w0` dùng `a = max(Weeks[w].a, lastSp)` (như `hvn_w0`).
+
+**`delta_levels(a, b, vah, val)`** — delta level theo giáo án Fabio (hàng delta gấp ≥ 3 lần mức thường, vùng cân bằng chỉ lấy ngoài vùng giá trị, "tuyến phòng thủ cuối" ở hai đầu profile):
+1. Không có delta theo giá ⇒ rỗng. Gom mọi mức giá của nến `a..b` theo hàng `r = floor(tick / R)`, `R = DltRowTicks`; delta hàng = tổng delta.
+   Hàng "có mặt" = có ít nhất một mức giá trong dữ liệu (delta có thể bằng 0). Số hàng < `DltMinRows` ⇒ rỗng.
+2. `med` = trung vị `|delta|` của mọi hàng có mặt (số hàng chẵn ⇒ **trung bình hai giá trị giữa**). `med ≤ 0` ⇒ rỗng.
+3. Giá hàng: `lo = PriceOfTick(r·R)`, `hi = PriceOfTick(r·R + R − 1)`. Đầu trên = các hàng `lo > vah + 1e-9`; đầu dưới = các hàng `hi < val − 1e-9`.
+4. Ở **mỗi đầu, mỗi phe tối đa một hàng**: phe sell = hàng delta **< 0** có `|delta|` lớn nhất; phe buy = hàng delta **> 0** có `|delta|` lớn nhất;
+   hoà ⇒ hàng **giá thấp hơn**. Hàng đó là delta level ⇔ `|delta| ≥ DltMult × med` (so thẳng, **không** so qua `x`; fixture có 4 hàng đúng bằng 3,0).
+5. Trả theo thứ tự: đầu trên sell, đầu trên buy, đầu dưới sell, đầu dưới buy; mỗi phần tử `(lo, hi, sign, x = |delta| / med)`. Một profile có 0 … 4 delta level.
+
+Lấy cả hai phe (khác câu "hàng có |delta| lớn nhất" lúc brainstorm): "phe bảo vệ rìa" và "phe đánh mạnh mà giá không đi" đều là mức người dùng tự khoanh; nhãn ghi rõ phe.
+Chỉ lấy hàng lớn nhất không kể phe thì mất vùng Buy 2 (27 875–27 890) của ngày 24/12.
+
+### 0c.4 Cụm lớp gần — trong `structure`, sau khi xong cụm 30 ngày
+
+`HlNearMin ≤ 0` ⇒ bỏ cả mục. `i0 = Days[max(0, d − HlNearDays)].a`. Lấy từ `act` (đã lọc `Conf ≤ j`, cùng `Seg`, đã sắp ổn định theo `Conf` rồi `Price`) các điểm có `I ≥ i0`
+→ `Cluster(prices, HlWC × U)` → nhóm ≥ `HlNearMin` điểm. Với mỗi nhóm: `hits` = **mọi** mức (cũ lẫn `near`) chạm nhóm (`Touches`, cùng `Tol`).
+Nhóm thành cụm lớp gần ⇔ `hits` có ít nhất một mức **đủ điều kiện** (`near_ok`):
+- dải HVN (kỳ nào cũng được), hoặc
+- delta level (`dsell_*`, `dbuy_*`), hoặc
+- `vah_*` / `val_*` của kỳ gần: kỳ `w0` hoặc kỳ ngày bất kỳ (`d1, d2, …`).
+
+POC, VWAP mọi kỳ và VAH / VAL của tuần **đã đóng** (`w1, w2, …`) chỉ đi kèm trong nhãn, không đủ để thành vùng.
+Cụm lớp gần mang: `pmin, pmax, n, nhigh, newest, oldest, pts` như cụm thường; `names` = tên mọi mức trong `hits`, sắp theo `OrderKey`;
+`band` = `hits` có dải HVN; `vp_lo / vp_hi` = min `lo` / max `hi` trên `hits`; cờ `near = true`. Lưu ở danh sách riêng `res.near` (không trộn vào `clusters`).
+
+### 0c.5 Hiển thị
+
+Ứng viên = cụm 30 ngày **rồi** cụm lớp gần; phía, biên (`Bounds`), nhãn (`LabelOf` + `CompText`) y như cũ; `kind` vẫn là `hl`, vùng mang cờ `near`.
+Khoá sắp: `(near ? 1 : 0, band ? 0 : 1, −số tên, −n, −newest, lo)` ⇒ **mọi vùng 30 ngày xét trước mọi vùng lớp gần**; lọc `HlSep` như cũ.
+Hộp HVN chờ vẫn xét sau cùng ⇒ vùng lớp gần chạm hộp sẽ thay hộp (hẹp hơn, khoá theo điểm quay đầu). Fixture: 13 hộp chờ bị thay, cả 13 lần vùng thay thế mang đúng tên HVN của hộp; 0 vùng 30 ngày bị mất.
+Vẽ, Telegram, gọi điện: **không đổi** (vùng lớp gần là vùng hợp lưu bình thường). Nhãn ví dụ thật: `Kháng cự · 3 lần · VAH tuần này` ·
+`Hỗ trợ · 2 lần · delta sell ngày 22/12` · `Kháng cự · 3 lần · VAH/delta sell tuần này + VAH hôm qua + delta sell ngày 01/12`.
+
+### 0c.6 Số đo
+
+NQZ26, 1 434 thời điểm (`do.py`, các biến thể lớp gần):
+
+| | Không lớp gần (15/12) | **Chốt** | Lớp gần ≥ 3 lần | Không delta level | Lớp gần 3 phiên |
+|---|---|---|---|---|---|
+| Vùng hợp lưu TB / tối đa | 4,35 / 6 | **8,65 / 14** | 7,05 / 12 | 7,82 / 12 | 7,60 / 12 |
+| — trong đó lớp gần TB | 0 | 4,30 | 2,69 | 3,47 | 3,25 |
+| Trong 4 U quanh giá TB | 1,18 | 3,09 | 2,39 | 2,69 | 2,86 |
+| Thời điểm không có vùng nào trong 4 U | 43 % | **15 %** | 26 % | 17 % | 17 % |
+| Hộp HVN chờ TB | 0,73 | 0,28 | 0,47 | 0,28 | 0,35 |
+| Tổng vùng vẽ TB / tối đa | 5,08 / 8 | 8,93 / 14 | 7,51 / 13 | 8,10 / 13 | 7,95 / 12 |
+
+Bản chốt: bề rộng trung vị 29,5 điểm (0,30 U), tối đa 45,75; khe nhỏ nhất giữa hai vùng 0,30 U (p10 0,37 U); 95,9 % vùng giữ nguyên biên sang nến M30 kế; nhãn 1 cụm từ 59 %, 2: 32 %, 3: 7 %, có "+n" 1 %.
+
+/NQ đã bù giá chỗ nối, 654 thời điểm / 50 ngày tới 24/12: tổng vùng TB 5,6 → 8,9 (tối đa 13); trong ± 3 U TB 1,5 → 2,9; thời điểm có vùng trong 1,5 U ở **cả hai phía** giá 19 % → 45 %; vùng mới mỗi ngày 1,3 → 2,6.
+So với 7 vùng người dùng tự khoanh ngày 24/12 (dữ liệu đã bù, đủ 30 ngày): trùng 4, sát bên 2, không ra 1 (đỉnh bằng nhau không có VP — đúng quyết định "chưa vẽ").
+Trên /NQ thô sau khi bỏ dữ liệu trước chỗ nối 13/12 (đúng thứ indicator thấy): 8 vùng — trùng 4, sát bên 1, không ra 2; bản C# cũ cùng lúc đó chỉ vẽ 2 vùng
+([ảnh so sánh](../cau_truc_gan_2026-12-24/so-sanh-vung-2026-12-24.png)).
+Thử thêm cả đỉnh / đáy bằng nhau không VP: TB 13,4 vùng, tối đa 20 ⇒ rối.
+
+### 0c.7 Fixture (đã xuất lại, `python fixture.py`)
+
+- `fixture/hl_m30_levels.csv.gz`: thêm cột thứ 4 — `i,price,volume,delta`. `hl_m30_bars.csv` không đổi.
+- `fixture/hl_expected.json` (vẫn 28 ca): `params` có 5 hằng số mới; `loai`, `chu` có `dsell`, `dbuy`; mỗi ca thêm
+  `near` (cụm lớp gần **đủ điều kiện**, cùng trường với `clusters`), mỗi phần tử `levels` có `near` (và `x` nếu là delta level), mỗi vùng trong `zones` có `near`,
+  và `zones_no_near` = thứ được vẽ khi `HlNearMin = 0` (`kind, state, lo, hi, side, label`) = đúng `zones` của bản 15/12.
+- Tổng: 228 vùng = 96 vùng 30 ngày + 123 vùng lớp gần + 9 hộp chờ (bản 15/12: 96 + 22 hộp chờ); 189 cụm lớp gần đủ điều kiện;
+  vùng lớp gần theo thành phần đủ điều kiện: có HVN 46 · chỉ VAH / VAL kỳ gần 52 · nhờ delta level 25; số lần: 2 → 66, 3 → 37, 4 → 10, 5 → 5, 6 → 5;
+  mức `near`: dsell 105, dbuy 102, vah 41, val 41; `x` từ đúng 3,0 (4 mức) tới 23,64.
+- Chỗ nối: `fixture/splice_nq_m30.csv` (5 146 nến M30 /NQ thô 18/06 → 24/12/2026: `i,datetime,open,close`) + `fixture/splice_expected.json`
+  (`root`, `tick`, `jump` = 50, `params`, `splices` = luật mới, `splices_old` = luật cũ, `rolls_true`, ca dựng tay cho `root_of`, `third_friday`, `in_roll_window`). Xuất bằng `python splice_fixture.py`.
+
+### 0c.8 Bộ chặn chỗ nối hợp đồng — luật theo lịch cho mã chỉ số CME (`splice_ref.py`)
+
+**Lỗi đang chạy** (đo trên /NQ:XCME thô): luật cũ = nghỉ 30–150 phút + |nhảy| ≥ 20 × 10 × tick = **50 điểm NQ ≈ 0,18 %**.
+- Bắt **nhầm** khoảng trống thật qua giờ nghỉ hằng ngày: 11/11 (−138), 17/11 (+256), 19/11 (+94,5), 25/11 (+68), 01/12 (−64), 09/12 (+86,5), 14/12 23:00 UTC (−54,75) — 7 lần / 7 tuần.
+  Mỗi lần vứt hết dữ liệu trước đó ⇒ lớp 30 ngày thực tế chỉ còn vài phiên (24/12: chỉ vẽ 2 vùng).
+- Bỏ **sót** chỗ nối thật NQZ26 → NQH27 lúc mở cửa Chủ nhật 13/12 23:00 UTC (nghỉ 49 giờ > 150 phút; nhảy +400,75 = lệch hợp đồng 284,5 + khoảng trống thật 116,25).
+- Độ lớn cú nhảy không tách được hai thứ: khoảng trống thật cuối tuần trong 6 tháng tới −1,36 % / +1,06 %, chỗ nối ≈ +1,0 % ± khoảng trống.
+
+**Luật mới** — `IsSplice(tPrev, t, open, prevClose, root, jump, p)`:
+- `jump ≤ 0` (mã một hợp đồng) ⇒ không bao giờ.
+- `gap = t − tPrev` (phút) `< SpliceMinGapMin` (30) ⇒ không.
+- `root ∈ {NQ, MNQ, ES, MES, YM, MYM, RTY, M2K}` (đáo hạn quý): là chỗ nối ⇔ **ngày UTC** của `t` nằm trong `[E − SpliceRollDays ; E]` với `E` = thứ Sáu tuần thứ ba của tháng 3 / 6 / 9 / 12
+  (xét năm của `t` và năm kế) **và** `|open − prevClose| ≥ SpliceRollPct × prevClose`. **Không có trần khoảng nghỉ** (tính cả cuối tuần). Ngoài cửa sổ: không bao giờ.
+- root khác / rỗng (vàng /GC…): **giữ luật cũ** — `gap ≤ SpliceMaxGapMin` (150) và `|open − prevClose| ≥ jump`.
+
+`root_of(tên)`: bỏ khoảng trắng, chữ hoa, bỏ "/" đầu, cắt tại ký tự đầu tiên trong `: . @ khoảng trắng`; còn lại nếu khớp `^([A-Z0-9]{1,4}?)[FGHJKMNQUVXZ][0-9]{1,2}$`
+(và bản thân nó không thuộc danh sách trên) thì lấy nhóm 1 (`MNQH27` → `MNQ`), ngược lại giữ nguyên (`/NQ:XCME` → `NQ`). Rỗng / null ⇒ "".
+
+Kết quả trên /NQ 18/06 → 24/12/2026 (5 146 nến M30): luật mới bắt 13/09 22:00 (−394, khoảng trống thật trong cửa sổ — vô hại vì trước chỗ nối thật), **14/09 22:00 (+294,75, chỗ nối U26 → Z26)**,
+09/12 23:00 (+86,5, vô hại), **13/12 23:00 (+400,75, chỗ nối Z26 → H27)**. Luật cũ: 9 lần, chỉ 1 lần thật.
+
+Giới hạn đã biết: (1) không bù giá — dữ liệu trước chỗ nối vẫn bị bỏ (hành vi sẵn có), sau khi đổi hợp đồng lớp 30 ngày dựng lại dần trong ~3 tuần;
+(2) trong cửa sổ, khoảng trống thật ≥ 0,3 % **sau** chỗ nối thật sẽ bỏ thêm vài phiên đầu của hợp đồng mới (≈ 1 lần / 9 phiên trên dữ liệu đo);
+(3) chỗ nối cuối tuần mà tổng cú nhảy lọt trong ± 0,3 % sẽ sót; (4) chỉ đo 2 lần đổi hợp đồng (E − 4 và E − 5 ngày).
+Đã thử "mỗi cửa sổ chỉ lấy cú nhảy lớn nhất": tháng 9 chọn nhầm khoảng trống cuối tuần 13/09 (−394) thay vì chỗ nối 14/09 (+294,75) ⇒ không dùng.
+
+### 0c.9 Việc Opus cần port (C#)
+
+1. `StrongZoneParams`: 8 trường ở §0c.2 (`Fingerprint` tự lấy). `Confluence.Loai` / `Chu` thêm `dsell`, `dbuy`.
+2. `SzSeries`: nhận thêm delta theo giá (tham số tuỳ chọn ở **cuối** constructor, vd `Func<int, IEnumerable<KeyValuePair<double, double>>> deltaOf = null` — mọi lời gọi cũ phải còn biên dịch);
+   hàm gom delta theo hàng trên `[a..b]` (mọi mức giá có mặt, kể cả delta 0). Vòng lặp chỗ nối gọi `ZonePolicy.IsSplice`.
+3. `StrongZones.DeltaLevels(s, a, b, vah, val, p)` theo §0c.3. `SzLevel` thêm cờ "chỉ lớp gần" + `X`.
+4. `Confluence.Levels`: phát mức lớp gần (§0c.3, kể cả luật `lastSp`). `Confluence.Compute`: lớp 30 ngày + hộp chờ bỏ qua mức lớp gần; thêm cụm lớp gần (§0c.4) vào danh sách riêng của `HlResult`.
+5. `Confluence.Display`: §0c.5. `HlZone` / `HlCluster` thêm cờ lớp gần — **`HlZone.Near` đã là "mép gần"**, đặt tên khác (vd `NearLayer`).
+6. `ZonePolicy`: `RootOf`, `ThirdFriday`, `InRollWindow`, `IsSplice` (§0c.8). `ProfileEngine.LastSpliceIndex` (cả hai bản) nhận thêm `root` tuỳ chọn và dùng chung `IsSplice`
+   (không truyền root ⇒ luật cũ ⇒ test cũ không đổi).
+7. `SessionZones.cs`: `BuildSeries` truyền `kv.Value.Delta` (cùng `PriceLevels`); `SzParams` gán `SpliceRoot = ZonePolicy.RootOf(Symbol?.Name)`; hai chỗ gọi `LastSpliceIndex` truyền root;
+   `MarkPoints` duyệt cả điểm của cụm lớp gần; sửa `Description` (đang ghi "≥ 3 lần", thiếu lớp gần) và chú thích cũ. Không thêm ô Settings. `ConfluencePainter`, Telegram, gọi điện không đổi.
+8. Test (`tests/`): bộ nạp fixture đọc cột `delta` khi có (fixture vùng mạnh vẫn 3 cột); 28 ca C# = Python gồm `levels` (cờ `near`, `x` ≤ 1e-9), `near`, `zones` (cờ `near`);
+   hồi quy `HlNearMin = 0` ⇒ đúng `zones_no_near` và không có mức / cụm lớp gần nào ảnh hưởng; chỗ nối: C# = `splices` (root "NQ", jump 50) và = `splices_old` (root ""), ca dựng tay trong JSON;
+   test dựng tay: delta level (dưới 10 hàng, trung vị số hàng chẵn, hoà ⇒ giá thấp, đúng bằng 3,0 × trung vị, hàng trong vùng giá trị bị bỏ, không có delta ⇒ rỗng),
+   cụm lớp gần chỉ chạm POC / VWAP / VAH tuần đã đóng ⇒ không thành vùng, mức lớp gần không tạo vùng 30 ngày và không thành hộp chờ, vùng lớp gần thắng hộp chờ chồng nó, vùng 30 ngày thắng vùng lớp gần sát nó,
+   kỳ ngày nằm trước `lastSp` không phát mức lớp gần, bất biến theo khung chart vẫn đúng.
+
+### 0c.10 Chỗ dễ lệch khi port
+
+1. Trung vị: sắp `|delta|` tăng dần, số hàng chẵn ⇒ trung bình hai giá trị giữa (như `numpy.median`).
+2. `floor(tick / R)` là chia sàn (tick âm không xảy ra với giá thật nhưng đừng dùng phép chia cắt cụt nếu viết hàm chung).
+3. Hàng "có mặt" tính theo mức giá có trong dữ liệu, kể cả khi tổng delta = 0 — nó vẫn vào trung vị.
+4. Ngưỡng so `|delta| ≥ DltMult × med` bằng số thực gốc; delta là số nguyên hợp đồng nên so sánh chính xác.
+5. Hoà `|delta|` ⇒ hàng giá thấp (chỉ số nhỏ nhất khi hàng sắp tăng dần). Xét riêng từng phe: hàng delta = 0 không thuộc phe nào.
+6. Thứ tự phát mức lớp gần: sau **mọi** mức cũ; theo kỳ `w0, d1, d2, …`; trong kỳ: `vah`, `val` (trừ `d1`), rồi delta level theo thứ tự hàm trả.
+7. `hits` của cụm lớp gần lấy trên **mọi** mức, kể cả mức cũ không đủ điều kiện (POC, VWAP…) — chúng vẫn vào `names`, `vp_lo / vp_hi` và số tên khi xếp hạng.
+8. Cụm lớp gần gom lại từ đầu trên tập điểm 5 phiên (không phải cắt từ cụm 30 ngày) ⇒ có thể trùng chỗ với một cụm 30 ngày; `HlSep` lo việc bỏ bớt, vùng 30 ngày luôn thắng.
+9. `i0` dùng `Days[max(0, d − HlNearDays)].a` — chỉ số trong cửa sổ, không lọc `MinDayBars`.
+10. Cửa sổ đổi hợp đồng so theo **ngày UTC** của nến sau khoảng nghỉ (`T[i].Date`), hai đầu đều tính; `ThirdFriday` = ngày 1 + ((5 − thứ của ngày 1 + 7) mod 7) + 14 với Chủ nhật = 0 (.NET `DayOfWeek`).
+11. Mã một hợp đồng (`SpliceJump = 0`) không có chỗ nối kể cả khi root là NQ — test fixture 28 ca chạy với `SpliceJump = 0`.
+
+### 0c.11 Đã port (2026-12-24, Opus) — tên thật trong C#
+
+`SzLevel.NearOnly`, `SzLevel.X` · `SzSeries(…, deltaOf = null)`, `HasDelta`, `DeltaRowsOver(a, b, rowTicks)` · `StrongZones.DeltaLevels` · `HlCluster.NearLayer`, `HlZone.NearLayer`,
+`HlResult.NearClusters` · `Confluence.NearOk` · `ZonePolicy.QuarterlyRoots / RootOf / ThirdFriday / InRollWindow / IsSplice` · `LastSpliceIndex(…, root = null)`.
+Test: `tests/ConfluenceTests.cs` [8b] 28/28 + hồi quy `zones_no_near`, `tests/ConfluenceNearTests.cs` [8e] delta level, [8f] lớp gần dựng tay, [8g] chỗ nối = `splice_ref.py`.
+
+Khác bản Python (không ảnh hưởng fixture): kỳ gần thiếu khối lượng theo giá ⇒ C# vẫn phát `vah_* / val_*` từ profile gần đúng (TPO) như `AddPoints` đang làm với `d1`; delta level thì rỗng.
+Có sẵn từ trước, cần nhớ khi đối chiếu qua chỗ nối: `StrongZones.Pivots` bỏ điểm quay đầu trong `M` nến đầu sau chỗ nối (`seg[i − M] ≠ seg[i]`: cửa sổ đo "bật lại" vắt qua hai hợp đồng).
+
+Kiểm đầu-cuối một lần (không commit dữ liệu): C# trên /NQ thô 30 ngày (root "NQ", jump 50) tại 8 thời điểm 16–24/12 = Python (bỏ kỳ / điểm trước chỗ nối 13/12 23:00) — 13/13 lượt khớp;
+cuối file 24/12: bản mới 8 vùng, bản cũ (luật chỗ nối cũ, không lớp gần) 2 vùng. Thứ Hai 21/12 21:30 UTC cả hai bản đều 0 vùng (một tuần sau chỗ nối, giá ở đỉnh cửa sổ).
 
 ---
 

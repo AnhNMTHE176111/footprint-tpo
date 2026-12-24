@@ -404,9 +404,11 @@ namespace TpoSuite
         //  (~46h): khoảng trống cuối tuần thật có thể tới 41,8 giá, to gần bằng chỗ
         //  nối, nên gộp chung sẽ cắt nhầm tuần lành.
         //  Trả CHỈ SỐ nến đầu tiên NGAY SAU chỗ nối gần nhất trong [from..to]; -1 = sạch.
+        //  2026-12-24: root = gốc mã (ZonePolicy.RootOf). Gốc chỉ số CME (NQ, ES…) ⇒ luật theo lịch (ZonePolicy.IsSplice,
+        //  research/hop_luu_sr_vp_2026-12-07/SPEC.md §0c.8); không truyền / mã khác ⇒ luật cũ ở trên, y như trước.
         public static int LastSpliceIndex(
             IList<DateTime> times, IList<double> opens, IList<double> closes,
-            int from, int to, double minJump, double minGapMin = 30, double maxGapMin = 150)
+            int from, int to, double minJump, double minGapMin = 30, double maxGapMin = 150, string root = null)
         {
             if (times == null || opens == null || closes == null) return -1;
             int n = Math.Min(times.Count, Math.Min(opens.Count, closes.Count));
@@ -414,17 +416,13 @@ namespace TpoSuite
             int lo = Math.Max(1, from), hi = Math.Min(to, n - 1);
             int res = -1;
             for (int i = lo; i <= hi; i++)
-            {
-                double gap = (times[i] - times[i - 1]).TotalMinutes;
-                if (gap < minGapMin || gap > maxGapMin) continue;
-                if (Math.Abs(opens[i] - closes[i - 1]) >= minJump) res = i;
-            }
+                if (ZonePolicy.IsSplice(times[i - 1], times[i], opens[i], closes[i - 1], root, minJump, minGapMin, maxGapMin)) res = i;
             return res;
         }
 
         // Bản dùng thẳng trên HistoricalData của Quantower.
         public static int LastSpliceIndex(HistoricalData hd, int from, int to, double minJump,
-                                          double minGapMin = 30, double maxGapMin = 150)
+                                          double minGapMin = 30, double maxGapMin = 150, string root = null)
         {
             if (hd == null || minJump <= 0) return -1;
             int lo = Math.Max(1, from), hi = Math.Min(to, hd.Count - 1);
@@ -433,9 +431,7 @@ namespace TpoSuite
             {
                 if (hd[i, SeekOriginHistory.Begin] is not HistoryItemBar b) continue;
                 if (hd[i - 1, SeekOriginHistory.Begin] is not HistoryItemBar a) continue;
-                double gap = (b.TimeLeft - a.TimeLeft).TotalMinutes;
-                if (gap < minGapMin || gap > maxGapMin) continue;
-                if (Math.Abs(b.Open - a.Close) >= minJump) res = i;
+                if (ZonePolicy.IsSplice(a.TimeLeft, b.TimeLeft, b.Open, a.Close, root, minJump, minGapMin, maxGapMin)) res = i;
             }
             return res;
         }
@@ -1132,6 +1128,63 @@ namespace TpoSuite
             return System.Text.RegularExpressions.Regex.IsMatch(s, "^[A-Z0-9]{1,4}[FGHJKMNQUVXZ][0-9]{1,2}$");
         }
 
+        // ---- Chỗ nối hợp đồng theo LỊCH cho mã chỉ số CME (research/hop_luu_sr_vp_2026-12-07/SPEC.md §0c.8, splice_ref.py) ----
+        //  Luật cũ (nghỉ 30–150' + |nhảy| ≥ SpliceJump) trên /NQ bắt NHẦM khoảng trống thật qua giờ nghỉ (7 lần / 7 tuần) và bỏ SÓT
+        //  chỗ nối lúc mở cửa Chủ nhật (nghỉ 49 giờ). Độ lớn cú nhảy không tách được hai thứ; LỊCH thì tách được: hợp đồng chỉ số
+        //  đáo hạn thứ Sáu tuần thứ ba của tháng 3 / 6 / 9 / 12, mã liên tục đổi hợp đồng trong ~1 tuần trước đó.
+        public static readonly string[] QuarterlyRoots = { "NQ", "MNQ", "ES", "MES", "YM", "MYM", "RTY", "M2K" };
+
+        // Gốc mã: "/NQ:XCME" → "NQ", "MNQH27" → "MNQ", "NQ" → "NQ", null / rỗng → "".
+        // Bỏ khoảng trắng, chữ hoa, bỏ "/" đầu, cắt tại ký tự đầu tiên trong ": . @ khoảng trắng"; còn lại khớp gốc + mã tháng + năm
+        // (và bản thân nó không phải một gốc quý) ⇒ lấy gốc, ngược lại giữ nguyên.
+        public static string RootOf(string symbolName)
+        {
+            if (string.IsNullOrEmpty(symbolName)) return "";
+            string s = symbolName.Trim().ToUpperInvariant();
+            if (s.StartsWith("/")) s = s.Substring(1);
+            int cut = s.IndexOfAny(new[] { ':', '.', '@', ' ' });
+            if (cut >= 0) s = s.Substring(0, cut);
+            var m = System.Text.RegularExpressions.Regex.Match(s, "^([A-Z0-9]{1,4}?)[FGHJKMNQUVXZ][0-9]{1,2}$");
+            return m.Success && Array.IndexOf(QuarterlyRoots, s) < 0 ? m.Groups[1].Value : s;
+        }
+
+        // Thứ Sáu tuần thứ ba của tháng (ngày đáo hạn hợp đồng chỉ số CME).
+        public static DateTime ThirdFriday(int year, int month)
+        {
+            var d1 = new DateTime(year, month, 1);
+            return d1.AddDays(((int)DayOfWeek.Friday - (int)d1.DayOfWeek + 7) % 7 + 14);
+        }
+
+        // NGÀY UTC của t nằm trong [E − daysBefore ; E] với E = thứ Sáu tuần thứ ba của tháng 3 / 6 / 9 / 12 (năm của t và năm kế).
+        public static bool InRollWindow(DateTime tUtc, int daysBefore)
+        {
+            var day = tUtc.Date;
+            for (int y = day.Year; y <= day.Year + 1; y++)
+                for (int m = 3; m <= 12; m += 3)
+                {
+                    var e = ThirdFriday(y, m);
+                    if (e.AddDays(-daysBefore) <= day && day <= e) return true;
+                }
+            return false;
+        }
+
+        // Nến (t, open) ngay sau nến (tPrev, prevClose) có phải chỗ nối hợp đồng không. Hàm DUY NHẤT — SzSeries và cả hai bản
+        // ProfileEngine.LastSpliceIndex đều gọi nó.
+        //   jump ≤ 0 (mã một hợp đồng) ⇒ không bao giờ; nghỉ < minGapMin ⇒ không.
+        //   root là gốc quý (NQ, ES…): ngày UTC của t trong cửa sổ đổi hợp đồng và |nhảy| ≥ rollPct × prevClose — KHÔNG có trần khoảng nghỉ.
+        //   root khác / rỗng (vàng /GC…): luật cũ — nghỉ ≤ maxGapMin và |nhảy| ≥ jump.
+        public static bool IsSplice(DateTime tPrev, DateTime t, double open, double prevClose, string root, double jump,
+                                    double minGapMin = 30, double maxGapMin = 150, double rollPct = 0.003, int rollDays = 9)
+        {
+            if (jump <= 0) return false;
+            double gm = (t - tPrev).TotalMinutes;
+            if (gm < minGapMin) return false;
+            double d = Math.Abs(open - prevClose);
+            if (!string.IsNullOrEmpty(root) && Array.IndexOf(QuarterlyRoots, root) >= 0)
+                return InRollWindow(t, rollDays) && d >= rollPct * prevClose;
+            return gm <= maxGapMin && d >= jump;
+        }
+
         // Số nến M30 tối thiểu của "ngày hôm nay" để VAH/VAL có nghĩa (4 nến = 2 giờ);
         // ít hơn thì profile quá mỏng, không vẽ.
         public const int TodayVaMinBars = 4;
@@ -1267,6 +1320,16 @@ namespace TpoSuite
         public bool HlFreshBoth = true;   // hộp HVN "đẹp" = đạt cả Lon và Noi của HvnClusters
         public int VnOffsetHours = 7;     // ngày ghi trong nhãn tuần = ngày giờ VN của nến đầu tuần
         public int HlMaxNames = 3;        // nhãn: tối đa 3 cụm từ thành phần, còn lại "+n"
+        // Lớp GẦN (2026-12-24, SPEC §0c.2): điểm quay đầu của 5 phiên gần nhất, ≥ 2 lần, chạm HVN / VAH-VAL kỳ gần / delta level.
+        public int HlNearDays = 5;        // 5 phiên ĐÃ ĐÓNG gần nhất + phiên đang chạy (đúng 5 phiên dùng tính U)
+        public int HlNearMin = 2;         // số lần quay đầu tối thiểu của cụm lớp gần; 0 = tắt lớp gần
+        public int DltRowTicks = 8;       // delta level: hàng 8 tick (NQ = 2 điểm, cỡ hàng footprint của giáo án)
+        public double DltMult = 3.0;      // delta level: |delta| hàng ≥ 3 × trung vị |delta| các hàng
+        public int DltMinRows = 10;       // profile dưới 10 hàng ⇒ không có delta level
+        // Chỗ nối hợp đồng theo lịch (SPEC §0c.8): gốc mã (ZonePolicy.RootOf) chọn luật; "" ⇒ luật cũ.
+        public string SpliceRoot = "";
+        public double SpliceRollPct = 0.003;   // mã đáo hạn quý: |nhảy| ≥ 0,3 % giá
+        public int SpliceRollDays = 9;         // cửa sổ đổi hợp đồng = [E − 9 ngày ; E]
 
         public StrongZoneParams Clone() => (StrongZoneParams)MemberwiseClone();
         // Dấu vân tay của MỌI thông số — đổi input thì bộ đệm tự tính lại.
@@ -1285,6 +1348,9 @@ namespace TpoSuite
         public int End = -1, Src;   // End = nến cuối của profile nguồn; Src = số phiên/tuần lùi lại
         public double BufLo = double.NaN, BufHi = double.NaN;   // HVN: mép ngoài vùng đệm (§14.3); mức khác: NaN ⇒ coi như = Lo/Hi
         public bool Lon, Noi;                                    // HVN: qua nhờ tỉ trọng khối lượng / nổi bật tại chỗ (vùng hợp lưu: hộp "đẹp")
+        // Vùng hợp lưu, lớp gần (SPEC §0c.3): mức CHỈ dành cho lớp gần (VAH/VAL kỳ gần, delta level) — lớp 30 ngày và hộp HVN chờ bỏ qua.
+        public bool NearOnly;
+        public double X = double.NaN;                            // delta level: |delta| / trung vị |delta| các hàng
     }
 
     // Một hộp HVN dạng cụm (StrongZones.HvnClusters, §13.2). Lo/Hi/Peak/CoreLo/CoreHi là giá (CoreLo–CoreHi = lõi ≥ 80 % đỉnh,
@@ -1349,10 +1415,17 @@ namespace TpoSuite
         private readonly double[][] _lvVol;
         private readonly double _invTick;
         private readonly bool _intInv;
+        // Delta theo giá (2026-12-24, delta level của lớp gần): null ⇒ không có delta level.
+        private readonly Func<int, IEnumerable<KeyValuePair<double, double>>> _deltaOf;
+        private readonly long[][] _dtTick;
+        private readonly double[][] _dtVal;
+        public bool HasDelta => _deltaOf != null;
 
+        // deltaOf (tuỳ chọn, thêm 2026-12-24): delta theo giá của nến i — cùng nguồn PriceLevels với levelsOf.
         public SzSeries(IList<DateTime> t, IList<double> o, IList<double> h, IList<double> l, IList<double> c,
                         IList<double> vol, Func<int, IEnumerable<KeyValuePair<double, double>>> levelsOf,
-                        double tick, double rowStep, StrongZoneParams p)
+                        double tick, double rowStep, StrongZoneParams p,
+                        Func<int, IEnumerable<KeyValuePair<double, double>>> deltaOf = null)
         {
             p ??= new StrongZoneParams();
             N = t?.Count ?? 0;
@@ -1363,6 +1436,8 @@ namespace TpoSuite
             Tick = tick; RowStep = rowStep;
             _levelsOf = levelsOf;
             _lvTick = new long[N][]; _lvVol = new double[N][];
+            _deltaOf = deltaOf;
+            _dtTick = new long[N][]; _dtVal = new double[N][];
             double inv = 1.0 / tick;
             _intInv = Math.Abs(inv - Math.Round(inv)) < 1e-9;
             _invTick = _intInv ? Math.Round(inv) : inv;
@@ -1381,16 +1456,13 @@ namespace TpoSuite
             Days.Add((ds, N - 1)); Weeks.Add((ws, N - 1));
             for (int k = 0; k < Days.Count; k++) for (int i = Days[k].a; i <= Days[k].b; i++) DayOf[i] = k;
             for (int k = 0; k < Weeks.Count; k++) for (int i = Weeks[k].a; i <= Weeks[k].b; i++) WeekOf[i] = k;
-            // chỗ nối hợp đồng (LastSpliceIndex): nghỉ 30–150 phút + nhảy ≥ SpliceJump
+            // chỗ nối hợp đồng (ZonePolicy.IsSplice): gốc chỉ số CME ⇒ luật theo lịch; mã khác ⇒ nghỉ 30–150 phút + nhảy ≥ SpliceJump
             int sg = 0;
             for (int i = 0; i < N; i++)
             {
-                if (i >= 1 && p.SpliceJump > 0)
-                {
-                    double gm = (T[i] - T[i - 1]).TotalMinutes;
-                    if (gm >= p.SpliceMinGapMin && gm <= p.SpliceMaxGapMin && Math.Abs(O[i] - C[i - 1]) >= p.SpliceJump)
-                    { Splices.Add(i); sg++; }
-                }
+                if (i >= 1 && ZonePolicy.IsSplice(T[i - 1], T[i], O[i], C[i - 1], p.SpliceRoot, p.SpliceJump,
+                                                  p.SpliceMinGapMin, p.SpliceMaxGapMin, p.SpliceRollPct, p.SpliceRollDays))
+                { Splices.Add(i); sg++; }
                 Seg[i] = sg;
             }
             // U(k) = TB (High − Low) mọi nến từ phiên max(0, k−5) tới phiên k−1; cần ≥ 2 phiên
@@ -1437,6 +1509,43 @@ namespace TpoSuite
             }
             var ks = acc.Keys.ToArray(); Array.Sort(ks);
             return (ks, ks.Select(k => acc[k]).ToArray());
+        }
+
+        private void LoadDelta(int i)
+        {
+            if (_dtTick[i] != null) return;
+            var acc = new Dictionary<long, double>();
+            var src = _deltaOf?.Invoke(i);
+            if (src != null)
+                foreach (var kv in src)
+                {
+                    long k = TickOf(kv.Key);
+                    acc[k] = acc.TryGetValue(k, out var c0) ? c0 + kv.Value : kv.Value;
+                }
+            var ks = acc.Keys.ToArray(); Array.Sort(ks);
+            _dtTick[i] = ks; _dtVal[i] = ks.Select(k => acc[k]).ToArray();
+        }
+
+        // Delta gộp theo hàng r = floor(tick / rowTicks) trên nến [a..b], theo hàng tăng dần. Hàng "có mặt" = có ít nhất một mức giá
+        // trong dữ liệu (tổng delta có thể = 0). null ⇒ chuỗi không có delta theo giá.
+        public (long[] rows, double[] d) DeltaRowsOver(int a, int b, int rowTicks)
+        {
+            if (_deltaOf == null) return (null, null);
+            long R = Math.Max(1, rowTicks);
+            var acc = new Dictionary<long, double>();
+            for (int i = Math.Max(0, a); i <= b && i < N; i++)
+            {
+                LoadDelta(i);
+                var kk = _dtTick[i]; var dd = _dtVal[i];
+                for (int q = 0; q < kk.Length; q++)
+                {
+                    long k = kk[q];
+                    long r = k >= 0 ? k / R : -((-k + R - 1) / R);     // chia SÀN (như numpy floor_divide)
+                    acc[r] = acc.TryGetValue(r, out var c0) ? c0 + dd[q] : dd[q];
+                }
+            }
+            var rs = acc.Keys.ToArray(); Array.Sort(rs);
+            return (rs, rs.Select(r => acc[r]).ToArray());
         }
     }
 
@@ -1693,6 +1802,42 @@ namespace TpoSuite
                 Pr = pr, W = w, Poc = pr[poc], Vah = pr[vh], Val = pr[vl], Vwap = vwap, Sigma = sigma,
                 PocPos = (pr[poc] - pr[0]) / rng, VaFrac = (pr[vh] - pr[vl]) / rng, Approx = approx,
             };
+        }
+
+        // ---------------------------------------------------------------- delta level (lớp gần, SPEC §0c.3)
+        // Theo giáo án Fabio: hàng delta gấp ≥ DltMult lần mức thường, chỉ lấy NGOÀI vùng giá trị ("tuyến phòng thủ cuối" ở hai đầu).
+        // Gộp nến [a..b] theo hàng DltRowTicks tick; med = trung vị |delta| mọi hàng có mặt (số hàng chẵn ⇒ TB hai giá trị giữa).
+        // Đầu trên = hàng có lo > vah, đầu dưới = hàng có hi < val. Ở MỖI ĐẦU, MỖI PHE tối đa một hàng: sell = delta < 0 có |delta| lớn
+        // nhất, buy = delta > 0 có |delta| lớn nhất; hoà ⇒ hàng giá thấp hơn; là delta level ⇔ |delta| ≥ DltMult × med.
+        // Trả theo thứ tự: trên sell, trên buy, dưới sell, dưới buy — (lo, hi, sign −1 sell / +1 buy, x = |delta| / med).
+        public static List<(double lo, double hi, int sign, double x)> DeltaLevels(SzSeries s, int a, int b, double vah, double val, StrongZoneParams p)
+        {
+            var outp = new List<(double lo, double hi, int sign, double x)>();
+            if (s == null || !s.HasDelta || a < 0 || b < a) return outp;
+            int R = Math.Max(1, p.DltRowTicks);
+            var (rows, d) = s.DeltaRowsOver(a, b, R);
+            if (rows == null || rows.Length == 0 || rows.Length < p.DltMinRows) return outp;
+            int n = rows.Length;
+            var ad = new double[n];
+            for (int k = 0; k < n; k++) ad[k] = Math.Abs(d[k]);
+            var srt = (double[])ad.Clone(); Array.Sort(srt);
+            double med = n % 2 == 1 ? srt[n / 2] : (srt[n / 2 - 1] + srt[n / 2]) / 2.0;
+            if (!(med > 0)) return outp;
+            var lo = new double[n]; var hi = new double[n];
+            for (int k = 0; k < n; k++) { lo[k] = s.PriceOfTick(rows[k] * R); hi[k] = s.PriceOfTick(rows[k] * R + R - 1); }
+            for (int end = 0; end < 2; end++)
+                for (int sg = -1; sg <= 1; sg += 2)
+                {
+                    int best = -1;
+                    for (int k = 0; k < n; k++)
+                    {
+                        bool inEnd = end == 0 ? lo[k] > vah + 1e-9 : hi[k] < val - 1e-9;
+                        if (!inEnd || !(sg < 0 ? d[k] < 0 : d[k] > 0)) continue;
+                        if (best < 0 || ad[k] > ad[best]) best = k;            // hoà ⇒ giữ hàng trước = giá thấp hơn
+                    }
+                    if (best >= 0 && ad[best] >= p.DltMult * med) outp.Add((lo[best], hi[best], sg, ad[best] / med));
+                }
+            return outp;
         }
 
         // ---------------------------------------------------------------- mức hợp lưu
@@ -2226,6 +2371,8 @@ namespace TpoSuite
     //  [WMin, HlWMax] = [0,20; 0,30] × U tính từ mép xa. Ví dụ: HVN 50–100 × năm đỉnh 55–80, giá ở dưới ⇒ vẽ 50–80.
     //  Lần 3 (SPEC §0): đi từ VP, nguồn = cả cửa sổ 30 ngày (3 tuần đã đóng + tuần này + hôm qua), cụm ≥ 4 lần, vẽ hết;
     //  hộp HVN đẹp chưa có S/R nhưng giá đã rời đi và chưa quay lại ⇒ "hộp HVN chờ" (nguyên hộp, nét đứt).
+    //  2026-12-24 (SPEC §0c): thêm LỚP GẦN — cụm điểm quay đầu của 5 phiên gần nhất (≥ 2 lần) chạm HVN / VAH-VAL kỳ gần / delta level
+    //  cũng thành vùng hợp lưu (xếp sau vùng 30 ngày); lớp 30 ngày và hộp chờ không đổi. Bản tham chiếu: hl_ref.py.
     // ============================================================================
     public sealed class HlPoint
     {
@@ -2240,6 +2387,7 @@ namespace TpoSuite
         public int N, NHigh, Newest, Oldest;
         public List<string> Names = new List<string>();
         public bool Band;                // có dải HVN chạm
+        public bool NearLayer;           // cụm LỚP GẦN (5 phiên, ≥ HlNearMin lần — SPEC §0c.4); false = cụm 30 ngày
         public List<HlPoint> Pts = new List<HlPoint>();
     }
 
@@ -2258,7 +2406,8 @@ namespace TpoSuite
         public double U = double.NaN;
         public List<SzLevel> Levels = new List<SzLevel>();
         public Dictionary<string, string> KyTen = new Dictionary<string, string>();
-        public List<HlCluster> Clusters = new List<HlCluster>();
+        public List<HlCluster> Clusters = new List<HlCluster>();       // cụm 30 ngày có HVN
+        public List<HlCluster> NearClusters = new List<HlCluster>();   // cụm LỚP GẦN đủ điều kiện (SPEC §0c.4) — danh sách riêng
         public List<HlFresh> Fresh = new List<HlFresh>();
         public bool Approx;
         public double[] Closes = new double[0];
@@ -2273,6 +2422,7 @@ namespace TpoSuite
         public double Lo, Hi, Pmin, Pmax, Dist;
         public int Side, N, NHigh, Newest, Oldest;
         public bool Inside, Band;
+        public bool NearLayer;                 // vùng từ cụm LỚP GẦN (Near = mép gần, tên khác hẳn)
         public List<string> Names = new List<string>();
         public List<HlPoint> Pts = new List<HlPoint>();
         public string Label = "", Comp = "";   // Comp = phần thành phần của nhãn ("HVN/POC tuần trước + VAL hôm qua")
@@ -2285,9 +2435,9 @@ namespace TpoSuite
 
     public static class Confluence
     {
-        public static readonly string[] Loai = { "hvn", "poc", "vah", "val", "vwap" };   // thứ tự loại trong một kỳ
+        public static readonly string[] Loai = { "hvn", "poc", "vah", "val", "vwap", "dsell", "dbuy" };   // thứ tự loại trong một kỳ (dsell / dbuy = delta level)
         public static readonly Dictionary<string, string> Chu = new Dictionary<string, string>
-        { ["hvn"] = "HVN", ["poc"] = "POC", ["vah"] = "VAH", ["val"] = "VAL", ["vwap"] = "VWAP" };
+        { ["hvn"] = "HVN", ["poc"] = "POC", ["vah"] = "VAH", ["val"] = "VAL", ["vwap"] = "VWAP", ["dsell"] = "delta sell", ["dbuy"] = "delta buy" };
 
         // "hvn_w2" → ("hvn", "w2")
         public static (string loai, string ky) KyOf(string name) { int k = name.IndexOf('_'); return (name.Substring(0, k), name.Substring(k + 1)); }
@@ -2331,12 +2481,15 @@ namespace TpoSuite
                                            Lon = c.Lon, Noi = c.Noi, BufLo = c.BufLo, BufHi = c.BufHi });
             }
 
+            // kỳ gần (lớp gần, SPEC §0c.3): đúng các kỳ được dựng hvn_w0 / HVN ngày, cùng đoạn nến
+            var nearSrc = new List<(string ky, int a, int b)>();
+
             // --- tuần
             int w = s.WeekOf[a0];
             ten["w0"] = "tuần này";
             {
                 int a = Math.Max(s.Weeks[w].a, lastSp), b = a0 - 1;
-                if (w >= 1 && b - a + 1 >= p.MinWeekBars) AddHvn(a, b, "w0", p.HvnMassWeek);
+                if (w >= 1 && b - a + 1 >= p.MinWeekBars) { AddHvn(a, b, "w0", p.HvnMassWeek); nearSrc.Add(("w0", a, b)); }
             }
             for (int k = 1; k <= p.HlWeeks; k++)
             {
@@ -2364,13 +2517,28 @@ namespace TpoSuite
                         if (a >= lastSp)
                         {
                             if (k == 1) AddPoints(a, b, ky);
-                            if (k <= p.HlDayHvn || inwk) AddHvn(a, b, ky, p.HvnMassDay);
+                            if (k <= p.HlDayHvn || inwk) { AddHvn(a, b, ky, p.HvnMassDay); nearSrc.Add((ky, a, b)); }
                         }
                     }
                     y--;
                 }
             }
             if (!ten.ContainsKey("d1")) ten["d1"] = "hôm qua";
+            // --- lớp gần (2026-12-24): SAU mọi mức cũ, mỗi kỳ gần (w0, d1, d2, …): VAH / VAL (trừ d1 — đã có ở trên) rồi các delta level.
+            //  Mọi mức này NearOnly = true: lớp 30 ngày và hộp HVN chờ bỏ qua chúng. Kỳ ngày trước chỗ nối không vào nearSrc (như HVN ngày).
+            foreach (var (ky, a, b) in nearSrc)
+            {
+                var st = StrongZones.ProfileStats(s, a, b, p);
+                if (st == null) continue;
+                apx |= st.Approx;
+                if (ky != "d1")
+                {
+                    outp.Add(new SzLevel { Name = "vah_" + ky, Lo = st.Vah, Hi = st.Vah, NearOnly = true });
+                    outp.Add(new SzLevel { Name = "val_" + ky, Lo = st.Val, Hi = st.Val, NearOnly = true });
+                }
+                foreach (var (lo, hi, sg, x) in StrongZones.DeltaLevels(s, a, b, st.Vah, st.Val, p))
+                    outp.Add(new SzLevel { Name = (sg < 0 ? "dsell_" : "dbuy_") + ky, Lo = lo, Hi = hi, NearOnly = true, X = x });
+            }
             approx = apx; kyTen = ten;
             return outp;
         }
@@ -2433,6 +2601,7 @@ namespace TpoSuite
                 }
             foreach (var L in levels)
             {
+                if (L.NearOnly) continue;                       // mức chỉ dành cho lớp gần: không vào hits 30 ngày, không thành hộp chờ
                 bool hit = false;
                 foreach (var c in cls) if (Touches(L, c.pmin, c.pmax, u, p)) { c.hits.Add(L); hit = true; }
                 if (hit || !L.IsHvn) continue;
@@ -2458,7 +2627,44 @@ namespace TpoSuite
                                .Select(q => new HlPoint { I = q.I, Kind = q.Kind, Price = q.Price, T = s.T[q.I], MarkT = s.T[q.I] }).ToList(),
                 });
             }
+            // LỚP GẦN (2026-12-24, SPEC §0c.4): điểm quay đầu của HlNearDays phiên đã đóng gần nhất + phiên đang chạy (lấy từ act — đã lọc
+            // Conf ≤ j, cùng đoạn hợp đồng, đã sắp ổn định), gom lại từ đầu, ≥ HlNearMin điểm; hits = MỌI mức chạm (cũ lẫn NearOnly);
+            // thành cụm ⇔ có ít nhất một mức NearOk. Lưu riêng ở NearClusters.
+            if (p.HlNearMin > 0)
+            {
+                int i0 = s.Days[Math.Max(0, d - p.HlNearDays)].a;
+                var actn = act.Where(q => q.I >= i0).ToList();
+                if (actn.Count > 0)
+                    foreach (var g in StrongZones.Cluster(actn.Select(q => q.Price).ToList(), p.HlWC * u))
+                    {
+                        if (g.Count < p.HlNearMin) continue;
+                        var pts = g.Select(ix => actn[ix]).ToList();
+                        double pmin = pts.Min(q => q.Price), pmax = pts.Max(q => q.Price);
+                        var hits = levels.Where(L => Touches(L, pmin, pmax, u, p)).ToList();
+                        if (!hits.Any(NearOk)) continue;
+                        res.NearClusters.Add(new HlCluster
+                        {
+                            Pmin = pmin, Pmax = pmax, N = pts.Count, NHigh = pts.Count(q => q.Kind > 0),
+                            Newest = pts.Max(q => q.I), Oldest = pts.Min(q => q.I),
+                            Names = SortNames(hits.Select(L => L.Name)),
+                            Band = hits.Any(L => L.IsHvn),
+                            VpLo = hits.Min(L => L.Lo), VpHi = hits.Max(L => L.Hi), NearLayer = true,
+                            Pts = pts.OrderBy(q => q.I).ThenBy(q => q.Price).ThenBy(q => q.Kind)
+                                     .Select(q => new HlPoint { I = q.I, Kind = q.Kind, Price = q.Price, T = s.T[q.I], MarkT = s.T[q.I] }).ToList(),
+                        });
+                    }
+            }
             return res;
+        }
+
+        // Mức ĐỦ để một cụm lớp gần thành vùng (SPEC §0c.4): dải HVN (kỳ nào cũng được) · delta level · VAH / VAL của kỳ gần (w0 hoặc
+        // kỳ ngày d1, d2, …). POC / VWAP mọi kỳ và VAH / VAL của tuần đã đóng (w1, w2, …) chỉ đi kèm trong nhãn.
+        public static bool NearOk(SzLevel L)
+        {
+            if (L.IsHvn) return true;
+            var (loai, ky) = KyOf(L.Name);
+            if (loai == "dsell" || loai == "dbuy") return true;
+            return (loai == "vah" || loai == "val") && (ky == "w0" || ky[0] == 'd');
         }
 
         // Bước 4 — biên vùng hợp lưu theo phía. Mép xa = pmax (kháng cự) / pmin (hỗ trợ); mép gần = mép vươn về phía giá xa hơn,
@@ -2517,7 +2723,8 @@ namespace TpoSuite
             if (r == null || double.IsNaN(r.U) || double.IsNaN(now) || double.IsInfinity(now)) return outp;
             double u = r.U;
             var cand = new List<HlZone>();
-            foreach (var c in r.Clusters)
+            // 2026-12-24: ứng viên = cụm 30 ngày RỒI cụm lớp gần (cùng luật phía / biên / nhãn); vùng lớp gần xếp sau mọi vùng 30 ngày.
+            foreach (var c in r.Clusters.Concat(r.NearClusters ?? new List<HlCluster>()))
             {
                 int side = now > c.Pmax ? 1 : now < c.Pmin ? -1 : StrongZones.SideOf(r.Closes, c.Pmin, c.Pmax, r.J, p.SideLookback);
                 if (side == 0) continue;
@@ -2529,11 +2736,11 @@ namespace TpoSuite
                 {
                     Kind = "hl", Lo = lo, Hi = hi, Pmin = c.Pmin, Pmax = c.Pmax, Side = side, Inside = inside, Dist = dist, N = c.N, NHigh = c.NHigh,
                     Newest = c.Newest, Oldest = c.Oldest, Band = c.Band, Names = new List<string>(c.Names), Pts = c.Pts,
-                    Comp = comp, Label = LabelOf(side, c.N, comp), OldestT = c.Pts.Count > 0 ? c.Pts[0].T : default,
+                    Comp = comp, Label = LabelOf(side, c.N, comp), OldestT = c.Pts.Count > 0 ? c.Pts[0].T : default, NearLayer = c.NearLayer,
                 });
             }
             bool Far(HlZone z, HlZone k) => Math.Max(z.Lo, k.Lo) - Math.Min(z.Hi, k.Hi) >= p.HlSep * u;
-            foreach (var z in cand.OrderBy(z => z.Band ? 0 : 1).ThenBy(z => -z.Names.Count).ThenBy(z => -z.N).ThenBy(z => -z.Newest).ThenBy(z => z.Lo))
+            foreach (var z in cand.OrderBy(z => z.NearLayer ? 1 : 0).ThenBy(z => z.Band ? 0 : 1).ThenBy(z => -z.Names.Count).ThenBy(z => -z.N).ThenBy(z => -z.Newest).ThenBy(z => z.Lo))
                 if (outp.All(k => Far(z, k))) outp.Add(z);
             foreach (var f in r.Fresh.OrderBy(f => OrderKey(f.Name).Item1).ThenBy(f => OrderKey(f.Name).Item2).ThenBy(f => OrderKey(f.Name).Item3).ThenBy(f => f.Lo))
             {

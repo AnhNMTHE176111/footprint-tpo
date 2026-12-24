@@ -20,7 +20,10 @@ PA = [('CHỐT: 3 tuần đã đóng + hôm qua, NMin 4, hộp chờ = Lon và N
       ('chỉ 2 tuần đã đóng', dict(HlWeeks=2)),
       ('NMin 3', dict(NMin=3)), ('NMin 5', dict(NMin=5)), ('NMin 6', dict(NMin=6)),
       ('HlSep 0 (chỉ bỏ vùng chồng hẳn)', dict(HlSep=0.0)),
-      ('hộp chờ: đạt Lon HOẶC Noi là đủ', dict(HlFreshBoth=0)), ('hộp chờ: rời đi ≥ 1 U', dict(HlAway=1.0)), ('hộp chờ: rời đi ≥ 3 U', dict(HlAway=3.0))]
+      ('hộp chờ: đạt Lon HOẶC Noi là đủ', dict(HlFreshBoth=0)), ('hộp chờ: rời đi ≥ 1 U', dict(HlAway=1.0)), ('hộp chờ: rời đi ≥ 3 U', dict(HlAway=3.0)),
+      # 2026-12-24 — lớp gần (SPEC §0c)
+      ('KHÔNG có lớp gần (bản 15/12)', dict(HlNearMin=0)), ('lớp gần ≥ 3 lần', dict(HlNearMin=3)), ('lớp gần không dùng delta level', dict(DltMult=1e9)),
+      ('lớp gần lấy 3 phiên', dict(HlNearDays=3))]
 
 
 class Ctx:
@@ -34,38 +37,38 @@ class Ctx:
 
     def series(self, last):
         st = H.canonical_start(self.T[:last + 1]); a, b = self.ptr[st], self.ptr[last + 1]
-        m = self.m; li, lt, lw = self.lv
+        m = self.m; li, lt, lw, ld = self.lv
         return H.Series(self.T[st:last + 1], m['o'][st:last + 1], m['h'][st:last + 1], m['l'][st:last + 1], m['c'][st:last + 1],
-                        li[a:b] - st, lt[a:b], lw[a:b], TICK, 2)
+                        li[a:b] - st, lt[a:b], lw[a:b], TICK, 2, lv_dlt=ld[a:b])
 
 
 def run(C, variants):
-    R = {k: dict(nz=[], n4=[], ns=[], nr=[], w=[], wu=[], ncl=[], nhit=[], cov=[], ncomp=[], nph=[], nlan=[], gap=[], same=0, tot=0, prev=None, share=[], u=[], nf=[], f4=[], fl1=[], fw=[], fwu=[], fk=[], nall=[], nband=[], ndep=[0, 0])
+    R = {k: dict(nz=[], nnear=[], n4=[], ns=[], nr=[], w=[], wu=[], ncl=[], nhit=[], cov=[], ncomp=[], nph=[], nlan=[], gap=[], same=0, tot=0, prev=None, share=[], u=[], nf=[], f4=[], fl1=[], fw=[], fwu=[], fk=[], nall=[], nband=[], ndep=[0, 0])
          for k, _ in variants}
     for last in C.lasts:
         S = C.series(last); piv = H.pivots(S)
         j = S.n - 2; d = int(S.day_of[j + 1]); now = float(S.c[-1])
         for name, ov in variants:
             p = dict(H.P, **ov); r = R[name]
-            lv = H.day_levels(S, d, p, C.ck.setdefault((p['HlDayHvn'], p['HlWeeks']), {}))
+            lv = H.day_levels(S, d, p, C.ck.setdefault((p['HlDayHvn'], p['HlWeeks'], p['DltMult']), {}))
             st = H.structure(S, p, j, piv, lv, keep_all=True); u = st['u']
             if not np.isfinite(u): continue
             r['u'].append(u); r['ncl'].append(len(st['clusters'])); r['nhit'].append(sum(1 for c in st['clusters'] if c['names']))
             lo_w, hi_w = S.l.min(), S.h.max()
             cov, end = 0.0, -1e18                       # phần biên độ cửa sổ nằm trong (thành phần VP ± Tol × U)
-            for x, y in sorted((max(lo_w, L['lo'] - p['Tol'] * u), min(hi_w, L['hi'] + p['Tol'] * u)) for L in lv[0]):
+            for x, y in sorted((max(lo_w, L['lo'] - p['Tol'] * u), min(hi_w, L['hi'] + p['Tol'] * u)) for L in lv[0] if not L.get('near')):
                 if y <= x: continue
                 if x > end: cov += y - x; end = y
                 elif y > end: cov += y - end; end = y
             r['cov'].append(cov / (hi_w - lo_w))
-            st['clusters'] = [c for c in st['clusters'] if c['names']]
+            st['clusters'] = [c for c in st['clusters'] if c['band']]      # 2026-12-15: vùng 30 ngày bắt buộc có HVN (trước đây: có thành phần VP bất kỳ)
             za = H.display(S, st, now, p)
             zs = [z for z in za if z['kind'] == 'hl']; fz = [z for z in za if z['kind'] == 'hvn']
             r['nall'].append(len(za)); r['nf'].append(len(fz)); r['f4'].append(sum(1 for z in fz if z['dist'] <= 4 * u)); r['fl1'].append(sum(1 for z in fz if z['state'] == 'lan1'))
             for z in fz: r['fw'].append(z['hi'] - z['lo']); r['fwu'].append((z['hi'] - z['lo']) / u); r['fk'].append(z['names'][0][4])
             bands = [L for L in lv[0] if L['band']]
             r['nband'].append(len(bands)); r['ndep'][0] += sum(1 for L in bands if L['lon'] and L['noi']); r['ndep'][1] += len(bands)
-            r['nz'].append(len(zs)); r['n4'].append(sum(1 for z in zs if z['dist'] <= 4 * u))
+            r['nz'].append(len(zs)); r['nnear'].append(sum(1 for z in zs if z['near'])); r['n4'].append(sum(1 for z in zs if z['dist'] <= 4 * u))
             r['ns'].append(sum(1 for z in zs if z['side'] > 0)); r['nr'].append(sum(1 for z in zs if z['side'] < 0))
             r['share'].append(sum(z['hi'] - z['lo'] for z in zs) / (hi_w - lo_w))
             for z in zs:
@@ -87,6 +90,8 @@ def show(name, r, full=False):
           % (nz.mean(), np.median(nz), np.percentile(nz, 90), nz.max(), (nz == 0).mean() * 100, n4.mean(), np.median(n4), n4.max(), (n4 == 0).mean() * 100))
     print(' bề rộng: trung vị %.2f điểm · p25 %.2f · p75 %.2f · tối đa %.2f | tổng bề rộng vùng = %.1f %% biên độ cửa sổ'
           % (np.median(w), np.percentile(w, 25), np.percentile(w, 75), w.max(), np.mean(r['share']) * 100))
+    nn_ = np.array(r['nnear'])
+    print(' trong đó vùng LỚP GẦN: TB %.2f · trung vị %d · tối đa %d' % (nn_.mean(), np.median(nn_), nn_.max()))
     nf, na = np.array(r['nf']), np.array(r['nall'])
     print(' hộp HVN chờ: TB %.2f · trung vị %d · tối đa %d · có ≥ 1 hộp ở %.0f %% thời điểm · trong 4 U quanh giá TB %.2f | TỔNG vùng vẽ: TB %.2f · trung vị %d · tối đa %d'
           % (nf.mean(), np.median(nf), nf.max(), (nf > 0).mean() * 100, np.mean(r['f4']), na.mean(), np.median(na), na.max()))

@@ -117,7 +117,7 @@ namespace SessionZonesNs
         public SessionZones() : base()
         {
             Name = "Session Zones";
-            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến đã quay đầu ≥ 3 lần (đỉnh/đáy M30 bật lại ≥ 1 biên độ nến) VÀ trùng ít nhất một thành phần volume profile của phiên / tuần đã đóng (HVN ngày/tuần, POC, VAH, VAL, VWAP hôm qua và tuần trước). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin khi giá vào vùng. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
+            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến M30 đã quay đầu (đỉnh/đáy bật lại ≥ 1 biên độ nến) VÀ trùng thành phần volume profile của phiên / tuần đã đóng. Lớp 30 ngày: ≥ 4 lần quay đầu trong 30 ngày, bắt buộc chạm HVN (ngày / tuần), có thể kèm POC, VAH, VAL, VWAP của tuần đã đóng / hôm qua. Lớp gần: ≥ 2 lần quay đầu trong 5 phiên gần nhất, chạm HVN, VAH / VAL của tuần này hoặc các phiên đã đóng trong tuần, hoặc delta level (hàng delta ≥ 3 lần mức thường, ngoài vùng giá trị). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin khi giá vào vùng. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
             SeparateWindow = false;
         }
 
@@ -293,7 +293,7 @@ namespace SessionZonesNs
                 var canhRange = zones.Where(z => RoleOf(z) == "canh_range").ToList();
 
                 // ---- VÙNG HỢP LƯU: cấu trúc chỉ tính lại khi có nến M30 mới,
-                //  mỗi tick chỉ lọc hiển thị theo giá. Cả hai dựng từ cùng chuỗi M30 đã cắt 35 ngày ⇒ không đổi khi đổi khung.
+                //  mỗi tick chỉ lọc hiển thị theo giá. Cả hai dựng từ cùng chuỗi M30 đã cắt 30 ngày ⇒ không đổi khi đổi khung.
                 var szp = SzParams(tick);
                 List<HlZone> hl = null;
                 HlResult hlr = null;
@@ -343,12 +343,14 @@ namespace SessionZonesNs
             }
         }
 
-        // Mọi thông số vùng hợp lưu / hộp HVN = mặc định của StrongZoneParams (đã đo, tính theo U nên dùng chung GC và NQ:
-        // 3 lần va đập, bật lại 1 U, 5 phiên, cụm 0,30 U, dung sai 0,10 U, ≥1 nhóm, HVN rời xa 2 U, gộp VAH/VAL với ±1σ,
-        // bán kính 4 U, 3 vùng mỗi phía). Chỉ bộ chặn chỗ nối phụ thuộc symbol.
+        // Mọi thông số vùng hợp lưu / hộp HVN chờ = mặc định của StrongZoneParams (research/hop_luu_sr_vp_2026-12-07/SPEC.md §0, §0c;
+        // tính theo U nên dùng chung GC và NQ): bật lại 1 U, gom điểm quay đầu 0,35 U, dung sai 0,10 U, bề rộng vùng 0,20–0,30 U;
+        // lớp 30 ngày ≥ 4 lần + bắt buộc HVN; lớp gần 5 phiên ≥ 2 lần + HVN / VAH-VAL kỳ gần / delta level; hộp HVN chờ rời xa 2 U.
+        // Chỉ bộ chặn chỗ nối phụ thuộc symbol: SpliceJump (0 với mã một hợp đồng) và gốc mã (NQ, ES… ⇒ luật theo lịch đáo hạn quý).
         private StrongZoneParams SzParams(double tick) => new StrongZoneParams
         {
             GapMinutes = GapMinutes, WeekGapHours = WeekGapHours, SpliceJump = SpliceJump(tick),
+            SpliceRoot = ZonePolicy.RootOf(Symbol?.Name),
         };
 
         // Chuỗi M30 cắt về cửa sổ chuẩn 30 ngày (StrongZones.CanonicalStart) ⇒ chart M30 chính và M30 phụ ra cùng kết quả.
@@ -363,10 +365,11 @@ namespace SessionZonesNs
                 win.Select(b => b.High).ToList(), win.Select(b => b.Low).ToList(), win.Select(b => b.Close).ToList(),
                 win.Select(b => b.VolumeAnalysisData?.Total?.Volume ?? b.Volume).ToList(),
                 i => win[i].VolumeAnalysisData?.PriceLevels?.Select(kv => new KeyValuePair<double, double>(kv.Key, kv.Value.Volume)).ToList(),
-                tick, rowStep, p);
+                tick, rowStep, p,
+                i => win[i].VolumeAnalysisData?.PriceLevels?.Select(kv => new KeyValuePair<double, double>(kv.Key, kv.Value.Delta)).ToList());   // delta level (lớp gần)
         }
 
-        // Vùng hợp lưu: khoá = số nến + giờ nến đầu / nến j / nến cuối + thông số; chuỗi M30 cắt 35 ngày.
+        // Vùng hợp lưu: khoá = số nến + giờ nến đầu / nến j / nến cuối + thông số; chuỗi M30 cắt 30 ngày (HlHistoryDays).
         private HlResult HlStructure(HistoricalData hd, double tick, double rowStep, StrongZoneParams p)
         {
             int n = hd.Count;
@@ -390,7 +393,7 @@ namespace SessionZonesNs
             int cnt = hc.Count;
             if (cnt == 0) return;
             DateTime TimeAt(int i) => (hc[i, SeekOriginHistory.Begin] as HistoryItemBar)?.TimeLeft ?? DateTime.MinValue;
-            foreach (var q in r.Clusters.SelectMany(c => c.Pts))
+            foreach (var q in r.Clusters.Concat(r.NearClusters).SelectMany(c => c.Pts))   // cả cụm 30 ngày lẫn cụm lớp gần
             {
                 int lo = 0, hi = cnt;                   // nến đầu tiên có TimeLeft ≥ q.T
                 while (lo < hi) { int mid = (lo + hi) / 2; if (TimeAt(mid) < q.T) lo = mid + 1; else hi = mid; }
@@ -492,6 +495,7 @@ namespace SessionZonesNs
             int startBlk = Math.Max(0, blocks.Count - 1 - ZoneLookbackSessions);
             int SideOf(double p) => p > nowPrice ? -1 : p < nowPrice ? 1 : 0;
             double spliceJump = SpliceJump(tick);
+            string spliceRoot = ZonePolicy.RootOf(Symbol?.Name);   // NQ, ES… ⇒ luật chỗ nối theo lịch (SPEC §0c.8)
 
             // ---- LVN NGÀY: profile 24h cuối của các khối phiên đã đóng. Không phải vùng canh lệnh — nơi giá
             //  xuyên nhanh, dùng để đặt SL / biết chỗ không nên kỳ vọng phản ứng. Xét riêng khỏi trần MaxZones.
@@ -514,7 +518,7 @@ namespace SessionZonesNs
                     if (dFrom >= 0)
                     {
                         int dTo = blocks[blocks.Count - 2].to;
-                        int spD = ProfileEngine.LastSpliceIndex(hd, dFrom, dTo, spliceJump);
+                        int spD = ProfileEngine.LastSpliceIndex(hd, dFrom, dTo, spliceJump, root: spliceRoot);
                         if (spD > dFrom) { dFrom = spD; _daySpliced = true; }
                         var dyRows = ProfileEngine.RowsOver(hd, dFrom, dTo, rowStep, UseVolume);
                         foreach (var (p, ratio) in ProfileEngine.FindLvn(dyRows, tick).Take(MaxLvn))
@@ -534,7 +538,7 @@ namespace SessionZonesNs
             if (ShowTodayVa && todayBlk >= 0)
             {
                 int tFrom = blocks[todayBlk].from, tTo = blocks[blocks.Count - 1].to;
-                int spT = ProfileEngine.LastSpliceIndex(hd, tFrom, tTo, spliceJump);
+                int spT = ProfileEngine.LastSpliceIndex(hd, tFrom, tTo, spliceJump, root: spliceRoot);
                 if (spT > tFrom) tFrom = spT;
                 if (tTo - tFrom + 1 >= ZonePolicy.TodayVaMinBars)
                 {

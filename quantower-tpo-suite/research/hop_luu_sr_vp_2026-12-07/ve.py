@@ -32,7 +32,7 @@ def candles(ax, O, Hh, L, C, w):
 
 def main():
     d = pickle.load(open(CACHE, 'rb'))
-    m30, m1 = d['m30'], d['m1']; li, lt, lw = d['lv']
+    m30, m1 = d['m30'], d['m1']; li, lt, lw, ld = d['lv']
     ptr = np.searchsorted(li, np.arange(len(m30['t']) + 1))
     os.makedirs(os.path.join(HERE, 'ui'), exist_ok=True)
     ts = lambda s: int(dt.datetime.strptime(s, '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc).timestamp())
@@ -40,7 +40,7 @@ def main():
     for when, kieu, name in CASES:
         last = int(np.searchsorted(m30['t'], ts(when)))
         s0 = H.canonical_start(m30['t'][:last + 1]); a, b = ptr[s0], ptr[last + 1]
-        S = H.Series(*(m30[k][s0:last + 1] for k in 'tohlc'), li[a:b] - s0, lt[a:b], lw[a:b], TICK, 2)
+        S = H.Series(*(m30[k][s0:last + 1] for k in 'tohlc'), li[a:b] - s0, lt[a:b], lw[a:b], TICK, 2, lv_dlt=ld[a:b])
         st = H.structure(S); now = float(S.c[-1]); u = st['u']
         zs = H.display(S, st, now)
         t_end = int(S.t[-1]) + 1800

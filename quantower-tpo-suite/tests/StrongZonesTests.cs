@@ -22,6 +22,7 @@ static partial class Tests
     {
         public List<DateTime> T = new(); public List<double> O = new(), H = new(), L = new(), C = new(), V = new();
         public List<KeyValuePair<double, double>>[] Lv;
+        public List<KeyValuePair<double, double>>[] Dl;   // delta theo giá (cột thứ 4, fixture vùng hợp lưu từ 2026-12-24); null nếu file chỉ 3 cột
         public JsonDocument Exp;
         public double Tick = 0.1, Row = 0.2;
         public int N => T.Count;
@@ -47,12 +48,20 @@ static partial class Tests
         using (var gz = new GZipStream(File.OpenRead(Path.Combine(dir, pre + "m30_levels.csv.gz")), CompressionMode.Decompress))
         using (var r = new StreamReader(gz))
         {
-            r.ReadLine();
+            var hdr = r.ReadLine().Split(',');
+            int iD = Array.IndexOf(hdr, "delta");
+            if (iD >= 0)
+            {
+                f.Dl = new List<KeyValuePair<double, double>>[f.N];
+                for (int i = 0; i < f.N; i++) f.Dl[i] = new List<KeyValuePair<double, double>>();
+            }
             string line;
             while ((line = r.ReadLine()) != null)
             {
                 var c = line.Split(',');
-                f.Lv[int.Parse(c[0], IC)].Add(new KeyValuePair<double, double>(double.Parse(c[1], IC), double.Parse(c[2], IC)));
+                int bi = int.Parse(c[0], IC); double px = double.Parse(c[1], IC);
+                f.Lv[bi].Add(new KeyValuePair<double, double>(px, double.Parse(c[2], IC)));
+                if (iD >= 0) f.Dl[bi].Add(new KeyValuePair<double, double>(px, double.Parse(c[iD], IC)));
             }
         }
         f.Exp = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, exp)));   // GC: HVN dạng cụm v2 (PLAN §13.5c)
@@ -64,7 +73,8 @@ static partial class Tests
     {
         int n = to - from + 1;
         return new SzSeries(f.T.GetRange(from, n), f.O.GetRange(from, n), f.H.GetRange(from, n), f.L.GetRange(from, n),
-                            f.C.GetRange(from, n), f.V.GetRange(from, n), i => f.Lv[from + i], f.Tick, f.Row, p);
+                            f.C.GetRange(from, n), f.V.GetRange(from, n), i => f.Lv[from + i], f.Tick, f.Row, p,
+                            f.Dl == null ? null : i => f.Dl[from + i]);
     }
 
     static bool Near(double a, double b, double tol) => Math.Abs(a - b) <= tol;

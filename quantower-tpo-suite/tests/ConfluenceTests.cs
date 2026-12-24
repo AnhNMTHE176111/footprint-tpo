@@ -1,7 +1,8 @@
 // Test lớp "Vùng hợp lưu" (Confluence) lần 3 — research/hop_luu_sr_vp_2026-12-07/SPEC.md §0.
 //   [8a] ca dựng tay: biên (50–100 × 55–80 ⇒ 50–80), nhãn theo kỳ + "+n", hộp HVN chờ (rời đi / quay lại / nhảy khoảng trống),
 //        U = NaN, SideOf = 0, vẽ hết (không bán kính), Telegram
-//   [8b] C# = Python (hl_ref.py) trên 28 ca NQZ26 thật   [8c] bất biến khung chart + bộ đệm   [8d] render PNG
+//   [8b] C# = Python (hl_ref.py) trên 28 ca NQZ26 thật (cả lớp gần §0c + hồi quy HlNearMin = 0)   [8c] bất biến khung chart + bộ đệm   [8d] render PNG
+//   [8e–8g] lớp gần + chỗ nối hợp đồng: tests/ConfluenceNearTests.cs
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -129,7 +130,17 @@ static partial class Tests
     {
         Console.WriteLine("\n[8b] Vung hop luu - C# = Python tren 28 ca NQZ26");
         var p = new StrongZoneParams { SpliceJump = 0 };
-        int ok = 0, n = 0, nz = 0, nf = 0;
+        int ok = 0, n = 0, nz = 0, nf = 0, nzNear = 0, nzHvn = 0, nNearCl = 0, nNearLv = 0, nX = 0, n0 = 0;
+        var errs0 = new List<string>();
+        var pj = f.Exp.RootElement.GetProperty("params");
+        Check(pj.GetProperty("HlNearDays").GetInt32() == p.HlNearDays && pj.GetProperty("HlNearMin").GetInt32() == p.HlNearMin
+              && pj.GetProperty("DltRowTicks").GetInt32() == p.DltRowTicks && Near(pj.GetProperty("DltMult").GetDouble(), p.DltMult, 1e-12)
+              && pj.GetProperty("DltMinRows").GetInt32() == p.DltMinRows && Near(pj.GetProperty("HlWC").GetDouble(), p.HlWC, 1e-12)
+              && pj.GetProperty("NMin").GetInt32() == p.HlNMin,
+              "hang so lop gan C# = fixture Python (HlNearDays 5, HlNearMin 2, DltRowTicks 8, DltMult 3,0, DltMinRows 10)");
+        var loaiE = f.Exp.RootElement.GetProperty("loai").EnumerateArray().Select(x => x.GetString()).ToList();
+        Check(loaiE.SequenceEqual(Confluence.Loai) && f.Exp.RootElement.GetProperty("chu").EnumerateObject().All(x => Confluence.Chu.TryGetValue(x.Name, out var v) && v == x.Value.GetString()),
+              "Loai / Chu C# = Python (co dsell, dbuy)");
         foreach (var cs in f.Exp.RootElement.GetProperty("cases").EnumerateArray())
         {
             n++;
@@ -144,29 +155,43 @@ static partial class Tests
             var kt = cs.GetProperty("ky_ten").EnumerateObject().Select(x => x.Name + "=" + x.Value.GetString()).OrderBy(x => x, StringComparer.Ordinal);
             var kc = r.KyTen.Select(x => x.Key + "=" + x.Value).OrderBy(x => x, StringComparer.Ordinal);
             if (!kt.SequenceEqual(kc)) errs.Add($"ky_ten C#={string.Join(",", kc)} PY={string.Join(",", kt)}");
-            string LvE(JsonElement x) => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.000000}|{x.GetProperty("hi").GetDouble():0.000000}|{x.GetProperty("band").GetBoolean()}"
+            // levels: so theo tập (khoá chuỗi gồm cả cờ near); x của delta level so riêng với sai số 1e-9
+            string LvE(JsonElement x) => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.000000}|{x.GetProperty("hi").GetDouble():0.000000}|{x.GetProperty("band").GetBoolean()}|near={x.GetProperty("near").GetBoolean()}|x={x.TryGetProperty("x", out _)}"
                 + (x.GetProperty("band").GetBoolean() ? $"|{x.GetProperty("end").GetInt32()}|{x.GetProperty("lon").GetBoolean()}|{x.GetProperty("noi").GetBoolean()}|{x.GetProperty("mass").GetDouble():0.000000000}" : "");
-            string LvC(SzLevel x) => $"{x.Name}|{x.Lo:0.000000}|{x.Hi:0.000000}|{x.IsHvn}" + (x.IsHvn ? $"|{x.End + start}|{x.Lon}|{x.Noi}|{x.Mass:0.000000000}" : "");
-            var le = cs.GetProperty("levels").EnumerateArray().Select(LvE).OrderBy(x => x, StringComparer.Ordinal).ToList();
-            var lc = r.Levels.Select(LvC).OrderBy(x => x, StringComparer.Ordinal).ToList();
+            string LvC(SzLevel x) => $"{x.Name}|{x.Lo:0.000000}|{x.Hi:0.000000}|{x.IsHvn}|near={x.NearOnly}|x={!double.IsNaN(x.X)}" + (x.IsHvn ? $"|{x.End + start}|{x.Lon}|{x.Noi}|{x.Mass:0.000000000}" : "");
+            var lvE = cs.GetProperty("levels").EnumerateArray().Select(x => (k: LvE(x), x: x.TryGetProperty("x", out var xv) ? xv.GetDouble() : double.NaN))
+                        .OrderBy(q => q.k, StringComparer.Ordinal).ToList();
+            var lvC = r.Levels.Select(x => (k: LvC(x), x: x.X)).OrderBy(q => q.k, StringComparer.Ordinal).ToList();
+            var le = lvE.Select(q => q.k).ToList(); var lc = lvC.Select(q => q.k).ToList();
             if (!le.SequenceEqual(lc)) errs.Add($"levels C#={lc.Count} PY={le.Count}: thieu {string.Join(";", le.Except(lc))} / thua {string.Join(";", lc.Except(le))}");
+            else
+                for (int k = 0; k < lvE.Count; k++)
+                    if (double.IsNaN(lvE[k].x) != double.IsNaN(lvC[k].x) || (!double.IsNaN(lvE[k].x) && !Near(lvE[k].x, lvC[k].x, 1e-9)))
+                        errs.Add($"x {lvE[k].k}: C# {lvC[k].x:R} PY {lvE[k].x:R}");
+            nNearLv += r.Levels.Count(x => x.NearOnly); nX += r.Levels.Count(x => !double.IsNaN(x.X));
             var fe = cs.GetProperty("fresh").EnumerateArray().Select(x => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.00}|{x.GetProperty("hi").GetDouble():0.00}|{x.GetProperty("end").GetInt32()}|{x.GetProperty("state").GetString()}|{x.GetProperty("dir").GetInt32()}|{x.GetProperty("away").GetInt32()}|{x.GetProperty("touch").GetInt32()}").ToList();
             var fc = r.Fresh.Select(x => $"{x.Name}|{x.Lo:0.00}|{x.Hi:0.00}|{x.End + start}|{x.State}|{x.Dir}|{x.Away + start}|{(x.Touch >= 0 ? x.Touch + start : -1)}").ToList();
             if (!fe.SequenceEqual(fc)) errs.Add($"fresh C#={string.Join(";", fc)} PY={string.Join(";", fe)}");
             nf += fc.Count;
-            var ce = cs.GetProperty("clusters").EnumerateArray().ToList();
-            if (ce.Count != r.Clusters.Count) errs.Add($"so cum {r.Clusters.Count}≠{ce.Count}");
-            else
+            void CmpClusters(string what, List<JsonElement> ce, List<HlCluster> cc, bool nearLayer)
+            {
+                if (ce.Count != cc.Count) { errs.Add($"so {what} {cc.Count}≠{ce.Count}"); return; }
                 for (int k = 0; k < ce.Count; k++)
                 {
-                    var e = ce[k]; var c = r.Clusters[k];
+                    var e = ce[k]; var c = cc[k];
                     bool good = Near(c.Pmin, e.GetProperty("pmin").GetDouble(), 1e-9) && Near(c.Pmax, e.GetProperty("pmax").GetDouble(), 1e-9)
                         && c.N == e.GetProperty("n").GetInt32() && c.NHigh == e.GetProperty("nhigh").GetInt32()
                         && c.Newest + start == e.GetProperty("newest").GetInt32() && c.Oldest + start == e.GetProperty("oldest").GetInt32()
                         && SameNames(e.GetProperty("names"), c.Names) && c.Band == e.GetProperty("band").GetBoolean()
-                        && Near(c.VpLo, e.GetProperty("vp_lo").GetDouble(), 1e-6) && Near(c.VpHi, e.GetProperty("vp_hi").GetDouble(), 1e-6);
-                    if (!good) errs.Add($"cum {k}: {c.Pmin}-{c.Pmax} n{c.N} {string.Join("+", c.Names)} vp {c.VpLo}-{c.VpHi}");
+                        && Near(c.VpLo, e.GetProperty("vp_lo").GetDouble(), 1e-6) && Near(c.VpHi, e.GetProperty("vp_hi").GetDouble(), 1e-6)
+                        && c.NearLayer == nearLayer;
+                    if (!good) errs.Add($"{what} {k}: {c.Pmin}-{c.Pmax} n{c.N} {string.Join("+", c.Names)} vp {c.VpLo}-{c.VpHi}"
+                                        + $" / PY {e.GetProperty("pmin").GetDouble()}-{e.GetProperty("pmax").GetDouble()} n{e.GetProperty("n").GetInt32()} {string.Join("+", e.GetProperty("names").EnumerateArray().Select(q => q.GetString()))}");
                 }
+            }
+            CmpClusters("cum", cs.GetProperty("clusters").EnumerateArray().ToList(), r.Clusters, false);
+            CmpClusters("cum lop gan", cs.GetProperty("near").EnumerateArray().ToList(), r.NearClusters, true);
+            nNearCl += r.NearClusters.Count;
             var ze = cs.GetProperty("zones").EnumerateArray().ToList();
             var zs = Confluence.Display(r, now, f.Tick, p);
             nz += zs.Count;
@@ -182,13 +207,35 @@ static partial class Tests
                         && z.Side == e.GetProperty("side").GetInt32() && z.Inside == e.GetProperty("inside").GetBoolean()
                         && Near(z.Dist, e.GetProperty("dist").GetDouble(), 1e-6) && z.N == e.GetProperty("n").GetInt32()
                         && SameNames(e.GetProperty("names"), z.Names) && z.Label == e.GetProperty("label").GetString()
-                        && z.Oldest + start == e.GetProperty("oldest").GetInt32() && pe.SequenceEqual(pc);
-                    if (!good) errs.Add($"vung {k}: C# {z.Kind} {z.Lo}-{z.Hi} {z.Side} '{z.Label}' / PY {e.GetProperty("kind").GetString()} {e.GetProperty("lo").GetDouble()}-{e.GetProperty("hi").GetDouble()} '{e.GetProperty("label").GetString()}'");
+                        && z.Oldest + start == e.GetProperty("oldest").GetInt32() && pe.SequenceEqual(pc)
+                        && z.NearLayer == e.GetProperty("near").GetBoolean();
+                    if (!good) errs.Add($"vung {k}: C# {z.Kind}{(z.NearLayer ? "(gan)" : "")} {z.Lo}-{z.Hi} {z.Side} '{z.Label}' / PY {e.GetProperty("kind").GetString()}{(e.GetProperty("near").GetBoolean() ? "(gan)" : "")} {e.GetProperty("lo").GetDouble()}-{e.GetProperty("hi").GetDouble()} '{e.GetProperty("label").GetString()}'");
                 }
+            nzNear += zs.Count(z => z.NearLayer); nzHvn += zs.Count(z => z.Kind == "hvn");
+            // hồi quy: tắt lớp gần (HlNearMin = 0) ⇒ đúng zones_no_near (= bản 15/12)
+            {
+                var p0 = p.Clone(); p0.HlNearMin = 0;
+                var r0 = Confluence.Compute(Series(f, start, last, p0), p0);
+                var z0 = Confluence.Display(r0, now, f.Tick, p0);
+                string ZE(JsonElement e) => $"{e.GetProperty("kind").GetString()}|{e.GetProperty("state").GetString()}|{e.GetProperty("lo").GetDouble():0.000000}|{e.GetProperty("hi").GetDouble():0.000000}|{e.GetProperty("side").GetInt32()}|{e.GetProperty("label").GetString()}";
+                string ZC(HlZone z) => $"{z.Kind}|{z.State}|{z.Lo:0.000000}|{z.Hi:0.000000}|{z.Side}|{z.Label}";
+                var ee = cs.GetProperty("zones_no_near").EnumerateArray().Select(ZE).ToList();
+                var cc = z0.Select(ZC).ToList();
+                if (!ee.SequenceEqual(cc)) errs0.Add($"{cs.GetProperty("when_utc").GetString()} now {now}: C# {string.Join(" ; ", cc)} / PY {string.Join(" ; ", ee)}");
+                if (r0.NearClusters.Count != 0 || z0.Any(z => z.NearLayer)) errs0.Add($"{cs.GetProperty("when_utc").GetString()}: HlNearMin = 0 van co cum / vung lop gan");
+                // lớp 30 ngày + hộp chờ không đổi một số nào khi bật / tắt lớp gần
+                string Cl30(HlResult x) => string.Join(";", x.Clusters.Select(c => $"{c.Pmin:R},{c.Pmax:R},{c.N},{string.Join("+", c.Names)},{c.VpLo:R},{c.VpHi:R}"))
+                    + "||" + string.Join(";", x.Fresh.Select(q => $"{q.Name},{q.Lo:R},{q.Hi:R},{q.State},{q.Away}"));
+                if (Cl30(r0) != Cl30(r)) errs0.Add($"{cs.GetProperty("when_utc").GetString()}: cum 30 ngay / hop cho doi khi bat lop gan");
+                n0 += ee.Count;
+            }
             if (errs.Count == 0) ok++;
             else Console.WriteLine($"    {cs.GetProperty("when_utc").GetString()} now {now}: " + string.Join(" | ", errs));
         }
-        Check(n == 28 && ok == n, $"C# = Python: muc + ten ky + hop cho + cum + vung + nhan + diem quay dau ({nz} vung, {nf} hop cho)", $"{ok}/{n}");
+        Check(n == 28 && ok == n, $"C# = Python: muc (ca co near, x) + ten ky + hop cho + cum 30 ngay + cum lop gan + vung (co near) + nhan + diem quay dau"
+              + $" ({nz} vung: {nzNear} lop gan, {nzHvn} hop cho; {nf} hop cho truoc loc; {nNearCl} cum lop gan; {nNearLv} muc lop gan, {nX} delta level)", $"{ok}/{n}");
+        foreach (var e in errs0) Console.WriteLine("    " + e);
+        Check(errs0.Count == 0, $"hoi quy HlNearMin = 0 -> dung zones_no_near ({n0} vung), cum 30 ngay + hop cho khong doi", $"{errs0.Count} loi");
     }
 
     static void ConfluenceInvariance(Fx f)
@@ -196,7 +243,8 @@ static partial class Tests
         Console.WriteLine("\n[8c] Vung hop luu - bat bien khung chart + bo dem");
         var p = new StrongZoneParams { SpliceJump = 0 };
         string Sig(HlResult r, List<HlZone> sh) => $"U={r.U:R}|" + string.Join(";", r.Clusters.Select(c => $"{c.Pmin:R},{c.Pmax:R},{c.N},{string.Join("+", c.Names)}"))
-            + "||" + string.Join(";", sh.Select(z => $"{z.Kind},{z.Lo:R},{z.Hi:R},{z.Side},{z.Label}"));
+            + "|gan|" + string.Join(";", r.NearClusters.Select(c => $"{c.Pmin:R},{c.Pmax:R},{c.N},{string.Join("+", c.Names)}"))
+            + "||" + string.Join(";", sh.Select(z => $"{z.Kind},{z.NearLayer},{z.Lo:R},{z.Hi:R},{z.Side},{z.Label}"));
         int same = 0, total = 0;
         foreach (var cs in f.Exp.RootElement.GetProperty("cases").EnumerateArray().Where((x, i) => i % 4 == 0))
         {
@@ -212,7 +260,7 @@ static partial class Tests
             }
             if (a != "KHAC") same++;
         }
-        Check(total > 0 && same == total, "history bat dau khac nhau -> cat 30 ngay -> vung y het", $"{same}/{total}");
+        Check(total > 0 && same == total, "history bat dau khac nhau -> cat 30 ngay -> vung y het (ca cum + vung lop gan)", $"{same}/{total}");
         var eng = new HlEngine();
         var c0 = f.Exp.RootElement.GetProperty("cases")[0];
         int l0 = c0.GetProperty("last").GetInt32(), s0 = c0.GetProperty("start").GetInt32();
@@ -297,6 +345,9 @@ static partial class Tests
         var f = LoadFixture("hl_", "hl_expected.json", 0.25, HlDir());
         if (f == null) { Check(false, "doc fixture vung hop luu", HlDir()); return; }
         ConfluenceFixture(f);
+        DeltaLevelHandCases();
+        ConfluenceNearHandCases(f);
+        SpliceFixture();
         ConfluenceInvariance(f);
         ConfluenceRender(f);
     }

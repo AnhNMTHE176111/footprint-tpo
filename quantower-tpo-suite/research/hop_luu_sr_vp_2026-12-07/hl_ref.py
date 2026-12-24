@@ -14,6 +14,12 @@ Chỉ nhận MẢNG THUẦN (không đọc file, không pandas):
 Series, value_area_idx, hvn_clusters, profile_points, pivots, cluster, side_of, bounds là bản dịch 1:1 của code C# đã có
 (SzSeries, StrongZones.ValueAreaIdx / HvnClusters / ProfileStats / Pivots / Cluster / SideOf, Confluence.Bounds).
 MỚI ở lần 3: day_levels, fresh_state, structure, comp_text, label_fresh, display.
+
+2026-12-24 — LỚP GẦN (SPEC.md §0c, người dùng chốt): thêm vào, lớp 30 ngày giữ nguyên từng số.
+  Điểm quay đầu của HlNearDays phiên đã đóng gần nhất + phiên đang chạy, gom được ≥ HlNearMin điểm, và chạm ÍT NHẤT MỘT trong:
+  dải HVN (kỳ nào cũng được) · VAH / VAL của kỳ gần (tuần này tới hết hôm qua, hôm qua, mọi phiên đã đóng của tuần này) · delta level của kỳ gần.
+  compute(..., lv_dlt=None): lv_dlt = delta theo giá của từng nến M30 (song song lv_vol; None ⇒ không có delta level).
+  MỚI: delta_levels, near_ok; day_levels phát thêm thành phần có near=True; structure trả thêm res['near']; display xếp vùng lớp gần sau vùng 30 ngày.
 """
 import math
 import datetime as _dt
@@ -39,11 +45,17 @@ P = dict(
     HlSep=0.30,       # hai vùng cách nhau dưới bấy nhiêu (×U) ⇒ chỉ giữ vùng mạnh hơn
     HlMaxNames=3,     # nhãn: tối đa 3 cụm từ (mỗi kỳ một cụm từ), còn lại ghi "+n"
     VnOffsetHours=7,  # ngày ghi trong nhãn tuần = ngày (giờ VN) của nến đầu tuần đó
+    # ---- lớp gần (2026-12-24)
+    HlNearDays=5,     # điểm quay đầu của 5 phiên ĐÃ ĐÓNG gần nhất + phiên đang chạy (đúng 5 phiên đang dùng tính U); 0 phiên ⇒ chỉ phiên đang chạy
+    HlNearMin=2,      # số lần va đập tối thiểu của cụm lớp gần; 0 = tắt lớp gần
+    DltRowTicks=8,    # delta level: gộp giá thành hàng 8 tick (2 điểm NQ — cỡ hàng footprint của giáo án)
+    DltMult=3.0,      # delta level: |delta| của hàng ≥ 3 × trung vị |delta| các hàng
+    DltMinRows=10,    # profile có dưới 10 hàng ⇒ không có delta level
 )
 # ĐÃ BỎ ở lần 3: LB (5 phiên), HvnDays (5 phiên), HlRadius (4 U), HlMaxSide (2 vùng mỗi phía).
 
-LOAI = ['hvn', 'poc', 'vah', 'val', 'vwap']                       # thứ tự loại trong một kỳ
-CHU = dict(hvn='HVN', poc='POC', vah='VAH', val='VAL', vwap='VWAP')
+LOAI = ['hvn', 'poc', 'vah', 'val', 'vwap', 'dsell', 'dbuy']      # thứ tự loại trong một kỳ (dsell / dbuy = delta level, thêm 2026-12-24)
+CHU = dict(hvn='HVN', poc='POC', vah='VAH', val='VAL', vwap='VWAP', dsell='delta sell', dbuy='delta buy')
 
 
 def ky_of(name):
@@ -59,11 +71,12 @@ def thu_tu_key(name):
 
 # ====================================================================== 1. chuỗi nến (SzSeries)
 class Series:
-    def __init__(self, t, o, h, l, c, lv_i, lv_tick, lv_vol, tick, row_ticks=2, p=P):
+    def __init__(self, t, o, h, l, c, lv_i, lv_tick, lv_vol, tick, row_ticks=2, p=P, lv_dlt=None):
         self.t = np.asarray(t, np.int64); self.n = n = len(self.t)
         self.o, self.h, self.l, self.c = (np.asarray(x, float) for x in (o, h, l, c))
         self.tick = float(tick); self.row = row_ticks * self.tick
         self.lv_tick = np.asarray(lv_tick, np.int64); self.lv_vol = np.asarray(lv_vol, float)
+        self.lv_dlt = None if lv_dlt is None else np.asarray(lv_dlt, float)      # delta theo giá (None ⇒ không có delta level)
         self.lv_ptr = np.searchsorted(np.asarray(lv_i, np.int64), np.arange(n + 1))
         gap = np.diff(self.t) / 60.0
         cut = np.where(gap > p['GapMinutes'])[0] + 1
@@ -183,6 +196,47 @@ def profile_points(S, a, b, p=P):
     return dict(poc=float(ur[poc] * S.row), vah=float(ur[vh] * S.row), val=float(ur[vl] * S.row), vwap=spv / sv)
 
 
+def delta_levels(S, a, b, vah, val, p=P):
+    """Delta level của profile [a..b] — theo giáo án Fabio (GIAO-AN.md Bài 0 mục 6, Bài 3 "tuyến phòng thủ cuối", Bài 4 mục 4):
+    gộp theo hàng R = DltRowTicks tick: hàng r = floor(tick / R), phủ giá [r·R·tick ; (r·R + R − 1)·tick]; delta hàng = tổng delta.
+    med = trung vị |delta| của MỌI hàng có mặt trong profile (số hàng chẵn ⇒ trung bình hai giá trị giữa). med ≤ 0 hoặc < DltMinRows hàng ⇒ không có.
+    Vùng cân bằng ⇒ chỉ lấy hàng NGOÀI vùng giá trị: đầu trên = các hàng có lo > vah, đầu dưới = các hàng có hi < val.
+    Ở MỖI ĐẦU, MỖI PHE tối đa một hàng: hàng delta ÂM có |delta| lớn nhất (phe sell chủ động) và hàng delta DƯƠNG có |delta| lớn nhất (phe buy chủ động);
+    hoà ⇒ hàng giá thấp hơn; hàng đạt |delta| ≥ DltMult × med ⇒ là delta level. (Một profile có 0 … 4 delta level.)
+    Lấy cả hai phe vì cả "phe bảo vệ rìa" lẫn "phe đánh mạnh mà giá không đi (bị hấp thụ)" đều là mức người dùng tự khoanh; nhãn ghi rõ phe.
+    Trả list (lo, hi, sign, x) theo thứ tự: đầu trên sell, đầu trên buy, đầu dưới sell, đầu dưới buy. sign −1 = sell, +1 = buy; x = |delta| / med."""
+    if S.lv_dlt is None: return []
+    s, e = S.lv_ptr[max(0, a)], S.lv_ptr[min(S.n, b + 1)]
+    if e <= s: return []
+    R = int(p['DltRowTicks'])
+    rid = np.floor_divide(S.lv_tick[s:e], R)
+    ur, inv = np.unique(rid, return_inverse=True)
+    if len(ur) < p['DltMinRows']: return []
+    d = np.bincount(inv, weights=S.lv_dlt[s:e])
+    ad = np.abs(d)
+    med = float(np.median(ad))
+    if med <= 0: return []
+    lo = np.array([S.price(int(r) * R) for r in ur]); hi = np.array([S.price(int(r) * R + R - 1) for r in ur])
+    out = []
+    for mask in (lo > vah + 1e-9, hi < val - 1e-9):
+        for sg in (-1, 1):
+            ix = np.where(mask & ((d < 0) if sg < 0 else (d > 0)))[0]
+            if len(ix) == 0: continue
+            k = int(ix[int(np.argmax(ad[ix]))])            # hoà ⇒ chỉ số nhỏ nhất = giá thấp hơn
+            if ad[k] >= p['DltMult'] * med:
+                out.append((float(lo[k]), float(hi[k]), sg, float(ad[k] / med)))
+    return out
+
+
+def near_ok(L):
+    """Thành phần VP ĐỦ để một cụm LỚP GẦN thành vùng: dải HVN (kỳ nào cũng được) · delta level · VAH / VAL của kỳ gần (w0 hoặc kỳ ngày d1, d2, …).
+    POC / VWAP mọi kỳ và VAH / VAL của tuần đã đóng (w1, w2, …) chỉ được đi kèm."""
+    if L['band']: return True
+    loai, ky = ky_of(L['name'])
+    if loai in ('dsell', 'dbuy'): return True
+    return loai in ('vah', 'val') and (ky == 'w0' or ky[0] == 'd')
+
+
 def vn_date(S, i, p=P):
     g = _dt.datetime.utcfromtimestamp(int(S.t[i]) + p['VnOffsetHours'] * 3600)
     return '%02d/%02d' % (g.day, g.month)
@@ -195,8 +249,11 @@ def day_levels(S, d, p=P, cache=None):
       tuần này tới hết hôm qua                 : hvn_w0 (dải)
       k phiên đã đóng gần nhất (k ≤ HlDayHvn, và mọi phiên đã đóng của tuần này nếu HlDayWeek) : hvn_dk (dải); riêng d1 = hôm qua có thêm poc_d1 / vah_d1 / val_d1 / vwap_d1 (đường)
     Tuần đầu của cửa sổ (Weeks[0]) và phiên đầu của cửa sổ (Days[0]) có thể bị cắt ⇒ KHÔNG BAO GIỜ dựng profile từ chúng.
-    end = nến cuối của profile nguồn (chỉ số trong cửa sổ). cache: chỉ để ĐO nhanh — kết quả không đổi."""
-    out = []; ky_ten = {}
+    end = nến cuối của profile nguồn (chỉ số trong cửa sổ). cache: chỉ để ĐO nhanh — kết quả không đổi.
+    2026-12-24 — phát thêm, SAU mọi mức cũ, các thành phần CHỈ DÀNH CHO LỚP GẦN (near=True; lớp 30 ngày và hộp HVN chờ bỏ qua chúng):
+      mỗi kỳ gần theo thứ tự w0 (nếu có hvn_w0 được dựng), d1, d2, … (đúng các kỳ ngày được dựng HVN):
+        vah_ky, val_ky (đường; riêng d1 đã có sẵn ở trên nên không phát lại) rồi các delta level dsell_ky / dbuy_ky (dải 8 tick, có x)."""
+    out = []; ky_ten = {}; near_src = []
     a0 = S.days[d][0]
 
     def memo(kind, a, b, fn):
@@ -226,7 +283,7 @@ def day_levels(S, d, p=P, cache=None):
     w = int(S.week_of[a0])
     ky_ten['w0'] = 'tuần này'
     a, b = S.weeks[w][0], a0 - 1
-    if w >= 1 and b - a + 1 >= p['MinWeekBars']: add_hvn(a, b, 'w0', p['HvnMassWeek'])
+    if w >= 1 and b - a + 1 >= p['MinWeekBars']: add_hvn(a, b, 'w0', p['HvnMassWeek']); near_src.append(('w0', a, b))
     for k in range(1, p['HlWeeks'] + 1):
         wk = w - k
         if wk < 1: break                                   # Weeks[0] = tuần đầu cửa sổ ⇒ bỏ
@@ -246,9 +303,18 @@ def day_levels(S, d, p=P, cache=None):
             k += 1; ky = 'd%d' % k
             ky_ten[ky] = 'hôm qua' if k == 1 else 'ngày ' + vn_date(S, a, p)
             if k == 1: add_points(a, b, ky)
-            if k <= p['HlDayHvn'] or inwk: add_hvn(a, b, ky, p['HvnMassDay'])
+            if k <= p['HlDayHvn'] or inwk: add_hvn(a, b, ky, p['HvnMassDay']); near_src.append((ky, a, b))
         y -= 1
     ky_ten.setdefault('d1', 'hôm qua')
+    # --- lớp gần (2026-12-24): rìa vùng giá trị + delta level của các kỳ gần
+    for ky, a, b in near_src:
+        st = memo('pt', a, b, lambda: profile_points(S, a, b, p))
+        if not st: continue
+        if ky != 'd1':
+            out.append(dict(name='vah_' + ky, lo=st['vah'], hi=st['vah'], band=False, near=True))
+            out.append(dict(name='val_' + ky, lo=st['val'], hi=st['val'], band=False, near=True))
+        for lo, hi, sg, x in memo('dl', a, b, lambda: delta_levels(S, a, b, st['vah'], st['val'], p)):
+            out.append(dict(name=('dsell_' if sg < 0 else 'dbuy_') + ky, lo=lo, hi=hi, band=False, near=True, x=x))
     return out, ky_ten
 
 
@@ -326,7 +392,7 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
     j mặc định = n − 2 (nến cuối là nến đang chạy). keep_all: chỉ dùng khi ĐO (giữ cả cụm không có VP)."""
     if j is None: j = S.n - 2
     jn = j + 1
-    res = dict(j=j, u=float('nan'), clusters=[], fresh=[], levels=[], ky_ten={})
+    res = dict(j=j, u=float('nan'), clusters=[], near=[], fresh=[], levels=[], ky_ten={})
     if j < 1: return res
     d = int(S.day_of[jn]); u = float(S.unit_day[d])
     res['u'] = u
@@ -343,8 +409,9 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
             if len(g) < p['NMin']: continue
             pts = [act[ix] for ix in g]
             cls.append(dict(pmin=min(q[3] for q in pts), pmax=max(q[3] for q in pts), pts=pts, hits=[]))
-    # đi từ VP: từng thành phần → các cụm nó chạm
+    # đi từ VP: từng thành phần → các cụm nó chạm (thành phần near=True chỉ dành cho lớp gần ⇒ bỏ qua ở đây)
     for L in levels:
+        if L.get('near'): continue
         hit = False
         for c in cls:
             if touches(L, c['pmin'], c['pmax'], u, p): c['hits'].append(L); hit = True
@@ -363,6 +430,24 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
             vp_lo=min([L['lo'] for L in hits] or [c['pmin']]), vp_hi=max([L['hi'] for L in hits] or [c['pmax']]),
             oldest=min(q[0] for q in pts),
             pts=sorted([(int(q[0]), q[3], int(q[2])) for q in pts])))      # (nến, giá, +1 đỉnh / −1 đáy) — để vẽ chấm
+    # LỚP GẦN (2026-12-24): điểm quay đầu của HlNearDays phiên đã đóng gần nhất + phiên đang chạy, ≥ HlNearMin điểm,
+    # chạm ít nhất một thành phần near_ok (HVN bất kỳ kỳ · VAH / VAL kỳ gần · delta level). Tên = MỌI thành phần chạm (cả cũ lẫn near).
+    if p['HlNearMin'] > 0:
+        i0 = S.days[max(0, d - p['HlNearDays'])][0]
+        actn = [q for q in act if q[0] >= i0]                           # act đã sắp ổn định theo conf rồi theo giá
+        if actn:
+            for g in cluster([q[3] for q in actn], p['HlWC'] * u):
+                if len(g) < p['HlNearMin']: continue
+                pts = [actn[ix] for ix in g]
+                pmin = min(q[3] for q in pts); pmax = max(q[3] for q in pts)
+                hits = [L for L in levels if touches(L, pmin, pmax, u, p)]
+                if not any(near_ok(L) for L in hits): continue
+                res['near'].append(dict(
+                    pmin=pmin, pmax=pmax, n=len(pts), nhigh=sum(1 for q in pts if q[2] > 0), newest=max(q[0] for q in pts),
+                    names=sorted({L['name'] for L in hits}, key=thu_tu_key), band=any(L['band'] for L in hits),
+                    vp_lo=min(L['lo'] for L in hits), vp_hi=max(L['hi'] for L in hits),
+                    oldest=min(q[0] for q in pts), near=True,
+                    pts=sorted([(int(q[0]), q[3], int(q[2])) for q in pts])))
     return res
 
 
@@ -417,11 +502,12 @@ def label_fresh(name, state, ky_ten):
 # ====================================================================== 6. hiển thị (chạy lại mỗi khi giá đổi — rẻ)
 def display(S, st, now, p=P):
     """LẦN 3: vẽ HẾT — không lọc bán kính, không trần số vùng mỗi phía. Chỉ bỏ vùng chồng / sát vùng mạnh hơn (< HlSep × U).
-    Trả list vùng theo lo tăng dần; kind = 'hl' (vùng hợp lưu, đã thu hẹp theo cụm) | 'hvn' (hộp HVN chờ, nguyên bề rộng hộp)."""
+    Trả list vùng theo lo tăng dần; kind = 'hl' (vùng hợp lưu, đã thu hẹp theo cụm) | 'hvn' (hộp HVN chờ, nguyên bề rộng hộp).
+    2026-12-24: vùng lớp gần (near=True) cũng là kind 'hl', cùng luật phía / biên / nhãn; xếp SAU mọi vùng 30 ngày khi lọc chồng."""
     u = st['u']; out = []
     if not np.isfinite(u) or not np.isfinite(now): return out
     cand = []
-    for cl in st['clusters']:
+    for cl in list(st['clusters']) + list(st.get('near', [])):
         if now > cl['pmax']: side = 1
         elif now < cl['pmin']: side = -1
         else: side = side_of(S.c, cl['pmin'], cl['pmax'], st['j'], p['SideLookback'])
@@ -431,10 +517,10 @@ def display(S, st, now, p=P):
         dist = 0.0 if inside else (now - hi if now > hi else lo - now)
         z = dict(kind='hl', lo=lo, hi=hi, side=side, inside=inside, dist=dist, n=cl['n'], nhigh=cl['nhigh'], names=list(cl['names']),
                  ncomp=len(cl['names']), band=cl['band'], newest=cl['newest'], oldest=cl['oldest'], pmin=cl['pmin'], pmax=cl['pmax'],
-                 pts=cl['pts'], state='')
+                 pts=cl['pts'], state='', near=bool(cl.get('near', False)))
         z['label'] = label(z, st['ky_ten'], p)
         cand.append(z)
-    cand.sort(key=lambda z: (0 if z['band'] else 1, -z['ncomp'], -z['n'], -z['newest'], z['lo']))
+    cand.sort(key=lambda z: (1 if z['near'] else 0, 0 if z['band'] else 1, -z['ncomp'], -z['n'], -z['newest'], z['lo']))
     far = lambda z, k: max(z['lo'], k['lo']) - min(z['hi'], k['hi']) >= p['HlSep'] * u
     for z in cand:
         if all(far(z, k) for k in out): out.append(z)
@@ -445,17 +531,17 @@ def display(S, st, now, p=P):
         state = 'lan1' if (inside or f['state'] == 'lan1') else 'moi'
         z = dict(kind='hvn', lo=f['lo'], hi=f['hi'], side=side, inside=inside, dist=0.0 if inside else (now - f['hi'] if now > f['hi'] else f['lo'] - now),
                  n=0, nhigh=0, names=[f['name']], ncomp=1, band=True, newest=f['end'], oldest=f['end'], pmin=f['lo'], pmax=f['hi'], pts=[],
-                 state=state, label=label_fresh(f['name'], state, st['ky_ten']))
+                 state=state, near=False, label=label_fresh(f['name'], state, st['ky_ten']))
         if all(far(z, k) for k in out): out.append(z)
     out.sort(key=lambda z: z['lo'])
     return out
 
 
-def compute(t, o, h, l, c, lv_i, lv_tick, lv_vol, tick, row_ticks=2, now=None, p=P, cache=None):
-    S = Series(t, o, h, l, c, lv_i, lv_tick, lv_vol, tick, row_ticks, p)
+def compute(t, o, h, l, c, lv_i, lv_tick, lv_vol, tick, row_ticks=2, now=None, p=P, cache=None, lv_dlt=None):
+    S = Series(t, o, h, l, c, lv_i, lv_tick, lv_vol, tick, row_ticks, p, lv_dlt)
     st = structure(S, p, cache=cache)
     if now is None: now = float(S.c[-1]) if S.n else float('nan')
-    return dict(j=st['j'], u=st['u'], now=now, levels=st['levels'], ky_ten=st['ky_ten'], clusters=st['clusters'], fresh=st['fresh'], zones=display(S, st, now, p))
+    return dict(j=st['j'], u=st['u'], now=now, levels=st['levels'], ky_ten=st['ky_ten'], clusters=st['clusters'], near=st['near'], fresh=st['fresh'], zones=display(S, st, now, p))
 
 
 def canonical_start(t, days=None):

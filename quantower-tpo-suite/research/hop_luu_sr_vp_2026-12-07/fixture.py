@@ -2,9 +2,12 @@
 # -*- coding: utf-8 -*-
 """fixture.py — xuất fixture cho test C# = Python của lớp "Vùng hợp lưu" (NQZ26, giá thật, tick 0,25).
   fixture/hl_m30_bars.csv        i,datetime(UTC),open,high,low,close,volume   (cùng định dạng fixture vùng mạnh)
-  fixture/hl_m30_levels.csv.gz   i,price,volume                               (khối lượng theo giá của từng nến M30)
+  fixture/hl_m30_levels.csv.gz   i,price,volume,delta                         (khối lượng + delta theo giá của từng nến M30; delta thêm 2026-12-24)
   fixture/hl_expected.json       tham số + từng ca: last (nến ĐANG CHẠY), start (CanonicalStart 30 ngày), now, kết quả
-                                 (levels = bước 1, clusters = cụm có VP, fresh = hộp HVN chờ trước khi lọc chồng, zones = thứ được vẽ)
+                                 (levels = bước 1 — thành phần chỉ dành cho lớp gần có near = true, delta level có thêm x;
+                                  clusters = cụm 30 ngày có VP, near = cụm LỚP GẦN đủ điều kiện, fresh = hộp HVN chờ trước khi lọc chồng,
+                                  zones = thứ được vẽ, mỗi vùng có near = true / false;
+                                  zones_no_near = thứ được vẽ khi TẮT lớp gần (HlNearMin = 0) = đúng bản 15/12 — để test hồi quy)
 Mỗi ca chạy hl_ref.compute() trên đúng cửa sổ [start..last] bằng mảng thuần. Chỉ số nến trong JSON là chỉ số trong FILE."""
 import os, sys, json, gzip, pickle, tempfile, datetime as dt
 if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')
@@ -49,7 +52,7 @@ CASES = [
 
 def main():
     d = pickle.load(open(CACHE, 'rb'))
-    m30 = d['m30']; lv_i, lv_tick, lv_vol = d['lv']
+    m30 = d['m30']; lv_i, lv_tick, lv_vol, lv_dlt = d['lv']
     t = m30['t']
     ts = lambda s: int(dt.datetime.strptime(s, '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc).timestamp())
     lasts = [int(np.searchsorted(t, ts(c[0]))) for c in CASES]
@@ -58,33 +61,38 @@ def main():
     sl = slice(i0, i1 + 1)
     T, O, Hh, L, C, V = (m30[k][sl] for k in 'tohlcv')
     m = (lv_i >= i0) & (lv_i <= i1)
-    li, lt, lw = lv_i[m] - i0, lv_tick[m], lv_vol[m]
+    li, lt, lw, ld = lv_i[m] - i0, lv_tick[m], lv_vol[m], lv_dlt[m]
     os.makedirs(os.path.join(HERE, 'fixture'), exist_ok=True)
     with open(os.path.join(HERE, 'fixture', 'hl_m30_bars.csv'), 'w', newline='\n') as f:
         f.write('i,datetime,open,high,low,close,volume\n')
         for i in range(len(T)):
             f.write('%d,%s,%.2f,%.2f,%.2f,%.2f,%d\n' % (i, dt.datetime.utcfromtimestamp(int(T[i])).strftime('%Y-%m-%d %H:%M:%S'), O[i], Hh[i], L[i], C[i], V[i]))
     with gzip.open(os.path.join(HERE, 'fixture', 'hl_m30_levels.csv.gz'), 'wt', newline='\n', compresslevel=9) as f:
-        f.write('i,price,volume\n')
-        for q in range(len(li)): f.write('%d,%.2f,%d\n' % (li[q], lt[q] * TICK, lw[q]))
+        f.write('i,price,volume,delta\n')
+        for q in range(len(li)): f.write('%d,%.2f,%d,%d\n' % (li[q], lt[q] * TICK, lw[q], ld[q]))
     ptr = np.searchsorted(li, np.arange(len(T) + 1))
     out = dict(sym='NQZ26', tick=TICK, row_ticks=2, history_days=H.P['HistoryDays'], params=H.P, loai=H.LOAI, chu=H.CHU, cases=[])
     for (when, now, note), la in zip(CASES, lasts):
         last = la - i0
         st = H.canonical_start(T[:last + 1])
         a, b = ptr[st], ptr[last + 1]
-        r = H.compute(T[st:last + 1], O[st:last + 1], Hh[st:last + 1], L[st:last + 1], C[st:last + 1], li[a:b] - st, lt[a:b], lw[a:b], TICK, 2, now)
+        r = H.compute(T[st:last + 1], O[st:last + 1], Hh[st:last + 1], L[st:last + 1], C[st:last + 1], li[a:b] - st, lt[a:b], lw[a:b], TICK, 2, now, lv_dlt=ld[a:b])
+        r0 = H.compute(T[st:last + 1], O[st:last + 1], Hh[st:last + 1], L[st:last + 1], C[st:last + 1], li[a:b] - st, lt[a:b], lw[a:b], TICK, 2, now, p=dict(H.P, HlNearMin=0), lv_dlt=ld[a:b])
         fx = lambda i: int(i + st)
         out['cases'].append(dict(
             when_utc=when, note=note, last=int(last), start=int(st), j=fx(r['j']), now=r['now'], u=r['u'], ky_ten=r['ky_ten'],
-            levels=[dict(name=x['name'], lo=x['lo'], hi=x['hi'], band=x['band'], **(dict(end=fx(x['end']), mass=x['mass'], lon=x['lon'], noi=x['noi']) if x['band'] else {})) for x in r['levels']],
+            levels=[dict(name=x['name'], lo=x['lo'], hi=x['hi'], band=x['band'], near=bool(x.get('near', False)), **(dict(x=x['x']) if 'x' in x else {}),
+                         **(dict(end=fx(x['end']), mass=x['mass'], lon=x['lon'], noi=x['noi']) if x['band'] else {})) for x in r['levels']],
             fresh=[dict(name=x['name'], lo=x['lo'], hi=x['hi'], end=fx(x['end']), state=x['state'], dir=x['dir'], away=fx(x['away']), touch=fx(x['touch']) if x['touch'] >= 0 else -1) for x in r['fresh']],
             clusters=[dict(pmin=x['pmin'], pmax=x['pmax'], n=x['n'], nhigh=x['nhigh'], newest=fx(x['newest']), oldest=fx(x['oldest']),
                            names=x['names'], band=x['band'], vp_lo=x['vp_lo'], vp_hi=x['vp_hi']) for x in r['clusters']],
-            zones=[dict(kind=z['kind'], state=z['state'], lo=z['lo'], hi=z['hi'], side=z['side'], inside=z['inside'], dist=z['dist'], n=z['n'], nhigh=z['nhigh'], names=z['names'],
-                        label=z['label'], pmin=z['pmin'], pmax=z['pmax'], oldest=fx(z['oldest']), newest=fx(z['newest']), pts=[[fx(q[0]), q[1], q[2]] for q in z['pts']]) for z in r['zones']]))
-        print(when, 'now %.2f' % r['now'], 'U %.2f' % r['u'], 'mức %d cụm %d hộp chờ %d' % (len(r['levels']), len(r['clusters']), len(r['fresh'])), '|', note)
-        for z in r['zones']: print('      %.2f–%.2f %s%s  [%s]' % (z['lo'], z['hi'], z['label'], ' (GIÁ TRONG VÙNG)' if z['inside'] else '', ' '.join(z['names']) + (' | hộp chờ, phía %+d' % z['side'] if z['kind'] == 'hvn' else '')))
+            near=[dict(pmin=x['pmin'], pmax=x['pmax'], n=x['n'], nhigh=x['nhigh'], newest=fx(x['newest']), oldest=fx(x['oldest']),
+                       names=x['names'], band=x['band'], vp_lo=x['vp_lo'], vp_hi=x['vp_hi']) for x in r['near']],
+            zones=[dict(kind=z['kind'], near=z['near'], state=z['state'], lo=z['lo'], hi=z['hi'], side=z['side'], inside=z['inside'], dist=z['dist'], n=z['n'], nhigh=z['nhigh'], names=z['names'],
+                        label=z['label'], pmin=z['pmin'], pmax=z['pmax'], oldest=fx(z['oldest']), newest=fx(z['newest']), pts=[[fx(q[0]), q[1], q[2]] for q in z['pts']]) for z in r['zones']],
+            zones_no_near=[dict(kind=z['kind'], state=z['state'], lo=z['lo'], hi=z['hi'], side=z['side'], label=z['label']) for z in r0['zones']]))
+        print(when, 'now %.2f' % r['now'], 'U %.2f' % r['u'], 'mức %d cụm %d cụm gần %d hộp chờ %d' % (len(r['levels']), len(r['clusters']), len(r['near']), len(r['fresh'])), '|', note)
+        for z in r['zones']: print('      %.2f–%.2f %s%s%s  [%s]' % (z['lo'], z['hi'], '(gần) ' if z['near'] else '', z['label'], ' (GIÁ TRONG VÙNG)' if z['inside'] else '', ' '.join(z['names']) + (' | hộp chờ, phía %+d' % z['side'] if z['kind'] == 'hvn' else '')))
         if not r['zones']: print('      (không có vùng)')
     with open(os.path.join(HERE, 'fixture', 'hl_expected.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

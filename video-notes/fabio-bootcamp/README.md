@@ -28,6 +28,7 @@ Người làm video là học viên kể lại bootcamp của Fabio Valentini. T
 
 ## Trong repo
 - [GIAO-AN.md](GIAO-AN.md): giáo án Bài 0–7 (bootcamp) + Phần 2: Bài 8–9 (Pavlovic).
+- [CACH-DAT-SL.md](CACH-DAT-SL.md): cách Fabio / Pavlovic đặt SL — 6 sơ đồ + 3 lệnh thật chụp từ video, số đo 51 lệnh.
 - `images/dayNN_mmss_ten.jpg` (bootcamp) và `images/gNN_mmss_ten.jpg` (video hướng dẫn): khung hình đã chọn,
   `mmss` = phút:giây trong video đó. Ảnh `gNN` đã cắt bỏ phần mặt người nói bên phải.
 

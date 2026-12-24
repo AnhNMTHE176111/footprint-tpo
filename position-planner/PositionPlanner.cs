@@ -434,7 +434,7 @@ namespace PositionPlannerNs
         private void OnEnter(object sender, ChartMouseNativeEventArgs e) => _hover = true;
         private void OnLeave(object sender, ChartMouseNativeEventArgs e) => _hover = false;
 
-        /// <summary>Esc / Delete / Ctrl+Z như TradingView. Chỉ khi chuột đang ở trên chart này và công cụ có việc để làm,
+        /// <summary>Esc / Delete / Ctrl+Z như TradingView, L khoá / mở khoá. Chỉ khi chuột đang ở trên chart này và công cụ có việc để làm,
         /// nếu không thì để phím đi tiếp cho Optimus.</summary>
         private bool OnKey(int vk, bool ctrl)
         {
@@ -451,6 +451,7 @@ namespace PositionPlannerNs
             if (vk == 0x1B) k = VlKey.Esc;
             else if (vk == 0x2E) k = VlKey.Delete;
             else if (vk == 0x5A && ctrl) k = VlKey.Undo;
+            else if (vk == 0x4C && !ctrl) k = VlKey.Lock;      // L: khoá / mở khoá cái đang chọn
             else return false;
             bool used;
             if (!Monitor.TryEnter(_lk, 50)) return false;      // không giữ phím lâu (hook toàn cục)

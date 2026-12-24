@@ -102,5 +102,24 @@ static class LockTests
         Click(ec, "clear", m);
         Check(ec.Shapes.Count == 0 && ec.Items.Count == 0 && !ec.ClearLocked, "tick Cả khoá + Xoá hết: xoá sạch, ô tự tắt");
         Check(ec.Key(VlKey.Undo) && ec.Shapes.Count == 1 && ec.Items.Count == 1 && ec.Shapes[0].Locked, "Ctrl+Z: khôi phục, vẫn khoá");
+
+        // 5) phím L: khoá / mở khoá cái đang chọn, như bấm ổ khoá
+        var el = new VlEditor { Tick = 0.25, RightEdge = 1200 };
+        el.LayoutButtons(1300 - 8 - VlEditor.ButtonsWidth, 8);
+        var zl = Zone(7, 28180, 28200, t0);
+        el.SetItems(new List<VlPos>(), new List<VlShape> { zl });
+        Check(!el.Key(VlKey.Lock) && !zl.Locked, "L khi chưa chọn gì: không khoá, không nuốt phím");
+        el.Down(250, m.Y(28190), true, m, out cap); el.Up();
+        el.Dirty = false;
+        Check(el.Key(VlKey.Lock) && zl.Locked && el.Dirty && el.Hint.Contains("L"), "L khi đang chọn zone: khoá, cần lưu");
+        Check(el.Key(VlKey.Delete) && el.Shapes.Count == 1, "đã khoá bằng L: Delete không xoá");
+        Check(el.Key(VlKey.Lock) && !zl.Locked, "L lần nữa: mở khoá");
+        Check(el.Key(VlKey.Undo) && el.Shapes[0].Locked, "Ctrl+Z sau L: về trạng thái khoá");
+        var pl = Long(8, 100);
+        el.SetItems(new List<VlPos> { pl }, new List<VlShape>());
+        el.SelectedId = 8;
+        Check(el.Key(VlKey.Lock) && pl.Locked, "L với lệnh đang chọn: khoá luôn");
+        Click(el, "zone", m);
+        Check(!el.Key(VlKey.Lock), "đang vẽ: L không làm gì");
     }
 }

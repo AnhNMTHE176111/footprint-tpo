@@ -155,7 +155,7 @@ namespace PositionPlannerNs
 
     public enum VlPart { None, Entry, Sl, Tp, Right, Close, Body, Point, Lock }
     public enum VlMode { Idle, PlaceEntry, PlaceSl, Drag, PlaceArrow, PlaceRange, PlaceZone, PlaceMeasure }
-    public enum VlKey { Esc, Delete, Undo }
+    public enum VlKey { Esc, Delete, Undo, Lock }
 
     public static class VlFmt
     {
@@ -380,9 +380,9 @@ namespace PositionPlannerNs
             VlMode.PlaceRange => DraftShape == null ? "Bấm góc thứ nhất của range box · chuột phải để huỷ" : "Bấm góc thứ hai · chuột phải để huỷ",
             VlMode.PlaceZone => DraftShape == null ? "Bấm góc thứ nhất của zone (tự kéo dài sang phải) · chuột phải để huỷ" : "Bấm góc thứ hai · chuột phải để huỷ",
             VlMode.PlaceMeasure => DraftShape == null ? "Bấm điểm đầu để đo khoảng giá · chuột phải để huỷ" : "Bấm điểm cuối · chuột phải để huỷ",
-            _ => SelectedLocked ? (SelectedZone != null ? "Đã khoá (không kéo / xoá được) · bấm ổ khoá để mở · bấm đúp để ghi chú" : "Đã khoá (không kéo / xoá được) · bấm ổ khoá để mở")
-               : SelectedZone != null ? "Bấm đúp vào zone (hoặc Enter) để ghi chú · ổ khoá để khoá · Delete để xoá"
-               : SelectedId != -1 ? "Bấm ổ khoá dưới ✕ để khoá (chống kéo nhầm) · Delete để xoá"
+            _ => SelectedLocked ? (SelectedZone != null ? "Đã khoá (không kéo / xoá được) · bấm ổ khoá (hoặc L) để mở · bấm đúp để ghi chú" : "Đã khoá (không kéo / xoá được) · bấm ổ khoá (hoặc L) để mở")
+               : SelectedZone != null ? "Bấm đúp vào zone (hoặc Enter) để ghi chú · ổ khoá (hoặc L) để khoá · Delete để xoá"
+               : SelectedId != -1 ? "Bấm ổ khoá dưới ✕ (hoặc L) để khoá (chống kéo nhầm) · Delete để xoá"
                : ClearLocked ? "Xoá hết sẽ xoá CẢ hình / lệnh đã khoá" : null
         };
 
@@ -813,7 +813,8 @@ namespace PositionPlannerNs
         private void PushSnap(Snap2 snap) { _undo.Add(snap); if (_undo.Count > UndoMax) _undo.RemoveAt(0); }
 
         /// <summary>Phím tắt. Trả true = công cụ đã dùng phím (lớp dán nuốt phím, không cho Optimus xử lý).
-        /// Esc: huỷ đang đặt (Arrow: kết thúc) / huỷ đang kéo (về chỗ cũ) / bỏ chọn. Delete: xoá cái đang chọn. Ctrl+Z: hoàn tác thao tác cuối.</summary>
+        /// Esc: huỷ đang đặt (Arrow: kết thúc) / huỷ đang kéo (về chỗ cũ) / bỏ chọn. Delete: xoá cái đang chọn. Ctrl+Z: hoàn tác thao tác cuối.
+        /// L: khoá / mở khoá cái đang chọn (như bấm ổ khoá).</summary>
         public bool Key(VlKey k)
         {
             switch (k)
@@ -835,6 +836,11 @@ namespace PositionPlannerNs
                     ClearSelHover(); Dirty = true;
                     return true;
                 }
+                case VlKey.Lock:
+                    if (Mode != VlMode.Idle || SelectedId == -1) return false;
+                    if (!ToggleLock(SelectedId)) return false;
+                    HoverPart = VlPart.None; Redraw = true;
+                    return true;
                 case VlKey.Undo:
                 {
                     if (Mode == VlMode.Drag) { RestoreDrag(); EndDrag(); return true; }

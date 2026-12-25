@@ -1,0 +1,86 @@
+{
+ "n_tested": 1454,
+ "min_n": 200,
+ "rules": [
+  {
+   "g": "mọi tín hiệu",
+   "c1": "chạm OB M60/5 lần đầu",
+   "c2": "vừa CHoCH M60/5 thuận"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "cực trị sát on_hi",
+   "c2": "xu hướng M60/20 thuận"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "cực trị sát on_hi",
+   "c2": "xu hướng M240/5 thuận"
+  },
+  {
+   "g": "DIV7 M1",
+   "c1": "quét rồi lấy lại sess_o",
+   "c2": "xu hướng M60/5 thuận"
+  },
+  {
+   "g": "DIV7 M1",
+   "c1": "cực trị sát d_val",
+   "c2": "xu hướng M60/20 thuận"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "cực trị sát on_hi",
+   "c2": "quét rồi lấy lại on_hi"
+  },
+  {
+   "g": "DIV7 M1",
+   "c1": "quét rồi lấy lại sess_o",
+   "c2": "xu hướng M15/20 thuận"
+  },
+  {
+   "g": "DIV7 M1",
+   "c1": "quét rồi lấy lại d_val",
+   "c2": "vừa BOS M60/20 thuận"
+  },
+  {
+   "g": "DIV7 M1",
+   "c1": "cực trị sát d_val",
+   "c2": "VA dịch thuận > 0,5U"
+  },
+  {
+   "g": "TRAP M5",
+   "c1": "cực trị sát vwap",
+   "c2": "xu hướng M15/5 thuận"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "quét rồi lấy lại vwap",
+   "c2": "đà 60 phút ngược > 1U"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "quét rồi lấy lại pv2_vah",
+   "c2": "vừa BOS M60/5 thuận"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "quét rồi lấy lại sess_o",
+   "c2": "quét rồi lấy lại d_vah"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "quét rồi lấy lại sess_o",
+   "c2": "ngoài VA phía ngược"
+  },
+  {
+   "g": "TRAP M5",
+   "c1": "quét rồi lấy lại vwap",
+   "c2": "xu hướng M240/5 ngược"
+  },
+  {
+   "g": "mọi tín hiệu",
+   "c1": "quét rồi lấy lại on_hi",
+   "c2": "stop 0,3–0,6U"
+  }
+ ]
+}

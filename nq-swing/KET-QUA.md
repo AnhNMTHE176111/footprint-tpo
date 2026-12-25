@@ -12,7 +12,8 @@ với tỉ lệ thắng 40–50 %?
 3. **Mổ từng lệnh thua, 20 giả thuyết sửa qua 12 vòng: giữ 1, loại 19** (trong đó 1 cái đạt luật về kỳ vọng nhưng loại vì
    rủi ro). Thứ được giữ: **mua thêm một lần** khi lệnh đang lỗ ≥ 1×ATR. Mọi kiểu cắt lỗ và mọi bộ lọc tín hiệu đều thua khi
    kiểm ở giai đoạn chưa nhìn.
-4. **EA đã viết và biên dịch sạch, chưa chạy lần nào trong MT5.** Mặc định chỉ ghi log.
+4. **EA bản 1.10 đã viết, 73 test qua, biên dịch sạch — nhưng chưa chạy lần nào trong MT5.** Mặc định chỉ ghi log, không
+   gửi lệnh; lệnh gốc 50 % vốn + mua thêm 50 % vốn, không đòn bẩy (mục 7).
 
 ---
 
@@ -180,13 +181,54 @@ Bản in: [vong_mua_them.txt](research/out/vong_mua_them.txt), [vong_kiem_mua_th
   0,52 % mỗi lệnh vì giữ ngắn.
 
 <!--EA-->
-## 7. EA
+## 7. EA — bản 1.10
 
-- Bản 1.00 (luật gốc, hai cách thoát): biên dịch 0 lỗi 0 cảnh báo; 41 test, trong đó 5 test biên dịch khối hàm tính toán của EA
-  bằng C++ rồi so từng số với bản Python. Nến ngày dựng từ NQ M1 thật so với QQQ: 81/81 ngày trùng điều kiện giảm sâu.
-- Bản 1.10 (thêm lệnh mua thêm và sổ lệnh ảo ở chế độ chỉ ghi log) đang được viết; file EA vào commit kế tiếp.
-- **EA chưa chạy lần nào trong MT5.**
+**Trạng thái: biên dịch 0 lỗi 0 cảnh báo bằng MetaEditor; chưa chạy lần nào trong MT5, kể cả Strategy Tester.** Tôi không mở
+terminal vì máy đang gắn EA khác trên tài khoản thật; bước chạy thử là của bạn (cuối mục này).
 
+**EA làm gì**
+- Gắn lên chart USTEC, khung nào cũng được. EA tự dựng nến ngày của phiên chính New York (09:30–16:00) từ nến M30, bỏ ngày
+  lễ Mỹ, và mỗi ngày quyết định đúng một lần trong 16:00–16:55 giờ New York. Không dùng nến D1 của sàn.
+- Mặc định là luật ở mục 2 + thứ duy nhất được giữ ở mục 5: thoát khi hồi (giá đóng > SMA5, tối đa 20 ngày, không stop),
+  lệnh gốc 50 % vốn, mua thêm một lần 50 % vốn khi giá đóng ≤ giá vào − 1×ATR. Tổng tối đa 1× vốn, không đòn bẩy.
+- `InpEnableTrading = false` (mặc định): không gửi lệnh nào. EA giữ một sổ lệnh giấy và ghi `SE MUA` → `SE MUA THEM` →
+  `SE DONG` kèm % lãi lỗ vào Journal và file `MQL5\Files\NqDipSwing_log.csv`.
+- Cách thoát stop + đích có sẵn (`InpExitMode = EXIT_B`, stop 2×ATR, đích 1:3) nhưng không phải mặc định, vì mục 3 cho thấy
+  nó không đạt mục tiêu.
+- Không đưa vào EA: mọi bộ lọc và mọi kiểu cắt lỗ đã bị loại ở mục 5, lệnh mua thêm lần hai. Stop thảm hoạ có ô
+  `InpProtectAtr` nhưng mặc định tắt (mục 6).
+
+**Đã kiểm bằng gì (không cần MT5)** — 73 test của EA, cả bộ 116 test đều qua
+- Khối hàm tính toán của file .mq5 được biên dịch bằng C++ rồi so từng số với bản Python, trên dữ liệu giả và trên NQ thật.
+- Nguyên file .mq5 chạy trên một MT5 giả, 25 kịch bản: sổ lệnh giấy, lệnh gốc + mua thêm, đóng dở rồi thử lại, sàn khớp
+  nhưng mất hồi âm, khởi động lại giữa chừng, sàn xoá comment, tài khoản netting, lịch sử M30 chưa tải xong, tài khoản quá nhỏ.
+- Chạy lại toàn bộ QQQ: 266 lệnh gốc và 76 lệnh mua thêm, ngày vào / ngày mua thêm / ngày thoát trùng 100 % với bộ đo.
+  EA cần 215 ngày khởi động nên bỏ lệnh 06/01/2000.
+- Nến ngày dựng từ NQ M1 thật so với QQQ: 81/81 ngày trùng điều kiện giảm sâu.
+
+MT5 giả chỉ mô phỏng theo cách tôi hiểu MT5, nên nó không thay được việc chạy thật.
+
+**Chưa kiểm được — chỉ MT5 thật mới trả lời**
+- Sàn khớp lệnh ra sao: mã trả về, comment có bị cắt không, hai vị thế cùng mã trên tài khoản thật.
+- Lot tối thiểu, ký quỹ, phí qua đêm của USTEC trên Exness; sàn có đủ khoảng 315 ngày nến M30 không.
+- Biến toàn cục của terminal và file CSV có ghi đúng qua các lần tắt mở máy không.
+- Giá: EA vào ở giá CFD trong 16:00–16:55, bộ đo dùng giá đóng 16:00. Vào trễ hẳn sang giá mở hôm sau thì kỳ vọng còn
+  +0,42 % mỗi lệnh (mục 3), nên lệch vài phút không phải rủi ro chính; trượt giá và spread lúc đó thì chưa đo.
+
+**Hạn chế đã biết, chưa sửa**
+- Ngày Mỹ đóng cửa sớm (13:00): EA vẫn chờ tới 16:00; nếu CFD đã nghỉ thì lệnh vào bị bỏ lỡ, lệnh thoát trễ sang hôm sau.
+- Stop / đích khớp ở phía sàn không sinh dòng CSV (chỉ thấy trong lịch sử tài khoản).
+- Ngày thị trường nghỉ đột xuất (không có trong lịch lễ của EA) có thể tạo ra một nến ngày giả.
+- Tài khoản netting không mua thêm được; EA tự tắt phần đó và báo một dòng trong Journal.
+
+**Cách tự chạy thử**
+1. Chép [NqDipSwing.mq5](ea/NqDipSwing.mq5) vào `MQL5\Experts` của terminal, mở bằng MetaEditor, bấm F7.
+2. Strategy Tester: mã USTEC, khung M30, kiểu "1 minute OHLC", ít nhất 2 năm, `InpServerUtcOffset` = độ lệch giờ máy chủ so
+   với UTC (Exness thường là 0 — kiểm bằng cách so giờ nến với giờ UTC). Chạy lần đầu với `InpEnableTrading = false`, đọc
+   Journal và file CSV (trong Tester, file nằm ở thư mục `MQL5\Files` của agent chạy test, không phải của terminal); lần hai
+   bật `true` (Tester không dùng tiền thật) để xem phần gửi lệnh.
+3. Tài khoản demo vài tuần, vẫn để `false`, xem mỗi ngày có đúng một dòng lúc 16:00 New York.
+4. Chỉ bật `true` trên tài khoản thật sau khi ba bước trên khớp với bảng lệnh ở `research/out/`.
 
 ## 8. Tôi đã sai ở đâu trong đợt này
 

@@ -108,3 +108,7 @@ Kết quả đo ở `KET-QUA.md` mục 4–6. Chỉ một thay đổi được g
 - **Không đưa vào EA** (đã đo và loại): mọi bộ lọc tín hiệu, mọi kiểu cắt lỗ sớm, lần mua thêm thứ hai, dời stop về hoà vốn.
 - Chế độ chỉ ghi log giữ một **vị thế ảo** để log là sổ giao dịch giấy: `SE MUA` → (`SE MUA THEM`) → `SE DONG`.
 - EA không vào lại ở chính ngày vừa thoát (bộ đo ở mục 5 thì cho phép); test đối chiếu `ea_ref.py` với bộ đo phải tính tới khác biệt này.
+- Chỉ ghi log mà tài khoản quá nhỏ / thiếu ký quỹ để vào lot tối thiểu: sổ ảo vẫn ghi lệnh giấy (lot 0) kèm lời báo
+  "chay that se BO vi …"; chạy thật thì vẫn bỏ lệnh như mục 6.
+- Gắn EA ngay trong cửa sổ 16:00–16:55 khi lịch sử M30 chưa tải đủ 215 ngày và chưa giữ lệnh: chờ tải tiếp, hết cửa sổ mới
+  chốt ngày là `KHONG`. Đang giữ lệnh hoặc chạy trong Tester thì không chờ.

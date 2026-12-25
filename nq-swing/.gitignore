@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+ea/*.ex5
+ea/*.log
+data/moi/

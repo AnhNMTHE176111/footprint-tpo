@@ -1,0 +1,77 @@
+==============================================================================================================
+1. THOÁT KHI HỒI, QQQ 1999–2026 — phân loại mọi lệnh
+                                      so_lenh   tong    tb  di_nguoc_tb  ngay
+loai                                                                         
+thua: hồi yếu, lỗ nhỏ                      22 -11.95 -0.54        -2.76  3.73
+thua: rơi tiếp từ 5 ngày                   35 -58.37 -1.67        -4.52  6.40
+thua: đóng dưới SMA200 trong lúc giữ       20 -55.30 -2.77        -6.75  7.10
+thắng                                     190 275.57  1.45        -0.84  2.56
+
+2. STOP 2×ATR + ĐÍCH 1:3, QQQ 1999–2026 — phân loại mọi lệnh
+                                     so_lenh  tong_R  ngay
+loai                                                      
+chạm đích / hết ngày                      54   158.8  35.6
+stop: chưa từng lãi 0,5 R                  5    -5.1  11.0
+stop: dính trong 5 ngày đầu               30   -30.4   2.9
+stop: mở cửa nhảy qua stop                11   -13.9  20.8
+stop: đã lãi 0,5–1,5 R rồi quay đầu       27   -28.4  21.7
+stop: đã lãi ≥ 1,5 R rồi quay đầu         14   -16.6  53.7
+
+2. STOP 2×ATR + ĐÍCH 1:4, QQQ 1999–2026 — phân loại mọi lệnh
+                                     so_lenh  tong_R  ngay
+loai                                                      
+chạm đích / hết ngày                      38   148.1  55.9
+stop: chưa từng lãi 0,5 R                  4    -4.1  11.0
+stop: dính trong 5 ngày đầu               23   -23.3   3.1
+stop: mở cửa nhảy qua stop                11   -13.9  24.2
+stop: đã lãi 0,5–1,5 R rồi quay đầu       23   -24.2  23.8
+stop: đã lãi ≥ 1,5 R rồi quay đầu         15   -18.0  55.6
+
+==============================================================================================================
+3. GIÁ CỦA STOP THẢM HOẠ cho cách thoát khi hồi (toàn bộ dữ liệu từng mã)
+  QQQ không stop : 267 lệnh · thắng 71.2 % · kỳ vọng +0.56 % · hệ số LN 2.19 · tổng +149.9 % · lỗ nặng nhất -8.0 % · 3.5 ngày · dính stop 0 lần
+  QQQ stop 4×ATR : 274 lệnh · thắng 71.9 % · kỳ vọng +0.43 % · hệ số LN 1.64 · tổng +118.0 % · lỗ nặng nhất -19.3 % · 3.3 ngày · dính stop 17 lần
+  QQQ stop 6×ATR : 268 lệnh · thắng 71.3 % · kỳ vọng +0.48 % · hệ số LN 1.84 · tổng +127.7 % · lỗ nặng nhất -12.0 % · 3.5 ngày · dính stop 5 lần
+  QQQ stop 8×ATR : 267 lệnh · thắng 71.2 % · kỳ vọng +0.53 % · hệ số LN 2.06 · tổng +141.7 % · lỗ nặng nhất -12.0 % · 3.5 ngày · dính stop 1 lần
+  QQQ stop 10 %  : 270 lệnh · thắng 71.5 % · kỳ vọng +0.52 % · hệ số LN 1.89 · tổng +140.5 % · lỗ nặng nhất -12.0 % · 3.4 ngày · dính stop 5 lần
+  NQ  không stop : 244 lệnh · thắng 67.2 % · kỳ vọng +0.43 % · hệ số LN 1.90 · tổng +105.7 % · lỗ nặng nhất -8.5 % · 3.6 ngày · dính stop 0 lần
+  NQ  stop 4×ATR : 247 lệnh · thắng 67.6 % · kỳ vọng +0.34 % · hệ số LN 1.55 · tổng  +84.1 % · lỗ nặng nhất -9.4 % · 3.4 ngày · dính stop 14 lần
+  NQ  stop 6×ATR : 244 lệnh · thắng 67.2 % · kỳ vọng +0.33 % · hệ số LN 1.55 · tổng  +79.4 % · lỗ nặng nhất -11.2 % · 3.6 ngày · dính stop 5 lần
+  NQ  stop 8×ATR : 244 lệnh · thắng 67.2 % · kỳ vọng +0.41 % · hệ số LN 1.80 · tổng  +99.2 % · lỗ nặng nhất -14.9 % · 3.6 ngày · dính stop 1 lần
+  NQ  stop 10 %  : 244 lệnh · thắng 67.2 % · kỳ vọng +0.37 % · hệ số LN 1.69 · tổng  +90.9 % · lỗ nặng nhất -10.0 % · 3.6 ngày · dính stop 3 lần
+  NDX không stop : 440 lệnh · thắng 69.8 % · kỳ vọng +0.48 % · hệ số LN 1.83 · tổng +212.0 % · lỗ nặng nhất -29.8 % · 3.6 ngày · dính stop 0 lần
+  NDX stop 4×ATR : 453 lệnh · thắng 70.0 % · kỳ vọng +0.39 % · hệ số LN 1.55 · tổng +178.4 % · lỗ nặng nhất -18.0 % · 3.3 ngày · dính stop 32 lần
+  NDX stop 6×ATR : 441 lệnh · thắng 69.8 % · kỳ vọng +0.45 % · hệ số LN 1.73 · tổng +198.4 % · lỗ nặng nhất -12.3 % · 3.5 ngày · dính stop 10 lần
+  NDX stop 8×ATR : 441 lệnh · thắng 69.8 % · kỳ vọng +0.49 % · hệ số LN 1.83 · tổng +214.4 % · lỗ nặng nhất -13.2 % · 3.5 ngày · dính stop 5 lần
+  NDX stop 10 %  : 442 lệnh · thắng 69.7 % · kỳ vọng +0.44 % · hệ số LN 1.66 · tổng +194.4 % · lỗ nặng nhất -12.3 % · 3.5 ngày · dính stop 12 lần
+
+==============================================================================================================
+4. THEO NĂM — % trên vốn, lãi kép trong năm (QQQ và NQ đã bù giá)
+      QQQ gốc 100 %  QQQ gốc 100 % + thêm 100 %  QQQ gốc 50 % + thêm 50 %  QQQ số lệnh gốc  QQQ số lần mua thêm  NQ gốc 100 %  NQ gốc 100 % + thêm 100 %  NQ gốc 50 % + thêm 50 %  NQ số lệnh gốc  NQ số lần mua thêm
+2000           17.4                        39.0                      18.8              7.0                  3.0             –                          –                        –               –                   –
+2001            0.0                         0.0                       0.0                –                    –             –                          –                        –               –                   –
+2002            0.0                         0.0                       0.0                –                    –           0.0                        0.0                      0.0               –                   –
+2003           13.2                        14.3                       7.0              9.0                  1.0          15.4                       16.7                      8.1             9.0                 1.0
+2004            6.3                        11.2                       5.5             10.0                  3.0           2.5                        7.1                      3.5             9.0                 3.0
+2005           -2.7                        -1.4                      -0.7             14.0                  5.0          -5.0                       -2.2                     -1.0            13.0                 6.0
+2006            1.7                         0.9                       0.5              9.0                  3.0           4.0                        7.6                      3.7             7.0                 2.0
+2007            7.5                         9.6                       4.7             13.0                  3.0           8.8                       10.4                      5.1            13.0                 3.0
+2008           -4.2                        -3.1                      -1.5              3.0                  2.0          -7.9                       -8.0                     -4.0             1.0                 2.0
+2009           14.0                        17.8                       8.6              9.0                  2.0          11.0                       16.0                      7.8             9.0                 3.0
+2010           10.7                        20.8                      10.1             12.0                  4.0           6.3                       12.0                      5.9            12.0                 3.0
+2011           -3.2                        -4.9                      -2.2             11.0                  4.0          -3.8                       -6.2                     -2.9            10.0                 3.0
+2012           13.1                        11.2                       5.5             15.0                  1.0          11.1                       10.4                      5.1            15.0                 1.0
+2013           11.6                        14.2                       6.9             12.0                  1.0          14.1                       14.1                      6.8            11.0                   –
+2014            7.4                        11.3                       5.5             12.0                  3.0           8.1                       10.3                      5.1            11.0                 2.0
+2015            3.7                        13.9                       6.8             14.0                  7.0           4.2                       17.0                      8.3            16.0                 8.0
+2016           -4.9                        -4.5                      -2.2              9.0                  4.0          -4.2                       -3.5                     -1.7             9.0                 4.0
+2017           11.3                        15.3                       7.4             12.0                  3.0           9.4                       10.6                      5.2            12.0                 1.0
+2018           -3.0                        -2.9                      -1.4             11.0                  5.0           0.6                        6.9                      3.5            10.0                 5.0
+2019            1.2                         4.6                       2.3              8.0                  3.0           1.2                        7.6                      3.8             7.0                 4.0
+2020            1.8                         3.6                       1.8              7.0                  3.0          -0.6                        1.7                      0.9             8.0                 3.0
+2021           17.3                        19.9                       9.6             15.0                  2.0          17.6                       20.4                      9.8            14.0                 2.0
+2022           -2.7                        -2.7                      -1.4              2.0                  1.0          -3.6                       -3.6                     -1.8             2.0                 1.0
+2023            8.1                        12.1                       5.9             14.0                  3.0           3.9                        5.7                      2.9            12.0                 3.0
+2024           15.2                        21.9                      10.5             15.0                  3.0           6.1                       15.1                      7.4            13.0                 5.0
+2025            4.3                         5.1                       2.6             12.0                  4.0           3.4                        5.3                      2.7            11.0                 4.0
+2026            9.8                        21.1                      10.2             12.0                  3.0           6.4                       17.0                      8.3            10.0                 3.0

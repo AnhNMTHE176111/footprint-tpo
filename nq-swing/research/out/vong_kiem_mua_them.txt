@@ -1,0 +1,28 @@
+==============================================================================================================
+1. Ngày đầu tiên sau khi vào mà lệnh CHƯA thoát: giữ tiếp từ giá đóng hôm đó thì được bao nhiêu, chia theo độ sâu
+  TÌM  QQQ 1999–2012 | đang lỗ ≥ 1×ATR           :   9 lệnh · phần còn lại +0.57 % · thắng 67 %
+  TÌM  QQQ 1999–2012 | lỗ 0…1×ATR                :  46 lệnh · phần còn lại +0.99 % · thắng 76 %
+  TÌM  QQQ 1999–2012 | đang lãi (chưa vượt SMA5) :  43 lệnh · phần còn lại +0.69 % · thắng 77 %
+  KIỂM QQQ 2013–2026 | đang lỗ ≥ 1×ATR           :   9 lệnh · phần còn lại +0.58 % · thắng 89 %
+  KIỂM QQQ 2013–2026 | lỗ 0…1×ATR                :  56 lệnh · phần còn lại +0.27 % · thắng 68 %
+  KIỂM QQQ 2013–2026 | đang lãi (chưa vượt SMA5) :  64 lệnh · phần còn lại +0.46 % · thắng 80 %
+  KIỂM NDX 1985–1998 | đang lỗ ≥ 1×ATR           :  18 lệnh · phần còn lại +0.14 % · thắng 56 %
+  KIỂM NDX 1985–1998 | lỗ 0…1×ATR                :  58 lệnh · phần còn lại +0.20 % · thắng 78 %
+  KIỂM NDX 1985–1998 | đang lãi (chưa vượt SMA5) :  62 lệnh · phần còn lại +0.31 % · thắng 71 %
+        NQ  2013–2026 | đang lỗ ≥ 1×ATR           :  10 lệnh · phần còn lại +0.87 % · thắng 80 %
+        NQ  2013–2026 | lỗ 0…1×ATR                :  57 lệnh · phần còn lại +0.40 % · thắng 74 %
+        NQ  2013–2026 | đang lãi (chưa vượt SMA5) :  59 lệnh · phần còn lại +0.37 % · thắng 76 %
+
+==============================================================================================================
+2. Đối chứng: mua thêm ở MỘT NGÀY NGẪU NHIÊN lúc lệnh còn mở (không cần sâu), 1 000 lần — so với mua thêm theo luật
+  TÌM  QQQ 1999–2012 | theo luật +1.22 % (31 lệnh) · ngẫu nhiên TB +1.25 % [+1.07 … +1.43] (98 lệnh có thể mua thêm) · luật ở phân vị 41
+  KIỂM QQQ 2013–2026 | theo luật +1.07 % (45 lệnh) · ngẫu nhiên TB +0.92 % [+0.79 … +1.05] (129 lệnh có thể mua thêm) · luật ở phân vị 98
+  KIỂM NDX 1985–1998 | theo luật +0.38 % (58 lệnh) · ngẫu nhiên TB +0.93 % [+0.71 … +1.17] (138 lệnh có thể mua thêm) · luật ở phân vị 0
+        NQ  2013–2026 | theo luật +1.24 % (45 lệnh) · ngẫu nhiên TB +0.96 % [+0.83 … +1.08] (126 lệnh có thể mua thêm) · luật ở phân vị 100
+
+==============================================================================================================
+3. Lấy mẫu lại theo năm: kỳ vọng lệnh mua thêm − kỳ vọng lệnh gốc (điểm %)
+  TÌM  QQQ 1999–2012 | hiệu +0.58 · khoảng 5–95 % [-0.12 … +1.38] · P(hiệu ≤ 0) = 0.096
+  KIỂM QQQ 2013–2026 | hiệu +0.57 · khoảng 5–95 % [+0.28 … +0.92] · P(hiệu ≤ 0) = 0.000
+  KIỂM NDX 1985–1998 | hiệu +0.31 · khoảng 5–95 % [-0.34 … +0.85] · P(hiệu ≤ 0) = 0.205
+        NQ  2013–2026 | hiệu +0.80 · khoảng 5–95 % [+0.43 … +1.13] · P(hiệu ≤ 0) = 0.000

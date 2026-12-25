@@ -1,0 +1,253 @@
+
+######################################################################################################################
+# CÁCH THOÁT KHI HỒI (mua khi giảm sâu trong xu hướng tăng, thoát ở ngày đầu tiên đóng trên SMA5)
+######################################################################################################################
+
+======================================================================================================================
+VÒNG A1 — bỏ tín hiệu khi biên độ (ATR14 / giá) đang CAO HƠN trung vị 1 năm của chính nó
+Vì sao: ở giai đoạn TÌM, 1/3 số lệnh có biên độ tương đối cao nhất chỉ thắng 62 %, kỳ vọng +0,05 %; 7 trong 10 lệnh lỗ nặng nhất nằm ở đây (08/2011, 12/2007, 06/2010, 03–04/2000, 11/2007, 05/2010). Biên độ đang nở ra = nhịp giảm chưa xong.
+  TÌM  QQQ 1999–2012 | thoát khi hồi | giữ  78 lệnh +0.90 % · bỏ  34 lệnh +0.05 % · p = 0.038 || nền: 112 lệnh · thắng 70.5 % · kỳ vọng +0.64 % · hệ số LN 2.14 · tổng  +72.1 % · lỗ nặng nhất -8.0 % · 3.6 ngày
+                                         || sau lọc:  81 lệnh · thắng 74.1 % · kỳ vọng +0.84 % · hệ số LN 3.17 · tổng  +67.9 % · lỗ nặng nhất -3.6 % · 3.5 ngày
+  KIỂM QQQ 2013–2026 | thoát khi hồi | giữ  77 lệnh +0.60 % · bỏ  78 lệnh +0.41 % · p = 0.216 || nền: 155 lệnh · thắng 71.6 % · kỳ vọng +0.50 % · hệ số LN 2.25 · tổng  +77.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+                                         || sau lọc:  80 lệnh · thắng 73.8 % · kỳ vọng +0.54 % · hệ số LN 2.59 · tổng  +42.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+  KIỂM NDX 1985–1998 | thoát khi hồi | giữ  74 lệnh -0.12 % · bỏ  83 lệnh +0.25 % · p = 0.739 || nền: 157 lệnh · thắng 64.3 % · kỳ vọng +0.07 % · hệ số LN 1.09 · tổng  +11.7 % · lỗ nặng nhất -29.8 % · 3.7 ngày
+                                         || sau lọc:  77 lệnh · thắng 59.7 % · kỳ vọng -0.06 % · hệ số LN 0.93 · tổng   -4.5 % · lỗ nặng nhất -12.0 % · 3.7 ngày
+        NQ  2013–2026 | thoát khi hồi | giữ  67 lệnh +0.57 % · bỏ  79 lệnh +0.33 % · p = 0.184 || nền: 146 lệnh · thắng 67.1 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.7 % · lỗ nặng nhất -5.5 % · 3.5 ngày
+                                         || sau lọc:  72 lệnh · thắng 66.7 % · kỳ vọng +0.54 % · hệ số LN 2.63 · tổng  +38.5 % · lỗ nặng nhất -3.4 % · 3.6 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG A2 — bỏ tín hiệu khi giá đóng DƯỚI SMA50
+Vì sao: nhóm giá nằm dưới SMA50 thắng 62 %, +0,17 %; nhóm cách trên SMA50 hơn 2 % thắng 79 %, +1,34 %. Nhịp giảm nông trong xu hướng mạnh hồi nhanh hơn nhịp giảm đã thủng trung bình 50 ngày.
+  TÌM  QQQ 1999–2012 | thoát khi hồi | giữ  71 lệnh +0.97 % · bỏ  41 lệnh +0.09 % · p = 0.029 || nền: 112 lệnh · thắng 70.5 % · kỳ vọng +0.64 % · hệ số LN 2.14 · tổng  +72.1 % · lỗ nặng nhất -8.0 % · 3.6 ngày
+                                         || sau lọc:  71 lệnh · thắng 76.1 % · kỳ vọng +0.97 % · hệ số LN 3.43 · tổng  +68.5 % · lỗ nặng nhất -8.0 % · 3.2 ngày
+  KIỂM QQQ 2013–2026 | thoát khi hồi | giữ 102 lệnh +0.39 % · bỏ  53 lệnh +0.73 % · p = 0.906 || nền: 155 lệnh · thắng 71.6 % · kỳ vọng +0.50 % · hệ số LN 2.25 · tổng  +77.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+                                         || sau lọc: 102 lệnh · thắng 68.6 % · kỳ vọng +0.39 % · hệ số LN 1.93 · tổng  +39.4 % · lỗ nặng nhất -4.7 % · 3.5 ngày
+  KIỂM NDX 1985–1998 | thoát khi hồi | giữ 102 lệnh +0.38 % · bỏ  55 lệnh -0.49 % · p = 0.067 || nền: 157 lệnh · thắng 64.3 % · kỳ vọng +0.07 % · hệ số LN 1.09 · tổng  +11.7 % · lỗ nặng nhất -29.8 % · 3.7 ngày
+                                         || sau lọc: 102 lệnh · thắng 64.7 % · kỳ vọng +0.38 % · hệ số LN 1.62 · tổng  +38.6 % · lỗ nặng nhất -12.0 % · 3.5 ngày
+        NQ  2013–2026 | thoát khi hồi | giữ  94 lệnh +0.37 % · bỏ  52 lệnh +0.58 % · p = 0.790 || nền: 146 lệnh · thắng 67.1 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.7 % · lỗ nặng nhất -5.5 % · 3.5 ngày
+                                         || sau lọc:  94 lệnh · thắng 64.9 % · kỳ vọng +0.37 % · hệ số LN 1.89 · tổng  +34.3 % · lỗ nặng nhất -4.7 % · 3.6 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG A3 — chỉ vào khi giá đóng nằm trong 20 % đáy của nến ngày (IBS < 0,2)
+Vì sao: nhóm đóng sát đáy ngày (IBS < 0,11) thắng 74 %, +1,00 %; hai nhóm còn lại +0,43…+0,49 %. Bán tháo tới cuối phiên thì hôm sau dễ bật lại hơn.
+  TÌM  QQQ 1999–2012 | thoát khi hồi | giữ  57 lệnh +0.82 % · bỏ  55 lệnh +0.46 % · p = 0.214 || nền: 112 lệnh · thắng 70.5 % · kỳ vọng +0.64 % · hệ số LN 2.14 · tổng  +72.1 % · lỗ nặng nhất -8.0 % · 3.6 ngày
+                                         || sau lọc:  73 lệnh · thắng 74.0 % · kỳ vọng +0.81 % · hệ số LN 2.53 · tổng  +59.1 % · lỗ nặng nhất -6.4 % · 3.7 ngày
+  KIỂM QQQ 2013–2026 | thoát khi hồi | giữ  75 lệnh +0.59 % · bỏ  80 lệnh +0.42 % · p = 0.234 || nền: 155 lệnh · thắng 71.6 % · kỳ vọng +0.50 % · hệ số LN 2.25 · tổng  +77.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+                                         || sau lọc: 102 lệnh · thắng 73.5 % · kỳ vọng +0.63 % · hệ số LN 2.86 · tổng  +63.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+  KIỂM NDX 1985–1998 | thoát khi hồi | giữ  77 lệnh +0.45 % · bỏ  80 lệnh -0.29 % · p = 0.077 || nền: 157 lệnh · thắng 64.3 % · kỳ vọng +0.07 % · hệ số LN 1.09 · tổng  +11.7 % · lỗ nặng nhất -29.8 % · 3.7 ngày
+                                         || sau lọc: 111 lệnh · thắng 65.8 % · kỳ vọng +0.11 % · hệ số LN 1.12 · tổng  +12.3 % · lỗ nặng nhất -29.4 % · 3.8 ngày
+        NQ  2013–2026 | thoát khi hồi | giữ  72 lệnh +0.61 % · bỏ  74 lệnh +0.28 % · p = 0.107 || nền: 146 lệnh · thắng 67.1 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.7 % · lỗ nặng nhất -5.5 % · 3.5 ngày
+                                         || sau lọc:  99 lệnh · thắng 75.8 % · kỳ vọng +0.72 % · hệ số LN 3.35 · tổng  +71.0 % · lỗ nặng nhất -4.7 % · 3.5 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG A4 — bỏ tín hiệu khi VIX dưới 16,4 (giả thuyết yếu, đưa vào để tự kiểm phương pháp)
+Vì sao: nhóm VIX thấp thắng 61 %, +0,12 %. Nhưng ATR tuyệt đối không cho thấy điều tương tự, nên nhiều khả năng đây chỉ là dấu vết của giai đoạn 2004–2007.
+  TÌM  QQQ 1999–2012 | thoát khi hồi | giữ  75 lệnh +0.92 % · bỏ  37 lệnh +0.08 % · p = 0.039 || nền: 112 lệnh · thắng 70.5 % · kỳ vọng +0.64 % · hệ số LN 2.14 · tổng  +72.1 % · lỗ nặng nhất -8.0 % · 3.6 ngày
+                                         || sau lọc:  79 lệnh · thắng 73.4 % · kỳ vọng +0.87 % · hệ số LN 2.61 · tổng  +69.0 % · lỗ nặng nhất -8.0 % · 3.4 ngày
+  KIỂM QQQ 2013–2026 | thoát khi hồi | giữ  86 lệnh +0.57 % · bỏ  69 lệnh +0.42 % · p = 0.273 || nền: 155 lệnh · thắng 71.6 % · kỳ vọng +0.50 % · hệ số LN 2.25 · tổng  +77.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+                                         || sau lọc:  98 lệnh · thắng 71.4 % · kỳ vọng +0.56 % · hệ số LN 2.24 · tổng  +54.7 % · lỗ nặng nhất -4.7 % · 3.6 ngày
+  KIỂM NDX 1985–1998 | thoát khi hồi | giữ 107 lệnh -0.17 % · bỏ  50 lệnh +0.59 % · p = 0.926 || nền: 157 lệnh · thắng 64.3 % · kỳ vọng +0.07 % · hệ số LN 1.09 · tổng  +11.7 % · lỗ nặng nhất -29.8 % · 3.7 ngày
+                                         || sau lọc: 109 lệnh · thắng 60.6 % · kỳ vọng -0.18 % · hệ số LN 0.83 · tổng  -20.2 % · lỗ nặng nhất -29.8 % · 3.9 ngày
+        NQ  2013–2026 | thoát khi hồi | giữ  78 lệnh +0.49 % · bỏ  68 lệnh +0.39 % · p = 0.348 || nền: 146 lệnh · thắng 67.1 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.7 % · lỗ nặng nhất -5.5 % · 3.5 ngày
+                                         || sau lọc:  92 lệnh · thắng 68.5 % · kỳ vọng +0.51 % · hệ số LN 2.07 · tổng  +47.3 % · lỗ nặng nhất -5.5 % · 3.7 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG A-cắt lỗ — bốn kiểu cắt lệnh thua sớm
+Vì sao: 24 trong 33 lệnh thua giữ ≥ 5 ngày và 12 lệnh đã đóng dưới SMA200. Nhưng đo phần còn lại nếu GIỮ TIẾP: sau 5 ngày +1,43 %, sau ngày đầu đóng dưới SMA200 +1,05 %, sau khi lỗ ≥ 2×ATR +1,01 %. Tức cắt là vứt đi phần hồi.
+  TÌM  QQQ 1999–2012 | nền (không cắt)                    | 112 lệnh · thắng 70.5 % · kỳ vọng +0.64 % · hệ số LN 2.14 · tổng  +72.1 % · lỗ nặng nhất -8.0 % · 3.6 ngày
+  TÌM  QQQ 1999–2012 | thoát sau 5 ngày nếu chưa hồi      | 116 lệnh · thắng 69.0 % · kỳ vọng +0.44 % · hệ số LN 1.54 · tổng  +51.1 % · lỗ nặng nhất -12.4 % · 3.1 ngày
+  TÌM  QQQ 1999–2012 | thoát khi đóng dưới SMA200         | 112 lệnh · thắng 67.9 % · kỳ vọng +0.51 % · hệ số LN 1.78 · tổng  +57.3 % · lỗ nặng nhất -6.2 % · 3.1 ngày
+  TÌM  QQQ 1999–2012 | stop 2×ATR                         | 120 lệnh · thắng 70.0 % · kỳ vọng +0.55 % · hệ số LN 1.76 · tổng  +65.6 % · lỗ nặng nhất -9.7 % · 3.0 ngày
+  TÌM  QQQ 1999–2012 | stop 4×ATR                         | 113 lệnh · thắng 70.8 % · kỳ vọng +0.48 % · hệ số LN 1.62 · tổng  +54.3 % · lỗ nặng nhất -19.3 % · 3.5 ngày
+  KIỂM QQQ 2013–2026 | nền (không cắt)                    | 155 lệnh · thắng 71.6 % · kỳ vọng +0.50 % · hệ số LN 2.25 · tổng  +77.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+  KIỂM QQQ 2013–2026 | thoát sau 5 ngày nếu chưa hồi      | 162 lệnh · thắng 71.6 % · kỳ vọng +0.34 % · hệ số LN 1.56 · tổng  +55.3 % · lỗ nặng nhất -7.1 % · 3.0 ngày
+  KIỂM QQQ 2013–2026 | thoát khi đóng dưới SMA200         | 155 lệnh · thắng 71.6 % · kỳ vọng +0.45 % · hệ số LN 2.01 · tổng  +70.4 % · lỗ nặng nhất -7.1 % · 3.2 ngày
+  KIỂM QQQ 2013–2026 | stop 2×ATR                         | 180 lệnh · thắng 68.9 % · kỳ vọng +0.38 % · hệ số LN 1.59 · tổng  +68.9 % · lỗ nặng nhất -5.6 % · 2.7 ngày
+  KIỂM QQQ 2013–2026 | stop 4×ATR                         | 161 lệnh · thắng 72.7 % · kỳ vọng +0.40 % · hệ số LN 1.65 · tổng  +63.6 % · lỗ nặng nhất -12.0 % · 3.2 ngày
+  KIỂM NDX 1985–1998 | nền (không cắt)                    | 157 lệnh · thắng 64.3 % · kỳ vọng +0.07 % · hệ số LN 1.09 · tổng  +11.7 % · lỗ nặng nhất -29.8 % · 3.7 ngày
+  KIỂM NDX 1985–1998 | thoát sau 5 ngày nếu chưa hồi      | 165 lệnh · thắng 61.2 % · kỳ vọng -0.14 % · hệ số LN 0.87 · tổng  -22.4 % · lỗ nặng nhất -22.5 % · 3.2 ngày
+  KIỂM NDX 1985–1998 | thoát khi đóng dưới SMA200         | 157 lệnh · thắng 63.7 % · kỳ vọng +0.11 % · hệ số LN 1.13 · tổng  +17.4 % · lỗ nặng nhất -13.1 % · 3.3 ngày
+  KIỂM NDX 1985–1998 | stop 2×ATR                         | 185 lệnh · thắng 61.1 % · kỳ vọng +0.14 % · hệ số LN 1.16 · tổng  +26.1 % · lỗ nặng nhất -6.7 % · 2.9 ngày
+  KIỂM NDX 1985–1998 | stop 4×ATR                         | 162 lệnh · thắng 63.6 % · kỳ vọng +0.06 % · hệ số LN 1.07 · tổng  +10.3 % · lỗ nặng nhất -13.5 % · 3.5 ngày
+        NQ  2013–2026 | nền (không cắt)                    | 146 lệnh · thắng 67.1 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.7 % · lỗ nặng nhất -5.5 % · 3.5 ngày
+        NQ  2013–2026 | thoát sau 5 ngày nếu chưa hồi      | 152 lệnh · thắng 65.1 % · kỳ vọng +0.29 % · hệ số LN 1.46 · tổng  +44.3 % · lỗ nặng nhất -6.5 % · 3.2 ngày
+        NQ  2013–2026 | thoát khi đóng dưới SMA200         | 146 lệnh · thắng 65.8 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.5 % · lỗ nặng nhất -6.4 % · 3.2 ngày
+        NQ  2013–2026 | stop 2×ATR                         | 166 lệnh · thắng 65.1 % · kỳ vọng +0.25 % · hệ số LN 1.34 · tổng  +41.9 % · lỗ nặng nhất -4.8 % · 2.8 ngày
+        NQ  2013–2026 | stop 4×ATR                         | 149 lệnh · thắng 67.8 % · kỳ vọng +0.33 % · hệ số LN 1.54 · tổng  +49.9 % · lỗ nặng nhất -7.5 % · 3.4 ngày
+  → thoát sau 5 ngày nếu chưa hồi: BỎ  (QQQ 2013–26 tổng +77.8 → +55.3, hệ số LN 2.25 → 1.56; NDX 1985–98 tổng +11.7 → -22.4)
+  → thoát khi đóng dưới SMA200: BỎ  (QQQ 2013–26 tổng +77.8 → +70.4, hệ số LN 2.25 → 2.01; NDX 1985–98 tổng +11.7 → +17.4)
+  → stop 2×ATR: BỎ  (QQQ 2013–26 tổng +77.8 → +68.9, hệ số LN 2.25 → 1.59; NDX 1985–98 tổng +11.7 → +26.1)
+  → stop 4×ATR: BỎ  (QQQ 2013–26 tổng +77.8 → +63.6, hệ số LN 2.25 → 1.65; NDX 1985–98 tổng +11.7 → +10.3)
+
+======================================================================================================================
+VÒNG A5 — mua thêm một phần khi lệnh đang lỗ ≥ 1×ATR (tính ở giá đóng), thoát cùng lệnh gốc
+Vì sao: ở giai đoạn TÌM, lệnh đã lỗ ≥ 1×ATR mà giữ tiếp thì phần còn lại vẫn +1,28 % (thắng 81 %) — lệnh thua là lệnh vào SỚM, không phải vào SAI.
+  TÌM  QQQ 1999–2012 | lệnh gốc: 112 lệnh · thắng 70.5 % · kỳ vọng +0.64 % · hệ số LN 2.14 · tổng  +72.1 % · lỗ nặng nhất -8.0 % · 3.6 ngày
+                      | lệnh mua thêm:  31 lệnh · thắng 80.6 % · kỳ vọng +1.22 % · hệ số LN 4.16 · tổng  +37.9 % · lỗ nặng nhất -5.7 % · 3.7 ngày
+                      | gộp: tổng +110.0 % · hệ số LN 2.46 · lỗ nặng nhất của một lần vào (gốc + thêm) -13.7 %
+  KIỂM QQQ 2013–2026 | lệnh gốc: 155 lệnh · thắng 71.6 % · kỳ vọng +0.50 % · hệ số LN 2.25 · tổng  +77.8 % · lỗ nặng nhất -4.7 % · 3.4 ngày
+                      | lệnh mua thêm:  45 lệnh · thắng 88.9 % · kỳ vọng +1.07 % · hệ số LN 8.82 · tổng  +48.4 % · lỗ nặng nhất -2.3 % · 3.2 ngày
+                      | gộp: tổng +126.2 % · hệ số LN 2.84 · lỗ nặng nhất của một lần vào (gốc + thêm) -7.1 %
+  KIỂM NDX 1985–1998 | lệnh gốc: 157 lệnh · thắng 64.3 % · kỳ vọng +0.07 % · hệ số LN 1.09 · tổng  +11.7 % · lỗ nặng nhất -29.8 % · 3.7 ngày
+                      | lệnh mua thêm:  58 lệnh · thắng 69.0 % · kỳ vọng +0.38 % · hệ số LN 1.36 · tổng  +22.1 % · lỗ nặng nhất -28.4 % · 3.6 ngày
+                      | gộp: tổng +33.8 % · hệ số LN 1.17 · lỗ nặng nhất của một lần vào (gốc + thêm) -58.2 %
+        NQ  2013–2026 | lệnh gốc: 146 lệnh · thắng 67.1 % · kỳ vọng +0.44 % · hệ số LN 2.01 · tổng  +64.7 % · lỗ nặng nhất -5.5 % · 3.5 ngày
+                      | lệnh mua thêm:  45 lệnh · thắng 86.7 % · kỳ vọng +1.24 % · hệ số LN 8.57 · tổng  +55.7 % · lỗ nặng nhất -2.3 % · 3.3 ngày
+                      | gộp: tổng +120.4 % · hệ số LN 2.68 · lỗ nặng nhất của một lần vào (gốc + thêm) -7.0 %
+  → KẾT LUẬN: GIỮ (lệnh mua thêm phải có kỳ vọng cao hơn lệnh gốc ở cả hai nơi kiểm)
+
+######################################################################################################################
+# STOP 2×ATR + ĐÍCH 1:3 / 1:4
+######################################################################################################################
+
+======================================================================================================================
+VÒNG B1 — bỏ tín hiệu khi thị trường quá êm: ATR14 dưới 1,4 % giá
+Vì sao: ở giai đoạn TÌM nhóm ATR thấp chỉ chạm đích 20 % (1:3) và 11 % (1:4); nhóm VIX dưới 17 chỉ 11 %. Stop 2×ATR đo lúc thị trường êm là stop rất chật; biên độ nở lại là quét. Dùng ATR thay VIX để kiểm được cả trước 1990.
+  TÌM  QQQ 1999–2012 | đích 1:3      | giữ  32 lệnh +0.56 R · bỏ  22 lệnh -0.37 R · p = 0.034 || nền:  54 lệnh · chạm đích 31.5 % · +0.18 R/lệnh · tổng   +9.8 R · hệ số LN 1.24 · 30 ngày
+                                         || sau lọc:  37 lệnh · chạm đích 37.8 % · +0.45 R/lệnh · tổng  +16.8 R · hệ số LN 1.67 · 35 ngày
+  TÌM  QQQ 1999–2012 | đích 1:4      | giữ  29 lệnh +0.80 R · bỏ  16 lệnh -0.49 R · p = 0.029 || nền:  45 lệnh · chạm đích 28.9 % · +0.34 R/lệnh · tổng  +15.5 R · hệ số LN 1.44 · 39 ngày
+                                         || sau lọc:  34 lệnh · chạm đích 32.4 % · +0.53 R/lệnh · tổng  +18.0 R · hệ số LN 1.72 · 43 ngày
+  KIỂM QQQ 2013–2026 | đích 1:3      | giữ  34 lệnh +0.66 R · bỏ  53 lệnh +0.61 R · p = 0.481 || nền:  87 lệnh · chạm đích 42.5 % · +0.63 R/lệnh · tổng  +54.5 R · hệ số LN 2.00 · 23 ngày
+                                         || sau lọc:  41 lệnh · chạm đích 41.5 % · +0.55 R/lệnh · tổng  +22.5 R · hệ số LN 1.84 · 29 ngày
+  KIỂM QQQ 2013–2026 | đích 1:4      | giữ  31 lệnh +0.80 R · bỏ  38 lệnh +0.64 R · p = 0.445 || nền:  69 lệnh · chạm đích 36.2 % · +0.71 R/lệnh · tổng  +49.1 R · hệ số LN 2.02 · 31 ngày
+                                         || sau lọc:  37 lệnh · chạm đích 37.8 % · +0.76 R/lệnh · tổng  +28.0 R · hệ số LN 2.07 · 38 ngày
+  KIỂM NDX 1985–1998 | đích 1:3      | giữ  52 lệnh +0.55 R · bỏ  22 lệnh -0.28 R · p = 0.028 || nền:  74 lệnh · chạm đích 36.5 % · +0.30 R/lệnh · tổng  +22.3 R · hệ số LN 1.42 · 24 ngày
+                                         || sau lọc:  58 lệnh · chạm đích 39.7 % · +0.43 R/lệnh · tổng  +25.2 R · hệ số LN 1.64 · 27 ngày
+  KIỂM NDX 1985–1998 | đích 1:4      | giữ  41 lệnh +0.74 R · bỏ  17 lệnh -0.33 R · p = 0.036 || nền:  58 lệnh · chạm đích 32.8 % · +0.43 R/lệnh · tổng  +24.8 R · hệ số LN 1.56 · 34 ngày
+                                         || sau lọc:  45 lệnh · chạm đích 35.6 % · +0.56 R/lệnh · tổng  +25.4 R · hệ số LN 1.77 · 40 ngày
+        NQ  2013–2026 | đích 1:3      | giữ  42 lệnh +0.42 R · bỏ  33 lệnh +0.57 R · p = 0.631 || nền:  75 lệnh · chạm đích 37.3 % · +0.49 R/lệnh · tổng  +36.7 R · hệ số LN 1.78 · 26 ngày
+                                         || sau lọc:  50 lệnh · chạm đích 34.0 % · +0.36 R/lệnh · tổng  +17.9 R · hệ số LN 1.54 · 29 ngày
+        NQ  2013–2026 | đích 1:4      | giữ  36 lệnh +0.52 R · bỏ  24 lệnh +0.45 R · p = 0.348 || nền:  60 lệnh · chạm đích 30.0 % · +0.49 R/lệnh · tổng  +29.6 R · hệ số LN 1.70 · 36 ngày
+                                         || sau lọc:  40 lệnh · chạm đích 30.0 % · +0.49 R/lệnh · tổng  +19.5 R · hệ số LN 1.68 · 43 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG B2 — bỏ tín hiệu khi biên độ đang cao hơn trung vị 1 năm của chính nó
+Vì sao: nhóm biên độ tương đối cao nhất chạm đích 22 % (−0,13 R) so với 34–36 % ở hai nhóm kia.
+  TÌM  QQQ 1999–2012 | đích 1:3      | giữ  37 lệnh +0.23 R · bỏ  17 lệnh +0.08 R · p = 0.350 || nền:  54 lệnh · chạm đích 31.5 % · +0.18 R/lệnh · tổng   +9.8 R · hệ số LN 1.24 · 30 ngày
+                                         || sau lọc:  46 lệnh · chạm đích 32.6 % · +0.24 R/lệnh · tổng  +11.0 R · hệ số LN 1.33 · 24 ngày
+  TÌM  QQQ 1999–2012 | đích 1:4      | giữ  29 lệnh +0.30 R · bỏ  16 lệnh +0.43 R · p = 0.499 || nền:  45 lệnh · chạm đích 28.9 % · +0.34 R/lệnh · tổng  +15.5 R · hệ số LN 1.44 · 39 ngày
+                                         || sau lọc:  37 lệnh · chạm đích 29.7 % · +0.41 R/lệnh · tổng  +15.1 R · hệ số LN 1.54 · 35 ngày
+  KIỂM QQQ 2013–2026 | đích 1:3      | giữ  41 lệnh +0.67 R · bỏ  46 lệnh +0.59 R · p = 0.447 || nền:  87 lệnh · chạm đích 42.5 % · +0.63 R/lệnh · tổng  +54.5 R · hệ số LN 2.00 · 23 ngày
+                                         || sau lọc:  52 lệnh · chạm đích 40.4 % · +0.53 R/lệnh · tổng  +27.7 R · hệ số LN 1.82 · 20 ngày
+  KIỂM QQQ 2013–2026 | đích 1:4      | giữ  29 lệnh +0.96 R · bỏ  40 lệnh +0.53 R · p = 0.269 || nền:  69 lệnh · chạm đích 36.2 % · +0.71 R/lệnh · tổng  +49.1 R · hệ số LN 2.02 · 31 ngày
+                                         || sau lọc:  45 lệnh · chạm đích 35.6 % · +0.69 R/lệnh · tổng  +31.0 R · hệ số LN 1.98 · 25 ngày
+  KIỂM NDX 1985–1998 | đích 1:3      | giữ  30 lệnh +0.04 R · bỏ  44 lệnh +0.48 R · p = 0.831 || nền:  74 lệnh · chạm đích 36.5 % · +0.30 R/lệnh · tổng  +22.3 R · hệ số LN 1.42 · 24 ngày
+                                         || sau lọc:  49 lệnh · chạm đích 30.6 % · +0.08 R/lệnh · tổng   +3.8 R · hệ số LN 1.10 · 18 ngày
+  KIỂM NDX 1985–1998 | đích 1:4      | giữ  21 lệnh +0.04 R · bỏ  37 lệnh +0.65 R · p = 0.797 || nền:  58 lệnh · chạm đích 32.8 % · +0.43 R/lệnh · tổng  +24.8 R · hệ số LN 1.56 · 34 ngày
+                                         || sau lọc:  46 lệnh · chạm đích 28.3 % · +0.25 R/lệnh · tổng  +11.3 R · hệ số LN 1.31 · 21 ngày
+        NQ  2013–2026 | đích 1:3      | giữ  32 lệnh +0.62 R · bỏ  43 lệnh +0.39 R · p = 0.300 || nền:  75 lệnh · chạm đích 37.3 % · +0.49 R/lệnh · tổng  +36.7 R · hệ số LN 1.78 · 26 ngày
+                                         || sau lọc:  48 lệnh · chạm đích 39.6 % · +0.58 R/lệnh · tổng  +27.9 R · hệ số LN 1.95 · 22 ngày
+        NQ  2013–2026 | đích 1:4      | giữ  25 lệnh +0.39 R · bỏ  35 lệnh +0.57 R · p = 0.714 || nền:  60 lệnh · chạm đích 30.0 % · +0.49 R/lệnh · tổng  +29.6 R · hệ số LN 1.70 · 36 ngày
+                                         || sau lọc:  42 lệnh · chạm đích 33.3 % · +0.65 R/lệnh · tổng  +27.3 R · hệ số LN 1.96 · 28 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG B3 — chỉ vào khi giá đóng nằm trong 20 % đáy của nến ngày (IBS < 0,2)
+Vì sao: nhóm đóng sát đáy ngày chạm đích 40 % (+0,60 R); hai nhóm còn lại 23–29 %.
+  TÌM  QQQ 1999–2012 | đích 1:3      | giữ  25 lệnh +0.66 R · bỏ  29 lệnh -0.23 R · p = 0.058 || nền:  54 lệnh · chạm đích 31.5 % · +0.18 R/lệnh · tổng   +9.8 R · hệ số LN 1.24 · 30 ngày
+                                         || sau lọc:  40 lệnh · chạm đích 35.0 % · +0.31 R/lệnh · tổng  +12.3 R · hệ số LN 1.44 · 31 ngày
+  TÌM  QQQ 1999–2012 | đích 1:4      | giữ  22 lệnh +0.91 R · bỏ  23 lệnh -0.19 R · p = 0.080 || nền:  45 lệnh · chạm đích 28.9 % · +0.34 R/lệnh · tổng  +15.5 R · hệ số LN 1.44 · 39 ngày
+                                         || sau lọc:  36 lệnh · chạm đích 27.8 % · +0.28 R/lệnh · tổng  +10.0 R · hệ số LN 1.35 · 37 ngày
+  KIỂM QQQ 2013–2026 | đích 1:3      | giữ  42 lệnh +0.65 R · bỏ  45 lệnh +0.61 R · p = 0.448 || nền:  87 lệnh · chạm đích 42.5 % · +0.63 R/lệnh · tổng  +54.5 R · hệ số LN 2.00 · 23 ngày
+                                         || sau lọc:  74 lệnh · chạm đích 41.9 % · +0.59 R/lệnh · tổng  +43.3 R · hệ số LN 1.90 · 22 ngày
+  KIỂM QQQ 2013–2026 | đích 1:4      | giữ  32 lệnh +0.46 R · bỏ  37 lệnh +0.93 R · p = 0.793 || nền:  69 lệnh · chạm đích 36.2 % · +0.71 R/lệnh · tổng  +49.1 R · hệ số LN 2.02 · 31 ngày
+                                         || sau lọc:  57 lệnh · chạm đích 36.8 % · +0.73 R/lệnh · tổng  +41.6 R · hệ số LN 2.02 · 33 ngày
+  KIỂM NDX 1985–1998 | đích 1:3      | giữ  39 lệnh +0.40 R · bỏ  35 lệnh +0.19 R · p = 0.276 || nền:  74 lệnh · chạm đích 36.5 % · +0.30 R/lệnh · tổng  +22.3 R · hệ số LN 1.42 · 24 ngày
+                                         || sau lọc:  59 lệnh · chạm đích 37.3 % · +0.34 R/lệnh · tổng  +19.8 R · hệ số LN 1.48 · 26 ngày
+  KIỂM NDX 1985–1998 | đích 1:4      | giữ  32 lệnh +0.68 R · bỏ  26 lệnh +0.12 R · p = 0.142 || nền:  58 lệnh · chạm đích 32.8 % · +0.43 R/lệnh · tổng  +24.8 R · hệ số LN 1.56 · 34 ngày
+                                         || sau lọc:  50 lệnh · chạm đích 34.0 % · +0.50 R/lệnh · tổng  +25.1 R · hệ số LN 1.68 · 34 ngày
+        NQ  2013–2026 | đích 1:3      | giữ  36 lệnh +0.78 R · bỏ  39 lệnh +0.22 R · p = 0.093 || nền:  75 lệnh · chạm đích 37.3 % · +0.49 R/lệnh · tổng  +36.7 R · hệ số LN 1.78 · 26 ngày
+                                         || sau lọc:  59 lệnh · chạm đích 35.6 % · +0.42 R/lệnh · tổng  +24.5 R · hệ số LN 1.63 · 26 ngày
+        NQ  2013–2026 | đích 1:4      | giữ  31 lệnh +0.44 R · bỏ  29 lệnh +0.54 R · p = 0.591 || nền:  60 lệnh · chạm đích 30.0 % · +0.49 R/lệnh · tổng  +29.6 R · hệ số LN 1.70 · 36 ngày
+                                         || sau lọc:  52 lệnh · chạm đích 28.8 % · +0.43 R/lệnh · tổng  +22.3 R · hệ số LN 1.59 · 33 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG B4 — bỏ tín hiệu khi giá còn cách đỉnh 1 năm chưa tới 4,4 %
+Vì sao: nhóm sát đỉnh 1 năm chạm đích 20 % (−0,19 R), hai nhóm đã lùi sâu hơn 34–36 %.
+  TÌM  QQQ 1999–2012 | đích 1:3      | giữ  35 lệnh +0.53 R · bỏ  19 lệnh -0.46 R · p = 0.029 || nền:  54 lệnh · chạm đích 31.5 % · +0.18 R/lệnh · tổng   +9.8 R · hệ số LN 1.24 · 30 ngày
+                                         || sau lọc:  39 lệnh · chạm đích 35.9 % · +0.36 R/lệnh · tổng  +14.2 R · hệ số LN 1.53 · 34 ngày
+  TÌM  QQQ 1999–2012 | đích 1:4      | giữ  32 lệnh +0.78 R · bỏ  13 lệnh -0.73 R · p = 0.018 || nền:  45 lệnh · chạm đích 28.9 % · +0.34 R/lệnh · tổng  +15.5 R · hệ số LN 1.44 · 39 ngày
+                                         || sau lọc:  37 lệnh · chạm đích 32.4 % · +0.53 R/lệnh · tổng  +19.6 R · hệ số LN 1.73 · 41 ngày
+  KIỂM QQQ 2013–2026 | đích 1:3      | giữ  37 lệnh +0.65 R · bỏ  50 lệnh +0.61 R · p = 0.481 || nền:  87 lệnh · chạm đích 42.5 % · +0.63 R/lệnh · tổng  +54.5 R · hệ số LN 2.00 · 23 ngày
+                                         || sau lọc:  46 lệnh · chạm đích 41.3 % · +0.56 R/lệnh · tổng  +26.0 R · hệ số LN 1.87 · 26 ngày
+  KIỂM QQQ 2013–2026 | đích 1:4      | giữ  33 lệnh +0.85 R · bỏ  36 lệnh +0.59 R · p = 0.380 || nền:  69 lệnh · chạm đích 36.2 % · +0.71 R/lệnh · tổng  +49.1 R · hệ số LN 2.02 · 31 ngày
+                                         || sau lọc:  40 lệnh · chạm đích 40.0 % · +0.88 R/lệnh · tổng  +35.3 R · hệ số LN 2.31 · 37 ngày
+  KIỂM NDX 1985–1998 | đích 1:3      | giữ  54 lệnh +0.46 R · bỏ  20 lệnh -0.14 R · p = 0.132 || nền:  74 lệnh · chạm đích 36.5 % · +0.30 R/lệnh · tổng  +22.3 R · hệ số LN 1.42 · 24 ngày
+                                         || sau lọc:  62 lệnh · chạm đích 38.7 % · +0.39 R/lệnh · tổng  +24.2 R · hệ số LN 1.57 · 26 ngày
+  KIỂM NDX 1985–1998 | đích 1:4      | giữ  43 lệnh +0.53 R · bỏ  15 lệnh +0.14 R · p = 0.299 || nền:  58 lệnh · chạm đích 32.8 % · +0.43 R/lệnh · tổng  +24.8 R · hệ số LN 1.56 · 34 ngày
+                                         || sau lọc:  50 lệnh · chạm đích 36.0 % · +0.58 R/lệnh · tổng  +29.2 R · hệ số LN 1.80 · 37 ngày
+        NQ  2013–2026 | đích 1:3      | giữ  35 lệnh +0.59 R · bỏ  40 lệnh +0.40 R · p = 0.332 || nền:  75 lệnh · chạm đích 37.3 % · +0.49 R/lệnh · tổng  +36.7 R · hệ số LN 1.78 · 26 ngày
+                                         || sau lọc:  44 lệnh · chạm đích 34.1 % · +0.36 R/lệnh · tổng  +15.8 R · hệ số LN 1.54 · 28 ngày
+        NQ  2013–2026 | đích 1:4      | giữ  30 lệnh +0.66 R · bỏ  30 lệnh +0.32 R · p = 0.203 || nền:  60 lệnh · chạm đích 30.0 % · +0.49 R/lệnh · tổng  +29.6 R · hệ số LN 1.70 · 36 ngày
+                                         || sau lọc:  37 lệnh · chạm đích 27.0 % · +0.35 R/lệnh · tổng  +12.8 R · hệ số LN 1.47 · 43 ngày
+  → KẾT LUẬN: BỎ
+
+======================================================================================================================
+VÒNG B5 — đổi cách quản lý lệnh sau khi vào
+Vì sao: 41 % lệnh dính stop đã từng lãi ≥ 1 R, 22 % đã lãi ≥ 1,5 R; 14 trong 37 lệnh dính stop sau hơn 20 ngày; 15 lệnh đã đóng dưới SMA200 trước khi dính stop. Thử: dời stop về hoà vốn, thoát khi mất xu hướng, thoát nếu ì.
+  TÌM  QQQ 1999–2012 | B nền 1:3                          |  54 lệnh · chạm đích 31.5 % · +0.18 R/lệnh · tổng   +9.8 R · hệ số LN 1.24 · 30 ngày
+  TÌM  QQQ 1999–2012 | B 1:3 dời stop về hoà vốn sau +1,5 R |  60 lệnh · chạm đích 26.7 % · +0.15 R/lệnh · tổng   +9.0 R · hệ số LN 1.24 · 26 ngày
+  TÌM  QQQ 1999–2012 | B 1:3 dời stop về hoà vốn sau +2 R |  55 lệnh · chạm đích 30.9 % · +0.22 R/lệnh · tổng  +12.1 R · hệ số LN 1.32 · 29 ngày
+  TÌM  QQQ 1999–2012 | B 1:3 thoát khi đóng dưới SMA200   |  58 lệnh · chạm đích 29.3 % · +0.26 R/lệnh · tổng  +15.3 R · hệ số LN 1.44 · 23 ngày
+  TÌM  QQQ 1999–2012 | B 1:3 thoát nếu 10 ngày chưa lãi 0,5 R |  87 lệnh · chạm đích 17.2 % · +0.22 R/lệnh · tổng  +19.4 R · hệ số LN 1.57 · 14 ngày
+  TÌM  QQQ 1999–2012 | B nền 1:4                          |  45 lệnh · chạm đích 28.9 % · +0.34 R/lệnh · tổng  +15.5 R · hệ số LN 1.44 · 39 ngày
+  TÌM  QQQ 1999–2012 | B 1:4 dời stop về hoà vốn sau +2 R |  47 lệnh · chạm đích 27.7 % · +0.37 R/lệnh · tổng  +17.6 R · hệ số LN 1.53 · 37 ngày
+  TÌM  QQQ 1999–2012 | B 1:4 thoát khi đóng dưới SMA200   |  49 lệnh · chạm đích 26.5 % · +0.41 R/lệnh · tổng  +20.3 R · hệ số LN 1.67 · 30 ngày
+  KIỂM QQQ 2013–2026 | B nền 1:3                          |  87 lệnh · chạm đích 42.5 % · +0.63 R/lệnh · tổng  +54.5 R · hệ số LN 2.00 · 23 ngày
+  KIỂM QQQ 2013–2026 | B 1:3 dời stop về hoà vốn sau +1,5 R |  93 lệnh · chạm đích 34.4 % · +0.47 R/lệnh · tổng  +44.0 R · hệ số LN 1.88 · 21 ngày
+  KIỂM QQQ 2013–2026 | B 1:3 dời stop về hoà vốn sau +2 R |  92 lệnh · chạm đích 40.2 % · +0.60 R/lệnh · tổng  +54.8 R · hệ số LN 2.02 · 22 ngày
+  KIỂM QQQ 2013–2026 | B 1:3 thoát khi đóng dưới SMA200   |  87 lệnh · chạm đích 42.5 % · +0.65 R/lệnh · tổng  +56.6 R · hệ số LN 2.09 · 23 ngày
+  KIỂM QQQ 2013–2026 | B 1:3 thoát nếu 10 ngày chưa lãi 0,5 R | 117 lệnh · chạm đích 26.5 % · +0.38 R/lệnh · tổng  +44.4 R · hệ số LN 1.84 · 16 ngày
+  KIỂM QQQ 2013–2026 | B nền 1:4                          |  69 lệnh · chạm đích 36.2 % · +0.71 R/lệnh · tổng  +49.1 R · hệ số LN 2.02 · 31 ngày
+  KIỂM QQQ 2013–2026 | B 1:4 dời stop về hoà vốn sau +2 R |  74 lệnh · chạm đích 33.8 % · +0.71 R/lệnh · tổng  +52.5 R · hệ số LN 2.16 · 30 ngày
+  KIỂM QQQ 2013–2026 | B 1:4 thoát khi đóng dưới SMA200   |  69 lệnh · chạm đích 36.2 % · +0.75 R/lệnh · tổng  +51.9 R · hệ số LN 2.14 · 31 ngày
+  KIỂM NDX 1985–1998 | B nền 1:3                          |  74 lệnh · chạm đích 36.5 % · +0.30 R/lệnh · tổng  +22.3 R · hệ số LN 1.42 · 24 ngày
+  KIỂM NDX 1985–1998 | B 1:3 dời stop về hoà vốn sau +1,5 R |  85 lệnh · chạm đích 30.6 % · +0.23 R/lệnh · tổng  +19.5 R · hệ số LN 1.36 · 20 ngày
+  KIỂM NDX 1985–1998 | B 1:3 dời stop về hoà vốn sau +2 R |  80 lệnh · chạm đích 32.5 % · +0.21 R/lệnh · tổng  +16.5 R · hệ số LN 1.29 · 22 ngày
+  KIỂM NDX 1985–1998 | B 1:3 thoát khi đóng dưới SMA200   |  78 lệnh · chạm đích 30.8 % · +0.18 R/lệnh · tổng  +14.4 R · hệ số LN 1.27 · 21 ngày
+  KIỂM NDX 1985–1998 | B 1:3 thoát nếu 10 ngày chưa lãi 0,5 R | 128 lệnh · chạm đích 17.2 % · +0.12 R/lệnh · tổng  +14.8 R · hệ số LN 1.26 · 11 ngày
+  KIỂM NDX 1985–1998 | B nền 1:4                          |  58 lệnh · chạm đích 32.8 % · +0.43 R/lệnh · tổng  +24.8 R · hệ số LN 1.56 · 34 ngày
+  KIỂM NDX 1985–1998 | B 1:4 dời stop về hoà vốn sau +2 R |  67 lệnh · chạm đích 28.4 % · +0.33 R/lệnh · tổng  +21.9 R · hệ số LN 1.45 · 29 ngày
+  KIỂM NDX 1985–1998 | B 1:4 thoát khi đóng dưới SMA200   |  66 lệnh · chạm đích 27.3 % · +0.30 R/lệnh · tổng  +19.8 R · hệ số LN 1.43 · 27 ngày
+        NQ  2013–2026 | B nền 1:3                          |  75 lệnh · chạm đích 37.3 % · +0.49 R/lệnh · tổng  +36.7 R · hệ số LN 1.78 · 26 ngày
+        NQ  2013–2026 | B 1:3 dời stop về hoà vốn sau +1,5 R |  84 lệnh · chạm đích 33.3 % · +0.50 R/lệnh · tổng  +41.7 R · hệ số LN 1.98 · 23 ngày
+        NQ  2013–2026 | B 1:3 dời stop về hoà vốn sau +2 R |  79 lệnh · chạm đích 35.4 % · +0.49 R/lệnh · tổng  +38.7 R · hệ số LN 1.85 · 25 ngày
+        NQ  2013–2026 | B 1:3 thoát khi đóng dưới SMA200   |  75 lệnh · chạm đích 36.0 % · +0.51 R/lệnh · tổng  +38.0 R · hệ số LN 1.88 · 26 ngày
+        NQ  2013–2026 | B 1:3 thoát nếu 10 ngày chưa lãi 0,5 R | 109 lệnh · chạm đích 22.0 % · +0.38 R/lệnh · tổng  +41.1 R · hệ số LN 2.00 · 17 ngày
+        NQ  2013–2026 | B nền 1:4                          |  60 lệnh · chạm đích 30.0 % · +0.49 R/lệnh · tổng  +29.6 R · hệ số LN 1.70 · 36 ngày
+        NQ  2013–2026 | B 1:4 dời stop về hoà vốn sau +2 R |  62 lệnh · chạm đích 27.4 % · +0.53 R/lệnh · tổng  +32.6 R · hệ số LN 1.92 · 35 ngày
+        NQ  2013–2026 | B 1:4 thoát khi đóng dưới SMA200   |  61 lệnh · chạm đích 27.9 % · +0.55 R/lệnh · tổng  +33.4 R · hệ số LN 1.91 · 34 ngày
+  → B 1:3 dời stop về hoà vốn sau +1,5 R: BỎ  (QQQ 2013–26 tổng +54.5 → +44.0, hệ số LN 2.00 → 1.88; NDX 1985–98 tổng +22.3 → +19.5)
+  → B 1:3 dời stop về hoà vốn sau +2 R: BỎ  (QQQ 2013–26 tổng +54.5 → +54.8, hệ số LN 2.00 → 2.02; NDX 1985–98 tổng +22.3 → +16.5)
+  → B 1:3 thoát khi đóng dưới SMA200: BỎ  (QQQ 2013–26 tổng +54.5 → +56.6, hệ số LN 2.00 → 2.09; NDX 1985–98 tổng +22.3 → +14.4)
+  → B 1:3 thoát nếu 10 ngày chưa lãi 0,5 R: BỎ  (QQQ 2013–26 tổng +54.5 → +44.4, hệ số LN 2.00 → 1.84; NDX 1985–98 tổng +22.3 → +14.8)
+  → B 1:4 dời stop về hoà vốn sau +2 R: BỎ  (QQQ 2013–26 tổng +49.1 → +52.5, hệ số LN 2.02 → 2.16; NDX 1985–98 tổng +24.8 → +21.9)
+  → B 1:4 thoát khi đóng dưới SMA200: BỎ  (QQQ 2013–26 tổng +49.1 → +51.9, hệ số LN 2.02 → 2.14; NDX 1985–98 tổng +24.8 → +19.8)
+
+======================================================================================================================
+TỔNG KẾT CÁC VÒNG
+  BỎ   VÒNG A1 — bỏ tín hiệu khi biên độ (ATR14 / giá) đang CAO HƠN trung vị 1 năm của chính nó
+  BỎ   VÒNG A2 — bỏ tín hiệu khi giá đóng DƯỚI SMA50
+  BỎ   VÒNG A3 — chỉ vào khi giá đóng nằm trong 20 % đáy của nến ngày (IBS < 0,2)
+  BỎ   VÒNG A4 — bỏ tín hiệu khi VIX dưới 16,4 (giả thuyết yếu, đưa vào để tự kiểm phương pháp)
+  BỎ   VÒNG A-cắt lỗ — bốn kiểu cắt lệnh thua sớm — thoát sau 5 ngày nếu chưa hồi
+  BỎ   VÒNG A-cắt lỗ — bốn kiểu cắt lệnh thua sớm — thoát khi đóng dưới SMA200
+  BỎ   VÒNG A-cắt lỗ — bốn kiểu cắt lệnh thua sớm — stop 2×ATR
+  BỎ   VÒNG A-cắt lỗ — bốn kiểu cắt lệnh thua sớm — stop 4×ATR
+  GIỮ  VÒNG A5 — mua thêm một phần khi lệnh đang lỗ ≥ 1×ATR (tính ở giá đóng), thoát cùng lệnh gốc
+  BỎ   VÒNG B1 — bỏ tín hiệu khi thị trường quá êm: ATR14 dưới 1,4 % giá
+  BỎ   VÒNG B2 — bỏ tín hiệu khi biên độ đang cao hơn trung vị 1 năm của chính nó
+  BỎ   VÒNG B3 — chỉ vào khi giá đóng nằm trong 20 % đáy của nến ngày (IBS < 0,2)
+  BỎ   VÒNG B4 — bỏ tín hiệu khi giá còn cách đỉnh 1 năm chưa tới 4,4 %
+  BỎ   VÒNG B5 — đổi cách quản lý lệnh sau khi vào — B 1:3 dời stop về hoà vốn sau +1,5 R
+  BỎ   VÒNG B5 — đổi cách quản lý lệnh sau khi vào — B 1:3 dời stop về hoà vốn sau +2 R
+  BỎ   VÒNG B5 — đổi cách quản lý lệnh sau khi vào — B 1:3 thoát khi đóng dưới SMA200
+  BỎ   VÒNG B5 — đổi cách quản lý lệnh sau khi vào — B 1:3 thoát nếu 10 ngày chưa lãi 0,5 R
+  BỎ   VÒNG B5 — đổi cách quản lý lệnh sau khi vào — B 1:4 dời stop về hoà vốn sau +2 R
+  BỎ   VÒNG B5 — đổi cách quản lý lệnh sau khi vào — B 1:4 thoát khi đóng dưới SMA200

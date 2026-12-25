@@ -14,7 +14,7 @@
 | Diagonal / stacked imbalance | Mất cân bằng chéo / chuỗi | Ask(P) ≥ 3 × Bid(P−1); từ 3 ô liền nhau |
 | Absorption | Hấp thụ | Lực chủ động lớn bị lệnh chờ nuốt, giá đứng |
 | Exhaustion | Kiệt sức | Hết người đẩy tiếp, khối lượng mỏng ở cực trị |
-| Finished / unfni ished auction | Đấu giá hoàn tất / dang dở | Cực trị có một phía bằng 0 / cả hai phía khác 0 |
+| Finished / unfinished auction | Đấu giá hoàn tất / dang dở | Cực trị có một phía bằng 0 / cả hai phía khác 0 |
 | Trapped traders | Người bị kẹt | Bên chủ động ở cực trị, giá đi ngược họ |
 | Divergence (bearish / bullish) | Phân kỳ / hội tụ | Giá và CVD đi khác hướng ở đỉnh / ở đáy |
 | VWAP, standard deviation bands | VWAP, dải ±σ | Giá trung bình theo khối lượng và độ lệch chuẩn |

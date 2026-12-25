@@ -62,6 +62,11 @@ Các chủ đề chính (mục lục đầy đủ ở `ebook/text/00-muc-luc.md`
 
 ---
 
+## 📘 Tham chiếu "Đọc dòng lệnh" — Footprint by Crow
+- Footprint, CVD, VWAP, Volume Profile, TPO, 7 setup: mục lục và bảng tra nhanh ở [`footprint-by-crow/README.md`](footprint-by-crow/README.md)
+
+---
+
 ## 📕 Phụ lục TPO — Market Profile
 
 > ## 🔴 **2026-08-11: DẠY LẠI TPO THEO BẢN V2 → [`tpo/SYLLABUS-TPO.md`](tpo/SYLLABUS-TPO.md)**

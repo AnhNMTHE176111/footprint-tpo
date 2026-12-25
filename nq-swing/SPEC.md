@@ -112,3 +112,52 @@ Kết quả đo ở `KET-QUA.md` mục 4–6. Chỉ một thay đổi được g
   "chay that se BO vi …"; chạy thật thì vẫn bỏ lệnh như mục 6.
 - Gắn EA ngay trong cửa sổ 16:00–16:55 khi lịch sử M30 chưa tải đủ 215 ngày và chưa giữ lệnh: chờ tải tiếp, hết cửa sổ mới
   chốt ngày là `KHONG`. Đang giữ lệnh hoặc chạy trong Tester thì không chờ.
+
+## 8. Đợt 2 (2026-12-25): tăng số lệnh — mục tiêu mới thắng 50 % ở R:R 1:2
+
+Người dùng: "quá ít lệnh", "winrate 50 % và R:R 1:2 cũng được", "tìm mọi cách để tăng số lệnh". Ở 1:2, không có lợi thế thì
+chạm đích 33,3 % (chưa trừ phí). Thước đo chung để so các cách: **tổng R mỗi năm = số lệnh × R trung bình mỗi lệnh**.
+
+### 8.1 Khung ngày — các cách tăng số lệnh (viết trước khi xem giai đoạn kiểm)
+- Nới ngưỡng giảm sâu: RSI(2) < 15 / 20 / 25 / 30, 2 ngày giảm, IBS < 0,2 / 0,3, hợp của chúng.
+- Bỏ lọc xu hướng: cho luật gốc vào cả khi giá dưới SMA200.
+- Thêm thị trường cùng luật (S&P 500, Dow, Russell, các chỉ số ngoài Mỹ).
+- Chỉ giữ qua đêm (buy lúc đóng cửa, thoát lúc mở cửa hôm sau).
+- Stop k×ATR + đích 2R, k = 1 / 1,5 / 2.
+- Phía sell đối xứng: RSI(2) > 90 hoặc 3 ngày tăng liên tiếp, thoát khi đóng dưới SMA5; đo cả bản chỉ sell dưới SMA200 lẫn bản
+  bỏ lọc xu hướng.
+- Hiệu ứng đầu tháng (một cấu hình duy nhất, viết trước khi đo): buy ở giá đóng của ngày giao dịch áp chót trong tháng, thoát ở
+  giá đóng của ngày giao dịch thứ 3 tháng sau (giữ 4 phiên). So với lợi suất 4 phiên trung bình của cùng giai đoạn.
+- **Chọn** trên QQQ 1999–2012: bản có tổng % mỗi năm cao nhất mà kỳ vọng mỗi lệnh ≥ 0,30 %. **Giữ** khi: phần lệnh THÊM (không
+  có trong luật gốc) có kỳ vọng > 0 trên QQQ 2013–2026 với xác suất ngẫu nhiên < 5 % (lấy mẫu lại theo năm), cùng dấu trên
+  NDX 1985–1998 và NQ, và đường vốn không sụt sâu hơn luật gốc quá 1,5 lần.
+
+### 8.2 Trong ngày — dữ liệu và kỷ luật
+- Dữ liệu: nến 1 phút BID của Dukascopy, mã `USATECHIDXUSD` (CFD Nasdaq-100), 2012 → 12/2026, tải bằng
+  `data/fetch_dukascopy.py` vào bộ đệm ngoài repo. Giá lúc 16:00 New York lệch chỉ số NDX trung vị 0,02 %.
+- **Tìm**: 2012–2018. **Kiểm**: 2019–2026 (không nhìn khi chọn tham số). Mỗi họ chỉ mang MỘT cấu hình sang giai đoạn kiểm.
+- Chi phí khứ hồi 0,01 % giá vào (≈ 2,5 điểm ở 25.000); đo thêm ở 0,02 %.
+- Mô phỏng theo nến 1 phút; một nến chạm cả stop lẫn đích thì tính là stop.
+- Các họ (mọi lệnh thoát muộn nhất 15:55 New York, trừ họ qua đêm):
+  1. Phá vùng mở cửa 5 / 15 / 30 / 60 phút đầu, stop ở mép kia của vùng, đích 2R.
+  2. Đi theo đà trong ngày: tới giờ T giá đã đi xa hơn biên độ thường lệ của giờ đó thì đi theo, stop 1 biên độ, đích 2R.
+  3. Đánh ngược: giá rơi xa hơn biên độ thường lệ trong xu hướng ngày tăng thì buy, đích 2R.
+  4. Lấp khoảng trống mở cửa: đích = giá đóng hôm trước, stop = nửa khoảng trống.
+  5. Giờ cuối: đi theo hướng của phần phiên trước đó, thoát lúc đóng cửa.
+  6. Phá đỉnh / đáy hôm trước: đi theo, hoặc đánh ngược khi phá hỏng.
+  7. Qua đêm sau ngày giảm sâu (đo trên nến ngày QQQ, bảng 4 của `research/tang_so_lenh.py`).
+  8. Sau ngày giảm sâu (tín hiệu của luật gốc hôm trước): buy lúc 09:31 hoặc 10:00, stop 0,25 / 0,5 ATR ngày, đích 2R.
+  9. Luật giảm sâu trên nến 30 / 60 phút: RSI(2) < 10 / 5 khi ngày đang trong xu hướng tăng, thoát khi nến đóng trên trung bình
+     5 nến, giữ qua đêm hoặc thoát trong ngày, không có đích.
+- Cấu hình được mang sang giai đoạn kiểm = R trung bình cao nhất trong các cấu hình có ≥ 150 lệnh ở giai đoạn tìm.
+- **Giữ** một cấu hình khi trên giai đoạn kiểm: R trung bình sau phí > 0 với xác suất ngẫu nhiên < 5 % (lấy mẫu lại theo tháng)
+  và R trung bình ở giai đoạn tìm cũng > 0. **Đạt mục tiêu** khi chạm đích ≥ 50 % ở cả hai giai đoạn.
+
+### 8.3 Thay đổi được giữ — EA v1.20 (kết quả ở `KET-QUA.md` mục 8)
+- **Lệnh dưới SMA xu hướng** (chỉ cách thoát A): tín hiệu giảm sâu được vào cả khi `C ≤ SMA200`. Lệnh gốc đó và lệnh mua thêm
+  của nó dùng `InpBelowTrendSizePct` % khối lượng thường. Đóng đúng bằng SMA tính là "dưới". Trên hay dưới được tính lại từ nến
+  của ngày vào lệnh gốc, không lưu thêm trạng thái.
+- Input mới: `InpBelowTrend = true`, `InpBelowTrendSizePct = 50` (0 < giá trị ≤ 100). `InpBelowTrend = false` ⇒ đúng bản 1.10.
+- Định nghĩa chuẩn: `half_size_table` trong `research/tang_so_lenh.py`.
+- **Không đưa vào EA** (đã đo và loại): mọi họ luật trong ngày, phía sell, hiệu ứng đầu tháng, các bản nới ngưỡng. `InpUseIbs`
+  (có từ bản 1.00) vẫn mặc định tắt vì không qua luật giữ ở NDX 1985–1998.

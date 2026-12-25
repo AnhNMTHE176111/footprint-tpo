@@ -1,0 +1,286 @@
+# 1. Bậc thang nới điều kiện — QQQ 1999–2012 (giai đoạn tìm), thoát khi hồi, mỗi lúc một lệnh
+
+gốc: RSI2<10 hoặc 3 ngày giảm                8.6 lệnh/năm · thắng 70.5 % · lãi:lỗ 0.89 · kỳ vọng +0.644 % · tổng  +5.5 %/năm · tệ nhất  -8.0 % · năm lỗ 3/11 · giữ 3.6 ngày
+RSI2<15 hoặc 3 ngày giảm                    10.1 lệnh/năm · thắng 70.2 % · lãi:lỗ 0.82 · kỳ vọng +0.560 % · tổng  +5.6 %/năm · tệ nhất  -8.6 % · năm lỗ 3/11 · giữ 3.7 ngày
+RSI2<20 hoặc 3 ngày giảm                    12.5 lệnh/năm · thắng 66.0 % · lãi:lỗ 0.83 · kỳ vọng +0.403 % · tổng  +5.0 %/năm · tệ nhất  -8.6 % · năm lỗ 1/11 · giữ 3.7 ngày
+RSI2<25 hoặc 2 ngày giảm                    17.4 lệnh/năm · thắng 66.4 % · lãi:lỗ 0.75 · kỳ vọng +0.317 % · tổng  +5.5 %/năm · tệ nhất  -8.6 % · năm lỗ 4/14 · giữ 3.4 ngày
+RSI2<30 hoặc 2 ngày giảm                    18.3 lệnh/năm · thắng 66.8 % · lãi:lỗ 0.67 · kỳ vọng +0.257 % · tổng  +4.7 %/năm · tệ nhất -10.6 % · năm lỗ 6/14 · giữ 3.4 ngày
+1 ngày giảm                                 35.2 lệnh/năm · thắng 68.8 % · lãi:lỗ 0.60 · kỳ vọng +0.167 % · tổng  +5.9 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 2.5 ngày
+IBS<0,2                                     19.2 lệnh/năm · thắng 69.2 % · lãi:lỗ 0.70 · kỳ vọng +0.327 % · tổng  +6.3 %/năm · tệ nhất -10.6 % · năm lỗ 3/14 · giữ 2.9 ngày
+IBS<0,3                                     25.7 lệnh/năm · thắng 70.1 % · lãi:lỗ 0.68 · kỳ vọng +0.310 % · tổng  +8.0 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 2.7 ngày
+IBS<0,3 và ngày giảm                        22.6 lệnh/năm · thắng 71.4 % · lãi:lỗ 0.68 · kỳ vọng +0.375 % · tổng  +8.5 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 2.9 ngày
+gốc hoặc IBS<0,2                            20.6 lệnh/năm · thắng 69.0 % · lãi:lỗ 0.72 · kỳ vọng +0.342 % · tổng  +7.1 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 3.0 ngày
+gốc hoặc IBS<0,3                            26.1 lệnh/năm · thắng 69.7 % · lãi:lỗ 0.69 · kỳ vọng +0.310 % · tổng  +8.1 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 2.7 ngày
+gốc hoặc RSI2<25 hoặc IBS<0,3               27.4 lệnh/năm · thắng 69.9 % · lãi:lỗ 0.68 · kỳ vọng +0.312 % · tổng  +8.5 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 2.7 ngày
+mọi ngày trong xu hướng tăng                98.1 lệnh/năm · thắng 59.8 % · lãi:lỗ 0.71 · kỳ vọng +0.023 % · tổng  +2.3 %/năm · tệ nhất -16.1 % · năm lỗ 8/14 · giữ 1.7 ngày
+*gốc, cả hai xu hướng                       15.9 lệnh/năm · thắng 70.0 % · lãi:lỗ 0.90 · kỳ vọng +0.835 % · tổng +13.3 %/năm · tệ nhất -18.3 % · năm lỗ 2/13 · giữ 3.7 ngày
+*gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)   32.6 lệnh/năm · thắng 69.1 % · lãi:lỗ 0.74 · kỳ vọng +0.427 % · tổng +13.9 %/năm · tệ nhất -18.3 % · năm lỗ 2/14 · giữ 3.0 ngày
+*gốc hoặc IBS<0,3, cả hai xu hướng          41.5 lệnh/năm · thắng 68.7 % · lãi:lỗ 0.63 · kỳ vọng +0.297 % · tổng +12.3 %/năm · tệ nhất -22.5 % · năm lỗ 3/14 · giữ 3.0 ngày
+*mọi ngày                                  137.5 lệnh/năm · thắng 58.6 % · lãi:lỗ 0.68 · kỳ vọng -0.023 % · tổng  -3.1 %/năm · tệ nhất -24.9 % · năm lỗ 5/14 · giữ 1.8 ngày
+*gốc hoặc IBS<0,2, cả hai xu hướng          33.9 lệnh/năm · thắng 68.7 % · lãi:lỗ 0.64 · kỳ vọng +0.340 % · tổng +11.5 %/năm · tệ nhất -22.5 % · năm lỗ 3/14 · giữ 3.2 ngày
+
+Luật chọn (kỳ vọng >= 0,30 %, tổng %/năm cao nhất, có lọc xu hướng) → **gốc hoặc RSI2<25 hoặc IBS<0,3**
+
+# 2. Kiểm ba bản nới ở nơi chưa nhìn
+
+## gốc: RSI2<10 hoặc 3 ngày giảm
+  QQQ 1999–2012 (tìm)    8.6 lệnh/năm · thắng 70.5 % · lãi:lỗ 0.89 · kỳ vọng +0.644 % · tổng  +5.5 %/năm · tệ nhất  -8.0 % · năm lỗ 3/11 · giữ 3.6 ngày · sụt vốn -15.5 %
+  QQQ 2013–2026         11.1 lệnh/năm · thắng 71.6 % · lãi:lỗ 0.89 · kỳ vọng +0.502 % · tổng  +5.6 %/năm · tệ nhất  -4.7 % · năm lỗ 3/14 · giữ 3.4 ngày · sụt vốn -11.6 %
+  NQ 2013–2026          10.5 lệnh/năm · thắng 67.1 % · lãi:lỗ 0.98 · kỳ vọng +0.443 % · tổng  +4.6 %/năm · tệ nhất  -5.5 % · năm lỗ 4/14 · giữ 3.5 ngày · sụt vốn -11.3 %
+  NDX 1985–1998         12.6 lệnh/năm · thắng 64.3 % · lãi:lỗ 0.60 · kỳ vọng +0.075 % · tổng  +0.9 %/năm · tệ nhất -29.8 % · năm lỗ 4/13 · giữ 3.7 ngày · sụt vốn -48.4 %
+
+## gốc hoặc RSI2<25 hoặc IBS<0,3
+  QQQ 1999–2012 (tìm)   27.4 lệnh/năm · thắng 69.9 % · lãi:lỗ 0.68 · kỳ vọng +0.312 % · tổng  +8.5 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 2.7 ngày · sụt vốn -27.6 %
+                       phần lệnh thêm: 326 lệnh, kỳ vọng +0.248 %, xác suất ngẫu nhiên 0.012, tệ nhất -10.6 %
+  QQQ 2013–2026         35.3 lệnh/năm · thắng 71.2 % · lãi:lỗ 0.69 · kỳ vọng +0.270 % · tổng  +9.5 %/năm · tệ nhất -13.0 % · năm lỗ 2/14 · giữ 2.6 ngày · sụt vốn -22.7 %
+                       phần lệnh thêm: 443 lệnh, kỳ vọng +0.281 %, xác suất ngẫu nhiên 0.000, tệ nhất -13.0 %
+  NQ 2013–2026          33.0 lệnh/năm · thắng 73.8 % · lãi:lỗ 0.60 · kỳ vọng +0.267 % · tổng  +8.8 %/năm · tệ nhất  -8.5 % · năm lỗ 3/14 · giữ 2.7 ngày · sụt vốn -21.5 %
+                       phần lệnh thêm: 420 lệnh, kỳ vọng +0.276 %, xác suất ngẫu nhiên 0.000, tệ nhất -8.5 %
+  NDX 1985–1998         32.9 lệnh/năm · thắng 59.9 % · lãi:lỗ 0.55 · kỳ vọng -0.151 % · tổng  -4.9 %/năm · tệ nhất -31.4 % · năm lỗ 9/13 · giữ 3.1 ngày · sụt vốn -73.4 %
+                       phần lệnh thêm: 386 lệnh, kỳ vọng -0.163 %, xác suất ngẫu nhiên 0.848, tệ nhất -31.4 %
+
+## gốc hoặc IBS<0,2
+  QQQ 1999–2012 (tìm)   20.6 lệnh/năm · thắng 69.0 % · lãi:lỗ 0.72 · kỳ vọng +0.342 % · tổng  +7.1 %/năm · tệ nhất -10.6 % · năm lỗ 4/14 · giữ 3.0 ngày · sụt vốn -22.4 %
+                       phần lệnh thêm: 214 lệnh, kỳ vọng +0.253 %, xác suất ngẫu nhiên 0.031, tệ nhất -10.6 %
+  QQQ 2013–2026         26.0 lệnh/năm · thắng 73.6 % · lãi:lỗ 0.81 · kỳ vọng +0.420 % · tổng +10.9 %/năm · tệ nhất  -6.9 % · năm lỗ 1/14 · giữ 2.7 ngày · sụt vốn -13.0 %
+                       phần lệnh thêm: 269 lệnh, kỳ vọng +0.463 %, xác suất ngẫu nhiên 0.000, tệ nhất -6.9 %
+  NQ 2013–2026          24.0 lệnh/năm · thắng 74.0 % · lãi:lỗ 0.64 · kỳ vọng +0.336 % · tổng  +8.1 %/năm · tệ nhất  -8.5 % · năm lỗ 4/14 · giữ 2.9 ngày · sụt vốn -16.6 %
+                       phần lệnh thêm: 250 lệnh, kỳ vọng +0.368 %, xác suất ngẫu nhiên 0.002, tệ nhất -8.5 %
+  NDX 1985–1998         27.5 lệnh/năm · thắng 60.5 % · lãi:lỗ 0.55 · kỳ vọng -0.144 % · tổng  -4.0 %/năm · tệ nhất -31.4 % · năm lỗ 8/13 · giữ 3.2 ngày · sụt vốn -65.2 %
+                       phần lệnh thêm: 301 lệnh, kỳ vọng -0.232 %, xác suất ngẫu nhiên 0.915, tệ nhất -31.4 %
+
+## *gốc, cả hai xu hướng
+  QQQ 1999–2012 (tìm)   15.9 lệnh/năm · thắng 70.0 % · lãi:lỗ 0.90 · kỳ vọng +0.835 % · tổng +13.3 %/năm · tệ nhất -18.3 % · năm lỗ 2/13 · giữ 3.7 ngày · sụt vốn -25.6 %
+                       phần lệnh thêm: 95 lệnh, kỳ vọng +1.060 %, xác suất ngẫu nhiên 0.000, tệ nhất -18.3 %
+  QQQ 2013–2026         14.0 lệnh/năm · thắng 71.4 % · lãi:lỗ 1.01 · kỳ vọng +0.640 % · tổng  +9.0 %/năm · tệ nhất  -4.9 % · năm lỗ 2/14 · giữ 3.4 ngày · sụt vốn -17.1 %
+                       phần lệnh thêm: 41 lệnh, kỳ vọng +1.163 %, xác suất ngẫu nhiên 0.008, tệ nhất -4.9 %
+  NQ 2013–2026          13.5 lệnh/năm · thắng 66.7 % · lãi:lỗ 1.13 · kỳ vọng +0.564 % · tổng  +7.6 %/năm · tệ nhất  -5.5 % · năm lỗ 3/14 · giữ 3.5 ngày · sụt vốn -16.0 %
+                       phần lệnh thêm: 43 lệnh, kỳ vọng +0.974 %, xác suất ngẫu nhiên 0.019, tệ nhất -3.6 %
+  NDX 1985–1998         16.6 lệnh/năm · thắng 63.8 % · lãi:lỗ 0.63 · kỳ vọng +0.100 % · tổng  +1.7 %/năm · tệ nhất -29.8 % · năm lỗ 5/13 · giữ 3.8 ngày · sụt vốn -51.3 %
+                       phần lệnh thêm: 50 lệnh, kỳ vọng +0.182 %, xác suất ngẫu nhiên 0.273, tệ nhất -6.6 %
+
+## *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)
+  QQQ 1999–2012 (tìm)   32.6 lệnh/năm · thắng 69.1 % · lãi:lỗ 0.74 · kỳ vọng +0.427 % · tổng +13.9 %/năm · tệ nhất -18.3 % · năm lỗ 2/14 · giữ 3.0 ngày · sụt vốn -29.1 %
+                       phần lệnh thêm: 387 lệnh, kỳ vọng +0.379 %, xác suất ngẫu nhiên 0.000, tệ nhất -18.3 %
+  QQQ 2013–2026         36.8 lệnh/năm · thắng 70.4 % · lãi:lỗ 0.78 · kỳ vọng +0.335 % · tổng +12.3 %/năm · tệ nhất -13.0 % · năm lỗ 1/14 · giữ 2.6 ngày · sụt vốn -22.8 %
+                       phần lệnh thêm: 452 lệnh, kỳ vọng +0.341 %, xác suất ngẫu nhiên 0.000, tệ nhất -13.0 %
+  NQ 2013–2026          34.2 lệnh/năm · thắng 73.0 % · lãi:lỗ 0.67 · kỳ vọng +0.328 % · tổng +11.2 %/năm · tệ nhất  -8.5 % · năm lỗ 1/14 · giữ 2.7 ngày · sụt vốn -22.6 %
+                       phần lệnh thêm: 422 lệnh, kỳ vọng +0.337 %, xác suất ngẫu nhiên 0.000, tệ nhất -8.5 %
+  NDX 1985–1998         35.7 lệnh/năm · thắng 59.9 % · lãi:lỗ 0.57 · kỳ vọng -0.118 % · tổng  -4.2 %/năm · tệ nhất -31.4 % · năm lỗ 9/13 · giữ 3.2 ngày · sụt vốn -73.6 %
+                       phần lệnh thêm: 420 lệnh, kỳ vọng -0.129 %, xác suất ngẫu nhiên 0.797, tệ nhất -31.4 %
+
+# 3. Cùng luật trên chỉ số khác (thoát khi hồi) — kỳ vọng % mỗi lệnh / số lệnh mỗi năm
+
+## gốc: RSI2<10 hoặc 3 ngày giảm
+  QQQ    trước 1999: — | 1999–2012: +0.64 % ×  8.6 | 2013–2026: +0.50 % × 11.1
+  SPY    trước 1999: +0.60 % × 14.4 | 1999–2012: +0.55 % ×  9.4 | 2013–2026: +0.39 % × 11.5
+  DIA    trước 1999: — | 1999–2012: +0.08 % ×  8.7 | 2013–2026: +0.21 % × 11.5
+  IWM    trước 1999: — | 1999–2012: +0.39 % ×  9.8 | 2013–2026: +0.25 % ×  9.1
+  GSPC   trước 1999: +0.12 % × 11.6 | 1999–2012: +0.48 % ×  8.7 | 2013–2026: +0.40 % × 11.6
+  DJI    trước 1999: +0.36 % × 13.6 | 1999–2012: +0.22 % ×  8.5 | 2013–2026: +0.19 % × 11.2
+  RUT    trước 1999: -0.43 % × 10.3 | 1999–2012: +0.14 % ×  9.3 | 2013–2026: +0.34 % ×  8.8
+  DAX    trước 1999: +0.65 % × 10.4 | 1999–2012: +0.17 % ×  8.3 | 2013–2026: +0.20 % × 10.7
+  FTSE   trước 1999: -0.03 % × 11.2 | 1999–2012: +0.50 % ×  8.7 | 2013–2026: +0.03 % × 10.4
+  CAC    trước 1999: +0.38 % × 10.3 | 1999–2012: +0.57 % ×  7.5 | 2013–2026: +0.07 % ×  9.9
+  N225   trước 1999: -0.06 % ×  6.4 | 1999–2012: -0.14 % ×  6.4 | 2013–2026: +0.48 % × 11.0
+  HSI    trước 1999: -0.24 % × 10.6 | 1999–2012: +0.42 % ×  9.5 | 2013–2026: -0.19 % ×  8.0
+  AXJO   trước 1999: — | 1999–2012: -0.03 % ×  8.1 | 2013–2026: -0.06 % × 10.8
+  STOXX  trước 1999: — | 1999–2012: +0.59 % ×  5.7 | 2013–2026: +0.22 % × 10.1
+
+## gốc hoặc RSI2<25 hoặc IBS<0,3
+  QQQ    trước 1999: — | 1999–2012: +0.31 % × 27.4 | 2013–2026: +0.27 % × 35.3
+  SPY    trước 1999: +0.24 % × 42.5 | 1999–2012: +0.16 % × 27.1 | 2013–2026: +0.13 % × 35.3
+  DIA    trước 1999: — | 1999–2012: +0.06 % × 28.8 | 2013–2026: +0.03 % × 36.5
+  IWM    trước 1999: — | 1999–2012: +0.10 % × 26.0 | 2013–2026: +0.15 % × 31.1
+  GSPC   trước 1999: -0.03 % × 28.5 | 1999–2012: +0.13 % × 26.1 | 2013–2026: +0.13 % × 34.7
+  DJI    trước 1999: +0.15 % × 36.9 | 1999–2012: +0.09 % × 25.9 | 2013–2026: +0.04 % × 33.8
+  RUT    trước 1999: -0.50 % × 23.0 | 1999–2012: -0.01 % × 28.1 | 2013–2026: +0.16 % × 31.9
+  DAX    trước 1999: +0.19 % × 38.8 | 1999–2012: +0.12 % × 26.4 | 2013–2026: +0.04 % × 33.4
+  FTSE   trước 1999: -0.11 % × 37.0 | 1999–2012: +0.14 % × 26.9 | 2013–2026: -0.06 % × 30.9
+  CAC    trước 1999: -0.12 % × 28.3 | 1999–2012: +0.19 % × 27.6 | 2013–2026: -0.06 % × 30.3
+  N225   trước 1999: -0.09 % × 20.7 | 1999–2012: +0.06 % × 26.5 | 2013–2026: +0.09 % × 35.3
+  HSI    trước 1999: -0.18 % × 33.2 | 1999–2012: +0.11 % × 29.0 | 2013–2026: -0.14 % × 24.2
+  AXJO   trước 1999: — | 1999–2012: +0.10 % × 32.1 | 2013–2026: -0.00 % × 33.5
+  STOXX  trước 1999: — | 1999–2012: +0.20 % × 19.0 | 2013–2026: +0.06 % × 32.3
+
+## gốc hoặc IBS<0,2
+  QQQ    trước 1999: — | 1999–2012: +0.34 % × 20.6 | 2013–2026: +0.42 % × 26.0
+  SPY    trước 1999: +0.22 % × 31.8 | 1999–2012: +0.24 % × 21.3 | 2013–2026: +0.24 % × 27.0
+  DIA    trước 1999: — | 1999–2012: +0.02 % × 21.3 | 2013–2026: +0.08 % × 28.0
+  IWM    trước 1999: — | 1999–2012: +0.15 % × 19.9 | 2013–2026: +0.16 % × 22.8
+  GSPC   trước 1999: -0.00 % × 21.5 | 1999–2012: +0.19 % × 20.6 | 2013–2026: +0.23 % × 27.4
+  DJI    trước 1999: +0.16 % × 26.8 | 1999–2012: +0.11 % × 19.9 | 2013–2026: +0.09 % × 26.7
+  RUT    trước 1999: -0.58 % × 18.8 | 1999–2012: -0.03 % × 23.1 | 2013–2026: +0.22 % × 24.7
+  DAX    trước 1999: +0.12 % × 29.1 | 1999–2012: +0.08 % × 19.3 | 2013–2026: -0.02 % × 24.5
+  FTSE   trước 1999: -0.12 % × 31.2 | 1999–2012: +0.17 % × 21.4 | 2013–2026: -0.06 % × 23.7
+  CAC    trước 1999: +0.08 % × 20.9 | 1999–2012: +0.27 % × 21.9 | 2013–2026: -0.06 % × 22.8
+  N225   trước 1999: +0.00 % × 16.1 | 1999–2012: +0.16 % × 20.5 | 2013–2026: +0.16 % × 26.9
+  HSI    trước 1999: -0.30 % × 25.2 | 1999–2012: +0.21 % × 21.8 | 2013–2026: -0.15 % × 18.1
+  AXJO   trước 1999: — | 1999–2012: +0.10 % × 25.8 | 2013–2026: +0.01 % × 26.3
+  STOXX  trước 1999: — | 1999–2012: +0.23 % × 15.5 | 2013–2026: +0.03 % × 24.4
+
+## *gốc, cả hai xu hướng
+  QQQ    trước 1999: — | 1999–2012: +0.83 % × 15.9 | 2013–2026: +0.64 % × 14.0
+  SPY    trước 1999: +0.50 % × 16.1 | 1999–2012: +0.56 % × 16.2 | 2013–2026: +0.39 % × 14.3
+  DIA    trước 1999: — | 1999–2012: +0.27 % × 14.8 | 2013–2026: +0.17 % × 14.3
+  IWM    trước 1999: — | 1999–2012: +0.40 % × 16.0 | 2013–2026: +0.37 % × 14.2
+  GSPC   trước 1999: -0.07 % × 16.7 | 1999–2012: +0.54 % × 16.0 | 2013–2026: +0.38 % × 14.7
+  DJI    trước 1999: +0.35 % × 16.2 | 1999–2012: +0.25 % × 15.5 | 2013–2026: +0.13 % × 14.3
+  RUT    trước 1999: -0.65 % × 14.4 | 1999–2012: +0.30 % × 15.7 | 2013–2026: +0.41 % × 14.4
+  DAX    trước 1999: +0.54 % × 13.7 | 1999–2012: +0.49 % × 14.9 | 2013–2026: +0.15 % × 15.1
+  FTSE   trước 1999: +0.00 % × 15.7 | 1999–2012: +0.61 % × 17.0 | 2013–2026: -0.02 % × 15.5
+  CAC    trước 1999: +0.32 % × 16.9 | 1999–2012: +0.73 % × 16.4 | 2013–2026: -0.01 % × 15.1
+  N225   trước 1999: +0.11 % × 17.6 | 1999–2012: +0.04 % × 16.1 | 2013–2026: +0.38 % × 15.7
+  HSI    trước 1999: -0.37 % × 16.1 | 1999–2012: +0.11 % × 16.1 | 2013–2026: -0.17 % × 16.3
+  AXJO   trước 1999: — | 1999–2012: -0.00 % × 14.3 | 2013–2026: +0.14 % × 15.8
+  STOXX  trước 1999: — | 1999–2012: +1.17 % × 19.2 | 2013–2026: +0.05 % × 15.2
+
+## *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)
+  QQQ    trước 1999: — | 1999–2012: +0.43 % × 32.6 | 2013–2026: +0.33 % × 36.8
+  SPY    trước 1999: +0.23 % × 43.1 | 1999–2012: +0.26 % × 31.8 | 2013–2026: +0.16 % × 36.2
+  DIA    trước 1999: — | 1999–2012: +0.09 % × 31.7 | 2013–2026: +0.03 % × 36.8
+  IWM    trước 1999: — | 1999–2012: +0.14 % × 30.7 | 2013–2026: +0.22 % × 34.6
+  GSPC   trước 1999: -0.07 % × 32.5 | 1999–2012: +0.24 % × 31.9 | 2013–2026: +0.15 % × 36.0
+  DJI    trước 1999: +0.17 % × 37.7 | 1999–2012: +0.14 % × 30.9 | 2013–2026: +0.02 % × 34.8
+  RUT    trước 1999: -0.64 % × 26.0 | 1999–2012: +0.07 % × 32.7 | 2013–2026: +0.20 % × 36.0
+  DAX    trước 1999: +0.18 % × 40.4 | 1999–2012: +0.28 % × 31.8 | 2013–2026: -0.01 % × 34.8
+  FTSE   trước 1999: -0.10 % × 40.1 | 1999–2012: +0.27 % × 33.9 | 2013–2026: -0.06 % × 34.1
+  CAC    trước 1999: -0.06 % × 33.4 | 1999–2012: +0.35 % × 35.1 | 2013–2026: -0.05 % × 34.0
+  N225   trước 1999: +0.04 % × 31.0 | 1999–2012: +0.08 % × 35.0 | 2013–2026: +0.13 % × 38.4
+  HSI    trước 1999: -0.22 % × 37.6 | 1999–2012: +0.04 % × 34.3 | 2013–2026: -0.17 % × 30.8
+  AXJO   trước 1999: — | 1999–2012: +0.11 % × 37.3 | 2013–2026: +0.06 % × 36.8
+  STOXX  trước 1999: — | 1999–2012: +0.66 % × 31.0 | 2013–2026: +0.01 % × 34.9
+
+# 4. Lợi nhuận sau ngày tín hiệu nằm ở đâu: qua đêm hay trong ngày (QQQ, chưa trừ phí)
+
+gốc: RSI2<10 hoặc 3 ngày giảm    1999–2012:  16.1 ngày/năm · qua đêm +0.164 % (thắng 60.8 %, t = +2.8) · trong ngày hôm sau +0.010 % (thắng 49.3 %, t = +0.1)
+gốc: RSI2<10 hoặc 3 ngày giảm    2013–2026:  21.1 ngày/năm · qua đêm +0.163 % (thắng 64.6 %, t = +3.7) · trong ngày hôm sau +0.067 % (thắng 53.4 %, t = +1.1)
+IBS<0,2                          1999–2012:  28.2 ngày/năm · qua đêm +0.147 % (thắng 62.4 %, t = +3.5) · trong ngày hôm sau +0.023 % (thắng 48.8 %, t = +0.3)
+IBS<0,2                          2013–2026:  33.7 ngày/năm · qua đêm +0.152 % (thắng 61.3 %, t = +4.5) · trong ngày hôm sau +0.040 % (thắng 56.0 %, t = +0.9)
+IBS<0,3                          1999–2012:  39.9 ngày/năm · qua đêm +0.130 % (thắng 62.0 %, t = +3.7) · trong ngày hôm sau +0.036 % (thắng 48.4 %, t = +0.5)
+IBS<0,3                          2013–2026:  50.9 ngày/năm · qua đêm +0.099 % (thắng 60.8 %, t = +3.5) · trong ngày hôm sau +0.066 % (thắng 56.4 %, t = +1.9)
+1 ngày giảm                      1999–2012:  66.0 ngày/năm · qua đêm +0.099 % (thắng 59.4 %, t = +3.6) · trong ngày hôm sau -0.054 % (thắng 48.5 %, t = -1.1)
+1 ngày giảm                      2013–2026:  89.1 ngày/năm · qua đêm +0.049 % (thắng 59.3 %, t = +2.3) · trong ngày hôm sau +0.035 % (thắng 55.3 %, t = +1.3)
+mọi ngày trong xu hướng tăng     1999–2012: 156.3 ngày/năm · qua đêm +0.057 % (thắng 55.5 %, t = +3.6) · trong ngày hôm sau -0.044 % (thắng 51.2 %, t = -1.6)
+mọi ngày trong xu hướng tăng     2013–2026: 213.1 ngày/năm · qua đêm +0.060 % (thắng 58.5 %, t = +4.9) · trong ngày hôm sau +0.011 % (thắng 53.9 %, t = +0.7)
+*mọi ngày                        1999–2012: 252.0 ngày/năm · qua đêm +0.043 % (thắng 53.9 %, t = +2.5) · trong ngày hôm sau -0.030 % (thắng 50.9 %, t = -1.0)
+*mọi ngày                        2013–2026: 252.0 ngày/năm · qua đêm +0.052 % (thắng 57.3 %, t = +3.7) · trong ngày hôm sau +0.026 % (thắng 53.8 %, t = +1.5)
+
+# 5. Stop k×ATR + đích 2R trên nến ngày (QQQ) — 33,3 % là mức không có lợi thế
+
+gốc: RSI2<10 hoặc 3 ngày giảm    1999–2012: k=1.0: 11.2 lệnh/năm, chạm đích 40.7 %, +0.19 R | k=1.5:  7.3 lệnh/năm, chạm đích 37.9 %, +0.08 R | k=2.0:  4.9 lệnh/năm, chạm đích 35.9 %, +0.02 R
+gốc: RSI2<10 hoặc 3 ngày giảm    2013–2026: k=1.0: 15.8 lệnh/năm, chạm đích 42.3 %, +0.23 R | k=1.5: 11.2 lệnh/năm, chạm đích 44.6 %, +0.30 R | k=2.0:  8.2 lệnh/năm, chạm đích 49.1 %, +0.42 R
+gốc hoặc IBS<0,2                 1999–2012: k=1.0: 19.5 lệnh/năm, chạm đích 37.5 %, +0.09 R | k=1.5: 10.8 lệnh/năm, chạm đích 35.0 %, -0.00 R | k=2.0:  6.1 lệnh/năm, chạm đích 38.0 %, +0.08 R
+gốc hoặc IBS<0,2                 2013–2026: k=1.0: 25.6 lệnh/năm, chạm đích 41.7 %, +0.21 R | k=1.5: 16.1 lệnh/năm, chạm đích 45.8 %, +0.33 R | k=2.0: 11.3 lệnh/năm, chạm đích 48.1 %, +0.39 R
+IBS<0,3                          1999–2012: k=1.0: 20.3 lệnh/năm, chạm đích 36.4 %, +0.06 R | k=1.5: 11.3 lệnh/năm, chạm đích 35.4 %, +0.00 R | k=2.0:  6.2 lệnh/năm, chạm đích 41.2 %, +0.18 R
+IBS<0,3                          2013–2026: k=1.0: 26.8 lệnh/năm, chạm đích 40.9 %, +0.17 R | k=1.5: 16.3 lệnh/năm, chạm đích 46.5 %, +0.34 R | k=2.0: 10.6 lệnh/năm, chạm đích 48.6 %, +0.40 R
+mọi ngày trong xu hướng tăng     1999–2012: k=1.0: 31.1 lệnh/năm, chạm đích 37.3 %, +0.08 R | k=1.5: 13.6 lệnh/năm, chạm đích 38.4 %, +0.10 R | k=2.0:  8.3 lệnh/năm, chạm đích 38.9 %, +0.12 R
+mọi ngày trong xu hướng tăng     2013–2026: k=1.0: 41.8 lệnh/năm, chạm đích 42.0 %, +0.20 R | k=1.5: 21.7 lệnh/năm, chạm đích 42.6 %, +0.23 R | k=2.0: 12.9 lệnh/năm, chạm đích 46.1 %, +0.33 R
+
+# 6. Đường vốn theo ngày — rủi ro của từng bản nới (không đòn bẩy: mỗi lệnh 100 % vốn)
+
+## QQQ 1999-12-21 → 2026-12-24
+  gốc: RSI2<10 hoặc 3 ngày giảm              không mua thêm   9.9 lệnh/năm +  2.8 mua thêm · lãi kép   5.5 %/năm · sụt  -15.5 % · Sharpe 0.62 · năm lỗ 6/27 · ngày tệ nhất -8.7 %
+  gốc: RSI2<10 hoặc 3 ngày giảm              có mua thêm      9.9 lệnh/năm +  2.8 mua thêm · lãi kép   8.7 %/năm · sụt  -22.2 % · Sharpe 0.67 · năm lỗ 6/27 · ngày tệ nhất -12.6 %
+  gốc hoặc IBS<0,2                           không mua thêm  23.4 lệnh/năm +  5.9 mua thêm · lãi kép   9.1 %/năm · sụt  -22.4 % · Sharpe 0.74 · năm lỗ 6/27 · ngày tệ nhất -8.7 %
+  gốc hoặc IBS<0,2                           có mua thêm     23.4 lệnh/năm +  5.9 mua thêm · lãi kép  15.3 %/năm · sụt  -31.5 % · Sharpe 0.82 · năm lỗ 5/27 · ngày tệ nhất -18.2 %
+  gốc hoặc RSI2<25 hoặc IBS<0,3              không mua thêm  31.4 lệnh/năm +  7.5 mua thêm · lãi kép   8.9 %/năm · sụt  -27.6 % · Sharpe 0.66 · năm lỗ 8/27 · ngày tệ nhất -12.0 %
+  gốc hoặc RSI2<25 hoặc IBS<0,3              có mua thêm     31.4 lệnh/năm +  7.5 mua thêm · lãi kép  15.5 %/năm · sụt  -40.2 % · Sharpe 0.74 · năm lỗ 6/27 · ngày tệ nhất -24.1 %
+  *gốc, cả hai xu hướng                      không mua thêm  14.9 lệnh/năm +  4.3 mua thêm · lãi kép  11.1 %/năm · sụt  -25.5 % · Sharpe 0.73 · năm lỗ 5/27 · ngày tệ nhất -12.0 %
+  *gốc, cả hai xu hướng                      có mua thêm     14.9 lệnh/năm +  4.3 mua thêm · lãi kép  18.1 %/năm · sụt  -39.0 % · Sharpe 0.80 · năm lỗ 1/27 · ngày tệ nhất -22.2 %
+  *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)  không mua thêm  34.7 lệnh/năm +  8.6 mua thêm · lãi kép  13.0 %/năm · sụt  -29.1 % · Sharpe 0.75 · năm lỗ 3/27 · ngày tệ nhất -12.0 %
+  *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)  có mua thêm     34.7 lệnh/năm +  8.6 mua thêm · lãi kép  22.4 %/năm · sụt  -40.2 % · Sharpe 0.84 · năm lỗ 3/27 · ngày tệ nhất -24.1 %
+
+## NDX 1986-07-16 → 2026-12-24
+  gốc: RSI2<10 hoặc 3 ngày giảm              không mua thêm  10.9 lệnh/năm +  3.4 mua thêm · lãi kép   5.0 %/năm · sụt  -48.3 % · Sharpe 0.50 · năm lỗ 13/40 · ngày tệ nhất -15.1 %
+  gốc: RSI2<10 hoặc 3 ngày giảm              có mua thêm     10.9 lệnh/năm +  3.4 mua thêm · lãi kép   7.4 %/năm · sụt  -74.1 % · Sharpe 0.46 · năm lỗ 12/40 · ngày tệ nhất -37.7 %
+  gốc hoặc IBS<0,2                           không mua thêm  26.0 lệnh/năm +  7.4 mua thêm · lãi kép   6.0 %/năm · sụt  -65.1 % · Sharpe 0.47 · năm lỗ 14/40 · ngày tệ nhất -15.1 %
+  gốc hoặc IBS<0,2                           có mua thêm     26.0 lệnh/năm +  7.4 mua thêm · lãi kép  10.5 %/năm · sụt  -81.2 % · Sharpe 0.52 · năm lỗ 14/40 · ngày tệ nhất -39.5 %
+  gốc hoặc RSI2<25 hoặc IBS<0,3              không mua thêm  32.9 lệnh/năm +  8.9 mua thêm · lãi kép   5.3 %/năm · sụt  -73.3 % · Sharpe 0.41 · năm lỗ 15/40 · ngày tệ nhất -15.1 %
+  gốc hoặc RSI2<25 hoặc IBS<0,3              có mua thêm     32.9 lệnh/năm +  8.9 mua thêm · lãi kép  10.3 %/năm · sụt  -86.4 % · Sharpe 0.50 · năm lỗ 15/40 · ngày tệ nhất -39.5 %
+  *gốc, cả hai xu hướng                      không mua thêm  15.7 lệnh/năm +  4.8 mua thêm · lãi kép  11.0 %/năm · sụt  -51.2 % · Sharpe 0.73 · năm lỗ 8/40 · ngày tệ nhất -15.1 %
+  *gốc, cả hai xu hướng                      có mua thêm     15.7 lệnh/năm +  4.8 mua thêm · lãi kép  15.9 %/năm · sụt  -74.7 % · Sharpe 0.70 · năm lỗ 8/40 · ngày tệ nhất -37.7 %
+  *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)  không mua thêm  36.0 lệnh/năm +  9.9 mua thêm · lãi kép  10.1 %/năm · sụt  -73.5 % · Sharpe 0.61 · năm lỗ 13/40 · ngày tệ nhất -15.1 %
+  *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)  có mua thêm     36.0 lệnh/năm +  9.9 mua thêm · lãi kép  16.9 %/năm · sụt  -85.3 % · Sharpe 0.66 · năm lỗ 10/40 · ngày tệ nhất -39.5 %
+
+## NQ 2001-07-05 → 2026-12-24
+  gốc: RSI2<10 hoặc 3 ngày giảm              không mua thêm   9.6 lệnh/năm +  2.8 mua thêm · lãi kép   4.1 %/năm · sụt  -14.1 % · Sharpe 0.52 · năm lỗ 6/25 · ngày tệ nhất -6.8 %
+  gốc: RSI2<10 hoặc 3 ngày giảm              có mua thêm      9.6 lệnh/năm +  2.8 mua thêm · lãi kép   7.1 %/năm · sụt  -24.6 % · Sharpe 0.61 · năm lỗ 5/25 · ngày tệ nhất -14.3 %
+  gốc hoặc IBS<0,2                           không mua thêm  21.6 lệnh/năm +  5.4 mua thêm · lãi kép   6.9 %/năm · sụt  -17.2 % · Sharpe 0.65 · năm lỗ 7/25 · ngày tệ nhất -9.8 %
+  gốc hoặc IBS<0,2                           có mua thêm     21.6 lệnh/năm +  5.4 mua thêm · lãi kép  10.3 %/năm · sụt  -26.0 % · Sharpe 0.65 · năm lỗ 7/25 · ngày tệ nhất -19.6 %
+  gốc hoặc RSI2<25 hoặc IBS<0,3              không mua thêm  29.5 lệnh/năm +  6.9 mua thêm · lãi kép   7.3 %/năm · sụt  -21.5 % · Sharpe 0.65 · năm lỗ 7/25 · ngày tệ nhất -9.8 %
+  gốc hoặc RSI2<25 hoặc IBS<0,3              có mua thêm     29.5 lệnh/năm +  6.9 mua thêm · lãi kép  11.3 %/năm · sụt  -30.4 % · Sharpe 0.66 · năm lỗ 6/25 · ngày tệ nhất -19.6 %
+  *gốc, cả hai xu hướng                      không mua thêm  14.6 lệnh/năm +  4.3 mua thêm · lãi kép   9.5 %/năm · sụt  -27.1 % · Sharpe 0.72 · năm lỗ 3/25 · ngày tệ nhất -9.8 %
+  *gốc, cả hai xu hướng                      có mua thêm     14.6 lệnh/năm +  4.3 mua thêm · lãi kép  15.3 %/năm · sụt  -44.4 % · Sharpe 0.78 · năm lỗ 1/25 · ngày tệ nhất -14.4 %
+  *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)  không mua thêm  32.4 lệnh/năm +  7.8 mua thêm · lãi kép  11.8 %/năm · sụt  -27.1 % · Sharpe 0.78 · năm lỗ 2/25 · ngày tệ nhất -9.8 %
+  *gốc (tăng) + gốc (giảm) + IBS<0,3 (tăng)  có mua thêm     32.4 lệnh/năm +  7.8 mua thêm · lãi kép  17.8 %/năm · sụt  -44.4 % · Sharpe 0.79 · năm lỗ 2/25 · ngày tệ nhất -19.6 %
+
+# 7. Lệnh dưới SMA200 với nửa khối lượng (100 % vốn mỗi lệnh thường, 50 % mỗi lệnh dưới SMA200)
+
+## QQQ — lệnh dưới SMA200: 5.0 lệnh/năm, kỳ vọng +1.09 %; lệnh mua thêm của chúng: 40 lệnh, kỳ vọng +2.39 %, thắng 88 %, tệ nhất -12.8 %
+  luật gốc                                 lãi kép   5.5 %/năm · sụt  -15.5 % · Sharpe 0.62 · năm lỗ 6/27 · ngày tệ nhất -8.7 %
+  luật gốc + mua thêm                      lãi kép   8.7 %/năm · sụt  -22.2 % · Sharpe 0.67 · năm lỗ 6/27 · ngày tệ nhất -12.6 %
+  thêm lệnh dưới SMA200, đủ khối lượng     lãi kép  11.1 %/năm · sụt  -25.5 % · Sharpe 0.73 · năm lỗ 5/27 · ngày tệ nhất -12.0 %
+  thêm lệnh dưới SMA200, NỬA khối lượng    lãi kép   8.3 %/năm · sụt  -15.5 % · Sharpe 0.76 · năm lỗ 4/27 · ngày tệ nhất -8.7 %
+  như trên + mua thêm (dưới SMA200: nửa)   lãi kép  13.5 %/năm · sụt  -22.2 % · Sharpe 0.83 · năm lỗ 3/27 · ngày tệ nhất -12.6 %
+  đủ khối lượng + mua thêm                 lãi kép  18.1 %/năm · sụt  -39.0 % · Sharpe 0.80 · năm lỗ 1/27 · ngày tệ nhất -22.2 %
+
+## NDX — lệnh dưới SMA200: 4.8 lệnh/năm, kỳ vọng +1.23 %; lệnh mua thêm của chúng: 58 lệnh, kỳ vọng +1.68 %, thắng 78 %, tệ nhất -16.5 %
+  luật gốc                                 lãi kép   5.0 %/năm · sụt  -48.3 % · Sharpe 0.50 · năm lỗ 13/40 · ngày tệ nhất -15.1 %
+  luật gốc + mua thêm                      lãi kép   7.4 %/năm · sụt  -74.1 % · Sharpe 0.46 · năm lỗ 12/40 · ngày tệ nhất -37.7 %
+  thêm lệnh dưới SMA200, đủ khối lượng     lãi kép  11.0 %/năm · sụt  -51.2 % · Sharpe 0.73 · năm lỗ 8/40 · ngày tệ nhất -15.1 %
+  thêm lệnh dưới SMA200, NỬA khối lượng    lãi kép   8.0 %/năm · sụt  -48.8 % · Sharpe 0.69 · năm lỗ 8/40 · ngày tệ nhất -15.1 %
+  như trên + mua thêm (dưới SMA200: nửa)   lãi kép  11.8 %/năm · sụt  -73.1 % · Sharpe 0.63 · năm lỗ 7/40 · ngày tệ nhất -37.7 %
+  đủ khối lượng + mua thêm                 lãi kép  15.9 %/năm · sụt  -74.7 % · Sharpe 0.70 · năm lỗ 8/40 · ngày tệ nhất -37.7 %
+
+## NQ — lệnh dưới SMA200: 5.1 lệnh/năm, kỳ vọng +1.06 %; lệnh mua thêm của chúng: 38 lệnh, kỳ vọng +1.80 %, thắng 82 %, tệ nhất -13.0 %
+  luật gốc                                 lãi kép   4.1 %/năm · sụt  -14.1 % · Sharpe 0.52 · năm lỗ 6/25 · ngày tệ nhất -6.8 %
+  luật gốc + mua thêm                      lãi kép   7.1 %/năm · sụt  -24.6 % · Sharpe 0.61 · năm lỗ 5/25 · ngày tệ nhất -14.3 %
+  thêm lệnh dưới SMA200, đủ khối lượng     lãi kép   9.5 %/năm · sụt  -27.1 % · Sharpe 0.72 · năm lỗ 3/25 · ngày tệ nhất -9.8 %
+  thêm lệnh dưới SMA200, NỬA khối lượng    lãi kép   6.8 %/năm · sụt  -14.1 % · Sharpe 0.71 · năm lỗ 4/25 · ngày tệ nhất -6.8 %
+  như trên + mua thêm (dưới SMA200: nửa)   lãi kép  11.3 %/năm · sụt  -24.6 % · Sharpe 0.79 · năm lỗ 1/25 · ngày tệ nhất -14.3 %
+  đủ khối lượng + mua thêm                 lãi kép  15.3 %/năm · sụt  -44.4 % · Sharpe 0.78 · năm lỗ 1/25 · ngày tệ nhất -14.4 %
+
+# 8. Bảng trả lời nhanh: tài khoản 10.000 $, mỗi lệnh 25 $ (= mức lỗ trung bình của một lệnh gốc)
+
+## QQQ 1999-12-21 → 2026-12-24 (27.0 năm)
+  luật gốc (bản 1.00)                                    9.9 lệnh/năm = 0.039 lệnh/ngày · thắng 71.2 % · lãi:lỗ 0.89 · lãi TB   +7.1 $/tháng (+0.07 %/tháng) · mỗi lệnh thường ≈ 1,532 $ danh nghĩa
+  luật gốc + mua thêm (bản 1.10)                        12.7 lệnh/năm = 0.050 lệnh/ngày · thắng 74.3 % · lãi:lỗ 0.91 · lãi TB  +11.2 $/tháng (+0.11 %/tháng) · mỗi lệnh thường ≈ 1,532 $ danh nghĩa
+  + lệnh dưới SMA200 nửa khối lượng (bản 1.20)          19.2 lệnh/năm = 0.076 lệnh/ngày · thắng 74.2 % · lãi:lỗ 0.95 · lãi TB  +16.9 $/tháng (+0.17 %/tháng) · mỗi lệnh thường ≈ 1,532 $ danh nghĩa
+  + thêm điều kiện IBS < 0,2 (tuỳ chọn, kém chắc hơn)   41.2 lệnh/năm = 0.164 lệnh/ngày · thắng 72.1 % · lãi:lỗ 0.78 · lãi TB  +25.9 $/tháng (+0.26 %/tháng) · mỗi lệnh thường ≈ 1,617 $ danh nghĩa
+
+## NQ 2001-07-05 → 2026-12-24 (25.5 năm)
+  luật gốc (bản 1.00)                                    9.6 lệnh/năm = 0.038 lệnh/ngày · thắng 67.2 % · lãi:lỗ 0.92 · lãi TB   +5.9 $/tháng (+0.06 %/tháng) · mỗi lệnh thường ≈ 1,696 $ danh nghĩa
+  luật gốc + mua thêm (bản 1.10)                        12.4 lệnh/năm = 0.049 lệnh/ngày · thắng 71.2 % · lãi:lỗ 0.95 · lãi TB  +10.1 $/tháng (+0.10 %/tháng) · mỗi lệnh thường ≈ 1,696 $ danh nghĩa
+  + lệnh dưới SMA200 nửa khối lượng (bản 1.20)          19.0 lệnh/năm = 0.075 lệnh/ngày · thắng 71.8 % · lãi:lỗ 0.96 · lãi TB  +15.8 $/tháng (+0.16 %/tháng) · mỗi lệnh thường ≈ 1,696 $ danh nghĩa
+  + thêm điều kiện IBS < 0,2 (tuỳ chọn, kém chắc hơn)   37.8 lệnh/năm = 0.150 lệnh/ngày · thắng 72.1 % · lãi:lỗ 0.71 · lãi TB  +18.3 $/tháng (+0.18 %/tháng) · mỗi lệnh thường ≈ 1,488 $ danh nghĩa
+
+## SPY — S&P 500 (NGOÀI Nasdaq) 1993-11-11 → 2026-12-24 (33.1 năm)
+  luật gốc (bản 1.00)                                   11.1 lệnh/năm = 0.044 lệnh/ngày · thắng 75.4 % · lãi:lỗ 0.87 · lãi TB   +9.5 $/tháng (+0.10 %/tháng) · mỗi lệnh thường ≈ 2,111 $ danh nghĩa
+  luật gốc + mua thêm (bản 1.10)                        13.8 lệnh/năm = 0.055 lệnh/ngày · thắng 76.9 % · lãi:lỗ 0.90 · lãi TB  +14.0 $/tháng (+0.14 %/tháng) · mỗi lệnh thường ≈ 2,111 $ danh nghĩa
+  + lệnh dưới SMA200 nửa khối lượng (bản 1.20)          19.7 lệnh/năm = 0.078 lệnh/ngày · thắng 73.8 % · lãi:lỗ 0.90 · lãi TB  +16.9 $/tháng (+0.17 %/tháng) · mỗi lệnh thường ≈ 2,111 $ danh nghĩa
+  + thêm điều kiện IBS < 0,2 (tuỳ chọn, kém chắc hơn)   41.4 lệnh/năm = 0.164 lệnh/ngày · thắng 70.8 % · lãi:lỗ 0.80 · lãi TB  +26.2 $/tháng (+0.26 %/tháng) · mỗi lệnh thường ≈ 2,439 $ danh nghĩa
+
+Trùng nhau: 63 % lệnh gốc bản 1.20 trên S&P 500 vào đúng lúc đang giữ lệnh Nasdaq (QQQ) — chạy cả hai thì số lệnh gấp đôi nhưng rủi ro dồn vào cùng những ngày đó.
+
+# 9. Phía sell — luật đối xứng (RSI2 > 90 hoặc 3 ngày tăng, thoát khi đóng dưới SMA5)
+
+## sell khi tăng quá đà, chỉ khi giá dưới SMA200
+  QQQ 1999–2012 (tìm)    5.2 lệnh/năm · thắng 57.4 % · lãi:lỗ 1.01 · kỳ vọng +0.433 % · tổng  +2.3 %/năm · tệ nhất -10.1 % · năm lỗ 7/12 · giữ 4.4 ngày · xác suất ngẫu nhiên 0.206
+  QQQ 2013–2026          2.1 lệnh/năm · thắng 69.0 % · lãi:lỗ 0.70 · kỳ vọng +0.546 % · tổng  +1.1 %/năm · tệ nhất -12.4 % · năm lỗ 4/9 · giữ 4.0 ngày · xác suất ngẫu nhiên 0.229
+  NQ 2013–2026           2.2 lệnh/năm · thắng 67.7 % · lãi:lỗ 0.66 · kỳ vọng +0.426 % · tổng  +0.9 %/năm · tệ nhất -12.2 % · năm lỗ 3/9 · giữ 4.0 ngày · xác suất ngẫu nhiên 0.272
+  NDX 1985–1998          3.5 lệnh/năm · thắng 43.2 % · lãi:lỗ 0.46 · kỳ vọng -1.403 % · tổng  -4.9 %/năm · tệ nhất -23.4 % · năm lỗ 7/9 · giữ 6.0 ngày · xác suất ngẫu nhiên 1.000
+
+## sell khi tăng quá đà, cả hai xu hướng
+  QQQ 1999–2012 (tìm)   16.3 lệnh/năm · thắng 62.3 % · lãi:lỗ 0.71 · kỳ vọng +0.180 % · tổng  +2.9 %/năm · tệ nhất -13.8 % · năm lỗ 5/14 · giữ 4.8 ngày · xác suất ngẫu nhiên 0.266
+  QQQ 2013–2026         18.3 lệnh/năm · thắng 54.3 % · lãi:lỗ 0.66 · kỳ vọng -0.206 % · tổng  -3.8 %/năm · tệ nhất -12.4 % · năm lỗ 10/14 · giữ 5.2 ngày · xác suất ngẫu nhiên 0.949
+  NQ 2013–2026          17.5 lệnh/năm · thắng 52.7 % · lãi:lỗ 0.68 · kỳ vọng -0.240 % · tổng  -4.2 %/năm · tệ nhất -12.2 % · năm lỗ 9/14 · giữ 5.2 ngày · xác suất ngẫu nhiên 0.939
+  NDX 1985–1998         18.2 lệnh/năm · thắng 53.5 % · lãi:lỗ 0.45 · kỳ vọng -0.688 % · tổng -12.5 %/năm · tệ nhất -23.4 % · năm lỗ 8/13 · giữ 5.1 ngày · xác suất ngẫu nhiên 0.998
+
+# 10. Hiệu ứng đầu tháng — buy đóng cửa ngày áp chót của tháng, thoát đóng cửa ngày thứ 3 tháng sau
+
+  QQQ 1999–2012 (tìm)  12.1 lệnh/năm · thắng 51.0 % · kỳ vọng +0.330 % · 4 phiên bất kỳ +0.103 % · phần hơn +0.227 % · xác suất ngẫu nhiên của phần hơn 0.238
+  QQQ 2013–2026        12.0 lệnh/năm · thắng 57.5 % · kỳ vọng +0.293 % · 4 phiên bất kỳ +0.308 % · phần hơn -0.015 % · xác suất ngẫu nhiên của phần hơn 0.568
+  NQ 2013–2026         12.0 lệnh/năm · thắng 57.5 % · kỳ vọng +0.240 % · 4 phiên bất kỳ +0.275 % · phần hơn -0.035 % · xác suất ngẫu nhiên của phần hơn 0.626
+  NDX 1985–1998        12.0 lệnh/năm · thắng 62.0 % · kỳ vọng +0.751 % · 4 phiên bất kỳ +0.377 % · phần hơn +0.374 % · xác suất ngẫu nhiên của phần hơn 0.051
+

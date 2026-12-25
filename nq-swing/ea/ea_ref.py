@@ -43,6 +43,7 @@ class RuleParams:
     maxHoldB: int = 250
     minDays: int = 215
     addOnAtr: float = 1.0       # mua thêm khi lỗ >= số này × ATR lúc vào; <= 0 là tắt
+    belowTrend: bool = True     # vào cả khi C <= SMA xu hướng (chỉ cách thoát A)
 
 
 @dataclass
@@ -263,10 +264,33 @@ def IsDeepDip(x, p):
     return (0.0 <= x.rsi2 < p.rsiBuy) or x.down
 
 
+def BelowTrendAllowed(p):
+    """Có được vào khi C <= SMA xu hướng không. Cách thoát B chưa đo trường hợp đó nên luôn là không."""
+    return p.belowTrend and p.exitMode == EXIT_A
+
+
+def FindDay(b, day):
+    """Vị trí nến của ngày `day`, -1 = không có."""
+    for k in range(len(b) - 1, -1, -1):
+        if b[k].day < day:
+            break
+        if b[k].day == day:
+            return k
+    return -1
+
+
+def BelowTrendAt(b, idx, p):
+    """Nến idx đóng dưới (hoặc bằng) SMA xu hướng. Không có nến / chưa đủ dữ liệu: coi là "dưới" (khối lượng nhỏ = an toàn)."""
+    if idx < 0 or idx >= len(b):
+        return True
+    sma = CalcSma(b, idx, p.trendSma)
+    return sma < 0 or not b[idx].c > sma
+
+
 def EntrySignal(b, i, x, p):
     if i + 1 < p.minDays or x.smaTrend < 0 or x.atr <= 0:
         return False
-    if not b[i].c > x.smaTrend:
+    if not b[i].c > x.smaTrend and not BelowTrendAllowed(p):
         return False
     return IsDeepDip(x, p) or (p.useIbs and 0.0 <= x.ibs < p.ibsMax)
 

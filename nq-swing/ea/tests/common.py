@@ -40,10 +40,18 @@ def research():
     return V, V.sw, V.mo.Market('QQQ')
 
 
-def engine_like_ea(sw, m, minDays):
+def signal_both(m):
+    """Tín hiệu "gốc, cả hai xu hướng" đúng như phần nghiên cứu đã đo (research/tang_so_lenh.py)."""
+    research()                                                # để thư mục research nằm trong sys.path
+    import tang_so_lenh as T
+    return T.variants(m.df, m.ind)[T.BOTH].to_numpy(bool)
+
+
+def engine_like_ea(sw, m, minDays, signal=None):
     """Lệnh của bộ máy đo theo ngữ nghĩa EA: chưa đủ minDays thì không vào, và không vào lại ngay ngày vừa thoát.
-    Lặp: cấm tín hiệu ở ngày vào trùng ngày thoát của lệnh trước, chạy lại tới khi không còn. Trả (lệnh đã đóng, số ngày cấm)."""
-    sig = m.sig.copy()
+    Lặp: cấm tín hiệu ở ngày vào trùng ngày thoát của lệnh trước, chạy lại tới khi không còn. Trả (lệnh đã đóng, số ngày cấm).
+    signal = mảng tín hiệu khác tín hiệu gốc của Market."""
+    sig = (m.sig if signal is None else signal).copy()
     sig[:minDays - 1] = False
     banned = 0
     while True:

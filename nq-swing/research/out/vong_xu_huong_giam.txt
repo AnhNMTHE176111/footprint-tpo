@@ -1,0 +1,59 @@
+# 0. Mổ lệnh ở xu hướng giảm — QQQ 1999–2012:  95 lệnh · thắng 69.5 % · kỳ vọng +1.06 % · hệ số LN 2.08 · tổng +100.7 % · lỗ nặng nhất -18.3 % · 3.8 ngày
+   29 lệnh thua, tổng lỗ -93.1 %; 5 lệnh nặng nhất:
+     vào 2001-08-30 ra 2001-09-24 (12 ngày)  -18.3 % · cách SMA200 -28.0 % · ATR 4.1 % · VIX 25 · từ đỉnh 1 năm -64 %
+     vào 2000-12-14 ra 2000-12-22 (6 ngày)   -7.6 % · cách SMA200 -27.4 % · ATR 7.2 % · VIX 25 · từ đỉnh 1 năm -46 %
+     vào 2008-09-29 ra 2008-10-13 (10 ngày)   -7.2 % · cách SMA200 -17.6 % · ATR 4.4 % · VIX 47 · từ đỉnh 1 năm -31 %
+     vào 2001-06-12 ra 2001-06-20 (6 ngày)   -6.7 % · cách SMA200 -27.2 % · ATR 4.5 % · VIX 21 · từ đỉnh 1 năm -56 %
+     vào 2002-05-29 ra 2002-06-17 (13 ngày)   -5.8 % · cách SMA200 -16.0 % · ATR 4.1 % · VIX 20 · từ đỉnh 1 năm -39 %
+   theo năm: 2000: 9 lệnh +10 % · 2001: 16 lệnh +7 % · 2002: 22 lệnh +22 % · 2003: 4 lệnh +4 % · 2004: 5 lệnh +2 % · 2005: 1 lệnh +0 % · 2006: 3 lệnh -3 % · 2008: 17 lệnh +28 % · 2009: 6 lệnh +13 % · 2010: 3 lệnh +3 % · 2011: 6 lệnh +11 % · 2012: 3 lệnh +3 %
+
+   Chia 3 nhóm theo từng đặc điểm lúc vào (thắng % / kỳ vọng %):
+     cach_sma200    thấp  69 % / +1.48 | giữa  58 % / +0.45 | cao  81 % / +1.23   (mốc -0.247, -0.062)
+     doc_sma200     thấp  62 % / +0.81 | giữa  74 % / +1.48 | cao  72 % / +0.90   (mốc -0.033, -0.005)
+     tu_dinh250     thấp  66 % / +1.42 | giữa  68 % / +0.82 | cao  75 % / +0.93   (mốc -0.443, -0.250)
+     tu_dinh20      thấp  72 % / +1.90 | giữa  61 % / +0.38 | cao  75 % / +0.88   (mốc -0.137, -0.075)
+     atr_pct        thấp  78 % / +1.05 | giữa  58 % / +0.26 | cao  72 % / +1.85   (mốc 0.028, 0.042)
+     atr_so_1nam    thấp  66 % / +0.07 | giữa  74 % / +0.79 | cao  69 % / +2.31   (mốc 0.980, 1.313)
+     vix            thấp  62 % / -0.03 | giữa  74 % / +1.24 | cao  72 % / +1.97   (mốc 23.553, 30.063)
+     rsi2           thấp  66 % / +0.82 | giữa  65 % / +0.80 | cao  78 % / +1.54   (mốc 7.026, 9.603)
+     ibs            thấp  72 % / +1.52 | giữa  65 % / +1.04 | cao  72 % / +0.61   (mốc 0.119, 0.267)
+     giam3_atr      thấp  72 % / +1.27 | giữa  71 % / +1.05 | cao  66 % / +0.85   (mốc -1.841, -1.318)
+     loi_20ngay     thấp  72 % / +1.71 | giữa  68 % / +0.64 | cao  69 % / +0.82   (mốc -0.092, -0.018)
+     loi_60ngay     thấp  69 % / +1.49 | giữa  71 % / +0.94 | cao  69 % / +0.75   (mốc -0.154, -0.066)
+
+   Lệnh thua giữ bao lâu, phần còn lại nếu giữ tiếp:
+     giữ ≥ 5 ngày: 22/29 lệnh thua; lãi sau ngày 1 của mọi lệnh: +0.45 %, sau ngày 2: -0.52 %, sau ngày 3: -0.99 %
+
+# 1. Các vòng sửa — mỗi dòng: phần GIỮ | phần LOẠI (kỳ vọng %), xác suất ngẫu nhiên một phía của hiệu số
+## D1 bỏ lúc biên độ đang thấp (ATR so 1 năm ≤ mốc dưới)
+   TÌM  QQQ 1999–2012: giữ  63 lệnh +1.56 % | loại  32 lệnh +0.07 % | p = 0.047
+   KIỂM QQQ 2013–2026: giữ  32 lệnh +1.09 % | loại   9 lệnh +1.41 % | p = 0.630
+   KIỂM NDX 1985–1998: giữ  35 lệnh +0.48 % | loại  15 lệnh -0.51 % | p = 0.087
+         NQ  2013–2026: giữ  35 lệnh +0.90 % | loại   8 lệnh +1.32 % | p = 0.694
+## D2 bỏ lúc VIX thấp (≤ mốc dưới)
+   TÌM  QQQ 1999–2012: giữ  63 lệnh +1.61 % | loại  32 lệnh -0.03 % | p = 0.035
+   KIỂM QQQ 2013–2026: giữ  26 lệnh +1.18 % | loại  15 lệnh +1.13 % | p = 0.466
+   KIỂM NDX 1985–1998: giữ  10 lệnh -0.71 % | loại  40 lệnh +0.41 % | p = 0.911
+         NQ  2013–2026: giữ  23 lệnh +1.25 % | loại  20 lệnh +0.66 % | p = 0.186
+## D3 bỏ lúc giá chỉ vừa dưới SMA200 (cách > mốc trên)
+   TÌM  QQQ 1999–2012: giữ  63 lệnh +0.97 % | loại  32 lệnh +1.23 % | p = 0.609
+   KIỂM QQQ 2013–2026: giữ  23 lệnh +1.36 % | loại  18 lệnh +0.91 % | p = 0.268
+   KIỂM NDX 1985–1998: giữ  11 lệnh +0.17 % | loại  39 lệnh +0.19 % | p = 0.519
+         NQ  2013–2026: giữ  25 lệnh +1.17 % | loại  18 lệnh +0.71 % | p = 0.241
+## D4 bỏ lúc đã rơi quá sâu từ đỉnh 1 năm (≤ mốc dưới)
+   TÌM  QQQ 1999–2012: giữ  63 lệnh +0.88 % | loại  32 lệnh +1.42 % | p = 0.724
+   KIỂM QQQ 2013–2026: quá ít lệnh (41 | 0)
+   KIỂM NDX 1985–1998: quá ít lệnh (49 | 1)
+         NQ  2013–2026: quá ít lệnh (43 | 0)
+## D5 bỏ lúc SMA200 đang dốc xuống mạnh (≤ mốc dưới)
+   TÌM  QQQ 1999–2012: giữ  63 lệnh +1.18 % | loại  32 lệnh +0.81 % | p = 0.333
+   KIỂM QQQ 2013–2026: quá ít lệnh (40 | 1)
+   KIỂM NDX 1985–1998: quá ít lệnh (50 | 0)
+         NQ  2013–2026: quá ít lệnh (42 | 1)
+
+# 2. Stop thảm hoạ cho riêng lệnh ở xu hướng giảm (stop k×ATR tính từ giá vào, thoát khi hồi như cũ)
+   không stop  QQQ 1999–2012: +1.06 % (tệ nhất -18 %) | QQQ 2013–2026: +1.16 % (tệ nhất -5 %) | NDX 1985–1998: +0.18 % (tệ nhất -7 %) | NQ 2013–2026: +0.97 % (tệ nhất -4 %)
+   stop 3×ATR  QQQ 1999–2012: +0.87 % (tệ nhất -14 %) | QQQ 2013–2026: +1.07 % (tệ nhất -14 %) | NDX 1985–1998: +0.38 % (tệ nhất -12 %) | NQ 2013–2026: +0.92 % (tệ nhất -9 %)
+   stop 4×ATR  QQQ 1999–2012: +1.04 % (tệ nhất -18 %) | QQQ 2013–2026: +1.16 % (tệ nhất -10 %) | NDX 1985–1998: +0.12 % (tệ nhất -15 %) | NQ 2013–2026: +1.02 % (tệ nhất -11 %)
+   stop 6×ATR  QQQ 1999–2012: +1.07 % (tệ nhất -25 %) | QQQ 2013–2026: +1.32 % (tệ nhất -5 %) | NDX 1985–1998: -0.27 % (tệ nhất -13 %) | NQ 2013–2026: +1.15 % (tệ nhất -4 %)
+   stop 8×ATR  QQQ 1999–2012: +1.06 % (tệ nhất -18 %) | QQQ 2013–2026: +1.25 % (tệ nhất -5 %) | NDX 1985–1998: +0.03 % (tệ nhất -8 %) | NQ 2013–2026: +0.97 % (tệ nhất -4 %)

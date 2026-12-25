@@ -3,6 +3,7 @@
 Cần một trình biên dịch C++: biến môi trường NQ_CXX (vd "python -m ziglang c++"), g++ / clang++, hoặc gói pip `ziglang`.
 Không có thì bỏ qua. Đây là kiểm thuật toán, KHÔNG thay cho chạy EA thật trong MT5."""
 import importlib.util, os, re, shlex, shutil, subprocess, sys
+from dataclasses import replace
 import numpy as np
 import pytest
 import ea_ref as R
@@ -24,11 +25,11 @@ static double MathAbs(double a) { return std::fabs(a); }
 '''
 MAIN = '''
 int main() {
-  int off, skip, N; RuleParams p; int ibs; long nyNow;
+  int off, skip, N; RuleParams p; int ibs, below; long nyNow;
   if (scanf("%d %d %d %lld", &off, &skip, &N, &nyNow) != 4) return 1;
-  if (scanf("%lf %d %d %d %d %d %lf %d %d %d %d %lf", &p.rsiBuy, &p.downDays, &p.trendSma, &p.exitSma, &p.atrLen, &ibs, &p.ibsMax,
-            &p.exitMode, &p.maxHoldA, &p.maxHoldB, &p.minDays, &p.addOnAtr) != 12) return 1;
-  p.useIbs = ibs != 0;
+  if (scanf("%lf %d %d %d %d %d %lf %d %d %d %d %lf %d", &p.rsiBuy, &p.downDays, &p.trendSma, &p.exitSma, &p.atrLen, &ibs, &p.ibsMax,
+            &p.exitMode, &p.maxHoldA, &p.maxHoldB, &p.minDays, &p.addOnAtr, &below) != 13) return 1;
+  p.useIbs = ibs != 0; p.belowTrend = below != 0;
   std::vector<MqlRates> r(N);
   for (int i = 0; i < N; i++)
     if (scanf("%lld %lf %lf %lf %lf", &r[i].time, &r[i].open, &r[i].high, &r[i].low, &r[i].close) != 5) return 1;
@@ -46,6 +47,7 @@ int main() {
       double w = (b[i].h - b[i].l)/2, px = 0; int hit = DayHit(b[i], b[i-1].c - w, b[i-1].c + w, px);
       printf("H %d %.17g\\n", hit, px);
     }
+    printf("T %d %d %d\\n", (int)BelowTrendAt(b, i, p), FindDay(b, b[i].day + 1), (int)BelowTrendAt(b, FindDay(b, b[i].day - 1), p));
     printf("B %d %.17g %.17g %.17g %.17g %d %d %.17g %.17g %.17g %.17g %.17g %d %d\\n", b[i].day, b[i].o, b[i].h, b[i].l, b[i].c,
            b[i].n, b[i].lastMin, x.smaTrend, x.smaExit, x.rsi2, x.atr, x.ibs, (int)x.down, a);
   }
@@ -98,7 +100,7 @@ def check(exe, rates, off, skip, p):
     t = np.asarray(rates[0]) + off
     nyNow = R.ServerToNewYork(int(t[-1]) + 1800, off)
     head = [off, int(skip), len(t), nyNow, p.rsiBuy, p.downDays, p.trendSma, p.exitSma, p.atrLen, int(p.useIbs), p.ibsMax,
-            p.exitMode, p.maxHoldA, p.maxHoldB, p.minDays, p.addOnAtr]
+            p.exitMode, p.maxHoldA, p.maxHoldB, p.minDays, p.addOnAtr, int(p.belowTrend)]
     body = '\n'.join('%d %r %r %r %r' % (a, float(b), float(c), float(d), float(e)) for a, b, c, d, e in zip(t, *rates[1:]))
     out = subprocess.run([exe], input=' '.join(map(str, head)) + '\n' + body, capture_output=True, text=True, check=True).stdout
     rows = [x.split() for x in out.splitlines()]
@@ -114,35 +116,49 @@ def check(exe, rates, off, skip, p):
     hits = [(int(r[1]), float(r[2])) for r in rows if r[0] == 'H']
     want = [R.DayHit(b, a.c - (b.h - b.l) / 2, a.c + (b.h - b.l) / 2) for a, b in zip(bars, bars[1:])]
     assert [h for h, _ in hits] == [h for h, _ in want] and [x for _, x in hits] == pytest.approx([x for _, x in want], rel=1e-12)
+    assert [[int(v) for v in r[1:]] for r in rows if r[0] == 'T'] == [
+        [int(R.BelowTrendAt(bars, i, p)), R.FindDay(bars, b.day + 1), int(R.BelowTrendAt(bars, R.FindDay(bars, b.day - 1), p))]
+        for i, b in enumerate(bars)]
     for r in rows:
         if r[0] == 'C':
             d = int(r[1])
             assert [int(v) for v in r[2:]] == [*R.CivilFromDays(d), int(R.IsUsHoliday(d)), int(R.IsUsEarlyClose(d)),
                                                R.ServerToNewYork(d * 86400 + 23400, 0)]
-    return [a for _, a, _ in rep]
+    acts = [a for _, a, _ in rep]
+    check.below = sum(a == R.ACT_BUY and R.BelowTrendAt(bars, i, p) for i, a in enumerate(acts))      # số lệnh gốc vào dưới SMA
+    return acts
 
 
+@pytest.mark.parametrize('below', [False, True])
 @pytest.mark.parametrize('seed,off,p', [
     (1, 0, R.RuleParams()), (2, 7200, R.RuleParams(useIbs=True)), (3, 10800, R.RuleParams(exitMode=R.EXIT_B, maxHoldB=30)),
     (4, 0, R.RuleParams(trendSma=50, minDays=60, maxHoldA=2, rsiBuy=20, downDays=2))])
-def test_parity_synthetic(exe, seed, off, p):
+def test_parity_synthetic(exe, seed, off, p, below):
+    p = replace(p, belowTrend=below)
     acts = check(exe, synth(seed), off, seed % 2 == 0, p)
     assert R.ACT_BUY in acts and R.ACT_CLOSE in acts
     assert R.ACT_ADD not in acts if p.exitMode == R.EXIT_B else True
+    if not below or p.exitMode == R.EXIT_B:
+        assert check.below == 0
 
 
+@pytest.mark.parametrize('below', [False, True])
 @pytest.mark.parametrize('seed,p', [(5, R.RuleParams(trendSma=20, minDays=25, addOnAtr=0.3, rsiBuy=30)),
                                     (6, R.RuleParams(trendSma=30, minDays=35, addOnAtr=0.5, rsiBuy=30, exitSma=10))])
-def test_parity_add_on(exe, seed, p):
+def test_parity_add_on(exe, seed, p, below):
+    p = replace(p, belowTrend=below)
     acts = check(exe, synth(seed), 0, True, p)
+    assert (check.below > 3) == below
     assert acts.count(R.ACT_ADD) >= 3
     off = check(exe, synth(seed), 0, True, R.RuleParams(**{**vars(p), 'addOnAtr': 0.0}))
     assert R.ACT_ADD not in off
 
 
-def test_parity_real_nq(exe):
+@pytest.mark.parametrize('below', [False, True])
+def test_parity_real_nq(exe, below):
     try:
         r = nq_m30()
     except (ImportError, OSError) as e:
         pytest.skip('khong co bo dem NQ M1: %s' % e)
-    check(exe, r, 0, True, R.RuleParams(trendSma=20, minDays=25))
+    check(exe, r, 0, True, R.RuleParams(trendSma=20, minDays=25, belowTrend=below))
+    assert (check.below > 0) == below

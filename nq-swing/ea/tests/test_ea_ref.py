@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import ea_ref as R
-from common import nq_m30, qqq_bars, compare_nq_qqq, research, engine_like_ea
+from common import nq_m30, qqq_bars, compare_nq_qqq, research, engine_like_ea, signal_both
 
 NY = ZoneInfo('America/New_York')
 EPOCH = dt.date(1970, 1, 1)
@@ -169,7 +169,7 @@ def dec(b, p=None, hasPos=False, entryDay=0, ref=0.0, atr=0.0, added=False):
 def test_entry_rules():
     assert dec(trend([199, 198, 197])) == R.ACT_BUY                      # 3 ngày giảm, trên SMA200
     assert dec(trend([])) == R.ACT_NONE                                  # không giảm
-    assert dec(trend([120, 119, 118])) == R.ACT_NONE                     # dưới SMA200
+    assert dec(trend([120, 119, 118]), R.RuleParams(belowTrend=False)) == R.ACT_NONE         # dưới SMA200
     assert dec(trend([199, 198, 197])[-214:]) == R.ACT_NONE              # chưa đủ 215 ngày
     assert dec(trend([199, 198, 197])[-215:]) == R.ACT_BUY
     b = trend([201, 200.9])                                              # giảm nhẹ một ngày
@@ -177,6 +177,33 @@ def test_entry_rules():
     b[-1].h, b[-1].l = 210, 200
     assert dec(b) == R.ACT_NONE and dec(b, R.RuleParams(useIbs=True)) == R.ACT_BUY
     assert dec(trend([199, 198, 197]), R.RuleParams(downDays=0, rsiBuy=0)) == R.ACT_NONE
+
+
+def test_entry_below_trend():
+    on, off = R.RuleParams(), R.RuleParams(belowTrend=False)
+    assert on.belowTrend                                                 # mặc định của EA 1.20
+    up, dn = trend([199, 198, 197]), trend([120, 119, 118])
+    assert dec(up, on) == dec(up, off) == R.ACT_BUY                      # trên SMA: cờ không đổi gì
+    assert dec(dn, on) == R.ACT_BUY and dec(dn, off) == R.ACT_NONE
+    assert dec(dn, R.RuleParams(exitMode=R.EXIT_B)) == R.ACT_NONE        # cách thoát B: chỉ trên SMA
+    assert dec(up, R.RuleParams(exitMode=R.EXIT_B)) == R.ACT_BUY
+    assert dec(trend([120, 124, 128, 132]), on) == R.ACT_NONE                 # dưới SMA nhưng không giảm sâu
+    assert dec(dn[-214:], on) == R.ACT_NONE and dec(dn[-215:], on) == R.ACT_BUY       # vẫn cần đủ 215 ngày
+    b = trend([120, 124, 128, 132, 131.9])                               # bản rộng: IBS thấp cũng tính ở dưới SMA
+    b[-1].h, b[-1].l = 150, 131
+    assert dec(b, on) == R.ACT_NONE and dec(b, R.RuleParams(useIbs=True)) == R.ACT_BUY
+    assert dec(b, R.RuleParams(useIbs=True, belowTrend=False)) == R.ACT_NONE
+
+
+def test_below_trend_at():
+    p = R.RuleParams(trendSma=3)
+    b = bars_of([10, 11, 12, 10, 11, 11, 11])
+    assert [R.BelowTrendAt(b, k, p) for k in range(7)] == [True, True, False, True, True, False, True]
+    #                      2 ngày đầu thiếu dữ liệu; ngày thứ 5 và ngày cuối đóng đúng bằng SMA
+    assert R.BelowTrendAt(b, -1, p) and R.BelowTrendAt(b, 7, p)          # không có nến: coi là dưới
+    assert [R.FindDay(b, d) for d in (999, 1000, 1004, 1006, 1007)] == [-1, 0, 4, 6, -1]
+    gap = [b[0], b[2], b[5]]
+    assert R.FindDay(gap, 1003) == -1 and R.FindDay(gap, 1002) == 1 and R.FindDay([], 5) == -1
 
 
 def test_exit_rules():
@@ -236,9 +263,11 @@ def test_day_hit():
     assert R.DayHit(x, 102, 0) == (1, 100) and R.DayHit(x, 80, 98) == (2, 100)       # giá mở đã vượt mức
 
 
-def test_replay_matches_research():
-    """Toàn bộ QQQ: ngày vào gốc / ngày mua thêm / ngày thoát của EA trùng 100 % với nghiên cứu (theo ngữ nghĩa EA)."""
-    p = R.RuleParams()
+@pytest.mark.parametrize('below', [False, True])
+def test_replay_matches_research(below):
+    """Toàn bộ QQQ: ngày vào gốc / ngày mua thêm / ngày thoát của EA trùng 100 % với nghiên cứu (theo ngữ nghĩa EA).
+    below = True: tín hiệu "gốc, cả hai xu hướng" của research/tang_so_lenh.py."""
+    p = R.RuleParams(belowTrend=below)
     ea, cur = [], None
     for d, a, _ in R.Replay(qqq_bars(), p):
         if a == R.ACT_BUY:
@@ -250,16 +279,17 @@ def test_replay_matches_research():
             ea.append((*cur, d))
     V, sw, m = research()
     day = [(x.date() - EPOCH).days for x in m.df.index]
-    t, banned = engine_like_ea(sw, m, p.minDays)
+    sig = signal_both(m) if below else m.sig
+    t, banned = engine_like_ea(sw, m, p.minDays, sig)
     adds = V.add_on(m, t, 1.0)
     by = {x.base_date: day[x.i_entry] for x in adds.itertuples()}
     want = [(day[x.i_entry], by.get(x.date_in), day[x.i_exit]) for x in t.itertuples()]
-    raw = sw.run(m.df, sw.Rule(), sw.exit_a())
+    raw = sw.run(m.df, sw.Rule(), sw.exit_a(), signal=sig, ind=m.ind)
     raw = raw[raw.closed]
     same = int((raw.i_entry.to_numpy()[1:] == raw.i_exit.to_numpy()[:-1]).sum())
     rawAdd = V.add_on(m, raw, 1.0)
     diff = set(ea) ^ set(want)
-    print(f'\nEA {len(ea)} lenh goc, {sum(a is not None for _, a, _ in ea)} mua them | nghien cuu (ngu nghia EA) {len(t)}, {len(adds)} | '
+    print(f'\nbelowTrend = {below}: EA {len(ea)} lenh goc, {sum(a is not None for _, a, _ in ea)} mua them | nghien cuu (ngu nghia EA) {len(t)}, {len(adds)} | '
           f'lech {len(diff)}\nengine goc {len(raw)} lenh ({same} vao lai cung ngay, {int((raw.i_signal < p.minDays - 1).sum())} truoc ngay {p.minDays}), '
           f'cam {banned} ngay | ky vong lenh goc {100 * raw.ret.mean():+.4f} % -> {100 * t.ret.mean():+.4f} % | '
           f'mua them {len(rawAdd)}: {100 * rawAdd.ret.mean():+.4f} % -> {100 * adds.ret.mean():+.4f} %')

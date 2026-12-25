@@ -1,12 +1,16 @@
 //+------------------------------------------------------------------+
 //|  NqDipSwing.mq5 — swing Nasdaq-100 (USTEC) khung ngày, CHỈ BUY:   |
-//|  mua khi giảm sâu trong xu hướng tăng (nq-swing/SPEC.md mục 6)    |
+//|  mua khi giảm sâu; dưới SMA xu hướng thì khối lượng nhỏ hơn        |
+//|  (nq-swing/SPEC.md mục 6–8)                                       |
 //+------------------------------------------------------------------+
 //  LUỒNG (mỗi ngày một lần, lúc 16:00 New York):
 //    nến M30 của chart → nến ngày PHIÊN CHÍNH New York 09:30–16:00 → chỉ báo → đóng / buy / mua thêm / không làm gì
 //
 //  MUA THÊM (chỉ cách thoát A, chỉ tài khoản hedging): lệnh gốc đang lỗ ≥ InpAddOnAtr x ATR tính ở giá đóng → buy thêm
 //  MỘT lần, thoát cùng lúc với lệnh gốc.
+//
+//  DƯỚI SMA XU HƯỚNG (1.20, chỉ cách thoát A): vẫn buy khi giảm sâu, nhưng lệnh gốc và lệnh mua thêm của nó chỉ dùng
+//  InpBelowTrendSizePct % khối lượng thường. InpBelowTrend = false → chỉ buy trên SMA xu hướng như bản 1.10.
 //
 //  KHÔNG dùng nến D1 của sàn: nến đó cắt theo giờ máy chủ, khác định nghĩa đã kiểm định.
 //  Khối giữa PURE-BEGIN và PURE-END là hàm thuần, trùng tên + thuật toán với ea_ref.py. Sửa một bên
@@ -16,8 +20,8 @@
 //  vị thế ẢO để log đọc được như sổ giao dịch giấy: SE MUA → (SE MUA THEM) → SE DONG kèm % lãi lỗ.
 //+------------------------------------------------------------------+
 #property copyright "footprint-tpo"
-#property version   "1.10"
-#property description "Buy USTEC khi giam sau trong xu huong tang (RSI2 / 3 ngay giam, tren SMA200), mua them mot lan khi lo 1 ATR. Mac dinh chi ghi log."
+#property version   "1.20"
+#property description "Buy USTEC khi giam sau (RSI2 / 3 ngay giam), duoi SMA200 thi mot nua khoi luong, mua them mot lan khi lo 1 ATR. Mac dinh chi ghi log."
 
 #include <Trade\Trade.mqh>
 
@@ -37,6 +41,8 @@ input bool            InpUseIbs              = false;     // Bản rộng: thêm
 input double          InpRsiBuy              = 10.0;      // RSI(2) dưới ngưỡng này là giảm sâu
 input int             InpDownDays            = 3;         // Số ngày giảm liên tiếp (0 = tắt)
 input int             InpTrendSma            = 200;       // SMA lọc xu hướng (ngày)
+input bool            InpBelowTrend          = true;      // Vào cả khi giá đóng DƯỚI SMA xu hướng (khối lượng giảm theo ô dưới)
+input double          InpBelowTrendSizePct   = 50.0;      // Lệnh vào dưới SMA xu hướng: khối lượng = % của khối lượng thường
 input int             InpAtrLen              = 14;        // Số ngày tính ATR
 input bool            InpSkipUsHolidays      = true;      // Bỏ ngày lễ Mỹ (CFD vẫn có nến nhưng không có phiên chính)
 
@@ -100,6 +106,7 @@ struct RuleParams
    int               maxHoldB;
    int               minDays;
    double            addOnAtr;    // mua thêm khi lỗ >= số này x ATR lúc vào; <= 0 là tắt
+   bool              belowTrend;  // vào cả khi C <= SMA xu hướng (chỉ cách thoát A)
   };
 
 struct Indic
@@ -336,10 +343,32 @@ bool IsDeepDip(const Indic &x, const RuleParams &p)
    return((x.rsi2 >= 0.0 && x.rsi2 < p.rsiBuy) || x.down);
   }
 
+// Có được vào khi C <= SMA xu hướng không. Cách thoát B chưa đo trường hợp đó nên luôn là không.
+bool BelowTrendAllowed(const RuleParams &p)
+  {
+   return(p.belowTrend && p.exitMode == 0);
+  }
+
+// Vị trí nến của ngày `day`, -1 = không có
+int FindDay(const DayBar &b[], const int day)
+  {
+   for(int k = ArraySize(b) - 1; k >= 0 && b[k].day >= day; k--)
+      if(b[k].day == day) return(k);
+   return(-1);
+  }
+
+// Nến idx đóng dưới (hoặc bằng) SMA xu hướng. Không có nến / chưa đủ dữ liệu: coi là "dưới" (khối lượng nhỏ = an toàn).
+bool BelowTrendAt(const DayBar &b[], const int idx, const RuleParams &p)
+  {
+   if(idx < 0 || idx >= ArraySize(b)) return(true);
+   double sma = CalcSma(b, idx, p.trendSma);
+   return(sma < 0.0 || !(b[idx].c > sma));
+  }
+
 bool EntrySignal(const DayBar &b[], const int i, const Indic &x, const RuleParams &p)
   {
    if(i + 1 < p.minDays || x.smaTrend < 0.0 || x.atr <= 0.0) return(false);
-   if(!(b[i].c > x.smaTrend)) return(false);
+   if(!(b[i].c > x.smaTrend) && !BelowTrendAllowed(p)) return(false);
    return(IsDeepDip(x, p) || (p.useIbs && x.ibs >= 0.0 && x.ibs < p.ibsMax));
   }
 
@@ -425,7 +454,8 @@ string     g_status    = "chua danh gia ngay nao";
 int OnInit()
   {
    if(InpTrendSma < 2 || InpExitSma < 1 || InpAtrLen < 1 || InpDownDays < 0 || InpMaxHoldDaysA < 1 || InpMaxHoldDaysB < 1
-      || InpProtectAtr < 0.0 || InpAddOnAtr < 0.0 || (InpAddOnAtr > 0.0 && InpAddOnNotionalPct <= 0.0) || InpRiskPct <= 0.0 || InpNotionalPct <= 0.0 || InpMaxLot <= 0.0
+      || InpProtectAtr < 0.0 || InpAddOnAtr < 0.0 || (InpAddOnAtr > 0.0 && InpAddOnNotionalPct <= 0.0) || InpBelowTrendSizePct <= 0.0 || InpBelowTrendSizePct > 100.0
+      || InpRiskPct <= 0.0 || InpNotionalPct <= 0.0 || InpMaxLot <= 0.0
       || (InpExitMode == EXIT_B && (InpStopAtr <= 0.0 || InpRR <= 0.0)))
      {
       Print("NqDipSwing: LOI - input khong hop le");
@@ -443,6 +473,7 @@ int OnInit()
    g_p.maxHoldB = InpMaxHoldDaysB;
    g_p.minDays  = MathMax(215, InpTrendSma + 15);
    g_p.addOnAtr = InpAddOnAtr;
+   g_p.belowTrend = InpBelowTrend;
 
    trade.SetExpertMagicNumber(InpMagic);
    trade.SetDeviationInPoints(InpDeviationPts);
@@ -573,6 +604,8 @@ void Evaluate(const DayBar &bars[], const bool inWindow, const int off)
    bool    sig = EntrySignal(bars, i, x, g_p);
    Holding h;
    ReadHolding(off, h);
+   // Lệnh gốc (đang giữ, hoặc sắp vào hôm nay) vào dưới SMA xu hướng? Tính lại từ nến ngày vào, không cần nhớ thêm trạng thái.
+   bool below = (g_p.exitMode == 0 && BelowTrendAt(bars, FindDay(bars, h.open ? h.entryDay : b.day), g_p));
    // Vừa gắn EA ngay trong cửa sổ mà lịch sử M30 chưa tải xong: chờ tải tiếp, đừng chốt ngày là "KHONG".
    // Đang giữ lệnh thì không chờ (việc đóng lệnh không được trễ). Tester không tải thêm được lịch sử nên cũng không chờ.
    if(inWindow && !h.open && i + 1 < g_p.minDays && !MQLInfoInteger(MQL_TESTER))
@@ -589,20 +622,24 @@ void Evaluate(const DayBar &bars[], const bool inWindow, const int off)
       if(h.open && h.entryDay >= b.day && SelectTicket((h.base > 0) ? h.base : h.add))
         {
          g_needFix = true;
-         Finish(b, x, sig, "MUA", "lenh cua ngay nay da co san", PositionGetDouble(POSITION_PRICE_OPEN),
+         Finish(b, x, sig, "MUA", "lenh cua ngay nay da co san" + BelowNote(below), PositionGetDouble(POSITION_PRICE_OPEN),
                 PositionGetDouble(POSITION_VOLUME), PositionGetDouble(POSITION_SL), PositionGetDouble(POSITION_TP));
          return;
         }
       if(h.add > 0 && SelectTicket(h.add) && OpenDay(off) >= b.day)
         {
          g_needFix = true;
-         Finish(b, x, sig, "MUA THEM", "lenh mua them cua ngay nay da co san", PositionGetDouble(POSITION_PRICE_OPEN),
+         Finish(b, x, sig, "MUA THEM", "lenh mua them cua ngay nay da co san" + BelowNote(below), PositionGetDouble(POSITION_PRICE_OPEN),
                 PositionGetDouble(POSITION_VOLUME), PositionGetDouble(POSITION_SL), PositionGetDouble(POSITION_TP));
          return;
         }
      }
    bool stopped = (!InpEnableTrading && h.open && VirtualStop(bars, i, x, sig, h));   // chạm stop / đích ảo: đã ghi SE DONG
-   if(stopped) ReadHolding(off, h);
+   if(stopped)
+     {
+      ReadHolding(off, h);
+      below = (g_p.exitMode == 0 && BelowTrendAt(bars, i, g_p));      // lệnh cũ đã đóng: từ đây xét lệnh có thể vào hôm nay
+     }
 
    RuleParams p = g_p;
    if(p.exitMode == 0 && p.addOnAtr > 0.0 && !IsHedging())
@@ -615,15 +652,15 @@ void Evaluate(const DayBar &bars[], const bool inWindow, const int off)
    if(orphan) act = ACT_CLOSE;
 
    if(act == ACT_CLOSE)      DoClose(bars, i, x, sig, h, orphan);
-   else if(act == ACT_BUY)   DoBuy(b, x, sig, inWindow, h, false);
-   else if(act == ACT_ADD)   DoBuy(b, x, sig, inWindow, h, true);
+   else if(act == ACT_BUY)   DoBuy(b, x, sig, inWindow, h, false, below);
+   else if(act == ACT_ADD)   DoBuy(b, x, sig, inWindow, h, true, below);
    else if(!stopped)
      {
       string why;
       if(h.open)                                why = StringFormat("dang giu lenh%s %d ngay%s; chua toi dieu kien thoat", InpEnableTrading ? "" : " ao",
                                                                    HeldDays(bars, i, h.entryDay), h.added ? " (da mua them)" : "");
       else if(i + 1 < g_p.minDays)              why = StringFormat("chua du lich su %d/%d ngay", i + 1, g_p.minDays);
-      else if(!(b.c > x.smaTrend))              why = "duoi SMA xu huong";
+      else if(!(b.c > x.smaTrend) && !BelowTrendAllowed(g_p)) why = "duoi SMA xu huong";
       else                                      why = "khong giam sau";
       Finish(b, x, sig, h.open ? "GIU" : "KHONG", why, 0.0, 0.0, 0.0, 0.0);
      }
@@ -671,13 +708,19 @@ double ClosedPrice()
    return((g_closedLot > 0.0) ? g_closedVal/g_closedLot : 0.0);
   }
 
-// Buy lệnh gốc (isAdd = false) hoặc lệnh mua thêm (isAdd = true)
-void DoBuy(const DayBar &b, const Indic &x, const bool sig, const bool inWindow, const Holding &h, const bool isAdd)
+// Phần lý do ghi thêm cho lệnh vào dưới SMA xu hướng
+string BelowNote(const bool below)
+  {
+   return(below ? StringFormat("; duoi SMA xu huong, khoi luong %g %%", InpBelowTrendSizePct) : "");
+  }
+
+// Buy lệnh gốc (isAdd = false) hoặc lệnh mua thêm (isAdd = true). below = lệnh GỐC vào dưới SMA xu hướng: giảm khối lượng.
+void DoBuy(const DayBar &b, const Indic &x, const bool sig, const bool inWindow, const Holding &h, const bool isAdd, const bool below)
   {
    string tag = isAdd ? "mua them: " : "";
    if(!inWindow)
      {
-      Finish(b, x, sig, "BO LO", tag + ((g_waitWhy == "") ? "ngoai cua so 16:00-16:55 New York" : "het cua so: " + g_waitWhy), 0.0, 0.0, 0.0, 0.0);
+      Finish(b, x, sig, "BO LO", tag + ((g_waitWhy == "") ? "ngoai cua so 16:00-16:55 New York" : "het cua so: " + g_waitWhy) + BelowNote(below), 0.0, 0.0, 0.0, 0.0);
       return;
      }
    if(InpEnableTrading)
@@ -709,14 +752,15 @@ void DoBuy(const DayBar &b, const Indic &x, const bool sig, const bool inWindow,
    if(dist > 0.0 && dist < minGap)                       err = "stop gan hon muc toi thieu cua san";
    if(isAdd && dist > 0.0 && (room <= 0.0 || room < minGap)) err = "gia da sat hoac duoi stop chung";
    string lotNote = "";
+   double notional = (isAdd ? InpAddOnNotionalPct : InpNotionalPct)*(below ? InpBelowTrendSizePct/100.0 : 1.0);
    if(err == "" && !((InpExitMode == EXIT_B) ? CalcLot(dist, InpRiskPct, lot, err)
-                                             : CalcLot(0.0, isAdd ? InpAddOnNotionalPct : InpNotionalPct, lot, err)))
+                                             : CalcLot(0.0, notional, lot, err)))
      {
       // Sổ ảo vẫn ghi lệnh giấy khi tài khoản quá nhỏ / thiếu ký quỹ; chỉ báo rằng chạy thật thì lệnh này bị bỏ.
       if(!InpEnableTrading) { lotNote = "; chay that se BO vi " + err; err = ""; lot = 0.0; }
      }
    if(err != "")
-     { Finish(b, x, sig, "BO", tag + err, 0.0, lot, 0.0, 0.0); return; }
+     { Finish(b, x, sig, "BO", tag + err + BelowNote(below), 0.0, lot, 0.0, 0.0); return; }
 
    if(!InpEnableTrading)
      {
@@ -730,12 +774,12 @@ void DoBuy(const DayBar &b, const Indic &x, const bool sig, const bool inWindow,
         }
       Finish(b, x, sig, isAdd ? "SE MUA THEM" : "SE MUA",
              (isAdd ? StringFormat("chi ghi log; lo %.2f ATR so voi gia vao %.2f ngay %s", (h.ref - b.c)/h.atr, h.ref, DayStr(h.entryDay)) : "chi ghi log")
-             + lotNote, b.c, lot, sl, tp);
+             + BelowNote(below) + lotNote, b.c, lot, sl, tp);
       return;
      }
 
    if(g_sendTries >= MAX_SEND_TRIES)
-     { Finish(b, x, sig, "BO", tag + "gui lenh loi qua nhieu lan: " + g_waitWhy, 0.0, lot, 0.0, 0.0); return; }
+     { Finish(b, x, sig, "BO", tag + "gui lenh loi qua nhieu lan: " + g_waitWhy + BelowNote(below), 0.0, lot, 0.0, 0.0); return; }
    ulong base = 0, add = 0;
    int   have = FindMine(base, add);
    if(have != (isAdd ? 1 : 0)) return;           // chốt cuối: một lệnh gốc, thêm tối đa một lệnh mua thêm
@@ -769,7 +813,7 @@ void DoBuy(const DayBar &b, const Indic &x, const bool sig, const bool inWindow,
       sl   = PositionGetDouble(POSITION_SL);
       tp   = PositionGetDouble(POSITION_TP);
      }
-   Finish(b, x, sig, isAdd ? "MUA THEM" : "MUA", "ok", fill, vol, sl, tp);
+   Finish(b, x, sig, isAdd ? "MUA THEM" : "MUA", "ok" + BelowNote(below), fill, vol, sl, tp);
   }
 
 //+------------------------------------------------------------------+
@@ -1158,17 +1202,27 @@ void PrintSpec()
    if(InpExitMode == EXIT_A)
       Print("NqDipSwing danh nghia lenh goc ", DoubleToString(InpNotionalPct, 1), "% equity | ",
             (InpAddOnAtr > 0.0) ? StringFormat("mua them %.1f%% equity khi lo >= %.2f x ATR", InpAddOnNotionalPct, InpAddOnAtr) : "mua them TAT");
+   PrintFormat("NqDipSwing vao duoi SMA%d: %s", InpTrendSma, BelowTrendText());
+   if(InpExitMode == EXIT_B && InpBelowTrend)
+      Print("NqDipSwing: InpBelowTrend = true KHONG ap dung cho cach thoat B -> chi vao khi gia dong tren SMA xu huong.");
    if(InpExitMode == EXIT_A && InpAddOnAtr > 0.0 && InpProtectAtr > 0.0 && InpProtectAtr <= InpAddOnAtr)
       Print("NqDipSwing CANH BAO: stop bao ve gan hon nguong mua them -> se khong bao gio mua them.");
    if(!InpEnableTrading && MyPosition() > 0)
       Print("NqDipSwing CANH BAO: dang co lenh cua EA nhung che do CHI GHI LOG -> EA se KHONG dong lenh do.");
   }
 
+string BelowTrendText()
+  {
+   if(!BelowTrendAllowed(g_p)) return("TAT");
+   return(StringFormat("BAT (khoi luong %g %%)", InpBelowTrendSizePct));
+  }
+
 void ShowPanel()
   {
    if(MQLInfoInteger(MQL_TESTER) && !MQLInfoInteger(MQL_VISUAL_MODE)) return;
-   Comment(StringFormat("NqDipSwing [%s] %s  thoat %s  spread %.0f points  lenh dang giu: %s\n%s%s",
+   Comment(StringFormat("NqDipSwing [%s] %s  thoat %s  spread %.0f points  vao duoi SMA%d: %s  lenh dang giu: %s\n%s%s",
                         InpEnableTrading ? "THAT" : "CHI LOG", _Symbol, (InpExitMode == EXIT_B) ? "B" : "A", SpreadPoints(),
+                        InpTrendSma, BelowTrendText(),
                         HoldText(), g_status, g_pending ? "\ndang cho: " + g_waitWhy : ""));
   }
 

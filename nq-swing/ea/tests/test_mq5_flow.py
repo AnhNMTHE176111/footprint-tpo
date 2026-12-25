@@ -126,7 +126,8 @@ int main() {
     if (c == "cfg") { string k; double v; std::cin >> k >> v;
       if (k == "live") InpEnableTrading = v != 0; else if (k == "mode") InpExitMode = (ENUM_EXIT_MODE)(int)v; else if (k == "protect") InpProtectAtr = v;
       else if (k == "addatr") InpAddOnAtr = v; else if (k == "margin") MARGIN = (int)v; else if (k == "spread") SPREAD = v;
-      else if (k == "equity") EQUITY = v; else if (k == "tester") TESTER = (int)v; else return 4; }
+      else if (k == "equity") EQUITY = v; else if (k == "tester") TESTER = (int)v;
+      else if (k == "below") InpBelowTrend = v != 0; else if (k == "belowpct") InpBelowTrendSizePct = v; else return 4; }
     else if (c == "bars") { int n; std::cin >> n; RATES.resize(n); for (auto& r : RATES) std::cin >> r.time >> r.open >> r.high >> r.low >> r.close; }
     else if (c == "init") { g_first = true; g_pending = g_needFix = false; g_waitDay = 0; g_waitWhy = ""; g_sendTries = 0; g_lastBuild = 0;
       for (auto& s : g_lastLog) s = ""; if (OnInit() != INIT_SUCCEEDED) return 5; }
@@ -175,11 +176,11 @@ BUY, WAIT, ADD, AFTER, OUT, NEXT = 1, 2, 3, 4, 5, 6
 
 
 class Sim:
-    """Chuỗi ngày: 230 ngày tăng đều rồi tới `tail`; mỗi ngày 13 nến M30. low = {ngày của tail: giá thấp nhất}."""
+    """Chuỗi ngày: 230 ngày đi đều từ base[0] tới base[1] (mặc định là tăng) rồi tới `tail`; mỗi ngày 13 nến M30. low = {ngày của tail: giá thấp nhất}."""
 
-    def __init__(self, ea, tail=DIP, low={}, **cfg):
+    def __init__(self, ea, tail=DIP, low={}, base=(15000, 20000), **cfg):
         self.ea, self.tail, self.cmd = ea, tail, []
-        c = list(np.linspace(15000, 20000, 230)) + tail
+        c = list(np.linspace(*base, 230)) + tail
         day, rows, self.days = R.DaysFromCivil(2025, 9, 2), [], []
         while len(self.days) < len(c):
             if R.DayOfWeek(day) not in (0, 6) and not R.IsUsHoliday(day) and not R.IsUsEarlyClose(day):
@@ -327,6 +328,103 @@ def test_short_history_outside_window_and_in_tester(ea):
 def test_paper_add_missed_outside_window(ea):
     s = Sim(ea).tick(BUY).tick(WAIT).tick(ADD, 1100).tick(AFTER).tick(OUT)
     assert s.run()[1:] == s.acts((BUY, 'SE MUA'), (WAIT, 'GIU'), (ADD, 'BO LO'), (AFTER, 'SE MUA THEM'), (OUT, 'SE DONG'))
+
+
+# ---------- vào dưới SMA xu hướng
+LOW = [15050, 14750, 14700, 14250, 14200, 14900, 14950]      # cùng nhịp với DIP nhưng sau 230 ngày giảm đều: mọi ngày dưới SMA200
+NOTE = 'duoi SMA xu huong; khoi luong 50 %'                  # CSV đổi dấu phẩy thành chấm phẩy
+
+
+def under(ea, **kw):
+    return Sim(ea, **{**dict(tail=LOW, base=(20000, 15000)), **kw})
+
+
+def lot_of(pct, price, equity=10000):
+    return int(equity * pct / 100 / (price + 1) * 100 + 1e-6) / 100
+
+
+def test_below_scenario_is_what_it_says(ea):
+    s = under(ea)
+    b = [s.bars[d] for d in s.days[1:]]
+    for k in range(len(LOW)):
+        assert b[229 + k].c == pytest.approx(LOW[k]) and b[229 + k].c < R.CalcSma(b, 229 + k, 200)
+    assert s.tail[WAIT] > s.tail[BUY] - s.atr(BUY) >= s.tail[ADD]
+
+
+def test_below_paper_half_size(ea):
+    s = walk(under(ea), BUY, NEXT)
+    assert s.run() == s.acts((0, 'KHONG'), (BUY, 'SE MUA'), (WAIT, 'GIU'), (ADD, 'SE MUA THEM'), (AFTER, 'GIU'), (OUT, 'SE DONG'), (NEXT, 'KHONG'))
+    full = walk(under(ea, belowpct=100), BUY, NEXT)
+    assert full.run() == s.run()
+    for row, price in ((2, 14750), (4, 14250)):
+        assert NOTE in s.csv[row][11] and 'khoi luong 100 %' in full.csv[row][11]
+        assert float(s.csv[row][15]) == lot_of(25, price) and float(full.csv[row][15]) == lot_of(50, price)
+    assert 'khong giam sau' in s.csv[1][11] and 'khong giam sau' in s.csv[7][11]                       # không còn đổ cho SMA
+    assert any('duoi SMA xu huong, khoi luong 50 %' in x for x in s.log)
+    assert any('vao duoi SMA200: BAT (khoi luong 50 %)' in x for x in s.log) and 'BAT (khoi luong 50 %)' in s.panel[-1]
+
+
+def test_below_live_half_size(ea):
+    s = walk(under(ea, live=1), BUY, ADD).do('pos').tick(AFTER).tick(OUT).do('pos')
+    assert [a for _, a in s.run()] == ['KHONG', 'MUA', 'GIU', 'MUA THEM', 'GIU', 'DONG']
+    assert [float(p[1]) for p in s.pos[0]] == [lot_of(25, 14750), lot_of(25, 14250)] and s.pos[1] == []
+    assert NOTE in s.csv[2][11] and NOTE in s.csv[4][11]
+
+
+def test_below_live_survives_restart_and_lost_reply(ea):
+    s = under(ea, live=1).do('lostreply', 1).tick(BUY).tick(BUY, 962).do('init').tick(WAIT)
+    for v in ('entryDay', 'entryAtr', 'entryRef'):
+        s.do('wipegv', v)
+    s.do('init').do('lostreply', 1).tick(ADD).tick(ADD, 962).do('pos')
+    assert [a for _, a in s.run()] == ['KHONG', 'MUA', 'GIU', 'MUA THEM']
+    assert [float(p[1]) for p in s.pos[0]] == [lot_of(25, 14750), lot_of(25, 14250)]
+    assert NOTE in s.csv[2][11] and NOTE in s.csv[4][11]
+
+
+def test_below_off(ea):
+    for kw in (dict(below=0), dict(below=0, live=1)):
+        s = walk(under(ea, **kw), BUY, NEXT).do('pos')
+        assert {a for _, a in s.run()} == {'KHONG'} and s.pos == [[]]
+        assert all(r[11] == 'duoi SMA xu huong' for r in s.csv[1:])
+        assert any('vao duoi SMA200: TAT' in x for x in s.log)
+
+
+def test_below_not_used_by_exit_b(ea):
+    for lv in (0, 1):
+        s = walk(under(ea, mode=1, live=lv), BUY, NEXT).do('pos')
+        assert {a for _, a in s.run()} == {'KHONG'} and s.pos == [[]]
+        assert all(r[11] == 'duoi SMA xu huong' for r in s.csv[1:])
+        assert sum('KHONG ap dung cho cach thoat B' in x for x in s.log) == 1
+    s = walk(under(ea, mode=1, below=0), BUY, BUY)
+    s.run()
+    assert not any('KHONG ap dung' in x for x in s.log)
+
+
+def test_above_trend_unchanged_by_flag(ea):
+    a, b = walk(live(ea), BUY, AFTER).do('pos'), walk(live(ea, below=0), BUY, AFTER).do('pos')
+    assert a.run() == b.run() and a.pos == b.pos and a.csv == b.csv
+    assert [float(p[1]) for p in a.pos[0]] == [lot_of(50, 19800), lot_of(50, 19300)]
+    assert not any('duoi SMA' in r[11] for r in a.csv)
+
+
+def test_add_size_follows_entry_day_not_flag(ea):
+    """Tắt cờ khi đang giữ lệnh vào dưới SMA: lệnh mua thêm vẫn theo khối lượng nhỏ của lệnh gốc."""
+    s = under(ea).tick(BUY).tick(WAIT).do('cfg below 0').do('init').tick(ADD)
+    assert [a for _, a in s.run()][-1] == 'SE MUA THEM' and float(s.csv[-1][15]) == lot_of(25, 14250)
+
+
+def test_add_is_small_when_entry_day_cannot_be_checked(ea):
+    """Lịch sử đang nạp quá ngắn để biết ngày vào ở trên hay dưới SMA: coi là dưới."""
+    s = Sim(ea).tick(BUY).tick(WAIT).feed(100).tick(ADD)
+    assert [a for _, a in s.run()][-1] == 'SE MUA THEM'
+    assert float(s.csv[2][15]) == lot_of(50, 19800) and float(s.csv[-1][15]) == lot_of(25, 19300) and NOTE in s.csv[-1][11]
+
+
+@pytest.mark.parametrize('pct,ok', [(0, False), (-5, False), (100.1, False), (100, True), (0.5, True)])
+def test_below_size_input_is_checked(ea, pct, ok):
+    s = under(ea, belowpct=pct)
+    r = subprocess.run([ea], input='\n'.join(s.cmd), capture_output=True, text=True, encoding='utf-8')
+    assert r.returncode == (0 if ok else 5) and ('input khong hop le' in r.stdout) == (not ok)
 
 
 # ---------- vào lệnh thật

@@ -1,0 +1,121 @@
+# Giai đoạn tìm 2012-01-01 → 2018-12-31: 1453 phiên dùng được. Phí khứ hồi 0,01 %. Không lợi thế ở 1:2 = chạm đích 33,3 %.
+
+## Họ 1 phá vùng mở cửa
+  5 phút đầu, stop mép kia                          1448 lệnh (1.00/ngày) · chạm đích 31.2 % · thắng 35.6 % · lãi:lỗ 1.74 · -0.027 R/lệnh · tổng   -39.5 R · p = 0.796 · stop 0.20 %
+  5 phút đầu, stop giữa vùng                        1448 lệnh (1.00/ngày) · chạm đích 34.4 % · thắng 34.5 % · lãi:lỗ 1.70 · -0.076 R/lệnh · tổng  -109.5 R · p = 0.984 · stop 0.10 %
+  15 phút đầu, stop mép kia                         1452 lệnh (1.00/ngày) · chạm đích 21.7 % · thắng 38.9 % · lãi:lỗ 1.51 · -0.023 R/lệnh · tổng   -33.6 R · p = 0.766 · stop 0.34 %
+  15 phút đầu, stop giữa vùng                       1452 lệnh (1.00/ngày) · chạm đích 31.6 % · thắng 33.7 % · lãi:lỗ 1.76 · -0.073 R/lệnh · tổng  -105.5 R · p = 0.966 · stop 0.17 %
+  30 phút đầu, stop mép kia                         1446 lệnh (1.00/ngày) · chạm đích 12.5 % · thắng 41.4 % · lãi:lỗ 1.29 · -0.042 R/lệnh · tổng   -61.4 R · p = 0.921 · stop 0.43 %
+  30 phút đầu, stop giữa vùng                       1446 lệnh (1.00/ngày) · chạm đích 27.0 % · thắng 34.1 % · lãi:lỗ 1.69 · -0.085 R/lệnh · tổng  -122.3 R · p = 0.993 · stop 0.22 %
+  60 phút đầu, stop mép kia                         1388 lệnh (0.96/ngày) · chạm đích  5.6 % · thắng 46.5 % · lãi:lỗ 1.09 · -0.020 R/lệnh · tổng   -28.4 R · p = 0.803 · stop 0.55 %
+  60 phút đầu, stop giữa vùng                       1388 lệnh (0.96/ngày) · chạm đích 21.1 % · thắng 40.8 % · lãi:lỗ 1.49 · +0.016 R/lệnh · tổng   +21.8 R · p = 0.320 · stop 0.28 %
+  → mang sang giai đoạn kiểm: 60 phút đầu, stop giữa vùng
+
+## Họ 2 đi theo đà
+  10:00 đã đi >= 0.5 biên độ                         997 lệnh (0.69/ngày) · chạm đích 28.4 % · thắng 36.6 % · lãi:lỗ 1.69 · -0.016 R/lệnh · tổng   -15.9 R · p = 0.649 · stop 0.24 %
+  10:00 đã đi >= 1.0 biên độ                         600 lệnh (0.41/ngày) · chạm đích 31.2 % · thắng 36.8 % · lãi:lỗ 1.74 · +0.011 R/lệnh · tổng    +6.3 R · p = 0.429 · stop 0.24 %
+  10:00 đã đi >= 1.5 biên độ                         344 lệnh (0.24/ngày) · chạm đích 34.9 % · thắng 39.8 % · lãi:lỗ 1.74 · +0.094 R/lệnh · tổng   +32.2 R · p = 0.086 · stop 0.23 %
+  10:30 đã đi >= 0.5 biên độ                         951 lệnh (0.65/ngày) · chạm đích 20.1 % · thắng 38.3 % · lãi:lỗ 1.44 · -0.064 R/lệnh · tổng   -61.3 R · p = 0.936 · stop 0.30 %
+  10:30 đã đi >= 1.0 biên độ                         595 lệnh (0.41/ngày) · chạm đích 22.7 % · thắng 38.5 % · lãi:lỗ 1.50 · -0.037 R/lệnh · tổng   -22.1 R · p = 0.745 · stop 0.29 %
+  10:30 đã đi >= 1.5 biên độ                         354 lệnh (0.24/ngày) · chạm đích 25.4 % · thắng 39.0 % · lãi:lỗ 1.58 · +0.006 R/lệnh · tổng    +2.2 R · p = 0.472 · stop 0.28 %
+  11:00 đã đi >= 0.5 biên độ                         965 lệnh (0.66/ngày) · chạm đích 16.6 % · thắng 42.2 % · lãi:lỗ 1.36 · -0.005 R/lệnh · tổng    -4.7 R · p = 0.546 · stop 0.35 %
+  11:00 đã đi >= 1.0 biên độ                         602 lệnh (0.41/ngày) · chạm đích 18.9 % · thắng 41.5 % · lãi:lỗ 1.44 · +0.011 R/lệnh · tổng    +6.9 R · p = 0.413 · stop 0.34 %
+  11:00 đã đi >= 1.5 biên độ                         344 lệnh (0.24/ngày) · chạm đích 20.3 % · thắng 40.4 % · lãi:lỗ 1.48 · +0.000 R/lệnh · tổng    +0.1 R · p = 0.497 · stop 0.32 %
+  12:00 đã đi >= 0.5 biên độ                         947 lệnh (0.65/ngày) · chạm đích 10.1 % · thắng 46.1 % · lãi:lỗ 1.17 · +0.003 R/lệnh · tổng    +2.4 R · p = 0.473 · stop 0.40 %
+  12:00 đã đi >= 1.0 biên độ                         609 lệnh (0.42/ngày) · chạm đích 11.7 % · thắng 45.3 % · lãi:lỗ 1.22 · +0.005 R/lệnh · tổng    +3.2 R · p = 0.458 · stop 0.38 %
+  12:00 đã đi >= 1.5 biên độ                         351 lệnh (0.24/ngày) · chạm đích 14.8 % · thắng 48.7 % · lãi:lỗ 1.23 · +0.074 R/lệnh · tổng   +25.9 R · p = 0.099 · stop 0.34 %
+  13:00 đã đi >= 0.5 biên độ                         951 lệnh (0.65/ngày) · chạm đích  6.3 % · thắng 49.1 % · lãi:lỗ 1.06 · +0.007 R/lệnh · tổng    +7.1 R · p = 0.395 · stop 0.43 %
+  13:00 đã đi >= 1.0 biên độ                         602 lệnh (0.41/ngày) · chạm đích  8.0 % · thắng 51.0 % · lãi:lỗ 1.07 · +0.042 R/lệnh · tổng   +25.1 R · p = 0.136 · stop 0.40 %
+  13:00 đã đi >= 1.5 biên độ                         365 lệnh (0.25/ngày) · chạm đích 10.7 % · thắng 50.4 % · lãi:lỗ 1.15 · +0.064 R/lệnh · tổng   +23.3 R · p = 0.087 · stop 0.39 %
+  14:00 đã đi >= 0.5 biên độ                         938 lệnh (0.65/ngày) · chạm đích  4.1 % · thắng 48.9 % · lãi:lỗ 1.04 · -0.001 R/lệnh · tổng    -1.0 R · p = 0.525 · stop 0.44 %
+  14:00 đã đi >= 1.0 biên độ                         607 lệnh (0.42/ngày) · chạm đích  4.6 % · thắng 50.2 % · lãi:lỗ 1.06 · +0.023 R/lệnh · tổng   +13.7 R · p = 0.225 · stop 0.43 %
+  14:00 đã đi >= 1.5 biên độ                         357 lệnh (0.25/ngày) · chạm đích  5.6 % · thắng 52.1 % · lãi:lỗ 1.14 · +0.070 R/lệnh · tổng   +24.9 R · p = 0.034 · stop 0.41 %
+  lần đầu ra khỏi dải 1 biên độ (xét mỗi 30 phút)   1131 lệnh (0.78/ngày) · chạm đích 23.4 % · thắng 39.7 % · lãi:lỗ 1.51 · -0.005 R/lệnh · tổng    -5.2 R · p = 0.555 · stop 0.27 %
+  lần đầu ra khỏi dải 1,5 biên độ (xét mỗi 30 phút)   792 lệnh (0.55/ngày) · chạm đích 24.7 % · thắng 42.6 % · lãi:lỗ 1.48 · +0.052 R/lệnh · tổng   +40.9 R · p = 0.134 · stop 0.27 %
+  → mang sang giai đoạn kiểm: 10:00 đã đi >= 1.5 biên độ
+
+## Họ 3 đánh ngược
+  10:00 đã đi >= 0.5 biên độ                         997 lệnh (0.69/ngày) · chạm đích 27.4 % · thắng 35.2 % · lãi:lỗ 1.67 · -0.060 R/lệnh · tổng   -59.8 R · p = 0.924 · stop 0.24 %
+  10:00 đã đi >= 1.0 biên độ                         600 lệnh (0.41/ngày) · chạm đích 29.0 % · thắng 34.3 % · lãi:lỗ 1.72 · -0.067 R/lệnh · tổng   -40.4 R · p = 0.886 · stop 0.24 %
+  10:00 đã đi >= 1.5 biên độ                         344 lệnh (0.24/ngày) · chạm đích 26.2 % · thắng 30.2 % · lãi:lỗ 1.74 · -0.176 R/lệnh · tổng   -60.6 R · p = 0.996 · stop 0.23 %
+  10:30 đã đi >= 0.5 biên độ                         951 lệnh (0.65/ngày) · chạm đích 24.9 % · thắng 42.1 % · lãi:lỗ 1.54 · +0.066 R/lệnh · tổng   +62.6 R · p = 0.051 · stop 0.30 %
+  10:30 đã đi >= 1.0 biên độ                         595 lệnh (0.41/ngày) · chạm đích 28.2 % · thắng 39.8 % · lãi:lỗ 1.65 · +0.055 R/lệnh · tổng   +32.9 R · p = 0.165 · stop 0.29 %
+  10:30 đã đi >= 1.5 biên độ                         354 lệnh (0.24/ngày) · chạm đích 29.7 % · thắng 38.4 % · lãi:lỗ 1.74 · +0.050 R/lệnh · tổng   +17.9 R · p = 0.245 · stop 0.28 %
+  11:00 đã đi >= 0.5 biên độ                         965 lệnh (0.66/ngày) · chạm đích 17.4 % · thắng 40.7 % · lãi:lỗ 1.38 · -0.027 R/lệnh · tổng   -25.9 R · p = 0.737 · stop 0.35 %
+  11:00 đã đi >= 1.0 biên độ                         602 lệnh (0.41/ngày) · chạm đích 20.8 % · thắng 39.2 % · lãi:lỗ 1.49 · -0.022 R/lệnh · tổng   -13.3 R · p = 0.650 · stop 0.34 %
+  11:00 đã đi >= 1.5 biên độ                         344 lệnh (0.24/ngày) · chạm đích 22.1 % · thắng 36.0 % · lãi:lỗ 1.56 · -0.072 R/lệnh · tổng   -24.7 R · p = 0.822 · stop 0.32 %
+  12:00 đã đi >= 0.5 biên độ                         947 lệnh (0.65/ngày) · chạm đích 11.0 % · thắng 42.9 % · lãi:lỗ 1.21 · -0.043 R/lệnh · tổng   -40.4 R · p = 0.875 · stop 0.40 %
+  12:00 đã đi >= 1.0 biên độ                         609 lệnh (0.42/ngày) · chạm đích 12.8 % · thắng 41.7 % · lãi:lỗ 1.25 · -0.052 R/lệnh · tổng   -31.9 R · p = 0.864 · stop 0.38 %
+  12:00 đã đi >= 1.5 biên độ                         351 lệnh (0.24/ngày) · chạm đích 13.1 % · thắng 36.5 % · lãi:lỗ 1.35 · -0.120 R/lệnh · tổng   -42.1 R · p = 0.961 · stop 0.34 %
+  13:00 đã đi >= 0.5 biên độ                         951 lệnh (0.65/ngày) · chạm đích  7.9 % · thắng 43.6 % · lãi:lỗ 1.23 · -0.017 R/lệnh · tổng   -16.4 R · p = 0.733 · stop 0.43 %
+  13:00 đã đi >= 1.0 biên độ                         602 lệnh (0.41/ngày) · chạm đích  9.3 % · thắng 41.0 % · lãi:lỗ 1.29 · -0.043 R/lệnh · tổng   -25.7 R · p = 0.844 · stop 0.40 %
+  13:00 đã đi >= 1.5 biên độ                         365 lệnh (0.25/ngày) · chạm đích  9.9 % · thắng 38.9 % · lãi:lỗ 1.36 · -0.058 R/lệnh · tổng   -21.3 R · p = 0.873 · stop 0.39 %
+  14:00 đã đi >= 0.5 biên độ                         938 lệnh (0.65/ngày) · chạm đích  3.9 % · thắng 46.1 % · lãi:lỗ 1.07 · -0.026 R/lệnh · tổng   -24.5 R · p = 0.867 · stop 0.44 %
+  14:00 đã đi >= 1.0 biên độ                         607 lệnh (0.42/ngày) · chạm đích  4.8 % · thắng 44.3 % · lãi:lỗ 1.07 · -0.051 R/lệnh · tổng   -31.0 R · p = 0.950 · stop 0.43 %
+  14:00 đã đi >= 1.5 biên độ                         357 lệnh (0.25/ngày) · chạm đích  3.6 % · thắng 42.0 % · lãi:lỗ 1.00 · -0.102 R/lệnh · tổng   -36.4 R · p = 0.996 · stop 0.41 %
+  → mang sang giai đoạn kiểm: 10:30 đã đi >= 0.5 biên độ
+
+## Họ 3b đánh ngược, chỉ cùng xu hướng ngày
+  10:00 đã đi >= 0.5 biên độ                         476 lệnh (0.33/ngày) · chạm đích 23.3 % · thắng 32.4 % · lãi:lỗ 1.60 · -0.161 R/lệnh · tổng   -76.6 R · p = 0.997 · stop 0.24 %
+  10:00 đã đi >= 1.0 biên độ                         293 lệnh (0.20/ngày) · chạm đích 24.9 % · thắng 31.4 % · lãi:lỗ 1.67 · -0.169 R/lệnh · tổng   -49.5 R · p = 0.992 · stop 0.23 %
+  10:00 đã đi >= 1.5 biên độ                         166 lệnh (0.11/ngày) · chạm đích 20.5 % · thắng 24.7 % · lãi:lỗ 1.70 · -0.350 R/lệnh · tổng   -58.2 R · p = 1.000 · stop 0.22 %
+  10:30 đã đi >= 0.5 biên độ                         466 lệnh (0.32/ngày) · chạm đích 24.5 % · thắng 42.1 % · lãi:lỗ 1.52 · +0.059 R/lệnh · tổng   +27.6 R · p = 0.170 · stop 0.29 %
+  10:30 đã đi >= 1.0 biên độ                         298 lệnh (0.21/ngày) · chạm đích 28.2 % · thắng 38.6 % · lãi:lỗ 1.67 · +0.032 R/lệnh · tổng    +9.4 R · p = 0.339 · stop 0.29 %
+  10:30 đã đi >= 1.5 biên độ                         185 lệnh (0.13/ngày) · chạm đích 30.3 % · thắng 37.3 % · lãi:lỗ 1.76 · +0.030 R/lệnh · tổng    +5.6 R · p = 0.388 · stop 0.28 %
+  11:00 đã đi >= 0.5 biên độ                         456 lệnh (0.31/ngày) · chạm đích 18.6 % · thắng 40.6 % · lãi:lỗ 1.39 · -0.029 R/lệnh · tổng   -13.3 R · p = 0.679 · stop 0.34 %
+  11:00 đã đi >= 1.0 biên độ                         300 lệnh (0.21/ngày) · chạm đích 22.3 % · thắng 38.7 % · lãi:lỗ 1.54 · -0.019 R/lệnh · tổng    -5.7 R · p = 0.610 · stop 0.33 %
+  11:00 đã đi >= 1.5 biên độ                         173 lệnh (0.12/ngày) · chạm đích 23.7 % · thắng 34.7 % · lãi:lỗ 1.62 · -0.089 R/lệnh · tổng   -15.3 R · p = 0.800 · stop 0.32 %
+  12:00 đã đi >= 0.5 biên độ                         449 lệnh (0.31/ngày) · chạm đích 11.4 % · thắng 43.2 % · lãi:lỗ 1.18 · -0.049 R/lệnh · tổng   -21.9 R · p = 0.838 · stop 0.39 %
+  12:00 đã đi >= 1.0 biên độ                         287 lệnh (0.20/ngày) · chạm đích 13.2 % · thắng 40.4 % · lãi:lỗ 1.29 · -0.068 R/lệnh · tổng   -19.4 R · p = 0.867 · stop 0.39 %
+  12:00 đã đi >= 1.5 biên độ                         172 lệnh (0.12/ngày) · chạm đích 14.0 % · thắng 36.0 % · lãi:lỗ 1.41 · -0.114 R/lệnh · tổng   -19.7 R · p = 0.905 · stop 0.34 %
+  13:00 đã đi >= 0.5 biên độ                         439 lệnh (0.30/ngày) · chạm đích  8.0 % · thắng 43.5 % · lãi:lỗ 1.17 · -0.041 R/lệnh · tổng   -18.0 R · p = 0.833 · stop 0.43 %
+  13:00 đã đi >= 1.0 biên độ                         279 lệnh (0.19/ngày) · chạm đích 10.0 % · thắng 41.6 % · lãi:lỗ 1.23 · -0.058 R/lệnh · tổng   -16.1 R · p = 0.839 · stop 0.40 %
+  13:00 đã đi >= 1.5 biên độ                         185 lệnh (0.13/ngày) · chạm đích  8.6 % · thắng 37.3 % · lãi:lỗ 1.23 · -0.139 R/lệnh · tổng   -25.8 R · p = 0.984 · stop 0.39 %
+  14:00 đã đi >= 0.5 biên độ                         436 lệnh (0.30/ngày) · chạm đích  3.2 % · thắng 48.9 % · lãi:lỗ 0.98 · -0.021 R/lệnh · tổng    -9.1 R · p = 0.704 · stop 0.44 %
+  14:00 đã đi >= 1.0 biên độ                         277 lệnh (0.19/ngày) · chạm đích  3.6 % · thắng 47.7 % · lãi:lỗ 0.99 · -0.036 R/lệnh · tổng    -9.9 R · p = 0.738 · stop 0.43 %
+  14:00 đã đi >= 1.5 biên độ                         172 lệnh (0.12/ngày) · chạm đích  2.3 % · thắng 44.8 % · lãi:lỗ 0.97 · -0.089 R/lệnh · tổng   -15.3 R · p = 0.918 · stop 0.40 %
+  → mang sang giai đoạn kiểm: 10:30 đã đi >= 0.5 biên độ
+
+## Họ 4 khoảng trống mở cửa
+  lấp khoảng trống >= 0.1 ATR                       1109 lệnh (0.76/ngày) · chạm đích 32.1 % · thắng 37.5 % · lãi:lỗ 1.67 · +0.001 R/lệnh · tổng    +0.8 R · p = 0.500 · stop 0.20 %
+  lấp khoảng trống >= 0.25 ATR                       710 lệnh (0.49/ngày) · chạm đích 29.6 % · thắng 37.7 % · lãi:lỗ 1.67 · +0.006 R/lệnh · tổng    +4.3 R · p = 0.456 · stop 0.27 %
+  lấp khoảng trống >= 0.5 ATR                        304 lệnh (0.21/ngày) · chạm đích 24.3 % · thắng 40.5 % · lãi:lỗ 1.53 · +0.020 R/lệnh · tổng    +6.2 R · p = 0.387 · stop 0.41 %
+  đi theo khoảng trống >= 0.1 ATR                   1109 lệnh (0.76/ngày) · chạm đích 28.0 % · thắng 34.5 % · lãi:lỗ 1.65 · -0.087 R/lệnh · tổng   -96.9 R · p = 0.995 · stop 0.20 %
+  đi theo khoảng trống >= 0.25 ATR                   710 lệnh (0.49/ngày) · chạm đích 26.8 % · thắng 36.8 % · lãi:lỗ 1.65 · -0.027 R/lệnh · tổng   -19.2 R · p = 0.742 · stop 0.27 %
+  đi theo khoảng trống >= 0.5 ATR                    304 lệnh (0.21/ngày) · chạm đích 21.4 % · thắng 41.1 % · lãi:lỗ 1.51 · +0.029 R/lệnh · tổng    +9.0 R · p = 0.340 · stop 0.41 %
+  → mang sang giai đoạn kiểm: đi theo khoảng trống >= 0.5 ATR
+
+## Họ 5 giờ cuối (không có đích)
+  15:00 theo nửa giờ đầu                            1453 lệnh (1.00/ngày) · chạm đích  0.0 % · thắng 46.5 % · lãi:lỗ 1.04 · -0.008 R/lệnh · tổng   -12.1 R · p = 0.904 · stop 1.13 %
+  15:00 theo cả phiên                               1451 lệnh (1.00/ngày) · chạm đích  0.0 % · thắng 47.6 % · lãi:lỗ 0.98 · -0.009 R/lệnh · tổng   -13.0 R · p = 0.922 · stop 1.13 %
+  15:00 theo 30 phút trước                          1451 lệnh (1.00/ngày) · chạm đích  0.0 % · thắng 49.5 % · lãi:lỗ 1.02 · -0.000 R/lệnh · tổng    -0.5 R · p = 0.524 · stop 1.13 %
+  15:30 theo nửa giờ đầu                            1453 lệnh (1.00/ngày) · chạm đích  0.0 % · thắng 48.1 % · lãi:lỗ 1.02 · -0.003 R/lệnh · tổng    -4.7 R · p = 0.758 · stop 1.13 %
+  15:30 theo cả phiên                               1451 lệnh (1.00/ngày) · chạm đích  0.0 % · thắng 48.1 % · lãi:lỗ 1.02 · -0.003 R/lệnh · tổng    -4.9 R · p = 0.758 · stop 1.13 %
+  15:30 theo 30 phút trước                          1451 lệnh (1.00/ngày) · chạm đích  0.0 % · thắng 47.0 % · lãi:lỗ 1.00 · -0.007 R/lệnh · tổng    -9.8 R · p = 0.958 · stop 1.13 %
+  → mang sang giai đoạn kiểm: 15:00 theo 30 phút trước
+
+## Họ 6 đỉnh / đáy hôm trước
+  phá rồi đi theo, stop 0.15 ATR                     783 lệnh (0.54/ngày) · chạm đích 29.4 % · thắng 33.8 % · lãi:lỗ 1.68 · -0.096 R/lệnh · tổng   -74.9 R · p = 0.972 · stop 0.17 %
+  phá rồi đi theo, stop 0.25 ATR                     783 lệnh (0.54/ngày) · chạm đích 22.5 % · thắng 39.0 % · lãi:lỗ 1.49 · -0.028 R/lệnh · tổng   -22.1 R · p = 0.741 · stop 0.28 %
+  phá hỏng, chờ 30 phút                              462 lệnh (0.32/ngày) · chạm đích 35.9 % · thắng 40.0 % · lãi:lỗ 1.70 · +0.086 R/lệnh · tổng   +39.7 R · p = 0.092 · stop 0.14 %
+  phá hỏng, chờ 60 phút                              508 lệnh (0.35/ngày) · chạm đích 34.1 % · thắng 39.0 % · lãi:lỗ 1.71 · +0.057 R/lệnh · tổng   +28.9 R · p = 0.185 · stop 0.15 %
+  → mang sang giai đoạn kiểm: phá hỏng, chờ 30 phút
+
+## Họ 8 sau ngày giảm sâu
+  buy lúc 09:31, stop 0.25 ATR                       149 lệnh (0.10/ngày) · chạm đích 34.9 % · thắng 38.9 % · lãi:lỗ 1.86 · +0.113 R/lệnh · tổng   +16.8 R · p = 0.141 · stop 0.31 %
+  buy lúc 09:31, stop 0.5 ATR                        149 lệnh (0.10/ngày) · chạm đích 13.4 % · thắng 44.3 % · lãi:lỗ 1.33 · +0.027 R/lệnh · tổng    +4.0 R · p = 0.396 · stop 0.62 %
+  buy lúc 10:00, stop 0.25 ATR                       149 lệnh (0.10/ngày) · chạm đích 23.5 % · thắng 28.9 % · lãi:lỗ 1.80 · -0.193 R/lệnh · tổng   -28.8 R · p = 0.953 · stop 0.31 %
+  buy lúc 10:00, stop 0.5 ATR                        149 lệnh (0.10/ngày) · chạm đích  8.1 % · thắng 44.3 % · lãi:lỗ 1.16 · -0.036 R/lệnh · tổng    -5.4 R · p = 0.676 · stop 0.62 %
+  → mang sang giai đoạn kiểm: None
+
+## Họ 9 giảm sâu trên nến 30 / 60 phút (thoát khi hồi, không có đích)
+  nến 30 phút, RSI2 < 10, giữ qua đêm                815 lệnh (0.56/ngày) · chạm đích  0.0 % · thắng 67.1 % · lãi:lỗ 0.50 · +0.002 R/lệnh · tổng    +1.6 R · p = 0.464 · stop 1.09 %
+  nến 30 phút, RSI2 < 10, thoát trong ngày           844 lệnh (0.58/ngày) · chạm đích  0.0 % · thắng 62.6 % · lãi:lỗ 0.58 · -0.004 R/lệnh · tổng    -3.6 R · p = 0.638 · stop 1.09 %
+  nến 30 phút, RSI2 < 5, giữ qua đêm                 484 lệnh (0.33/ngày) · chạm đích  0.0 % · thắng 67.4 % · lãi:lỗ 0.44 · -0.016 R/lệnh · tổng    -7.7 R · p = 0.766 · stop 1.09 %
+  nến 30 phút, RSI2 < 5, thoát trong ngày            504 lệnh (0.35/ngày) · chạm đích  0.0 % · thắng 63.3 % · lãi:lỗ 0.56 · -0.004 R/lệnh · tổng    -1.8 R · p = 0.599 · stop 1.09 %
+  nến 60 phút, RSI2 < 10, giữ qua đêm                381 lệnh (0.26/ngày) · chạm đích  0.0 % · thắng 63.5 % · lãi:lỗ 0.57 · -0.002 R/lệnh · tổng    -0.9 R · p = 0.532 · stop 1.08 %
+  nến 60 phút, RSI2 < 10, thoát trong ngày           417 lệnh (0.29/ngày) · chạm đích  0.0 % · thắng 57.3 % · lãi:lỗ 0.74 · -0.001 R/lệnh · tổng    -0.3 R · p = 0.501 · stop 1.10 %
+  nến 60 phút, RSI2 < 5, giữ qua đêm                 235 lệnh (0.16/ngày) · chạm đích  0.0 % · thắng 60.0 % · lãi:lỗ 0.59 · -0.030 R/lệnh · tổng    -7.0 R · p = 0.756 · stop 1.08 %
+  nến 60 phút, RSI2 < 5, thoát trong ngày            260 lệnh (0.18/ngày) · chạm đích  0.0 % · thắng 57.3 % · lãi:lỗ 0.76 · +0.005 R/lệnh · tổng    +1.2 R · p = 0.429 · stop 1.11 %
+  → mang sang giai đoạn kiểm: nến 60 phút, RSI2 < 5, thoát trong ngày
+

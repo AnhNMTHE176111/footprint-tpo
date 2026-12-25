@@ -1,0 +1,11 @@
+{
+ "1 phá vùng mở cửa": "60 phút đầu, stop giữa vùng",
+ "2 đi theo đà": "10:00 đã đi >= 1.5 biên độ",
+ "3 đánh ngược": "10:30 đã đi >= 0.5 biên độ",
+ "3b đánh ngược, chỉ cùng xu hướng ngày": "10:30 đã đi >= 0.5 biên độ",
+ "4 khoảng trống mở cửa": "đi theo khoảng trống >= 0.5 ATR",
+ "5 giờ cuối (không có đích)": "15:00 theo 30 phút trước",
+ "6 đỉnh / đáy hôm trước": "phá hỏng, chờ 30 phút",
+ "8 sau ngày giảm sâu": null,
+ "9 giảm sâu trên nến 30 / 60 phút (thoát khi hồi, không có đích)": "nến 60 phút, RSI2 < 5, thoát trong ngày"
+}

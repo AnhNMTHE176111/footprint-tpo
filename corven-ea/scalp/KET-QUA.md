@@ -68,6 +68,25 @@ stop-loss 3,75 điểm, đích 7,5 điểm. Điều kiện "không có râu rút
 - Bản lệnh stop đặt sẵn ở đỉnh + 1 tick (luật A): giai đoạn học thắng 36 .. 48 %, kiểm mù 15 lệnh, 33 .. 53 %. Khoảng quá rộng.
 - Giai đoạn niêm phong của NQ nay đã dùng cho họ luật này; không được chỉnh luật theo nó nữa.
 
+## 4b. Đặt stop-loss sau một "khu vực an toàn" (giai đoạn học, R:R 1:2, `r7_sl_vung.py`)
+
+Stop-loss = mép xa của khu vực + 1 điểm, đích = 2 lần khoảng stop-loss, vào market theo 6 loại tín hiệu, một vị thế một lúc.
+
+| Stop-loss đặt sau | Lệnh/ngày | Stop-loss trung vị | Thắng (tín hiệu) | Thắng (vào ngẫu nhiên, cùng cách đặt) | R mỗi lệnh |
+|---|---|---|---|---|---|
+| Cực trị của tín hiệu | 31,5 | 15 điểm | 33,2 % | — | −0,06 .. 0,00 |
+| Đáy / đỉnh 15 nến | 24,7 | 20 điểm | 33,1 % | 33,3 % | −0,05 .. +0,01 |
+| Mức VA / POC / VWAP / đỉnh đáy phiên gần nhất | 35,7 | 14 điểm | 32,0 % | 33,1 % | −0,09 .. −0,04 |
+| Đáy / đỉnh 60 nến | 13,7 | 31 điểm | 31,1 % | 32,8 % | −0,08 .. −0,04 |
+| Đáy / đỉnh cấu trúc M5 | 8,2 | 47 điểm | 31,3 % | 32,2 % | −0,06 .. −0,01 |
+| Order Block M5 | 6,2 | 69 điểm | 27,4 % | 32,1 % | −0,13 .. −0,08 |
+
+- Không khu vực nào "an toàn" hơn ngẫu nhiên: giá vẫn chạm stop-loss khoảng 2 trên 3 lần. Stop-loss rộng ra thì phí nhẹ đi nên
+  mỗi lệnh lỗ ít hơn (−0,06R so với −0,15R ở stop-loss 3 điểm), nhưng tỉ lệ thắng không tăng.
+- Khu vực khung lớn (M15, H1, Order Block M15 / H1): stop-loss 90–275 điểm, 31–68 % số lệnh hết phiên mà chưa chạm gì.
+- Chỉ lấy lệnh mà stop-loss sau khu vực vẫn dưới 4 điểm: 0,5–3,6 lệnh/ngày, M1 không phân xử được 16–33 % số lệnh.
+  Đáng kiểm lại bằng dữ liệu giây: vào sát đáy / đỉnh cấu trúc M5 (221 lệnh, thắng 33 .. 53 %); các kiểu khác 22 .. 55 %.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -82,6 +101,7 @@ python -m pytest tests -q        # 237 test của bộ chấm sim.py
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
+python r7_sl_vung.py             # stop-loss sau khu vực an toàn
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị.

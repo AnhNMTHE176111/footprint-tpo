@@ -87,6 +87,23 @@ Stop-loss = mép xa của khu vực + 1 điểm, đích = 2 lần khoảng stop-
 - Chỉ lấy lệnh mà stop-loss sau khu vực vẫn dưới 4 điểm: 0,5–3,6 lệnh/ngày, M1 không phân xử được 16–33 % số lệnh.
   Đáng kiểm lại bằng dữ liệu giây: vào sát đáy / đỉnh cấu trúc M5 (221 lệnh, thắng 33 .. 53 %); các kiểu khác 22 .. 55 %.
 
+## 4c. Chỉ lấy lệnh "một bên thua, một bên thắng" và thuận bias / xu hướng (giai đoạn học, `r8_dieu_kien.py`)
+
+"Một bên thua" = hấp thụ rồi test lại, phá vỡ thất bại, kiệt sức. Bias = cấu trúc H1 (và H4); xu hướng = cấu trúc M15.
+Trong 2.995 lệnh thua của bản gốc: 25 % có "một bên thua"; 43 % thuận M15, 45 % thuận H1; chỉ **5,5 %** đủ cả hai điều kiện.
+
+| Chỉ lấy lệnh | Stop-loss 3 điểm: lệnh/ngày, thắng (xấu .. tốt) | Stop-loss sau cực trị tín hiệu: lệnh/ngày, thắng |
+|---|---|---|
+| Mọi tín hiệu | 86 — 34,0 % (27,5 .. 46,5) | 31,5 — 33,2 % |
+| Có một bên thua | 25 — 35,8 % (27,6 .. 50,5) | 16,3 — 32,9 % |
+| + thuận M15 + H1 | 5,6 — 35,7 % (28,0 .. 49,6) | 5,0 — 31,2 % |
+| + thuận M15 + H1 + H4 | 2,9 — 36,8 % (30,1 .. 48,4) | 2,6 — 33,5 % |
+| Có một bên thua nhưng NGƯỢC M15 + H1 | 10 — 34,3 % (26,1 .. 50,0) | 7,7 — 33,0 % |
+
+Lọc đủ điều kiện chỉ thêm 1–3 điểm phần trăm ở stop-loss 3 điểm (vẫn dưới mức hoà vốn 38,9 %) và không thêm gì ở stop-loss rộng.
+Giới hạn: "một bên thua" ở đây là bản code từ khối lượng Bid / Ask theo mức giá của nến M1 / M5, ngưỡng do agent chọn; không có
+bóng (lệnh lớn) vì dữ liệu không ghi từng lệnh. Nó kiểm bản code, không kiểm cách đọc bằng mắt.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất

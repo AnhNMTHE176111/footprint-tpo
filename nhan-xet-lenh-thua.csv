@@ -1,0 +1,45 @@
+﻿so_lenh,gio_vn,phia,tin_hieu,danh_gia,nhan_xet
+1,2026-06-18 14:09,sell,"Phân kỳ CVD M1","SL đặt sai chỗ","1. sai SL, đặt SL qua cây nến trap +1 delta ấy
+2. cây -25 có thể vào được luôn. Vì đã xuất hiện CVD phân kì + trap buy, cây nến -25 là kết quả thì xác nhận luôn"
+2,2026-06-18 14:54,sell,"Hấp thụ rồi test lại M1","Không nên vào","1. Nến chưa thể hiện trap rõ ràng. Vì trap thì phải rút râu đủ dài, râu này đang hơi ngắn
+2. Ở ảnh 2 này thì có 2 lệnh trap rất rõ ràng:
+- Nến 14:05 có trap ở đỉnh râu, và ngay sau đó là nến -25 confirm
+- nến 15h10 có trap ở đỉnh râu, sau đó nến  15h13 confirm delta âm mạnh và có cả bóng đỏ tức là thể hiện sell lao vào
+SL của cả 2 lệnh này đều đặt qua trap buy nhé"
+3,2026-06-18 15:20,buy,"Test lại chuỗi mất cân bằng M1","Không nên vào","1. Stack imbl buy đã được test ngay cây nến +23 sau nó rồi
+2. Không có nến cf tốt, bạn vào entry tại nến 15h20 thì delta dương và kết quả giảm nên ko tốt 1 chút nào. 1 lí do nữa là từ đỉnh 15h10 tới đỉnh 15h18 là CVD đã giảm đồng thuận với kết quả nến cũng giảm
+3. Tại đây có trap buy tại nến 15h10 và sau đó nến sell mạnh 15h13 có bóng nổ ở thân nến, 1 setup đẹp"
+4,2026-06-18 17:31,sell,"Test lại chuỗi mất cân bằng M1","SL đặt sai chỗ","1. SL quá ngắn
+2. Nên đặt ở sau nhịp hồi test rất tốt là ở trên râu nến cây 17h30 ấy
+Còn lệnh bạn vào rất tốt, tức là khi xuất hiện stack imbl sẽ có nến test vào vùng stack imbl đấy, và sau đó có nến thuận chiều theo stack imbl thì có thể vào được"
+5,2026-06-18 18:15,buy,"Fail Break (phá vỡ thất bại) M5","Vào đúng, vẫn thua","1. Mức bị phá vỡ thì sẽ tính theo giá đóng cửa chứ ko tính theo râu nến
+2. tuy nhiên thì ở đây vẫn vào đúng, có trap sell ở nến 18h11 và ngay sau đó là nến +31 và đóng nến mạnh
+Và khi vào lệnh thì SL phải đặt dưới râu nến trap nhé"
+6,2026-06-18 20:01,buy,"Test lại chuỗi mất cân bằng M1","Sai hướng","1. Stack imbl buy đã được test bởi cây +67 rồi
+2. Nhưng ở đây cũng là đà cuối của 1 con sóng tăng, những người vào ở stack imbl buy ở đây là những người fomo buy, kể cả ngay sau đó là nến +192 cũng là nổ 2 bóng là những người buy đu đỉnh
+3. Ở trường hợp giá đang tăng như này thì phải đợi nhịp hồi rõ ràng thì mới entry đẹp được
+4. Có 2 entry rất đẹp:
+- Nến 19h58 có trap buy, và entry vào nến 19h59 có delta -46 và đóng mạnh dưới, SL đặt qua râu nến -31
+- nến 20h04 có trap sell và sau đó là nến +59 thuận đà tăng. Và đây chính là nhịp hồi mà tôi nói ở mục số 3."
+7,2026-06-18 20:05,sell,"Fail Break (phá vỡ thất bại) M5","Sai hướng","cái này tôi đã nói ở lệnh số 6 rồi nhé
+1. Đà đang tăng
+2. Đây là nhịp hồi
+3. Có trap sell
+4. Ngay sau trap sell alf nến tăng mạnh +59 thì confirm rất đẹp"
+8,2026-06-18 20:20,sell,"Fail Break (phá vỡ thất bại) M5","Không nên vào","Không có bóng nến thì ko entry gì cả nhé
+1. Bóng nến thể hiện có 1 phe vào quyết liệt
+2. Và khi có 1 phe vào thì ta có thể xác định được phe đó thằng hoặc phe đó thua
+3. từ đó mới có thể entry theo hướng nào để tối ưu
+4. khi ko có bóng nổ tức là chưa rõ ràng bên nào thằng hay thua cả nhé."
+9,2026-06-18 21:55,sell,"Fail Break (phá vỡ thất bại) M5","Không nên vào","1. giống lệnh 8, ko rõ ràng, ko có bóng nổ
+2. ở ảnh này thì bỏ lỡ 3 entry trap rất đẹp:
+- Nến 21h24 có trap buy và ngay tại đó có bóng sell nổ trong thân nến luôn, có thể entry vào ngay nến đấy hoặc cẩn thận đợi đến nến 21h26 đóng rất mạnh xuống dưới và delta -409 rất tốt, SL qua bóng trap buy
+- Nến 22h11 có trap buy, và nến 22h14 đóng mạnh xuống dưới -78 delta, cũng rất tốt. Đồng thời đỉnh 22h11 và 21h48 là đỉnh sau cao hơn đỉnh trước nhưng CVD phân kì ở 2 đỉnh đó
+- Nến 22h46 (có trap sell) và 22h37 là 2 đáy cũng phân kì, đỉnh sau cao hơn đỉnh trước nhưng CVD lại đáy sau thấp hơn đáy trước, thể hiện rằng lực sell mạnh nhưng ko có kết quả, và entry ở nến 22h47, SL dưới cây nến entry luôn vì nến entry thấp hơn trap sell (nếu trap sell thấp hơn thì SL theo trap sell đó)"
+10,2026-06-18 22:18,sell,"Phân kỳ CVD M3","","Trời ơi, 1 setup cực kì đẹp luôn
+1. CVD phân kì là chính xác
+2. Nhưng có trap buy ở cây +191 kìa, và sau đó cây 22h14 có thể entry được luôn vì nó đóng rất mạnh, dài, delta -78, SL ở trên trap buy
+Bạn đã vào sai nến rồi."
+11,2026-06-18 22:42,sell,"Test lại chuỗi mất cân bằng M1","Vào sớm","1. Khi đã test rồi và sau nến tets là nến 22h43 có đóng mạnh + delta -20 rất đẹp đó, SL có thể ngay trên cây nến cf đó luôn.
+2. Lệnh bỏ lỡ:
+nến 22h38 và 22h46 có CVD phân kì, nến 22h46 còn có trap sell, ngay sau đó nến 22h47 lại có delta +99 đóng mạnh lên trên => 1 setup cực kì đẹp CVD + trap"

@@ -33,8 +33,8 @@ button{cursor:pointer}button:hover{background:#303030}button[aria-pressed=true]{
 </div>
 <script>
 const R=/*DATA*/null;
-const K=['Phân kỳ CVD','Hấp thụ rồi test lại','Kiệt sức','Fail Break (phá vỡ thất bại)','Ô POC lệch hẳn một bên','Test lại chuỗi mất cân bằng'],LOSER=[0,1,1,1,0,0];
-const VERD=['Không nên vào','Vào đúng, vẫn thua','Sai hướng','Vào sớm','SL đặt sai chỗ'];
+const TRAP=R.mode==='trap',K=R.K||['Phân kỳ CVD','Hấp thụ rồi test lại','Kiệt sức','Fail Break (phá vỡ thất bại)','Ô POC lệch hẳn một bên','Test lại chuỗi mất cân bằng'],LOSER=[0,1,1,1,0,0];if(R.title)document.title=R.title;
+const VERD=R.verd||['Không nên vào','Vào đúng, vẫn thua','Sai hướng','Vào sớm','SL đặt sai chỗ'];
 const BUY='#338ced',SELL='#e76624',TX='#efefef',MU='#9c9c9c',SURF='#191919';
 const N=R.n,O=new Int32Array(N),H=new Int32Array(N),L=new Int32Array(N),C=new Int32Array(N),TM=new Float64Array(N),CV=new Int32Array(N),S0=new Int32Array(N);
 {let t=R.t0,g=0,c=0,s=-1,cv=0;for(let i=0;i<N;i++){if(i){let st=1;if(g<R.gap.length&&R.gap[g][0]===i)st=R.gap[g++][1];t+=st*60}TM[i]=t;
@@ -42,7 +42,7 @@ const N=R.n,O=new Int32Array(N),H=new Int32Array(N),L=new Int32Array(N),C=new In
  O[i]=c+R.o[i];C[i]=c+R.c[i];c=C[i];H[i]=Math.max(O[i],C[i])+R.h[i];L[i]=Math.min(O[i],C[i])-R.l[i]}}
 const idx=a=>{const p=new Int32Array(N+1);for(const x of a)p[x[0]+1]++;for(let i=0;i<N;i++)p[i+1]+=p[i];return p},DP=idx(R.dots),BP=idx(R.big);
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
-const KEY='nq-sl3-review';let rev={};try{rev=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const KEY=R.key||'nq-sl3-review';let rev={};try{rev=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rev))}catch(e){}};
 let list=[],pos=0,before=36,after=19,tf5=false,showOB=false,showVA=true,geo=null;
 const vn=t=>new Date((t+25200)*1000).toISOString(),hm=t=>vn(t).slice(11,16),dm=t=>vn(t).slice(8,10)+'/'+vn(t).slice(5,7);
@@ -50,20 +50,21 @@ const fp=(p,off)=>((p-off)/4).toLocaleString('vi-VN',{minimumFractionDigits:2,ma
 const ny=t=>+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'}).format(new Date(t*1000)).replace(':','');
 const PH=R.tr.map(r=>{const m=ny(TM[r[0]]);return m>=1800||m<300?'A':m<930?'E':'U'});
 K.forEach((k,i)=>$('fK').add(new Option(`${k} (${R.tr.filter(r=>r[5]===i).length})`,i)));$('fK').add(new Option('Mọi tín hiệu',''),0);$('fK').value='';
-[...new Set(R.tr.map(r=>r[12]))].forEach(a=>$('fA').add(new Option('Sau SL: '+a,a)));
+[...new Set(R.tr.map(r=>r[12]))].forEach(a=>$('fA').add(new Option((TRAP?'':'Sau SL: ')+a,a)));
+if(TRAP){$('fA').options[0].text='Mọi kết quả';const o=$('fQ').options;o[1].text='Râu trap dài + thuận H1';o[2].text='Râu trap dài';o[3].text='Thuận H1';o[1].value='3';o[2].value='1';o[3].value='2';o[4].remove()}
 function apply(keep){const cur=list[pos],f=i=>$(i).value;list=[];R.tr.forEach((r,i)=>{const los=LOSER[r[5]],tr=r[7]>0&&r[8]>0,ng=r[7]<0&&r[8]<0,q=f('fQ');
  if(f('fK')!==''&&r[5]!=f('fK')||f('fS')&&r[3]!=f('fS')||f('fP')&&PH[i]!==f('fP')||f('fA')&&r[12]!==f('fA'))return;
- if(q==='1'&&!los||q==='2'&&!tr||q==='3'&&!(los&&tr)||q==='4'&&!ng)return;
+ if(TRAP){if(q&&(r[17]&q)!=q)return}else if(q==='1'&&!los||q==='2'&&!tr||q==='3'&&!(los&&tr)||q==='4'&&!ng)return;
  const dn=!!rev[i+1];if(f('fR')==='1'&&!dn||f('fR')==='0'&&dn)return;list.push(i)});
  pos=Math.max(0,list.indexOf(keep??cur));show()}
 function show(){const n=list.length;$('empty').style.display=n?'none':'grid';$('pos').value=n?pos+1:0;$('tot').textContent='/ '+n.toLocaleString('vi-VN');
  if(!n){$('info').textContent='';g.clearRect(0,0,cv.width,cv.height);geo=null;return}
  const i=list[pos],r=R.tr[i],w=v=>v>0?'thuận':v<0?'ngược':'chưa rõ',off=r[1]<R.roll?R.off:0,s=r[3];history.replaceState(null,'','#'+(i+1));
- const held=r[2]-r[1];
+ const held=r[2]-r[1],SLp=r[14]??r[4]-12*s,TPp=r[15]??r[4]+24*s,pts=p=>(Math.abs(p-r[4])/4).toLocaleString('vi-VN'),res=r[16]??2;
  $('info').innerHTML=`<b>Lệnh số ${i+1}</b><b style="color:${s>0?BUY:SELL}">${s>0?'▲ BUY':'▼ SELL'} market</b><span>${dm(TM[r[1]])} · ${hm(TM[r[1]])} giờ VN</span><span><span class="muted">Tín hiệu</span> ${K[r[5]]}, M${r[6]}</span>
- <span><span class="muted">Entry</span> ${fp(r[4],off)} <span class="muted">SL</span> ${fp(r[4]-12*s,off)} (cách 3 điểm) <span class="muted">TP</span> ${fp(r[4]+24*s,off)} (cách 6 điểm)</span>
- <span><span class="muted">Một bên thua</span> ${LOSER[r[5]]?'có':'không'}</span><span><span class="muted">M15</span> ${w(r[7])} <span class="muted">H1</span> ${w(r[8])} <span class="muted">H4</span> ${w(r[9])}</span>
- <span><span class="muted">Chạm SL</span> ${held?'sau '+held+' phút':'ngay phút vào lệnh'}</span><span><span class="muted">Sau SL</span> ${r[12]}${r[10]?` (${r[10]} phút)`:''}</span>`;
+ <span><span class="muted">Entry</span> ${fp(r[4],off)} <span class="muted">SL</span> ${fp(SLp,off)} (cách ${pts(SLp)} điểm) <span class="muted">TP</span> ${fp(TPp,off)} (cách ${pts(TPp)} điểm)</span>
+ ${TRAP?`<span><span class="muted">Râu trap dài</span> ${r[17]&1?'có':'không'}</span>`:`<span><span class="muted">Một bên thua</span> ${LOSER[r[5]]?'có':'không'}</span>`}<span><span class="muted">M15</span> ${w(r[7])} <span class="muted">H1</span> ${w(r[8])} <span class="muted">H4</span> ${w(r[9])}</span>
+ <span><span class="muted">${res===1?'Chạm TP':res===2?'Chạm SL':'Thoát'}</span> ${held?'sau '+held+' phút':'ngay phút vào lệnh'}</span><span><span class="muted">${TRAP?'Kết quả':'Sau SL'}</span> ${r[12]}${r[10]?` (${r[10]} phút)`:''}</span>`;
  const v=rev[i+1]||{};$('note').value=v.n||'';$('verd').innerHTML='';VERD.forEach((x,j)=>{const b=document.createElement('button');b.textContent=`${j+1}. ${x}`;b.setAttribute('aria-pressed',v.v===j);b.onclick=()=>verdict(j);b.style.marginRight='4px';$('verd').append(b)});draw()}
 function put(o){if(!list.length)return;const i=list[pos]+1,v={...(rev[i]||{}),...o};if(v.v==null&&!v.n)delete rev[i];else rev[i]=v;save()}
 function verdict(j){const c=rev[list[pos]+1];put({v:c&&c.v===j?null:j});show()}
@@ -73,9 +74,9 @@ function bars(a,b){const o=[];if(!tf5){for(let i=a;i<=b;i++)o.push({a:i,b:i,o:O[
 function step(r,n){const p=Math.pow(10,Math.floor(Math.log10(r/n)));for(const m of[1,2,5,10])if(r/n<=m*p)return m*p}
 function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;g.setTransform(dpr,0,0,dpr,0,0);
  const r=R.tr[list[pos]],[sig,fi,ex,sd,en]=r,off=fi<R.roll?R.off:0,m=tf5?5:1;let a=Math.max(0,fi-before*m),b=Math.min(N-1,ex+after*m);
- const bs=bars(a,b),RM=152,LM=10,TB=22,hC=Math.max(90,(Hh-TB)*.24),y0=26,y1=Hh-TB-hC-14,c0=y1+22,c1=Hh-TB-4,bw=(W-RM-LM)/bs.length;
+ const bs=bars(a,b),RM=TRAP?176:152,LM=10,TB=22,hC=Math.max(90,(Hh-TB)*.24),y0=26,y1=Hh-TB-hC-14,c0=y1+22,c1=Hh-TB-4,bw=(W-RM-LM)/bs.length;
  const at=new Int32Array(b-a+1);bs.forEach((q,j)=>{for(let i=q.a;i<=q.b;i++)at[i-a]=j});const X=i=>LM+(at[Math.min(Math.max(i,a),b)-a]+.5)*bw;
- const SL=en-12*sd,TP=en+24*sd;let lo=Math.min(SL,TP),hi=Math.max(SL,TP);for(const q of bs){lo=Math.min(lo,q.l);hi=Math.max(hi,q.h)}const pd=(hi-lo)*.05;lo-=pd*1.7;hi+=pd;const Y=p=>y0+(hi-p)/(hi-lo)*(y1-y0);
+ const SL=r[14]??en-12*sd,TP=r[15]??en+24*sd,res=r[16]??2;let lo=Math.min(SL,TP),hi=Math.max(SL,TP);for(const q of bs){lo=Math.min(lo,q.l);hi=Math.max(hi,q.h)}const pd=(hi-lo)*.05;lo-=pd*1.7;hi+=pd;const Y=p=>y0+(hi-p)/(hi-lo)*(y1-y0);
  g.fillStyle=SURF;g.fillRect(0,0,W,Hh);g.font='12px system-ui,"Segoe UI",sans-serif';g.textBaseline='middle';
  // lưới
  const st=step((hi-lo)/4,8)*4;g.lineWidth=1;g.textAlign='left';const tags=[],ty=[en,SL,TP].map((p,j)=>{const y=Y(p),d=y-Y(en);return j&&Math.abs(d)<21?Y(en)+21*Math.sign(d):y});
@@ -93,7 +94,7 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
  // khối lệnh
  const xe=Math.min(X(b)+bw/2,Math.max(X(ex)+bw/2,X(fi)+bw*9)),x0=X(fi)-bw/2;g.fillStyle='rgba(208,59,59,.22)';g.fillRect(x0,Math.min(Y(en),Y(SL)),xe-x0,Math.abs(Y(en)-Y(SL)));g.fillStyle='rgba(10,172,35,.15)';g.fillRect(x0,Math.min(Y(en),Y(TP)),xe-x0,Math.abs(Y(en)-Y(TP)));
  // dấu tín hiệu
- const e=r[13],k=r[5],mark=[];if(k===5){box(Math.max(e[2]??sig,a),sig,e[0],e[1],'rgba(255,255,255,.07)','rgba(255,255,255,.7)');zl.unshift(['Chuỗi mất cân bằng',X(Math.max(e[2]??sig,a))-bw/2,Y(e[1])-9,TX])}
+ const e=r[13],k=TRAP?-1:r[5],mark=[];if(k===5){box(Math.max(e[2]??sig,a),sig,e[0],e[1],'rgba(255,255,255,.07)','rgba(255,255,255,.7)');zl.unshift(['Chuỗi mất cân bằng',X(Math.max(e[2]??sig,a))-bw/2,Y(e[1])-9,TX])}
  if(k===3){g.strokeStyle=TX;g.lineWidth=1.5;g.setLineDash([2,3]);const x=Math.max(LM,X(Math.max(e[0],a))-bw*14);g.beginPath();g.moveTo(x,Y(e[1]));g.lineTo(X(fi),Y(e[1]));g.stroke();g.setLineDash([]);zl.unshift(['Mức bị phá rồi quay lại',x,Y(e[1])+(sd>0?10:-9),TX])}
  // nến
  const cw=Math.max(1,Math.min(bw*.62,14));for(let j=0;j<bs.length;j++){const q=bs[j],x=LM+(j+.5)*bw,up=q.c>=q.o;g.strokeStyle='#8d8d8d';g.lineWidth=1;g.beginPath();g.moveTo(x,Y(q.h));g.lineTo(x,Y(q.l));g.stroke();const yt=Y(Math.max(q.o,q.c)),hh=Math.max(1,Y(Math.min(q.o,q.c))-yt);g.fillStyle=up?'#c4c4c4':'#3c3c3c';g.fillRect(x-cw/2,yt,cw,hh);if(!up){g.strokeStyle='#8d8d8d';g.strokeRect(x-cw/2+.5,yt+.5,Math.max(0,cw-1),Math.max(0,hh-1))}}
@@ -105,9 +106,10 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
  // đường entry / SL / TP, dấu tín hiệu
  for(const[p,cl]of[[en,TX],[SL,'#ff6b6b'],[TP,'#2fc946']]){g.strokeStyle=cl;g.lineWidth=2;g.beginPath();g.moveTo(x0,Y(p));g.lineTo(xe,Y(p));g.stroke();tags.push([p,cl])}
  const ax=X(fi)-bw/2,ay=Y(en);g.fillStyle=TX;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-11,ay-6);g.lineTo(ax-11,ay+6);g.fill();
- {const x=X(ex),y=Y(SL);g.strokeStyle='#ff6b6b';g.lineWidth=2.5;g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.stroke()}
+ {const x=X(ex);g.lineWidth=2.5;g.beginPath();if(res===1){const y=Y(TP);g.strokeStyle='#2fc946';g.moveTo(x-6,y);g.lineTo(x-2,y+5);g.lineTo(x+6,y-5)}else if(res===2){const y=Y(SL);g.strokeStyle='#ff6b6b';g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5)}else{g.strokeStyle=TX;g.arc(x,Y(C[ex]),5,0,7)}g.stroke()}
  const pt=(i,t)=>{if(i==null||i<a||i>b)return;const q=bs[at[i-a]],up=sd>0,y=up?Y(q.l)+(showD?28:16):Y(q.h)-16;g.fillStyle=TX;g.beginPath();const x=X(i),v=up?-1:1;g.moveTo(x,y+7*v);g.lineTo(x-5,y-2*v);g.lineTo(x+5,y-2*v);g.fill();zl.unshift([t,x+9,y,TX])};
  if(k===0){const[p1,p2]=e,f=(i,tf)=>{let v=null;for(let j=Math.max(0,i-tf+1);j<=i;j++)v=v==null?(sd>0?L[j]:H[j]):sd>0?Math.min(v,L[j]):Math.max(v,H[j]);return v};if(p1!=null&&p2!=null&&p2>=a){g.strokeStyle=TX;g.lineWidth=2;g.beginPath();const xa=X(p1),xb=X(p2);g.moveTo(xa,Y(f(p1,r[6])));g.lineTo(xb,Y(f(p2,r[6])));g.stroke();geoDiv=[p1,p2]}}
+ if(TRAP){const[p0,ix,it]=e,pr=i=>sd>0?L[i]:H[i];if(p0!=null&&ix>=a){g.strokeStyle=TX;g.lineWidth=2;g.beginPath();g.moveTo(X(p0),Y(pr(p0)));g.lineTo(X(ix),Y(pr(ix)));g.stroke()}pt(it,'Nến trap');if(sig!==it)pt(sig,'Xác nhận')}
  if(k===1){pt(e[0],'Nến hấp thụ');if(e[1]!==e[0])pt(e[1],'Test lại')}if(k===2)pt(e[0],'Nến kiệt sức');if(k===4)pt(sig,`Ô POC ${sd>0?'Ask':'Bid'} ${e[2]} / ${sd>0?'Bid':'Ask'} ${e[3]}`);
  for(const z of zl)lab(...z);g.restore();
  // nhãn giá
@@ -116,11 +118,12 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
  let cl=1e9,ch=-1e9;for(const q of bs){cl=Math.min(cl,q.cl);ch=Math.max(ch,q.ch)}const cs=step(ch-cl||1,3),Yc=v=>c0+(ch-v)/((ch-cl)||1)*(c1-c0);g.strokeStyle='#3a3a3a';g.lineWidth=1;g.beginPath();g.moveTo(0,y1+8);g.lineTo(W,y1+8);g.stroke();
  for(let v=Math.ceil(cl/cs)*cs;v<=ch;v+=cs){g.strokeStyle='#262626';g.beginPath();g.moveTo(LM,Yc(v));g.lineTo(W-RM,Yc(v));g.stroke();g.fillStyle=MU;g.fillText((v||0).toLocaleString('vi-VN'),W-RM+8,Yc(v))}
  bs.forEach((q,j)=>{const x=LM+(j+.5)*bw,up=q.c1>=q.c0,y=Yc(Math.max(q.c0,q.c1));g.strokeStyle=g.fillStyle=up?BUY:SELL;g.lineWidth=1;g.beginPath();g.moveTo(x,Yc(q.ch));g.lineTo(x,Yc(q.cl));g.stroke();g.fillRect(x-cw/2,y,cw,Math.max(1.5,Math.abs(Yc(q.c0)-Yc(q.c1))))});
+ if(TRAP&&e[0]!=null&&e[1]>=a){const cx=i=>sd>0?Math.min(CV[i],CV[i]-R.d[i]):Math.max(CV[i],CV[i]-R.d[i]);g.save();g.beginPath();g.rect(LM,y1+8,W-RM-LM,c1-y1);g.clip();g.strokeStyle=TX;g.lineWidth=2;g.beginPath();g.moveTo(X(e[0]),Yc(cx(e[0])));g.lineTo(X(e[1]),Yc(cx(e[1])));g.stroke();g.restore()}
  if(k===0&&e[0]!=null&&e[1]!=null&&e[1]>=a){g.save();g.beginPath();g.rect(LM,y1+8,W-RM-LM,c1-y1);g.clip();g.strokeStyle=TX;g.lineWidth=2;g.beginPath();g.moveTo(X(e[0]),Yc(CV[e[0]]));g.lineTo(X(e[1]),Yc(CV[e[1]]));g.stroke();g.restore()}
  g.fillStyle=TX;g.textAlign='left';g.fillText('CVD phiên',LM+2,y1+17);
  // chú giải
  let x=LM+4;const lg=(c,t,big)=>{g.beginPath();g.arc(x+6,13,big?7:4.5,0,7);g.fillStyle=big?c+'59':c;g.fill();if(big){g.strokeStyle=c;g.lineWidth=1.5;g.stroke()}g.fillStyle=MU;g.textAlign='left';g.fillText(t,x+18,13);x+=g.measureText(t).width+34};
- lg(BUY,'Bóng buy');lg(SELL,'Bóng sell');lg(BUY,'Lệnh lớn buy',1);lg(SELL,'Lệnh lớn sell',1);g.fillStyle='rgba(250,200,70,.3)';g.fillRect(x,7,14,12);g.fillStyle=MU;g.fillText('Zone hợp lưu',x+20,13);x+=130;g.fillText(`Lệnh số ${list[pos]+1} · ${sd>0?'BUY':'SELL'} · ${dm(TM[fi])} ${hm(TM[fi])} · ${K[k]}, M${r[6]}`,x,13);
+ lg(BUY,'Bóng buy');lg(SELL,'Bóng sell');lg(BUY,'Lệnh lớn buy',1);lg(SELL,'Lệnh lớn sell',1);g.fillStyle='rgba(250,200,70,.3)';g.fillRect(x,7,14,12);g.fillStyle=MU;g.fillText('Zone hợp lưu',x+20,13);x+=130;g.fillText(`Lệnh số ${list[pos]+1} · ${sd>0?'BUY':'SELL'} · ${dm(TM[fi])} ${hm(TM[fi])} · ${K[r[5]]}, M${r[6]}`,x,13);
  geo={bs,bw,LM,RM,W,hit,off,c1}}
 let geoDiv;
 cv.onmousemove=ev=>{if(!geo)return;const x=ev.offsetX,y=ev.offsetY,j=Math.floor((x-geo.LM)/geo.bw),t=$('tip');if(j<0||j>=geo.bs.length){t.style.display='none';return}const q=geo.bs[j],f=p=>fp(p,geo.off);let v=0,d=0;for(let i=q.a;i<=q.b;i++){v+=R.v[i];d+=R.d[i]}
@@ -134,7 +137,7 @@ for(const i of['fK','fQ','fS','fP','fA','fR'])$(i).onchange=e=>{apply();e.target
 const tog=(i,f)=>$(i).onclick=()=>{const v=$(i).getAttribute('aria-pressed')!=='true';$(i).setAttribute('aria-pressed',v);f(v);draw()};tog('tf',v=>tf5=v);tog('lOB',v=>showOB=v);tog('lVA',v=>showVA=v);
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='m'||e.key==='M')$('tf').click();else if(e.key>='1'&&e.key<='5'&&list.length)verdict(e.key-1)});
 const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
-$('png').onclick=()=>{if(list.length)cv.toBlob(b=>dl(b,`lenh-thua-${list[pos]+1}.png`))};
-$('exp').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';let s='\ufeffso_lenh,gio_vn,phia,tin_hieu,danh_gia,nhan_xet\n';for(const i of Object.keys(rev).sort((a,b)=>a-b)){const r=R.tr[i-1];if(r)s+=[i,vn(TM[r[1]]).slice(0,16).replace('T',' '),r[3]>0?'buy':'sell',q(K[r[5]]+' M'+r[6]),q(rev[i].v==null?'':VERD[rev[i].v]),q(rev[i].n||'')].join(',')+'\n'}dl(new Blob([s],{type:'text/csv'}),'nhan-xet-lenh-thua.csv')};
+$('png').onclick=()=>{if(list.length)cv.toBlob(b=>dl(b,`${R.png||'lenh-thua'}-${list[pos]+1}.png`))};
+$('exp').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';let s='\ufeffso_lenh,gio_vn,phia,tin_hieu,danh_gia,nhan_xet\n';for(const i of Object.keys(rev).sort((a,b)=>a-b)){const r=R.tr[i-1];if(r)s+=[i,vn(TM[r[1]]).slice(0,16).replace('T',' '),r[3]>0?'buy':'sell',q(K[r[5]]+' M'+r[6]),q(rev[i].v==null?'':VERD[rev[i].v]),q(rev[i].n||'')].join(',')+'\n'}dl(new Blob([s],{type:'text/csv'}),R.exp||'nhan-xet-lenh-thua.csv')};
 new ResizeObserver(draw).observe($('wrap'));apply(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
 </script></body></html>

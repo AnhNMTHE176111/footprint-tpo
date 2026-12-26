@@ -102,6 +102,32 @@ def level_trades(D, off, roll_t):
     return np.where(k > 0, np.ceil(v / np.maximum(k, 1) - 1e-9), 0).astype(np.int64)
 
 
+def base(D, C, N, dd, bt):
+    """Phần dữ liệu chung của trang xem lệnh: nến, delta, VWAP, mức phiên trước, bóng, zone, Order Block (chưa có lệnh)."""
+    off = float(D.meta['ROLL_OFFSET']); roll_t = int(pd.Timestamp(D.meta['roll_time_utc'], tz='UTC').timestamp())
+    q = lambda x: np.rint(np.asarray(x, float) * 4)
+    o, h, l, c = (q(x[:N]).astype(int) for x in (D.o, D.h, D.l, D.c))
+    pc = np.r_[0, c[:-1]]
+    nul = lambda a: [None if not np.isfinite(v) else int(v) for v in a]
+    ses = D.sess[:N]; s0 = np.flatnonzero(np.r_[True, np.diff(ses) != 0])
+    last = np.r_[s0[1:], N] - 1
+    Z = pd.read_pickle(os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')); Z = Z[Z.i_known < N]
+    ob = []
+    import structure
+    for mins in (15, 60):
+        Q = structure.build(D, mins, 5)['obs']; Q = Q[Q.i_avail < N]
+        ob += [[mins, int(a), int(min(b, N)), int(q(x)), int(q(y)), int(sd)] for a, b, x, y, sd in zip(Q.i_avail, Q.i_dead, Q.lo, Q.hi, Q.side)]
+    gap = np.diff(D.t[:N]) // 60; gi = np.flatnonzero(gap != 1)
+    out = dict(t0=int(D.t[0]), gap=[[int(a) + 1, int(gap[a])] for a in gi], n=N, roll=int(np.searchsorted(D.t, roll_t)), off=int(off * 4),
+               c=(c - pc).tolist(), o=(o - pc).tolist(), h=(h - np.maximum(o, c)).tolist(), l=(np.minimum(o, c) - l).tolist(),
+               d=D.delta[:N].astype(int).tolist(), v=D.v[:N].astype(int).tolist(), vw=[None if not np.isfinite(a) else int(a) for a in q(C['vwap'][:N]) - c],
+               ses=[[int(a)] + nul(q([C[k][b] for k in ('pv_vah', 'pv_poc', 'pv_val', 'p_hi', 'p_lo')])) for a, b in zip(s0, last)],
+               dots=[[int(v) for v in z] for z in dd], big=[[int(v) for v in z] for z in bt],
+               z=[[int(a), int(b), int(q(x)), int(q(y)), lb if kd != 'hl' else lb.split(' · ', 1)[1]] for a, b, x, y, lb, kd in zip(Z.i_known, Z.i_exp, Z.lo, Z.hi, Z.label, Z.kind)],
+               ob=ob)
+    return out
+
+
 def main():
     D = data.load('NQ'); C = ctx.load('NQ'); B = feat.load(D)
     off = float(D.meta['ROLL_OFFSET']); roll_t = int(pd.Timestamp(D.meta['roll_time_utc'], tz='UTC').timestamp())
@@ -126,18 +152,7 @@ def main():
     print(f'chấm {len(dd)} ({len(dd) / N:.2f}/nến) · vòng to {len(bt)} ({len(bt) / N * 1380:.1f}/ngày)')
 
     q = lambda x: np.rint(np.asarray(x, float) * 4)
-    o, h, l, c = (q(x[:N]).astype(int) for x in (D.o, D.h, D.l, D.c))
-    pc = np.r_[0, c[:-1]]
-    nul = lambda a: [None if not np.isfinite(v) else int(v) for v in a]
-    ses = D.sess[:N]; s0 = np.flatnonzero(np.r_[True, np.diff(ses) != 0])
-    last = np.r_[s0[1:], N] - 1
-    Z = pd.read_pickle(os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')); Z = Z[Z.i_known < N]
     kinds = ['DIV7', 'ABS', 'EXH', 'TRAP', 'POCL', 'STKR']
-    ob = []
-    import structure
-    for mins in (15, 60):
-        Q = structure.build(D, mins, 5)['obs']; Q = Q[Q.i_avail < N]
-        ob += [[mins, int(a), int(min(b, N)), int(q(x)), int(q(y)), int(sd)] for a, b, x, y, sd in zip(Q.i_avail, Q.i_dead, Q.lo, Q.hi, Q.side)]
     tr = []
     n0 = lambda v: None if pd.isna(v) else int(v)
     for g, w, p, x in zip(G.itertuples(), T.itertuples(), P.itertuples(), X.itertuples()):
@@ -146,14 +161,7 @@ def main():
                  STKR=lambda: [int(q(g.zone_lo)), int(q(g.zone_hi)), n0(g.i_zone)])[g.kind]()
         tr.append([int(g.i_sig), int(w.i_fill), int(w.i_exit_p), int(g.side), int(q(w.fill)), kinds.index(g.kind), int(g.tf),
                    n0(x.tr_15) or 0, n0(x.tr_60) or 0, n0(x.tr_240) or 0, int(p.t_tp) if p.tp_after else 0, round(float(w.mfe), 2), p.nhan, e])
-    gap = np.diff(D.t[:N]) // 60; gi = np.flatnonzero(gap != 1)
-    out = dict(t0=int(D.t[0]), gap=[[int(a) + 1, int(gap[a])] for a in gi], n=N, roll=int(np.searchsorted(D.t, roll_t)), off=int(off * 4),
-               c=(c - pc).tolist(), o=(o - pc).tolist(), h=(h - np.maximum(o, c)).tolist(), l=(np.minimum(o, c) - l).tolist(),
-               d=D.delta[:N].astype(int).tolist(), v=D.v[:N].astype(int).tolist(), vw=[None if not np.isfinite(a) else int(a) for a in q(C['vwap'][:N]) - c],
-               ses=[[int(a)] + nul(q([C[k][b] for k in ('pv_vah', 'pv_poc', 'pv_val', 'p_hi', 'p_lo')])) for a, b in zip(s0, last)],
-               dots=[[int(v) for v in z] for z in dd], big=[[int(v) for v in z] for z in bt],
-               z=[[int(a), int(b), int(q(x)), int(q(y)), lb if kd != 'hl' else lb.split(' · ', 1)[1]] for a, b, x, y, lb, kd in zip(Z.i_known, Z.i_exp, Z.lo, Z.hi, Z.label, Z.kind)],
-               ob=ob, tr=tr)
+    out = base(D, C, N, dd, bt); out['tr'] = tr
     html = open(os.path.join(HERE, 've_sl.template.html'), encoding='utf-8').read()
     p = os.path.join(HERE, 'out', 'xem_lenh_thua.html')
     open(p, 'w', encoding='utf-8').write(html.replace('/*DATA*/null', json.dumps(out, separators=(',', ':'), ensure_ascii=False)))

@@ -119,6 +119,7 @@ python r0_ceiling.py 3.0         # trần của vào market         python r1_mo
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
 python r7_sl_vung.py             # stop-loss sau khu vực an toàn
+python ve_sl.py                  # vẽ 2.995 lệnh thua bản gốc -> out/xem_lenh_thua.html (mở bằng trình duyệt)
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị.

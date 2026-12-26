@@ -29,10 +29,16 @@ Trả lời **bằng tiếng Việt**. Quy tắc chi tiết (giảng bài, bài 
 - "Dạy tôi TPO" → `tpo/SYLLABUS-TPO.md`, thứ tự **2 → 3 → 6 → 4 → 5 → 7 → 8 → 9**.
 - Buổi Meet CORVEN: trích từ `corven-meet/` kèm mốc giờ, không viết theo trí nhớ.
 
-## 5. Dữ liệu
-Tự tìm trong `data-export/`, **đọc `data-export/README.md` trước**. Nguồn chuẩn:
-`data-export/data-footprint/fp_GC_XCEC_Time_*.csv`. File cũ mỏng → kết luận cũ chưa đáng tin.
-`/GC:XCEC` nối hợp đồng không bù giá → lọc bỏ chỗ nối trước khi đo.
+## ⛔ 5. Dữ liệu — chỉ NQ, chỉ trong repo này
+Lệnh của người học ngày 2026-12-26, áp dụng cho mọi việc đo, tìm luật, backtest, làm bot và báo cáo:
+- **Chỉ dùng dữ liệu NQ có sẵn trong `data-export/`.** Không tải, không dùng, không nhắc số liệu từ nguồn ngoài
+  (kể cả file nguồn ngoài đã lỡ nằm trong repo, như `nq-swing/data/`).
+- **Tuyệt đối không dùng và không nhắc tới dữ liệu / kết quả GC.**
+- Thiếu dữ liệu NQ thì nói thiếu gì để người học tự xuất thêm, không tự đi tìm nguồn khác.
+
+Đọc `data-export/README.md` trước. Nguồn chuẩn M1: `data-export/data-footprint/fp_NQ_XCME_Time_20260618-20261215_180d.csv`
+(kèm `_bars.csv`); ngày mới hơn lấy ở các file `fp_NQ*` còn lại.
+`/NQ:XCME` nối hợp đồng không bù giá → xử lý chỗ nối trước khi đo.
 
 ## ⛔ 6. Code và git
 - Sửa code C#/Python: **test rồi mới build**, không báo xong khi chưa kiểm chứng. Thiếu toolchain thì tự cài.

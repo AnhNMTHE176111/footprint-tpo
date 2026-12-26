@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Vòng 15 — mổ từng stop-loss của LUẬT CHÍNH (trap + nến xác nhận + phân kỳ CVD) trên giai đoạn học.      python r15_mo_sl_luat_chinh.py
+"""Vòng 15 — mổ từng stop-loss của LUẬT CHÍNH (trap + nến xác nhận + phân kỳ CVD).      python r15_mo_sl_luat_chinh.py [DEV|LOCK]
 
-In giải phẫu lệnh thua, bảng bài học theo từng nửa giai đoạn học (chỉ để đọc — luật đã đóng băng, không chỉnh theo bảng này), và ghi sổ
-từng lệnh ra out/so_trap_luat_chinh.csv."""
+In giải phẫu lệnh thua, bảng bài học theo từng nửa giai đoạn (chỉ để đọc — luật đã đóng băng, không chỉnh theo bảng này), và ghi sổ
+từng lệnh ra out/so_trap_luat_chinh_<giai đoạn>.csv. LOCK (giai đoạn kiểm mù) chỉ chạy được sau khi đã chấm bằng r14_kiem_trap.py;
+bảng của LOCK chỉ để hiểu vì sao luật không giữ được — mọi ý rút ra từ đó phải kiểm lại trên dữ liệu mới."""
 import os, sys
 import numpy as np, pandas as pd
 import trap, luat_trap
@@ -14,12 +15,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
+    split = sys.argv[1] if len(sys.argv) > 1 else 'DEV'
+    if split == 'LOCK' and not os.path.exists(os.path.join(HERE, 'out', 'kiem_trap_LOCK.txt')):
+        sys.exit('Chưa chấm giai đoạn niêm phong (r14_kiem_trap.py LOCK) thì không mổ lệnh của giai đoạn đó.')
     D = data.load('NQ'); P = trap.prep(D)
-    dev = data.split_mask(D, 'DEV'); ses = np.unique(D.sess[dev]); mid = np.median(ses)
+    dev = data.split_mask(D, split); ses = np.unique(D.sess[dev]); mid = np.median(ses)
     T = luat_trap.trades(D, luat_trap.signals(D, P, dev), 1)
     h1 = D.sess[T.i_sig.values] <= mid
     res = T.res_p.values; loss = res == 2; win = res == 1
-    print(f'===== Luật chính, giai đoạn học: {len(T)} lệnh — {win.sum()} thắng, {loss.sum()} thua, {(res == 4).sum()} hết giờ; '
+    print(f'===== Luật chính, {split}: {len(T)} lệnh — {win.sum()} thắng, {loss.sum()} thua, {(res == 4).sum()} hết giờ; '
           f'stop-loss trung vị {T.s.median():.1f} điểm (25 % / 75 %: {T.s.quantile(.25):.1f} / {T.s.quantile(.75):.1f})')
     Pm = post_mortem(D, T); held = Pm.held.values; mfeR = (T.mfe / T.s).values
     print('Số nến giữ tới khi chạm stop-loss (0 = ngay nến vào):', pd.Series(np.minimum(held[loss], 10)).value_counts(normalize=True).sort_index().round(3).to_dict())
@@ -39,5 +43,5 @@ if __name__ == '__main__':
                           so_nen_giu=held, tung_loi_R=mfeR.round(2), sau_stop=np.where(loss, Pm.nhan.values, ''),
                           rau_trap=T.wick.round(2).values, rau_so_voi_nen_tb=T.wick_rel.round(2).values, thuan_H1=T.tr_60.values > 0,
                           nen_tb_20=T.ar20.round(2).values, sl_so_voi_nen_tb=T.s_rel.round(2).values))
-    p = os.path.join(HERE, 'out', 'so_trap_luat_chinh.csv'); O.to_csv(p, index=False, encoding='utf-8-sig')
+    p = os.path.join(HERE, 'out', f'so_trap_luat_chinh_{split}.csv'); O.to_csv(p, index=False, encoding='utf-8-sig')
     print(f'\nsổ {len(O)} lệnh -> {p}')

@@ -16,7 +16,8 @@ if __name__ == '__main__':
     print(f'===== {split}: {days} phiên, {D.s_date[ses[0]]} → {D.s_date[ses[-1]]}')
     rows = []
     for k in (60, 240, 480):
-        for nm, f in (('A lệnh stop', luat.rule_a), ('B lệnh market', luat.rule_b)):
+        for nm, f in (('A lệnh stop', luat.rule_a), ('B lệnh market', luat.rule_b), ('B2 = B + nến phá sạch', luat.rule_b2),
+                      ('B3 = B2 + chưa nở', luat.rule_b3)):
             T = f(D, B, m, k=k)
             r = pha.line(T, days, f'{nm}, cực trị {k} nến', mid, ci=True)
             w = T.sure.values & (T.res_p.values == 1); ls = T.sure.values & (T.res_p.values == 2)

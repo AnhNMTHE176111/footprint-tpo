@@ -36,9 +36,12 @@ Kết quả: `res` 0 không vào được / không khớp · 1 chốt đích · 
 (lệnh thoát vì hết giờ thì cộng cả nến thoát, vì thoát ở giá đóng).
 
 Ghi chú (từ đợt test): (1) hai kịch bản không phải cận chặt của pnl — hiếm khi kịch bản xấu giữ lệnh rồi gặp khe hở
-có lợi nên pnl lớn hơn kịch bản tốt; (2) lệnh limit mở cửa đúng bằng giá limit thì khớp ngay, không cần xuyên `through`;
+có lợi nên pnl lớn hơn kịch bản tốt, hoặc kịch bản tốt giữ lệnh rồi gặp khe hở bất lợi; kết quả THẮNG / THUA thật thì
+luôn nằm giữa hai kịch bản (đã đối chiếu với đường giá từng tick); (2) lệnh limit mở cửa đúng bằng giá limit thì khớp ngay, không cần xuyên `through`;
 (3) limit khớp ở giá mở đã nằm sau stop-loss ⇒ mã 2, pnl 0; (4) `wait` và `max_bars` đếm theo số nến, khe hở thời gian
-trên 5 phút chỉ kiểm ở nến kế tín hiệu.
+trên 5 phút chỉ kiểm ở nến kế tín hiệu; (5) lệnh stop: giá đặt cách giá mở nến khớp từ s điểm trở lên thì kịch bản xấu
+luôn thua (râu nến chắc chắn chạm stop-loss) — vì vậy chỉ đặt lệnh stop khi giá đã ở sát mức; `mae` của nến khớp giữa chừng
+chỉ tính tới giá đóng; lệnh stop khớp đúng giá đặt, trượt giá phải cộng vào `cost`.
 """
 import numpy as np
 import pandas as pd

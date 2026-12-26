@@ -44,7 +44,7 @@ const idx=a=>{const p=new Int32Array(N+1);for(const x of a)p[x[0]+1]++;for(let i
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
 const KEY='nq-sl3-review';let rev={};try{rev=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rev))}catch(e){}};
-let list=[],pos=0,before=45,after=25,tf5=false,showOB=false,showVA=true,geo=null;
+let list=[],pos=0,before=36,after=19,tf5=false,showOB=false,showVA=true,geo=null;
 const vn=t=>new Date((t+25200)*1000).toISOString(),hm=t=>vn(t).slice(11,16),dm=t=>vn(t).slice(8,10)+'/'+vn(t).slice(5,7);
 const fp=(p,off)=>((p-off)/4).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ny=t=>+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'}).format(new Date(t*1000)).replace(':','');
@@ -61,7 +61,7 @@ function show(){const n=list.length;$('empty').style.display=n?'none':'grid';$('
  const i=list[pos],r=R.tr[i],w=v=>v>0?'thuận':v<0?'ngược':'chưa rõ',off=r[1]<R.roll?R.off:0,s=r[3];history.replaceState(null,'','#'+(i+1));
  const held=r[2]-r[1];
  $('info').innerHTML=`<b>Lệnh số ${i+1}</b><b style="color:${s>0?BUY:SELL}">${s>0?'▲ BUY':'▼ SELL'} market</b><span>${dm(TM[r[1]])} · ${hm(TM[r[1]])} giờ VN</span><span><span class="muted">Tín hiệu</span> ${K[r[5]]}, M${r[6]}</span>
- <span><span class="muted">Entry</span> ${fp(r[4],off)} <span class="muted">SL</span> ${fp(r[4]-12*s,off)} <span class="muted">TP</span> ${fp(r[4]+24*s,off)}</span>
+ <span><span class="muted">Entry</span> ${fp(r[4],off)} <span class="muted">SL</span> ${fp(r[4]-12*s,off)} (cách 3 điểm) <span class="muted">TP</span> ${fp(r[4]+24*s,off)} (cách 6 điểm)</span>
  <span><span class="muted">Một bên thua</span> ${LOSER[r[5]]?'có':'không'}</span><span><span class="muted">M15</span> ${w(r[7])} <span class="muted">H1</span> ${w(r[8])} <span class="muted">H4</span> ${w(r[9])}</span>
  <span><span class="muted">Chạm SL</span> ${held?'sau '+held+' phút':'ngay phút vào lệnh'}</span><span><span class="muted">Sau SL</span> ${r[12]}${r[10]?` (${r[10]} phút)`:''}</span>`;
  const v=rev[i+1]||{};$('note').value=v.n||'';$('verd').innerHTML='';VERD.forEach((x,j)=>{const b=document.createElement('button');b.textContent=`${j+1}. ${x}`;b.setAttribute('aria-pressed',v.v===j);b.onclick=()=>verdict(j);b.style.marginRight='4px';$('verd').append(b)});draw()}
@@ -73,9 +73,9 @@ function bars(a,b){const o=[];if(!tf5){for(let i=a;i<=b;i++)o.push({a:i,b:i,o:O[
 function step(r,n){const p=Math.pow(10,Math.floor(Math.log10(r/n)));for(const m of[1,2,5,10])if(r/n<=m*p)return m*p}
 function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;cv.width=W*dpr;cv.height=Hh*dpr;g.setTransform(dpr,0,0,dpr,0,0);
  const r=R.tr[list[pos]],[sig,fi,ex,sd,en]=r,off=fi<R.roll?R.off:0,m=tf5?5:1;let a=Math.max(0,fi-before*m),b=Math.min(N-1,ex+after*m);
- const bs=bars(a,b),RM=132,LM=10,TB=22,hC=Math.max(90,(Hh-TB)*.24),y0=26,y1=Hh-TB-hC-14,c0=y1+22,c1=Hh-TB-4,bw=(W-RM-LM)/bs.length;
+ const bs=bars(a,b),RM=152,LM=10,TB=22,hC=Math.max(90,(Hh-TB)*.24),y0=26,y1=Hh-TB-hC-14,c0=y1+22,c1=Hh-TB-4,bw=(W-RM-LM)/bs.length;
  const at=new Int32Array(b-a+1);bs.forEach((q,j)=>{for(let i=q.a;i<=q.b;i++)at[i-a]=j});const X=i=>LM+(at[Math.min(Math.max(i,a),b)-a]+.5)*bw;
- const SL=en-12*sd,TP=en+24*sd;let lo=Math.min(SL,TP),hi=Math.max(SL,TP);for(const q of bs){lo=Math.min(lo,q.l);hi=Math.max(hi,q.h)}const pd=(hi-lo)*.05;lo-=pd;hi+=pd;const Y=p=>y0+(hi-p)/(hi-lo)*(y1-y0);
+ const SL=en-12*sd,TP=en+24*sd;let lo=Math.min(SL,TP),hi=Math.max(SL,TP);for(const q of bs){lo=Math.min(lo,q.l);hi=Math.max(hi,q.h)}const pd=(hi-lo)*.05;lo-=pd*1.7;hi+=pd;const Y=p=>y0+(hi-p)/(hi-lo)*(y1-y0);
  g.fillStyle=SURF;g.fillRect(0,0,W,Hh);g.font='12px system-ui,"Segoe UI",sans-serif';g.textBaseline='middle';
  // lưới
  const st=step((hi-lo)/4,8)*4;g.lineWidth=1;g.textAlign='left';const tags=[],ty=[en,SL,TP].map((p,j)=>{const y=Y(p),d=y-Y(en);return j&&Math.abs(d)<21?Y(en)+21*Math.sign(d):y});
@@ -100,16 +100,18 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
  // bóng
  const hit=[];for(let j=BP[a];j<BP[b+1];j++){const z=R.big[j],x=X(z[0]),y=Y(z[1]),t=Math.min(1,Math.max(0,(Math.sqrt(z[3]/z[4])-1)/(Math.sqrt(6)-1))),rd=11+15*t,cl=z[2]>0?'51,140,237':'231,102,36';g.fillStyle=`rgba(${cl},.35)`;g.strokeStyle=`rgb(${cl})`;g.lineWidth=1.5;g.beginPath();g.arc(x,y,rd,0,7);g.fill();g.stroke();hit.push([x,y,rd,`Bóng lệnh lớn ${z[2]>0?'buy':'sell'}: có lệnh ≥ ${z[3]} hợp đồng ở ${fp(z[1],off)}`]);if(Math.abs(x-X(fi))<bw*40){const yy=y-rd-7<y0?y+rd+8:y-rd-7;g.textAlign='center';g.lineWidth=3;g.strokeStyle=SURF;g.strokeText(z[3],x,yy);g.fillStyle=TX;g.fillText(z[3],x,yy)}}
  if(!tf5)for(let j=DP[a];j<DP[b+1];j++){const z=R.dots[j],i=z[0],x=X(i),y=Y(Math.min(H[i],Math.max(L[i],z[1]*8+7.5))),rd=Math.min(5.5,Math.max(3.5,bw*.3));g.fillStyle=z[2]>0?BUY:SELL;g.strokeStyle=SURF;g.lineWidth=1.5;g.beginPath();g.arc(x,y,rd,0,7);g.fill();g.stroke();hit.push([x,y,rd+3,`Bóng ${z[2]>0?'buy: '+z[3]+' Ask':'sell: '+z[3]+' Bid'} ở hàng ${fp(z[1]*8+4,off)}`])}
+ // delta dưới chân nến
+ const dFont=Math.min(11,bw*.42),showD=dFont>=8;if(showD){g.font=`${dFont}px system-ui,"Segoe UI",sans-serif`;g.textAlign='center';g.lineWidth=3;g.strokeStyle=SURF;bs.forEach((q,j)=>{let d=0;for(let i=q.a;i<=q.b;i++)d+=R.d[i];const x=LM+(j+.5)*bw,y=Y(q.l)+12,t=(d>0?'+':'')+d;g.strokeText(t,x,y);g.fillStyle=d>0?'#7db8f7':d<0?'#f39a6b':MU;g.fillText(t,x,y)});g.font='12px system-ui,"Segoe UI",sans-serif'}
  // đường entry / SL / TP, dấu tín hiệu
  for(const[p,cl]of[[en,TX],[SL,'#ff6b6b'],[TP,'#2fc946']]){g.strokeStyle=cl;g.lineWidth=2;g.beginPath();g.moveTo(x0,Y(p));g.lineTo(xe,Y(p));g.stroke();tags.push([p,cl])}
  const ax=X(fi)-bw/2,ay=Y(en);g.fillStyle=TX;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax-11,ay-6);g.lineTo(ax-11,ay+6);g.fill();
  {const x=X(ex),y=Y(SL);g.strokeStyle='#ff6b6b';g.lineWidth=2.5;g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.stroke()}
- const pt=(i,t)=>{if(i==null||i<a||i>b)return;const q=bs[at[i-a]],up=sd>0,y=up?Y(q.l)+16:Y(q.h)-16;g.fillStyle=TX;g.beginPath();const x=X(i),v=up?-1:1;g.moveTo(x,y+7*v);g.lineTo(x-5,y-2*v);g.lineTo(x+5,y-2*v);g.fill();zl.unshift([t,x+9,y,TX])};
+ const pt=(i,t)=>{if(i==null||i<a||i>b)return;const q=bs[at[i-a]],up=sd>0,y=up?Y(q.l)+(showD?28:16):Y(q.h)-16;g.fillStyle=TX;g.beginPath();const x=X(i),v=up?-1:1;g.moveTo(x,y+7*v);g.lineTo(x-5,y-2*v);g.lineTo(x+5,y-2*v);g.fill();zl.unshift([t,x+9,y,TX])};
  if(k===0){const[p1,p2]=e,f=(i,tf)=>{let v=null;for(let j=Math.max(0,i-tf+1);j<=i;j++)v=v==null?(sd>0?L[j]:H[j]):sd>0?Math.min(v,L[j]):Math.max(v,H[j]);return v};if(p1!=null&&p2!=null&&p2>=a){g.strokeStyle=TX;g.lineWidth=2;g.beginPath();const xa=X(p1),xb=X(p2);g.moveTo(xa,Y(f(p1,r[6])));g.lineTo(xb,Y(f(p2,r[6])));g.stroke();geoDiv=[p1,p2]}}
  if(k===1){pt(e[0],'Nến hấp thụ');if(e[1]!==e[0])pt(e[1],'Test lại')}if(k===2)pt(e[0],'Nến kiệt sức');if(k===4)pt(sig,`Ô POC ${sd>0?'Ask':'Bid'} ${e[2]} / ${sd>0?'Bid':'Ask'} ${e[3]}`);
  for(const z of zl)lab(...z);g.restore();
  // nhãn giá
- g.textAlign='left';const nm=['Entry','SL','TP'];tags.forEach(([p,cl],j)=>{const y=ty[j];g.fillStyle=cl;g.beginPath();g.roundRect(W-RM+2,y-10,RM-6,20,4);g.fill();g.fillStyle='#111';g.font='600 12px system-ui,"Segoe UI",sans-serif';g.fillText(`${nm[j]} ${fp(p,off)}`,W-RM+8,y+.5);g.font='12px system-ui,"Segoe UI",sans-serif'});
+ g.textAlign='left';const nm=['Entry','SL','TP'];tags.forEach(([p,cl],j)=>{const y=ty[j];g.fillStyle=cl;g.beginPath();g.roundRect(W-RM+2,y-10,RM-6,20,4);g.fill();g.fillStyle='#111';g.font='600 12px system-ui,"Segoe UI",sans-serif';g.fillText(`${nm[j]} ${fp(p,off)}${j?` · ${Math.abs(p-en)/4} điểm`:''}`,W-RM+8,y+.5);g.font='12px system-ui,"Segoe UI",sans-serif'});
  // CVD
  let cl=1e9,ch=-1e9;for(const q of bs){cl=Math.min(cl,q.cl);ch=Math.max(ch,q.ch)}const cs=step(ch-cl||1,3),Yc=v=>c0+(ch-v)/((ch-cl)||1)*(c1-c0);g.strokeStyle='#3a3a3a';g.lineWidth=1;g.beginPath();g.moveTo(0,y1+8);g.lineTo(W,y1+8);g.stroke();
  for(let v=Math.ceil(cl/cs)*cs;v<=ch;v+=cs){g.strokeStyle='#262626';g.beginPath();g.moveTo(LM,Yc(v));g.lineTo(W-RM,Yc(v));g.stroke();g.fillStyle=MU;g.fillText((v||0).toLocaleString('vi-VN'),W-RM+8,Yc(v))}

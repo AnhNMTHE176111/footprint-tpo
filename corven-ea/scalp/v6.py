@@ -13,7 +13,7 @@ mất cân bằng của phe thắng (vòng 4). Stop-loss phải DƯỚI 30 đi�
 
     P = v6.prep(D);  S = v6.signals6(D, P, mask);  T = v6.trades6(D, S)      # mọi tín hiệu, chưa có bối cảnh
     S, T = v6.bang_review(D, P, mask)                                        # MỌI tín hiệu + cột bối cảnh (dùng chung với trang review)
-    S = v6.ban6(D, P, mask)                                                  # lệnh của bản 6: chỉ các bối cảnh được vào (bc.VAO)
+    S = v6.ban6(D, P, mask)                                                  # lệnh của bản 6: chỉ các bối cảnh được vào (bc.VAO3)
 
 ĐỈNH ĐÁY NHỎ CỦA PHÂN KỲ: K_MICRO = 2, đơn vị biên độ = trung vị 30 nến (MBR_N). Chọn theo ca kiểm 3.5, KHÔNG nhìn tỉ lệ thắng: 20 và 30 cùng
 đúng ca 1 – 4 (100 sai ca 4); 30 không sinh thêm "phân kỳ kiểu hai so với đỉnh 02:00" tại cụm 02:22 – 02:29 như 20. Bảng: out/ban6_do.txt.
@@ -54,6 +54,7 @@ import trap
 import trig
 import v2
 import v5
+import vung
 from trap import data, BUF, HALF
 
 WICK_CF = 1 / 3               # râu phía đóng cửa của nến xác nhận, so với biên độ
@@ -79,6 +80,7 @@ def luat_cu():
     global S_CAP, CAP_CU, STK_CF
     S_CAP, CAP_CU, STK_CF = 0.0, 40.0, False
     giocam.TIN, giocam.LICH = giocam.TIN_CU, ''
+    vung.ZONE = vung.ZONE_CU
 
 
 # ---------------------------------------------------------------- 3.0 bóng chạm thân, mảng dùng chung
@@ -584,10 +586,10 @@ def _moc_cam(D, S, gio):
     return np.full(len(S), '', object) if gio is False else giocam.cam(D, np.minimum(S.i_sig.values + 1, D.n - 1), **kw)
 
 
-def ban6(D, P, mask, N=None, gio=True, nam=False, **kw):
-    """Tín hiệu của bản 6 = trong bối cảnh được vào (bc.VAO; nam = True: bc.VAO5, thêm 'pha_ct') và ngoài giờ cấm. kw → signals6. Chấm bằng trades6(D, S) với cùng gio."""
+def ban6(D, P, mask, N=None, gio=True, **kw):
+    """Tín hiệu của bản 6 = trong bối cảnh được vào (nhom thuộc bc.VAO3) và ngoài giờ cấm. kw → signals6. Chấm bằng trades6(D, S) với cùng gio."""
     S = boi_canh(D, P, signals6(D, P, mask, **kw), N)
-    return S[S.ctx.isin(bc.VAO5 if nam else bc.VAO).values & (_moc_cam(D, S, gio) == '')].reset_index(drop=True)
+    return S[S.nhom.isin(bc.VAO3).values & (_moc_cam(D, S, gio) == '')].reset_index(drop=True)
 
 
 def bang_review(D, P, m, N=None, gio=True):

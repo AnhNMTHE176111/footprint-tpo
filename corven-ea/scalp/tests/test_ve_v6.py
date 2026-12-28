@@ -47,26 +47,27 @@ def test_boi_canh_khop(tr):
     """Mục, dòng chữ và cờ của từng lệnh khớp với đúng bảng của v6.bang_review."""
     R, T, X = tr['R'], tr['T'], tr['X']
     assert (X.i_sig.values == T.i_sig.values).all() and (X.side.values == T.side.values).all()
-    assert len(R['tr']) == len(X) and [t['t'] for t in R['tabs']][:5] == [bc.TEN[k] for k in ('pha_range', 'xu_huong', 'dao_chieu', 'zone', 'pha_ct')]
-    assert set(ve_v6.CTX) == set(bc.TEN) and all(t['t'].startswith('Không vào') for t in R['tabs'][5:]) and 'giả thuyết' in R['tabs'][4]['a'][0][1]
+    assert len(R['tr']) == len(X) and [t['t'] for t in R['tabs']][:3] == [bc.TEN3[k] for k in bc.VAO3]
+    assert set(ve_v6.CTX) == set(bc.TEN3) and all(t['t'].startswith('Không vào') for t in R['tabs'][3:])
     for r, w in zip(R['tr'], X.itertuples()):
-        assert ve_v6.CTX[r[20]] == w.ctx
+        assert ve_v6.CTX[r[20]] == w.nhom
         s = [R['w'][k] for k in r[21]]
-        assert s[0].startswith(bc.TEN[w.ctx]) and ('không vào' in s[0]) == (w.ctx in ('range', 'khac')) and ('đang theo dõi' in s[0]) == (w.ctx == 'pha_ct')
-        assert s[1].startswith({1: 'uptrend', -1: 'downtrend', 0: 'chưa rõ'}[w.tr]) and ('nhịp hồi sâu' in s[1]) == w.pb
-        assert w.ctx != 'pha_ct' or 'chưa có nhịp hồi' in s[1]
+        assert s[0].startswith(bc.TEN3[w.nhom]) and ('không vào' in s[0]) == (w.nhom in ('range', 'khac')) and (f'(hồi {w.ct_hoi}, sau {w.ct_pha})' in s[0]) == (w.nhom == 'thuan_ct')
+        assert s[1].startswith({1: 'uptrend', -1: 'downtrend', 0: 'chưa rõ'}[w.tr]) and ('đã hồi' in s[1]) == w.pb
+        assert not w.no_pb or 'hồi nông' in s[1]
         assert ('đang trong range' in s[2]) == w.in_rg and ('quay lại trong range' in s[2]) == (w.brk_fail or w.brk_fail_ng)
         assert (r[22] >= 0) == w.at_zone and (s[3] == 'không ở zone nào') == (not w.at_zone)
         assert ('không tính là bối cảnh zone' in s[3]) == ('zone xa hơn stop-loss' in s[3]) == (w.at_zone and not w.z_gan)
-        assert w.ctx != 'zone' or 'không tính là bối cảnh zone' not in s[3]
+        assert w.nhom != 'zone' or 'không tính là bối cảnh zone' not in s[3]
         assert not w.at_zone or ve_v6.DEN[w.z_den] in s[3]
         assert s[4] == {1: 'thuận', -1: 'ngược', 0: 'chưa rõ'}[w.big]
-        assert [bool(r[17] >> b & 1) for b in (5, 6, 7, 8, 9)] == [w.big > 0, w.big < 0, w.at_zone, w.brk_fail, w.hop_luu >= 2]
+        assert [bool(r[17] >> b & 1) for b in (5, 6, 7, 8, 9)] == [w.big > 0, w.big < 0, w.at_zone, w.brk_fail, w.hop3 >= 2]
+        assert [bool(r[17] >> b & 1) for b in (10, 11, 12, 13)] == [w.nhom == 'thuan_ct' and x for x in (w.ct_hoi == 'nông', w.ct_hoi == 'sâu', w.ct_pha == 'CHoCH', w.ct_pha == 'BOS')]
         if w.at_zone:
             z = R['z'][r[22]]
             assert z[2:4] == [round(w.z_lo * 4), round(w.z_hi * 4)] and z[0] <= r[0] <= z[1]
-    n = np.bincount([r[20] for r in R['tr']], minlength=7)
-    assert n.tolist() == [(X.ctx == k).sum() for k in ve_v6.CTX]
+    n = np.bincount([r[20] for r in R['tr']], minlength=5)
+    assert n.tolist() == [(X.nhom == k).sum() for k in ve_v6.CTX]
 
 
 @need_cache

@@ -578,13 +578,14 @@ def test_kem(sd):
 
 
 def test_ghep_giu_thu_tu(monkeypatch):
-    """bc.context đưa cột nào vào thì cột đó, không đổi số dòng, thứ tự, index; ban6 chỉ giữ bốn bối cảnh được vào."""
+    """bc.context đưa cột nào vào thì cột đó, không đổi số dòng, thứ tự, index; ban6 chỉ giữ ba bối cảnh được vào."""
     ctx = ['range', 'zone', 'khac', 'pha_range', 'xu_huong', 'dao_chieu']
+    nh = [k if k in bc.NHOM else 'thuan_ct' for k in ctx]
     S = pd.DataFrame(dict(i_sig=[3, 1, 2, 9, 5, 4], a=range(6)))
-    monkeypatch.setattr(bc, 'context', lambda D, P, s, N=None, **k: pd.DataFrame(dict(ctx=ctx), index=s.index))
+    monkeypatch.setattr(bc, 'context', lambda D, P, s, N=None, **k: pd.DataFrame(dict(ctx=ctx, nhom=nh), index=s.index))
     monkeypatch.setattr(v6, 'signals6', lambda *a, **k: S)
     x = v6.boi_canh(None, None, S)
-    pd.testing.assert_frame_equal(x, S.assign(ctx=ctx))
+    pd.testing.assert_frame_equal(x, S.assign(ctx=ctx, nhom=nh))
     y = v6.ban6(None, None, None, gio=False)
     assert y.ctx.tolist() == ['zone', 'pha_range', 'xu_huong', 'dao_chieu'] and y.a.tolist() == [1, 3, 4, 5] and y.index.tolist() == [0, 1, 2, 3]
     with pytest.raises(AssertionError):
@@ -606,7 +607,7 @@ def test_mo_sl():
 
 
 def test_luat_cu(sig, monkeypatch):
-    for m, k in ((v6, 'S_CAP'), (v6, 'CAP_CU'), (v6, 'STK_CF'), (v6.giocam, 'TIN'), (v6.giocam, 'LICH')):
+    for m, k in ((v6, 'S_CAP'), (v6, 'CAP_CU'), (v6, 'STK_CF'), (v6.giocam, 'TIN'), (v6.giocam, 'LICH'), (v6.vung, 'ZONE')):
         monkeypatch.setattr(m, k, getattr(m, k))                             # trả lại sau test
     v6.luat_cu()
     n = lambda *a: len(sig(*a))
@@ -668,10 +669,8 @@ def test_that_bang_review(real):
         assert (x[c].values == T[c].values).all()
     assert S.ctx.isin(bc.UU_TIEN).all() and (T.moc_cam == '').all() and 0 <= (S.moc_cam == '').sum() - len(T) < 40
     y = v6.ban6(real.D, real.P, real.m, N)
-    pd.testing.assert_frame_equal(y, S[S.ctx.isin(bc.VAO) & (S.moc_cam == '')].drop(columns='moc_cam').reset_index(drop=True))
-    y5 = v6.ban6(real.D, real.P, real.m, N, nam=True)
-    pd.testing.assert_frame_equal(y5[y5.ctx != 'pha_ct'].reset_index(drop=True), y)
-    assert (y5.ctx == 'pha_ct').sum() == ((S.ctx == 'pha_ct') & (S.moc_cam == '')).sum() > 50
+    pd.testing.assert_frame_equal(y, S[S.nhom.isin(bc.VAO3) & (S.moc_cam == '')].drop(columns='moc_cam').reset_index(drop=True))
+    assert set(y.nhom) == set(bc.VAO3) and set(y.ct_hoi[y.nhom == 'thuan_ct']) == {'nông', 'sâu'}
     S0, T0 = v6.bang_review(real.D, real.P, real.m, N, gio=False)            # tắt luật giờ: đúng bảng chấm cũ
     assert (S0.moc_cam == '').all() and 'dong_som' not in T0
     pd.testing.assert_frame_equal(T0, v6.trap.score(real.D, S0, rr=2.0, max_bars=240, one=False, smax=29.999))

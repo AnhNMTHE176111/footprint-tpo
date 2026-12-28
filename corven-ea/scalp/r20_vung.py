@@ -100,7 +100,7 @@ def ranges(D, N, nses, tf):
 
 
 def zones(D, N):
-    Z = vung.zones()
+    Z = vung.zones(vung.ZONE_CU)
     say('ZONE (levels_C.pkl)')
     Y = Z[Z.i_known < N]
     say('  Số dòng zone biết trong giai đoạn học: %d (%s). Zone đổi biên một chút là thành dòng mới.'

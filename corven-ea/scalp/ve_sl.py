@@ -102,7 +102,7 @@ def level_trades(D, off, roll_t):
     return np.where(k > 0, np.ceil(v / np.maximum(k, 1) - 1e-9), 0).astype(np.int64)
 
 
-def base(D, C, N, dd, bt, A=0):
+def base(D, C, N, dd, bt, A=0, Z=None):
     """Phần dữ liệu chung của trang xem lệnh: nến, delta, VWAP, mức phiên trước, bóng, zone, Order Block (chưa có lệnh).
     Trang chứa các nến A .. N − 1; mọi chỉ số nến trong trang (kể cả trong dd, bt do nơi gọi đưa vào) tính từ nến A."""
     off = float(D.meta['ROLL_OFFSET']); roll_t = int(pd.Timestamp(D.meta['roll_time_utc'], tz='UTC').timestamp())
@@ -112,7 +112,8 @@ def base(D, C, N, dd, bt, A=0):
     nul = lambda a: [None if not np.isfinite(v) else int(v) for v in a]
     ses = D.sess[A:N]; s0 = np.flatnonzero(np.r_[True, np.diff(ses) != 0])
     last = np.r_[s0[1:], N - A] - 1
-    Z = pd.read_pickle(os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')); Z = Z[(Z.i_known < N) & (Z.i_exp > A)]
+    Z = pd.read_pickle(os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')) if Z is None else Z      # Z: bảng zone khác (bản 6 vòng 5)
+    Z = Z[(Z.i_known < N) & (Z.i_exp > A)]
     ob = []
     import structure
     for mins in (15, 60):

@@ -392,7 +392,27 @@ Giai đoạn học, R:R 1:2, hoà vốn khoảng 34,7 % (`out/ban6_do.txt`):
 
 Chưa có lợi thế. "Tại zone" thêm lệnh nhưng giảm từ +0,195R xuống +0,026R.
 
-Lưu ý: `test_vung.py::test_that_zone_khong_nhin_tuong_lai` đang không qua vì SessionZones vừa đổi cách đặt biên vùng, còn bộ đệm zone `levels_C.pkl` vẫn theo cách cũ. Zone trong bảng trên là zone cũ.
+Lưu ý: `test_vung.py::test_that_zone_khong_nhin_tuong_lai` không qua ở vòng 4 (đã sửa ở 4j) vì SessionZones vừa đổi cách đặt biên vùng, còn bộ đệm zone `levels_C.pkl` vẫn theo cách cũ. Zone trong bảng trên là zone cũ.
+
+## 4j. Bản 6, vòng 5: gộp còn ba bối cảnh (2026-12-28)
+
+Người học: "nhịp hồi", "vừa đảo chiều" và "vừa phá cấu trúc, chưa hồi" chỉ là biến thể của nhau → gộp thành **Thuận cấu trúc**; nhóm chưa hồi thành lệnh
+chính thức. Mỗi lệnh ghi kèm hồi nông / hồi sâu (mốc: 3 lần biên độ nến thường) và sau CHoCH / sau BOS. Zone dựng lại theo SessionZones hiện tại
+(`dung_zone.py`, 610 vùng; chưa có vùng lớp gần chỉ dựa vào delta level), nên bảng này không so thẳng từng lệnh với 4i. Giai đoạn học, R:R 1:2, hoà vốn 34,7 %:
+
+| Nhóm | Lệnh | Mỗi ngày | SL giữa | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
+|---|---|---|---|---|---|---|---|
+| Cả ba bối cảnh | 955 | 14,7 | 14,25 | 30,7 % | −0,084 | −0,16..+0,00 | 9.355 |
+| Phá range rồi retest | 110 | 1,7 | 14,9 | 24,5 % | −0,276 | −0,49..−0,04 | 9.755 |
+| Thuận cấu trúc | 698 | 10,7 | 14,1 | 30,7 % | −0,081 | −0,18..+0,02 | 9.541 |
+| – hồi nông | 179 | 2,8 | 16,25 | 36,9 % | +0,114 | −0,09..+0,31 | 10.164 |
+| – hồi sâu | 519 | 8,0 | 13,5 | 28,5 % | −0,149 | −0,26..−0,04 | 9.377 |
+| – sau CHoCH | 331 | 5,1 | 13,5 | 27,8 % | −0,156 | −0,30..−0,02 | 9.583 |
+| – sau BOS | 367 | 5,6 | 14,5 | 33,2 % | −0,014 | −0,15..+0,13 | 9.958 |
+| Tại zone | 147 | 2,3 | 14,75 | 35,4 % | +0,050 | −0,12..+0,22 | 10.059 |
+
+Chưa có lợi thế. Hồi nông hơn hồi sâu 8,4 điểm phần trăm (90 %: +1,0..+15,8), nhưng nhóm này được chú ý sau khi đã xem nhiều dòng số trên cùng 65 phiên.
+Chi tiết: `out/ban6_do.txt`. Trang review: `out/xem_lenh_v6.html`; số thứ tự lệnh giữ như vòng 4. Giai đoạn 2 vẫn chưa mở.
 
 ## 5. Thiếu gì để đi tiếp
 

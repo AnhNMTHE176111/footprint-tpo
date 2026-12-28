@@ -390,6 +390,11 @@ lệnh (thắng 30,6 %, R −0,12); bản 6 bốn bối cảnh 728 lệnh, R −
 Thay các chỗ trái ngược ở trên: tại zone không cần `z_mid_ok`; `cf6` nhận bóng chạm thân hoặc chuỗi mất cân bằng của phe thắng; stop-loss < 30 điểm; giờ tin = mở cửa phiên
 Mỹ + tin đỏ USD Forex Factory (`lich_tin.csv`), không còn giờ cố định. `v6.luat_cu()` trả lại luật cũ cho r21 / r23. Số đo: KET-QUA.md mục 4i.
 
+### 8.4 Vòng 5 — gộp còn ba bối cảnh (2026-12-28)
+
+Được vào: `pha_range`, `thuan_ct` (= `pb` hoặc `no_pb`), `zone` (`bc.VAO3`, cột `nhom`); `ct_hoi` và `ct_pha` chỉ là nhãn phụ. Cột `ctx` bảy loại giữ lại để đo.
+Zone: `vung.ZONE` dựng bằng `dung_zone.py` từ SessionZones hiện tại; `vung.ZONE_CU` chỉ cho r21 / r23. Số đo: KET-QUA.md mục 4j.
+
 ## 9. Luật của người học (2026-12-28) — nguyên văn rút gọn
 
 1. Trap thì không cần nến xác nhận nổ bóng.

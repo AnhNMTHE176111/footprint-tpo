@@ -80,6 +80,7 @@ def test_nhip_hoi(sd, nb, kind, tt, rev, ctx):
     assert (x.pb, x.ctx_trend, x.ctx_rev, x.ctx, x.n_brk, x.brk_kind) == (True, tt, rev, ctx, nb, kind)
     assert x.pb_depth == pytest.approx((110 - 98) / 15) and x.tr == sd and not (x.no_pb or x.counter or x.pb_thung)
     assert x.hop_luu == int(tt or rev)
+    assert (x.nhom, x.nhom_ten, x.ct_hoi, x.ct_pha, x.hop3) == ('thuan_ct', 'Thuận cấu trúc', 'sâu', 'CHoCH' if kind == 2 else 'BOS', 1)
 
 
 @side
@@ -95,8 +96,11 @@ def test_pha_ct_thu_tu(sd):
     for kw, ctx, cu, hl in ((dict(tai=True), 'pha_ct', 'zone', 1), ({}, 'pha_ct', 'khac', 0), (dict(R=R_(lb=LB), tai=True), 'pha_range', 'pha_range', 2),
                             (dict(R=R_(busy=True, state=0, pos=.5), tai=True), 'range', 'range', 1)):
         x, y = buy(sd, T=T, **kw), buy(sd, T=T, pha_ct=False, **kw)
+        assert (x.nhom, x.ct_hoi, x.ct_pha, x.hop3) == ('thuan_ct' if ctx == 'pha_ct' else ctx, 'nông', 'CHoCH', 1 + len(kw) - ('R' in kw and ctx == 'range'))
         assert (x.ctx, x.hop_luu, x.no_pb) == (ctx, hl, True) and (y.ctx, y.hop_luu) == (cu, hl)
     assert buy(sd, T=T_(trend=-1, n_brk=1, kind=2, strong=120.0), tai=True).ctx == 'zone'
+    z = buy(sd, T=T_(trend=-1, n_brk=1, kind=2, strong=120.0), tai=True)
+    assert (z.nhom, z.ct_hoi, z.ct_pha) == ('zone', '', '')                # ngược cấu trúc: không gắn nhãn
 
 
 @side
@@ -278,6 +282,7 @@ def test_z_den():
 
 
 def test_ten_day_du():
+    assert set(bc.TEN3) == set(bc.NHOM) and set(bc.VAO3) == set(bc.NHOM) - {'range', 'khac'}
     assert set(bc.TEN) == set(bc.UU_TIEN) and set(bc.VAO) == set(bc.UU_TIEN) - {'range', 'khac', 'pha_ct'}
     assert bc.VAO5 == bc.VAO + ('pha_ct',) and bc.UU_TIEN.index('dao_chieu') < bc.UU_TIEN.index('pha_ct') < bc.UU_TIEN.index('zone')
 
@@ -338,6 +343,9 @@ def test_that_bat_bien(real):
     assert (X.hop_luu[X.ctx.isin(bc.VAO)] >= 1).all() and (X.hop_luu[X.ctx == 'khac'] == 0).all()
     assert set(X.ctx) == set(bc.UU_TIEN) and X.no_pb[X.ctx == 'pha_ct'].all() and not X.no_pb[X.ctx.isin(['xu_huong', 'dao_chieu', 'zone', 'khac'])].any()
     assert not set(X.columns) & set(S.columns)
+    k = X.ctx.isin(['xu_huong', 'dao_chieu', 'pha_ct'])                   # gộp đúng ba loại cũ; phần thêm chỉ là BOS đầu đoạn dữ liệu
+    assert (X.nhom[k] == 'thuan_ct').all() and (X.pb & (X.n_brk == 1))[(X.nhom == 'thuan_ct') & ~k].all()
+    assert (X.nhom[~k & (X.nhom != 'thuan_ct')] == X.ctx[~k & (X.nhom != 'thuan_ct')]).all() and (X.hop3[X.nhom.isin(bc.VAO3)] >= 1).all()
 
 
 def cham(real, r, x, K=3.0, mode='P'):
@@ -429,7 +437,7 @@ def test_that_api(real):
     C = bc.context(D, P, S, K_T=4, MODE_T='N', N=real.G)
     assert (C.in_rg == real.X.in_rg).all() and (C.tr != real.X.tr).any()
     L = bc.context(D, P, S, N=real.G, rt_chat=False)              # chỉ ctx / tên / hợp lưu đổi, và chỉ ở lệnh có cú chạm trước nến xác nhận phá
-    q = ['ctx', 'ctx_ten', 'hop_luu']
+    q = ['ctx', 'ctx_ten', 'hop_luu', 'nhom', 'nhom_ten', 'hop3']
     pd.testing.assert_frame_equal(L.drop(columns=q), real.X.drop(columns=q))
     d = L.hop_luu != real.X.hop_luu
     assert d.any() and (d == (real.X.brk_rt & ~real.X.brk_rt_sau)).all() and (L.ctx == real.X.ctx)[~d].all()

@@ -25,6 +25,10 @@ CỘT
              z_den: phía giá đi tới zone, theo giá đóng 20 nến trước cụm, cùng phiên: 'tren' / 'duoi' / 'trong' ('' nếu không tại zone); chỉ để đo
   Tổng hợp:  ctx, ctx_ten, hop_luu. ctx 'pha_ct' = no_pb khi không rơi vào bốn loại đứng trước, xếp TRƯỚC 'zone' (mục 8); hop_luu không đếm nó.
              pha_ct = False: bỏ loại này, ctx như trước vòng 2
+  Gộp:       nhom, nhom_ten — BA BỐI CẢNH ĐƯỢC VÀO hiện hành (vòng 5, người học chốt): 'range' → 'pha_range' → 'thuan_ct' → 'zone' → 'khac'.
+             'thuan_ct' = pb hoặc no_pb: sau BOS / CHoCH thuận lệnh, giá lùi nông hay sâu đều tính, miễn chưa chạm mốc bảo vệ. ctx (chia nhỏ) chỉ còn để đo.
+             ct_hoi 'nông' (no_pb: lùi chưa tới K lần biên độ) / 'sâu' (pb); ct_pha 'CHoCH' / 'BOS' = lần phá gần nhất; '' nếu không thuận cấu trúc.
+             hop3 = số bối cảnh cùng đạt trong ba loại
   Cột thô (giá gốc, không lật): strong, strong_bar, weak, weak_bar, leg_ext, rg_top, rg_bot, rg_state, lb_edge, lb_side, lb_conf
 
 CHỖ SPEC CHƯA RÕ, ĐÃ QUYẾT
@@ -57,6 +61,10 @@ VAO = ('pha_range', 'xu_huong', 'dao_chieu', 'zone')          # các bối cản
 VAO5 = VAO + ('pha_ct',)                                      # thêm bối cảnh thứ năm (mục 8): mới là giả thuyết, chưa kiểm trên dữ liệu chưa xem
 TEN = dict(range='Đang trong range', pha_range='Phá range rồi retest', xu_huong='Xu hướng — nhịp hồi',
            dao_chieu='Vừa đảo chiều — nhịp hồi đầu', pha_ct='Vừa phá cấu trúc — chưa hồi', zone='Tại zone', khac='Không có bối cảnh')
+
+NHOM = ('range', 'pha_range', 'thuan_ct', 'zone', 'khac')       # thứ tự ưu tiên của cột nhom
+VAO3 = ('pha_range', 'thuan_ct', 'zone')                      # bối cảnh được vào lệnh hiện hành
+TEN3 = dict({k: TEN[k] for k in NHOM if k in TEN}, thuan_ct='Thuận cấu trúc')
 
 
 # ---------------------------------------------------------------- nguồn: cấu trúc, range, zone
@@ -173,6 +181,13 @@ def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True, zone_mid=Fals
     X['ctx'] = np.select([X['in_rg']] + bon[:3] + [X['no_pb'] & pha_ct, bon[3]], UU_TIEN[:-1], UU_TIEN[-1]).astype(object)
     X['ctx_ten'] = np.array([TEN[k] for k in X['ctx']], object)
     X['hop_luu'] = np.sum(bon, axis=0).astype(np.int64)
+    ct = X['pb'] | X['no_pb']
+    ba = [bon[0], ct, bon[3]]
+    X['nhom'] = np.select([X['in_rg']] + ba, NHOM[:-1], NHOM[-1]).astype(object)
+    X['nhom_ten'] = np.array([TEN3[k] for k in X['nhom']], object)
+    X['ct_hoi'] = np.where(ct, np.where(X['pb'], 'sâu', 'nông'), '').astype(object)
+    X['ct_pha'] = np.where(ct, np.where(bk == cau_truc.CHOCH, 'CHoCH', 'BOS'), '').astype(object)
+    X['hop3'] = np.sum(ba, axis=0).astype(np.int64)
     X.update({k: T[k][j] for k in ('strong', 'strong_bar', 'weak', 'weak_bar', 'leg_ext')})
     X.update({k: R[k][j] for k in ('rg_top', 'rg_bot', 'rg_state', 'lb_edge', 'lb_side', 'lb_conf')})
     return X

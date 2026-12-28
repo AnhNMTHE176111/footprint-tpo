@@ -14,7 +14,7 @@ Không tham số nào được chọn theo kết quả ở đây; các mốc chi
 import argparse, os, sys, warnings
 import numpy as np, pandas as pd
 warnings.simplefilter('ignore')
-import trap, v2, v5, rv, bc
+import trap, v2, v5, rv, bc, vung
 from r19_ban5 import base, L, ny_min
 pd.set_option('display.width', 330); pd.set_option('display.max_rows', 600); pd.set_option('display.max_colwidth', 100)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -196,7 +196,7 @@ def do(B, T, C, ban=5):
 
 def main(ban=5):
     B = base(); D, P = B.D, B.P
-    N = bc.Nguon(D)
+    N = bc.Nguon(D, Z=vung.zones(vung.ZONE_CU))          # ảnh chụp cũ: zone trước 28/12
     T0, C0 = lay_lenh(B, ban), doi_chung(B)
     assert B.m[T0.i_sig.values].all() and B.m[C0.i_sig.values].all()          # chỉ giai đoạn học
     T, C = ghep(D, P, T0, N), ghep(D, P, C0, N)

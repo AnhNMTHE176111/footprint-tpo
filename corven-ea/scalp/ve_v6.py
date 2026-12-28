@@ -32,16 +32,14 @@ from r1_mo_sl import post_mortem
 GIO_INFO = f'mở cửa phiên Mỹ (09:30 New York) và tin đỏ USD của Forex Factory: lệnh đang mở thì đóng ngay trước mốc, {gio.SAU} phút sau mới vào lại. Giai đoạn học này chưa có lịch tin nên chỉ áp mốc mở cửa'
 # bối cảnh chính theo thứ tự mục; hai mục cuối là tín hiệu bị loại
 MUC = [('pha_range', 'Phá range rồi retest', 'range đã được xác nhận phá đúng phía lệnh (trong 60 nến M1), sau nến xác nhận phá giá quay về chạm lại cạnh đó rồi đóng cửa vẫn ở ngoài range'),
-       ('xu_huong', 'Xu hướng — nhịp hồi', 'đã có ít nhất hai lần phá cấu trúc liên tiếp cùng phía lệnh, giá đang hồi mà chưa chạm mốc bảo vệ'),
-       ('dao_chieu', 'Vừa đảo chiều — nhịp hồi đầu', 'vừa có CHoCH về phía lệnh, đây là nhịp hồi đầu tiên sau đó, giá chưa chạm mốc bảo vệ'),
-       ('zone', 'Tại zone', 'cụm nến setup chạm zone hợp lưu hoặc xuyên qua rồi quay lại, zone không xa hơn stop-loss; không thuộc ba mục trên và mục 5'),
-       ('pha_ct', 'Vừa phá cấu trúc — chưa hồi', 'vừa có BOS / CHoCH về phía lệnh mà giá chưa hồi đủ để tạo đỉnh / đáy mới — <b>bối cảnh thứ năm, đang theo dõi — nhóm này mới là giả thuyết</b>'),
+       ('thuan_ct', 'Thuận cấu trúc', 'vừa có BOS hoặc CHoCH về phía lệnh, giá lùi lại (nông hay sâu) mà chưa chạm mốc bảo vệ. <b>Hồi sâu</b> = đã lùi ít nhất 3 lần nến thường, <b>hồi nông</b> = chưa tới; chọn riêng từng loại ở ô lọc điều kiện'),
+       ('zone', 'Tại zone', 'cụm nến setup chạm zone hợp lưu hoặc xuyên qua rồi quay lại, zone không xa hơn stop-loss; không thuộc hai mục trên'),
        ('range', 'Không vào: đang trong range', 'có tín hiệu nhưng giá còn trong một range chưa bị phá, nên đứng ngoài'),
-       ('khac', 'Không vào: không có bối cảnh', 'có tín hiệu nhưng không thuộc bối cảnh nào ở năm mục đầu (kể cả khi zone xa hơn stop-loss), nên đứng ngoài')]
+       ('khac', 'Không vào: không có bối cảnh', 'có tín hiệu nhưng không thuộc bối cảnh nào ở ba mục đầu (kể cả khi zone xa hơn stop-loss), nên đứng ngoài')]
 CTX = [m[0] for m in MUC]
 SL_INFO = 'sau bóng trap xa nhất; không có bóng trap thì sau mép xa của chuỗi; còn lại sau râu xa nhất của cụm nến; đều cách 1 điểm; bỏ lệnh có SL từ 30 điểm trở lên'
 FILTERS = ['Có bóng trap', 'Có phân kỳ CVD', 'Có kiệt sức', 'Có hấp thụ', 'Có test lại chuỗi', 'Thuận cấu trúc lớn', 'Ngược cấu trúc lớn',
-           'Tại zone (kể cả khi bối cảnh chính khác)', 'Phá range thất bại', 'Từ hai bối cảnh trở lên']
+           'Tại zone (kể cả khi bối cảnh chính khác)', 'Phá range thất bại', 'Từ hai bối cảnh trở lên', 'Thuận cấu trúc: hồi nông', 'Thuận cấu trúc: hồi sâu', 'Thuận cấu trúc: sau CHoCH', 'Thuận cấu trúc: sau BOS']
 DONG_SOM = 'Đóng trước giờ tin'
 WL = ['Bối cảnh', 'Cấu trúc', 'Range', 'Zone', 'Cấu trúc lớn']
 DEN = dict(tren='giá tới zone từ trên', duoi='giá tới zone từ dưới', trong='trước đó giá nằm trong zone')
@@ -68,7 +66,7 @@ def lenh_6(D, m, A):
     Tín hiệu + bối cảnh lấy NGUYÊN từ v6.bang_review(D, P, m) → (S, T): số thứ tự lệnh trên trang = số dòng của T + 1."""
     import v6
     P = v6.prep(D); T = v6.bang_review(D, P, m)[1].reset_index(drop=True)
-    thieu = [k for k in ('ctx', 'hop_luu', 'z_id', 'brk_rt_sau', 'pb_depth', 'z_mid_ok', 'z_gan', 'z_den', 'dong_som', 'moc_ten') if k not in T]
+    thieu = [k for k in ('nhom', 'ct_hoi', 'ct_pha', 'hop3', 'z_id', 'brk_rt_sau', 'pb_depth', 'z_mid_ok', 'z_gan', 'z_den', 'dong_som', 'moc_ten') if k not in T]
     if thieu:
         sys.exit(f'Bảng lệnh của v6.bang_review thiếu cột bối cảnh: {thieu}')
     assert (np.diff(T.i_sig.values) >= 0).all(), 'bảng của v6.bang_review phải sắp theo i_sig'
@@ -126,13 +124,13 @@ def bos_thu(B, n):
 
 def chu_boi_canh(w, thu, zten):
     """Năm chuỗi ứng với WL cho một lệnh (w: dòng của bc.context kèm side)."""
-    c = bc.TEN[w.ctx] + ('' if w.ctx in bc.VAO else ' (đang theo dõi)' if w.ctx in bc.VAO5 else ' (không vào)')
+    c = bc.TEN3[w.nhom] + (f' (hồi {w.ct_hoi}, sau {w.ct_pha})' if w.nhom == 'thuan_ct' else '' if w.nhom in bc.VAO3 else ' (không vào)')
     if w.tr == 0:
         s = 'chưa rõ hướng'
     else:
         s = ('uptrend' if w.tr > 0 else 'downtrend') + ', ' + ('vừa CHoCH' if thu == 0 else f'BOS thứ {thu}' + (' sau CHoCH' if w.n_brk > thu else '')) + ', '
-        s += ('ngược phía lệnh' if w.counter else f'nhịp hồi sâu {round(100 * w.pb_depth)} %' if w.pb else
-              'nhịp hồi đã chạm mốc bảo vệ' if w.pb_thung else 'chưa có nhịp hồi')
+        s += ('ngược phía lệnh' if w.counter else f'đã hồi {round(100 * w.pb_depth)} %' if w.pb else
+              'nhịp hồi đã chạm mốc bảo vệ' if w.pb_thung else 'hồi nông')
     r = []
     if w.in_rg:
         p = w.rg_pos if w.side > 0 else 1 - w.rg_pos      # về vị trí gốc: 0 % = cạnh dưới
@@ -238,12 +236,13 @@ def build(D=None):
     dd = np.c_[di, np.rint((Bg['dot_tick'][k0:k] - 7.5) / 8), Bg['dot_side'][k0:k], Bg['dot_val'][k0:k]].astype(np.int64).tolist()
     k0, k = Bg['big_ptr'][A], Bg['big_ptr'][N]; bi = np.repeat(np.arange(D.n), np.diff(Bg['big_ptr']))[k0:k] - A
     bt = np.c_[bi, Bg['big_tick'][k0:k], Bg['big_side'][k0:k], Bg['big_val'][k0:k], Bg['big_thr'][k0:k]].astype(np.int64).tolist()
-    out = ve_sl.base(D, C, N, dd, bt, A)
-    Z = G.Z; zi = Z.index[(Z.i_known < N) & (Z.i_exp > A)]; zt = {int(z): x for x, z in enumerate(zi)}      # cùng phép lọc với ve_sl.base
+    Z = G.Z; out = ve_sl.base(D, C, N, dd, bt, A, Z)
+    zi = Z.index[(Z.i_known < N) & (Z.i_exp > A)]; zt = {int(z): x for x, z in enumerate(zi)}      # cùng phép lọc với ve_sl.base
     assert len(zi) == len(out['z'])
     thu = bos_thu(st['breaks'], D.n)
-    kb = np.array([CTX.index(x) for x in T.ctx])
-    co = np.c_[ev, T.big > 0, T.big < 0, T.at_zone, T.brk_fail, T.hop_luu >= 2].astype(np.int64)
+    kb = np.array([CTX.index(x) for x in T.nhom])
+    co = [ev, T.big > 0, T.big < 0, T.at_zone, T.brk_fail, T.hop3 >= 2] + [(T.nhom == 'thuan_ct') & (T[k] == v) for k, v in (('ct_hoi', 'nông'), ('ct_hoi', 'sâu'), ('ct_pha', 'CHoCH'), ('ct_pha', 'BOS'))]
+    co = np.column_stack(co).astype(np.int64)
     flag = co @ (1 << np.arange(co.shape[1]))
     n0 = lambda v: 0 if pd.isna(v) else int(v)
     bang, tr = {}, []

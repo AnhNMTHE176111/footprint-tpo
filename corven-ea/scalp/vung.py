@@ -196,11 +196,18 @@ def range_ctx(D, tf=1, p=None, cache=True):
 
 
 # ================================================================ B. zone
-def zones():
-    """Bảng zone của SessionZones (levels_C.pkl), chỉ số dòng 0, 1, 2… = z_id."""
-    Z = pd.read_pickle(os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')).reset_index(drop=True)
+ZONE_CU = os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')                 # zone trước khi SessionZones đổi biên vùng (bản 5, bản 6 vòng 1 – 4)
+ZONE = os.path.join(data.out_dir('NQ'), 'zone_2026-12-28.pkl')             # zone theo SessionZones hiện hành, dựng bằng dung_zone.py
+
+
+def zones(path=None):
+    """Bảng zone của SessionZones (mặc định: file ZONE), chỉ số dòng 0, 1, 2… = z_id."""
+    path = ZONE if path is None else path
+    if not os.path.exists(path):
+        raise FileNotFoundError(f'chưa có {path}: chạy python dung_zone.py')
+    Z = pd.read_pickle(path).reset_index(drop=True)
     if not ((Z.lo <= Z.hi) & (Z.i_known <= Z.i_exp)).all():
-        raise ValueError('levels_C.pkl hỏng: lo > hi hoặc i_known > i_exp')
+        raise ValueError('bảng zone hỏng: lo > hi hoặc i_known > i_exp')
     return Z
 
 

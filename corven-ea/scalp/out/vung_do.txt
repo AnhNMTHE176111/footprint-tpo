@@ -1,0 +1,55 @@
+Số mô tả range và zone — NQ, giai đoạn học: 65 phiên, 88260 nến M1 (tới phiên 2026-10-16). Không chấm lệnh.
+Số dạng "a (nửa giữa b – c)" = trung vị và khoảng chứa 50 % ở giữa. mbr = trung vị biên độ 100 nến cùng khung.
+
+RANGE KHUNG M1
+  Số range sinh ra: 1610, tức 24,8 / phiên
+  Tỉ lệ nến M1 mà range mới nhất đang Active / Pending: 45,0 % · đang Broken: 30,2 % · không có range: 24,8 %
+  Tỉ lệ nến M1 có bất kỳ range nào đang Active / Pending: 48,3 %
+  Trong đó range mới nhất đang Broken nhưng một range cũ hơn đang Active / Pending: 3,3 % số nến
+  Độ dài (nến bắt đầu → nến cuối còn đóng trong range), số nến M1: 40 (nửa giữa 24 – 61)
+  Từ nến bắt đầu tới lúc BIẾT là range, số nến M1: 11 (nửa giữa 9 – 15)
+  Chiều cao lúc sinh, điểm: 19,6 (nửa giữa 14,0 – 28,6) · theo mbr M1: 2,20 (nửa giữa 1,83 – 2,86)
+  Dung sai cạnh, điểm: 4,1 (nửa giữa 3,1 – 5,6)
+  Đóng cửa ra ngoài: 6326 lần → quay vào trước khi xác nhận (FailBreak) 49,0 % · thành BreakConfirmed 51,0 % (3224, tức 49,6 / phiên)
+  StopHunt 5463 · ReEntry 1614 · Merge 1
+  Sau BreakConfirmed, trong 60 nến M1 (3221 lần đủ cửa sổ, bỏ 3):
+    chạm lại cạnh bị phá (± dung sai): 86,8 %, lần chạm đầu sau 2 (nửa giữa 1 – 7) nến M1
+    có nến đóng cửa trở lại trong range: 73,7 % · chạm lại mà KHÔNG đóng vào trong: 13,1 % · không chạm lại: 13,2 %
+    lúc xác nhận, giá đóng cách cạnh bị phá: 10,6 (nửa giữa 5,4 – 18,5) điểm; đã nằm sẵn trong dải dung sai: 19,4 %
+    đóng trở lại trong range — phá lên 73,8 %, phá xuống 73,6 %; lần phá đầu của range 74,0 %, các lần sau 73,4 %
+  Mảng lb_*: tỉ lệ nến M1 đang giữ một lần phá: 67,2 %, trong đó lb_back bật: 35,1 %
+    cửa sổ 60 nến bị cắt sớm vì có range mới / lần phá mới: 94,8 % số lần phá; lb_back từng bật trong phần còn giữ: 50,6 %
+    cắt vì range mới sinh: 45,2 % số lần phá (sau 12 (nửa giữa 8 – 22) nến M1) · cắt vì lần phá mới: 49,5 %
+
+RANGE KHUNG M5
+  Số range sinh ra: 308, tức 4,7 / phiên
+  Tỉ lệ nến M1 mà range mới nhất đang Active / Pending: 42,5 % · đang Broken: 29,7 % · không có range: 27,8 %
+  Tỉ lệ nến M1 có bất kỳ range nào đang Active / Pending: 45,0 %
+  Trong đó range mới nhất đang Broken nhưng một range cũ hơn đang Active / Pending: 2,6 % số nến
+  Độ dài (nến bắt đầu → nến cuối còn đóng trong range), số nến M5: 42 (nửa giữa 23 – 58)
+  Từ nến bắt đầu tới lúc BIẾT là range, số nến M1: 59 (nửa giữa 49 – 79)
+  Chiều cao lúc sinh, điểm: 47,8 (nửa giữa 36,6 – 66,1) · theo mbr M5: 2,24 (nửa giữa 1,85 – 2,76)
+  Dung sai cạnh, điểm: 10,3 (nửa giữa 8,2 – 12,7)
+  Đóng cửa ra ngoài: 1166 lần → quay vào trước khi xác nhận (FailBreak) 49,3 % · thành BreakConfirmed 50,7 % (591, tức 9,1 / phiên)
+  StopHunt 1019 · ReEntry 284 · Merge 0
+  Sau BreakConfirmed, trong 60 nến M1 (591 lần đủ cửa sổ, bỏ 0):
+    chạm lại cạnh bị phá (± dung sai): 70,9 %, lần chạm đầu sau 4 (nửa giữa 1 – 16) nến M1
+    có nến đóng cửa trở lại trong range: 51,4 % · chạm lại mà KHÔNG đóng vào trong: 19,5 % · không chạm lại: 29,1 %
+    lúc xác nhận, giá đóng cách cạnh bị phá: 27,5 (nửa giữa 14,2 – 45,9) điểm; đã nằm sẵn trong dải dung sai: 16,9 %
+    đóng trở lại trong range — phá lên 47,4 %, phá xuống 55,9 %; lần phá đầu của range 51,8 %, các lần sau 51,1 %
+  Sau BreakConfirmed, trong 300 nến M1 (588 lần đủ cửa sổ, bỏ 3):
+    chạm lại cạnh bị phá (± dung sai): 87,2 %, lần chạm đầu sau 7 (nửa giữa 1 – 41) nến M1
+    có nến đóng cửa trở lại trong range: 76,4 % · chạm lại mà KHÔNG đóng vào trong: 10,9 % · không chạm lại: 12,8 %
+  Mảng lb_*: tỉ lệ nến M1 đang giữ một lần phá: 33,6 %, trong đó lb_back bật: 31,4 %
+    cửa sổ 60 nến bị cắt sớm vì có range mới / lần phá mới: 49,1 % số lần phá; lb_back từng bật trong phần còn giữ: 45,9 %
+    cắt vì range mới sinh: 23,7 % số lần phá (sau 40 (nửa giữa 25 – 50) nến M1) · cắt vì lần phá mới: 25,5 %
+
+ZONE (levels_C.pkl)
+  Số dòng zone biết trong giai đoạn học: 669 (hl 655, hvnbox 14). Zone đổi biên một chút là thành dòng mới.
+  Số zone còn hạn mỗi nến M1: trung bình 5,43, trung vị 6, nhiều nhất 12; nến không có zone nào: 24,0 %
+    chỉ tính từ zone đầu tiên của từng đoạn (67118 nến; trước đó chưa đủ 8 phiên nền): trung bình 7,14, không có zone nào 0,0 %
+  Bề rộng, điểm: 16,8 (nửa giữa 15,5 – 18,5) · theo U: 0,30 (nửa giữa 0,30 – 0,30)
+    hl: 16,8 (nửa giữa 15,5 – 18,5) điểm
+    hvnbox: 25,9 (nửa giữa 23,8 – 31,2) điểm
+  Tuổi thọ một dòng zone, nến M1: 360 (nửa giữa 90 – 1380)
+  Tỉ lệ nến M1 đóng cửa nằm trong một zone: 11,8 % · cách zone gần nhất ≤ 10 điểm: 25,6 % · ≤ 20 điểm: 36,9 % (mẫu số: nến có zone)

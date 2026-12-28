@@ -1,0 +1,16 @@
+﻿so_lenh,gio_vn,phia,kich_ban,tin_hieu,danh_gia,nhan_xet
+4,2026-06-18 14:34,sell,"4. Test lại chuỗi","Test lại chuỗi mất cân bằng M1 + Phân kỳ CVD (lực mạnh hơn, giá không qua)","Không nên vào","nến cf rút râu dài, ko nên vào"
+32,2026-06-18 21:53,sell,"5. Phân kỳ CVD","Phân kỳ CVD M3 + Hấp thụ M1","Vào sớm / muộn","1. Vào ngay nến 21h49 chứ, nến đó đóng delta âm và có cả bóng nổ trong thân tức là phe bán đã lao vào rồi
+2. Lệnh bỏ lỡ:
+- trap tại 21h24 và cf tại 21h26
+- trap tại 22h11 và cf tại 22h14
+- Phân kì CVD tại 2 đáy 20h44 và 20h58"
+46,2026-06-18 23:47,sell,"5. Phân kỳ CVD","Phân kỳ CVD M3 + Phân kỳ CVD M5","Vào sớm / muộn","vào muộn quá, có thể vào từ cây 23h44, thì SL có thể ngắn hơn và đạt được TP"
+47,2026-06-18 23:51,sell,"5. Phân kỳ CVD","Phân kỳ CVD M15","","xa điểm phân kì quá"
+51,2026-06-19 02:29,sell,"5. Phân kỳ CVD","Phân kỳ CVD M1","Vào sớm / muộn","Vào ngay từ nến 22h27 ấy"
+52,2026-06-19 02:31,sell,"5. Phân kỳ CVD","Phân kỳ CVD M1","","Xác định sai 2 đỉnh.
+2 đỉnh là 2h22 và 2h26 nhé, và ở đây chưa phải là phân kì"
+53,2026-06-19 02:36,buy,"5. Phân kỳ CVD","Phân kỳ CVD M1","Vào đúng",""
+57,2026-06-19 03:34,sell,"5. Phân kỳ CVD","Phân kỳ CVD M1","Vào đúng",""
+61,2026-06-19 05:46,buy,"5. Phân kỳ CVD","Phân kỳ CVD M1","Vào sớm / muộn","vào luôn nến 5h44 rất đẹp"
+68,2026-06-19 06:52,sell,"5. Phân kỳ CVD","Phân kỳ CVD M3","Vào đúng",""

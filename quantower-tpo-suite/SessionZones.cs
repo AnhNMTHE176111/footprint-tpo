@@ -67,8 +67,10 @@ namespace SessionZonesNs
         // ---------- Telegram (2026-11-26: tin buổi sáng = lịch tin hôm nay + báo khi giá chạm vùng cụm vol) ----------
         // 2026-12-28: chỉ chart khung M5 được gửi tin và gọi điện (TeleOn); khung khác không gửi gì, kể cả tin sáng và gửi thử.
         // Nhiều chart M5 cùng mở: file khoá trong TeleReport giữ mỗi tin chỉ gửi một lần.
-        [InputParameter("Gửi Telegram và gọi điện (chỉ chart khung M5)", 40)]
-        public bool TeleEnabled { get; set; } = false;
+        // ⚠️ Quantower lưu giá trị ô theo TÊN HIỂN THỊ: đổi tên ô là mất giá trị đã lưu. Chiều 28/12 đổi tên ô này (mặc định khi đó là tắt)
+        // ⇒ mọi chart bị tắt báo mà không ai biết. Nay mặc định BẬT (khung khác M5 vốn không gửi) và đặt tên mới để bỏ giá trị "tắt" đã lưu nhầm.
+        [InputParameter("Báo Telegram + gọi điện (chỉ khung M5)", 40)]
+        public bool TeleEnabled { get; set; } = true;
         [InputParameter("Bot token", 41)]
         public string TeleBotToken { get; set; } = "";
         [InputParameter("Chat ID", 42)]
@@ -235,6 +237,7 @@ namespace SessionZonesNs
         protected override void OnUpdate(UpdateArgs args)
         {
             ConfigTele();
+            LogTeleState();
             _tele.PollTest(Symbol?.Name);        // nút gửi thử: xử lý ngay, không đợi VA
             if (args?.Reason == UpdateReason.HistoricalBar) { ScheduleProcess(); return; }
             if (!VaReady()) return;
@@ -445,6 +448,22 @@ namespace SessionZonesNs
         }
 
         private bool TeleOn => TeleEnabled && ZonePolicy.IsAlertChart((HistoricalData?.Aggregation as HistoryAggregationTime)?.Period.Duration);
+
+        private string _teleState;
+        // Ghi một dòng vào tele_log.txt mỗi khi trạng thái báo của chart đổi — để biết ngay vì sao không có tin.
+        private void LogTeleState()
+        {
+            var per = (HistoricalData?.Aggregation as HistoryAggregationTime)?.Period.Duration;
+            string st = !TeleEnabled ? "TẮT (ô báo Telegram đang tắt)"
+                      : !TeleOn ? "không gửi (không phải khung M5)"
+                      : !TeleTouchAlert ? "chỉ gửi lịch tin (ô báo chạm vùng đang tắt)"
+                      : string.IsNullOrWhiteSpace(TeleBotToken) || string.IsNullOrWhiteSpace(TeleChatId) ? "KHÔNG GỬI ĐƯỢC (thiếu token hoặc chat ID)"
+                      : "BẬT báo chạm vùng";
+            string key = $"{Symbol?.Name} khung {(per.HasValue ? per.Value.TotalMinutes.ToString("0.##") + " phút" : "không theo thời gian")}: {st}";
+            if (key == _teleState) return;
+            _teleState = key;
+            _tele.Log("Session Zones " + key);
+        }
 
         private void ConfigTele()
         {

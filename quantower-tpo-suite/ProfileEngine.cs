@@ -933,7 +933,7 @@ namespace TpoSuite
             SendAsync(testText, null);
         }
 
-        private void Log(string msg)
+        public void Log(string msg)
         {
             try
             {

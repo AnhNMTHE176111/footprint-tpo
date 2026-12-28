@@ -1,0 +1,31 @@
+﻿so_lenh,gio_vn,phia,tin_hieu,danh_gia,nhan_xet
+1,2026-06-18 14:07,sell,"Phân kỳ CVD M1","Vào đúng",""
+2,2026-06-18 14:19,buy,"Phân kỳ CVD M1","Vào đúng",""
+3,2026-06-18 15:08,buy,"Test lại chuỗi mất cân bằng M1","Vào sớm / muộn","1. Lệnh này vào đúng nhưng SL ko sao cả
+2. Có 2 lệnh bỏ lỡ:
+- Move mạnh từ 14h57 đến 15h01, sau đó nhịp hồi có xuất hiện trap sell nhiều ở nến 15h02 và nến cf là 15h05 vừa có bóng + stack imbl buy + nến đóng cao hơn nến trap + delta dương, có thể entry ở nến 15h05 đấy và SL ngay dưới nến cf luôn
+- Khi lên trên đỉnh thì có trap 15h10, và sau đó có nến 15h13 cf rất đẹp: đóng dưới, nổ bóng trong thân + delta đỏ"
+4,2026-06-18 15:39,buy,"Test lại chuỗi mất cân bằng M1","SL đặt sai chỗ","Tôi nghĩ thử SL ngay ở cạnh dưới stack imbl xem có bóp được SL để dễ TP được hay ko?"
+5,2026-06-18 16:03,buy,"Test lại chuỗi mất cân bằng M1","Vào đúng",""
+7,2026-06-18 17:48,buy,"Bóng trap M1","Vào đúng","1. Lệnh bỏ lỡ 15h57 có bóng trap và nến 16h02 cf"
+8,2026-06-18 18:13,buy,"Bóng trap M1","Vào đúng",""
+9,2026-06-18 18:32,buy,"Bóng trap M1","Vào đúng",""
+10,2026-06-18 19:20,buy,"Bóng trap M1","Vào đúng",""
+12,2026-06-18 20:00,sell,"Bóng trap M1","SL đặt sai chỗ","SL đặt ngay trên/ dưới bóng trap chứ ko cần đặt qua râu nến trap
+Ví dụ trap buy có 2 bóng trap, thì sẽ đặt Sl cao hơn bóng trap cao hơn
+NHư vậy sẽ bóp được SL và vùng trap cũng là vùng quan trọng, thay vì chỉ cần râu nến dài"
+13,2026-06-18 20:28,buy,"Bóng trap M1","Sai hướng","1. Bạn thấy bóng buy nổ rất nhiều nhưng giá ko lên nổi, các cụm nến từ 20h26 đến 20h30 rút râu liên tục => nổ lực nhưng kết quả ko có => hấp thụ
+Lý do nữa là đây đang là tăng, thì phải đợi nhịp hồi rõ ràng thì mới trap sell được, thế mới lành mạnh và an toàn.
+Tại cây nến trap đang có cả nổ trap buy nữa, thể hiện rằng có 1 lượng lớn buy fomo vào buy đu đỉnh và bị kẹt
+Và đúng đó thật, sau đó tại nến 20h30 có trap buy, ngay nến đó vẫn có thể entry được luôn nhưng có thể đợi đến nến 20h33 entry  vì kết quả đã rõ ràng, phe sell đã thắng cuộc và đóng xuống dưới
+=> đây là 1 lệnh bỏ lỡ"
+14,2026-06-18 20:50,buy,"Test lại chuỗi mất cân bằng M1","","Nếu ko xuất hiện bên thất bại, thì SL không bao giờ quá 40 giá
+Biên độ rộng thế này ko entry được"
+15,2026-06-18 21:00,buy,"Bóng trap M1","","Tại đây SL Lớn hơn 40 điểm, nhưng hãy xem lí do ủng hộ việc đó rất mạnh:
+Phe thất bại:
+- bóng trap tại 20h58
+- 2 đáy 20h44 và 20h58 có phân kì CVD
+Phe ủng hộ:
+- nến buy mạnh thân dài, delta dương
+Có thể bóp SL chỉ cần dưới bóng sell là đủ để dễ đạt TP hơn"
+16,2026-06-18 21:27,sell,"Phân kỳ CVD M5","SL đặt sai chỗ","Bóp SL ngay trên bóng Buy để bóp SL dễ TP hơn nhé"

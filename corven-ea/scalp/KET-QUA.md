@@ -245,6 +245,65 @@ Chỉ giai đoạn học, R:R 1:2, hoà vốn khoảng 34,6 %. Giai đoạn 2 ch
 
 Trang review: `out/xem_lenh_v4.html` (`python ve_v2.py DEV 4`).
 
+## 4g. Bản 5: sửa theo 15 nhận xét của người học trên trang bản 4 (`v5.py`, 2026-12-28)
+
+Nguồn: `nhan-xet-lenh-v4.csv` ở gốc repo (15 lệnh ngày 18/06). Số đo từng thay đổi: `python r19_ban5.py` → `out/ban5_do.txt`.
+Chỉ giai đoạn học (65 phiên), R:R 1:2, hoà vốn khoảng 34,6 %. **Giai đoạn 2 chưa chấm với bản 4 lẫn bản 5** — để nguyên tới khi
+người học chốt luật; khi đó đóng băng `v5.py` bằng một commit rồi mới chấm, một lần.
+
+| Nhận xét của người học | Thay đổi trong bản 5 | Số đo trên giai đoạn học |
+|---|---|---|
+| Lệnh 12, 15, 16: stop-loss ngay sau bóng trap, không cần qua râu; hai bóng trap thì sau bóng xa hơn | Lệnh có bóng trap: stop-loss cách bóng trap xa nhất của cụm 1 điểm (có thể nằm trong râu). Nến xác nhận lập cực trị mới vượt râu nến trap thì sau râu nến xác nhận. Lệnh chỉ có phân kỳ CVD / kiệt sức: vẫn qua râu cụm | Cùng 2.647 lệnh bóng trap: sau bóng thắng 34,0 %, R −0,003 (stop-loss trung vị 15 điểm); qua râu 32,1 %, R −0,028 (18,25 điểm); hơn ở cả hai nửa (33,7 / 34,3 so với 31,7 / 32,6). Cách bóng 0,25 / 1 / 2 điểm: R −0,023 / −0,003 / −0,007 |
+| Lệnh 4: thử stop-loss ở cạnh dưới chuỗi mất cân bằng | Lệnh chỉ có test lại chuỗi: stop-loss cách mép xa của chuỗi 1 điểm, không bao giờ nằm trong chuỗi | 1.303 lệnh: 31,5 %, R −0,078; qua râu như bản 4: 31,3 %, R −0,097 — gần như không khác. Lệnh 4 vẫn thua (stop-loss 12,75 thay vì 14,5 điểm, giá hụt đích 1 tick) |
+| Lệnh bỏ lỡ 15:05 (nến 15:03 thò râu qua râu nến trap 15:02), "SL ngay dưới nến cf luôn" | Nến trap chỉ bị huỷ khi có nến ĐÓNG CỬA vượt râu nó. Đã bị thò râu qua thì nến xác nhận phải đóng vượt đỉnh / đáy của 10 nến trước nó, và stop-loss đặt ngay sau râu nến xác nhận | Cả nhóm "bị thò râu qua rồi mới xác nhận", nhận mọi nến xác nhận: 497 lệnh, 29,2 % (29,5 / 28,7). Phần được nhận: 125 lệnh, 36,8 % (39,1 / 33,9; mẫu nhỏ). Phần không nhận: 305 lệnh, 26,9 %. Nếu đặt stop-loss sau bóng trap thay vì sau nến xác nhận: 100 lệnh, 32,0 % |
+| Lệnh bỏ lỡ 15:57 → 16:02 | Chờ nến xác nhận tới 5 nến M1 (trước là 3) | Thêm 225 lệnh, 32,4 % |
+| Lệnh bỏ lỡ 15:13 (bị lệnh buy 15:08 che) | Mỗi tín hiệu là một lệnh, bỏ "một vị thế một lúc" | 5.475 lệnh thay vì 3.052; tỉ lệ thắng 32,1 % và 32,2 % |
+| Lệnh 13: nến trap có bóng trap ở cả hai râu; bóng buy nổ nhiều mà giá không lên (hấp thụ); đang tăng phải đợi nhịp hồi | Nến có bóng trap hai phía chỉ tính phía râu dài hơn. Hấp thụ định nghĩa lại theo bóng: 5 nến trước nến xác nhận có ≥ 3 bóng cùng phía thuộc ≥ 3 nến mà nến xác nhận đã đóng vượt qua; chỉ là lý do đi kèm. "Đợi nhịp hồi" CHƯA code | Phía râu ngắn bị bỏ: 51 lệnh, 27,5 %. Hấp thụ đứng một mình: 588 lệnh, 30,3 % (định nghĩa cũ theo hàng giá: 210 lệnh, 26,2 %). Lệnh bóng trap vào ngay sau nến lập đỉnh / đáy 20 nến theo hướng lệnh: 239 lệnh, 39,7 % (37,6 / 41,8) — số liệu không ủng hộ luật "đợi nhịp hồi" ở dạng này |
+| Lệnh 14: không có bên thất bại thì stop-loss không quá 40 điểm. Lệnh 15: trên 40 điểm nhưng lý do rất mạnh | Stop-loss trên 40 điểm chỉ giữ khi có từ hai bằng chứng thất bại | Bị bỏ, không có bên thất bại: 34 lệnh, 44,1 % (quá ít để kết luận). Bị bỏ, một bằng chứng: 209 lệnh, 29,7 %. Giữ lại: 133 lệnh, 27,1 % |
+| Lệnh 15: phân kỳ CVD ở hai đáy 20:44 và 20:58 (đáy sau cao hơn, CVD thấp hơn) | Thêm phân kỳ CVD kiểu "lực mạnh hơn mà giá không qua": cụm nến setup không phá đáy / đỉnh của 60 nến trước mà CVD phá. Chỉ là bằng chứng đi kèm | 550 lệnh có kiểu này: 28,4 % (28,3 / 28,5) so với 32,5 % ở lệnh không có. Bóng trap + kiểu này: 348 lệnh, 28,7 %; bóng trap không phân kỳ: 2.008 lệnh, 34,5 %. Trên số liệu đây là dấu hiệu xấu chứ không tốt |
+| Lệnh bỏ lỡ 20:33 | Bỏ phép lọc "không vào trong 15 phút đầu phiên Mỹ". Giữ phép lọc "stop-loss ≤ 3 lần biên độ trung bình 20 nến" | 15 phút đầu phiên Mỹ: 135 lệnh, 30,4 %. Nhóm bị phép lọc biên độ bỏ: 485 lệnh, 27,0 % (26,5 / 27,5) |
+
+Kết quả cả bản (các dòng con đếm trùng khi lệnh có nhiều bằng chứng):
+
+| Nhóm | Số lệnh | Lệnh/ngày | Thắng | R mỗi lệnh |
+|---|---|---|---|---|
+| **Bản 5, mỗi tín hiệu một lệnh** | 5.475 | 84,2 | 32,1 % | −0,057 |
+| Bản 5, một vị thế một lúc | 3.052 | 47,0 | 32,2 % | −0,055 |
+| Bản 4, một vị thế một lúc (mục 4f) | 2.890 | 44,5 | 32,5 % | −0,042 |
+| Có bóng trap | 2.647 | 40,7 | 34,0 % | −0,003 |
+| – chỉ bóng trap | 1.497 | 23,0 | 34,9 % | +0,011 |
+| – bóng trap + phân kỳ CVD (giá phá đáy / đỉnh, CVD không phá) | 291 | 4,5 | 36,8 % | +0,099 |
+| – bóng trap + hấp thụ | 556 | 8,6 | 32,6 % | −0,005 |
+| Có phân kỳ CVD (kiểu cũ) | 1.859 | 28,6 | 30,2 % | −0,099 |
+| Từ hai bằng chứng thất bại | 1.157 | 17,8 | 32,5 % | −0,024 |
+| Test lại chuỗi, chưa thấy bên thất bại | 1.090 | 16,8 | 32,1 % | −0,066 |
+| Phiên Á / Âu / Mỹ | 2.203 / 1.670 / 1.602 | | 33,9 % / 32,9 % / 28,7 % | −0,026 / −0,050 / −0,105 |
+
+Tài khoản 10.000 $, 25 $ mỗi lệnh, 21 phiên: bản 5 ≈ 7.500 $ (một vị thế một lúc ≈ 8.600 $).
+
+**Đọc kết quả.** Bản 5 ra đúng các lệnh người học chỉ (15:05, 15:13, 16:02, 20:33; bỏ lệnh 13 và 14; stop-loss đúng chỗ họ nói — có
+test trên chính các nến đó trong `tests/test_v5.py`), nhưng tổng thể vẫn 32 %, dưới mức hoà vốn 34,6 %: **chưa có lợi thế**. Điều
+duy nhất trong 15 nhận xét đo được là có ích: stop-loss ngay sau bóng trap (cùng tín hiệu, thắng nhiều hơn 1,9 điểm phần trăm, cả hai
+nửa) — nhờ nó nhóm bóng trap lên sát hoà vốn (34,0 %). Nhóm "bóng trap + phân kỳ CVD" 36,8 % là nhóm đã rớt từ 42 % xuống 32 % ở
+giai đoạn 2 hai lần trước, không dùng làm bằng chứng.
+
+**Đã đo thêm khi brainstorm, không đưa vào luật** (mục 6 của `out/ban5_do.txt`):
+- Lấy MỌI bóng phe thua của cụm (không chỉ bóng ở râu) làm mốc stop-loss: lệnh phân kỳ CVD / kiệt sức 473 lệnh 32,6 % so với 30,0 %;
+  lệnh test lại chuỗi thì ngược lại, 30,2 % so với 31,9 % → không nhất quán.
+- Lệnh bóng trap mà 10 nến gần nhất còn bóng trap NGƯỢC phía chưa bị giá đóng vượt qua (ý của lệnh 13: phe mình cũng đang kẹt):
+  647 lệnh 31,5 %; không có: 2.000 lệnh 34,8 % (34,8 / 34,8). Chênh 3,3 điểm, chưa đủ chắc (cỡ 1,5 độ lệch chuẩn) — ứng viên để
+  kiểm trên dữ liệu mới, chưa code.
+- Số bằng chứng bên thắng trên nến xác nhận (1 → 5): 33,9 / 30,9 / 32,2 / 31,7 / 33,6 % — không tách được.
+- Cho nến trap tự làm nến xác nhận (vào ngay sau nến trap): 810 lệnh, 33,3 % — không khác.
+
+**Những chỗ tôi tự diễn giải, cần người học xác nhận:** (1) hấp thụ = ≥ 3 bóng cùng phía thuộc ≥ 3 nến trong 5 nến, nến xác nhận đã
+đóng vượt qua; (2) nến trap hai phía → chỉ phía râu dài hơn; (3) nến trap bị thò râu qua → nến xác nhận phải đóng vượt đỉnh / đáy
+10 nến; (4) stop-loss trên 40 điểm cần từ hai bằng chứng (lời người học chỉ nói "không có bên thất bại thì không quá 40"); (5) giữ
+phép lọc 3 lần biên độ; (6) "đợi nhịp hồi rõ ràng" chưa có định nghĩa đo được nên chưa code.
+
+Trang review: `out/xem_lenh_v5.html` (`python ve_v5.py`) — 5.475 lệnh, bộ lọc riêng cho từng kiểu lệnh mới (bị thò râu qua, xác nhận
+sau 4–5 nến, 15 phút đầu phiên Mỹ, stop-loss trên 40 điểm, lệnh chưa có trên trang bản 4, lệnh cũ có stop-loss đặt lại).
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -262,7 +321,7 @@ Cho thuật toán tổng thể (mục 4e): thêm dữ liệu M1 cùng loại s�
 
 ```
 cd corven-ea/scalp
-python -m pytest tests -q        # 561 test: bộ chấm sim.py, trap.py, v2.py
+python -m pytest tests -q        # 811 test: bộ chấm sim.py, trap.py, v2.py, v5.py
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
@@ -277,8 +336,11 @@ python r18_review.py             # 10 vòng review bản 2 trên giai đoạn h�
 python r16_tong_the.py DEV       # bảng tổng thể bản 3 theo hạng / setup (LOCK đã chấm một lần, script không cho chấm lại)
 python r17_doi_chieu_cu.py       # đối chiếu với lệnh bản gốc
 python ve_v2.py                  # trang xem lệnh bản 3 -> out/xem_lenh_v3.html; thêm LOCK -> out/xem_lenh_v3_giai_doan_2.html
+python ve_v2.py DEV 4            # trang xem lệnh bản 4 -> out/xem_lenh_v4.html
+python r19_ban5.py               # đo từng thay đổi của bản 5 trên giai đoạn học -> out/ban5_do.txt
+python ve_v5.py                  # trang xem lệnh bản 5 -> out/xem_lenh_v5.html
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
-`bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 · `rv.py` khung đo của các vòng review.
+`bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review.
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

@@ -62,8 +62,8 @@ def zones(n, z=None):
     return k, lo, hi
 
 
-def run_b(b, zb, zs, look=20, Gb=2, clv=0.6):
-    return trap._b(b.o, b.h, b.l, b.c, b.dl, b.sess, *zb, *zs, look, Gb, clv)
+def run_b(b, zb, zs, look=20, Gb=2, clv=0.6, j0=0):
+    return trap._b(b.o, b.h, b.l, b.c, b.dl, b.sess, *zb, *zs, look, Gb, clv, j0)
 
 
 def play_b(sd, rows, z, sess=None, **kw):
@@ -310,6 +310,15 @@ def test_b_doi_phien(sd):
 
 
 @side
+def test_b_nen_test_khong_tu_xac_nhan(sd):
+    """j0 = 1 (bản 2): nến test dù đóng mạnh thuận lệnh cũng không là nến xác nhận; phải chờ nến sau. Stop-loss vẫn tính cả râu nến test."""
+    tu = (104, 108, 101, 107, 5)                # chạm vùng 100–102 rồi đóng mạnh lên
+    assert play_b(sd, [AW, tu], Z) == [(1, 101 - BUF, 101 - BUF, 0, 1)]
+    assert play_b(sd, [AW, tu], Z, j0=1) == []
+    assert play_b(sd, [AW, tu, OK], Z, j0=1) == [(2, 101 - BUF, 102.5 - BUF, 0, 1)]
+
+
+@side
 def test_b_vung_chet_tu_luc_sinh(sd):
     """Nến tạo vùng đóng dưới mép xa của vùng buy ⇒ không có vùng để test lại."""
     chet = (110, 112, 98, 99.75, 0)
@@ -405,7 +414,7 @@ def ref_a(b, tb, ts, G=3, clv=0.6, need_body=True, g0=True, first=True):
     return out
 
 
-def ref_b(b, zb, zs, look=20, Gb=2, clv=0.6):
+def ref_b(b, zb, zs, look=20, Gb=2, clv=0.6, j0=0):
     out = []
     for z in range(b.n):
         for sd, (k, lo, hi) in ((1, zb), (-1, zs)):
@@ -418,7 +427,7 @@ def ref_b(b, zb, zs, look=20, Gb=2, clv=0.6):
             for j in range(t, min(t + Gb, b.n - 1) + 1):
                 if b.sess[j] != b.sess[z] or (b.c[j] < lo[z] if sd > 0 else b.c[j] > hi[z]):
                     break
-                if conf_ref(b, j, sd, clv):
+                if j >= t + j0 and conf_ref(b, j, sd, clv):
                     e = b.l[t:j + 1].min() if sd > 0 else b.h[t:j + 1].max()
                     out.append((j, sd, e - sd * BUF, (b.l[j] if sd > 0 else b.h[j]) - sd * BUF, z, t))
                     break
@@ -426,7 +435,7 @@ def ref_b(b, zb, zs, look=20, Gb=2, clv=0.6):
 
 
 CFG_A = [dict(), dict(first=False), dict(G=1), dict(G=5, need_body=False), dict(g0=False), dict(clv=0.8, first=False)]
-CFG_B = [dict(), dict(look=3, Gb=0), dict(Gb=5, clv=0.5)]
+CFG_B = [dict(), dict(look=3, Gb=0), dict(Gb=5, clv=0.5), dict(j0=1), dict(Gb=4, j0=1)]
 SEEDS = range(6)
 
 

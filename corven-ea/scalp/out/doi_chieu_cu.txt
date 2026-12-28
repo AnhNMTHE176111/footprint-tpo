@@ -1,0 +1,12 @@
+Giai đoạn học: 5601 lệnh bản gốc (vào ngay, stop-loss 3 điểm, một vị thế một lúc) so với 3839 tín hiệu bản 3 (chưa gộp).
+"còn" = bản 3 có lệnh cùng phía, nến xác nhận cách nến tín hiệu cũ ≤ 8 nến M1. thang_cu tính theo kịch bản xấu.
+               setup_ban_goc  lenh_cu thang_cu  con ti_le_con   bo con_thang_moi  thua_cu  thua_cu_bo  thua_cu_thanh_thang  thua_cu_van_thua  thang_cu_bo  thang_cu_thanh_thua
+            Mọi lệnh bản gốc     5601    27.5% 2344     41.8% 3257         31.0%     2995        1814                  320               861          856                  427
+                 Phân kỳ CVD     2377    27.7%  813     34.2% 1564         35.3%     1315         899                  130               286          412                  143
+        Hấp thụ rồi test lại      114    36.0%   53     46.5%   61         41.5%       60          32                    9                19           20                    9
+                    Kiệt sức       44    22.7%   17     38.6%   27         29.4%        8           3                    0                 5            5                    4
+Fail Break (phá vỡ thất bại)     1338    27.6%  538     40.2%  800         34.4%      669         398                   81               190          225                   81
+      Ô POC lệch hẳn một bên      210    28.6%   95     45.2%  115         38.9%      126          74                   22                30           33                   16
+ Test lại chuỗi mất cân bằng     1518    26.6%  828     54.5%  690         23.1%      817         408                   78               331          161                  174
+Khoảng stop-loss của các lệnh còn: trung vị 16.1 điểm (25 % / 75 %: 11.2 / 24.5); bản gốc 3 điểm.
+Nến xác nhận so với nến tín hiệu cũ: sớm hơn 47%, cùng nến 10%, muộn hơn 44%.

@@ -136,7 +136,7 @@ def setup_a(P, G=3, clv=0.6, wick=0.0, wick_rel=0.0, need_body=True, gap0=True, 
 
 
 @njit(cache=True)
-def _b(o, h, l, c, dl, sess, zB, zBlo, zBhi, zS, zSlo, zShi, look, Gb, clvmin):
+def _b(o, h, l, c, dl, sess, zB, zBlo, zBhi, zS, zSlo, zShi, look, Gb, clvmin, j0):
     out = []
     n = len(o)
     for z in range(n):
@@ -167,7 +167,7 @@ def _b(o, h, l, c, dl, sess, zB, zBlo, zBhi, zS, zSlo, zShi, look, Gb, clvmin):
                 ext = max(ext, -l[j] if sd > 0 else h[j])
                 if (c[j] if sd > 0 else -c[j]) < lo - 1e-9:   # đóng xuyên mép xa: vùng chết
                     break
-                if _conf(o, h, l, c, dl, j, sd, clvmin):
+                if j >= t + j0 and _conf(o, h, l, c, dl, j, sd, clvmin):      # j0 = 1: nến test không được tự xác nhận
                     out.append((j, sd, -sd * ext - sd * BUF, (l[j] if sd > 0 else h[j]) - sd * BUF, z, t))
                     break
     return out
@@ -176,7 +176,7 @@ def _b(o, h, l, c, dl, sess, zB, zBlo, zBhi, zS, zSlo, zShi, look, Gb, clvmin):
 def setup_b(P, look=20, Gb=2, clv=0.6):
     """Tín hiệu setup B. -> DataFrame: i_sig, side, sl (qua râu xa nhất nến test .. xác nhận), sl_c (chỉ qua nến xác nhận), i_zone, i_test."""
     R = _b(P['o'], P['h'], P['l'], P['c'], P['dl'], P['sess'], P['zB'], P['zB_lo'], P['zB_hi'], P['zS'], P['zS_lo'], P['zS_hi'],
-           int(look), int(Gb), float(clv))
+           int(look), int(Gb), float(clv), 0)
     A = np.array(R, float).reshape(-1, 6)
     S = pd.DataFrame(dict(i_sig=A[:, 0].astype(np.int64), side=A[:, 1].astype(np.int64), sl=A[:, 2], sl_c=A[:, 3],
                           i_zone=A[:, 4].astype(np.int64), i_test=A[:, 5].astype(np.int64)))

@@ -252,6 +252,40 @@ Agent D2 (`bc.py`) đo các mục 2, 3 TRÊN LỆNH BẢN 5 (`v5.trades(D, v5.si
 4. Đổi ngược từng cửa một (bỏ cửa râu; `G_O` 2 / 5; bỏ cửa bóng cho nhóm không trap; bỏ lọc bối cảnh từng loại).
 5. Bảng tái hiện ca kiểm 3.5 theo lưới `K_MICRO` × `REF_BACK` × `M_DIV` × `D2` (chỉ đúng / sai từng ca, KHÔNG kèm tỉ lệ thắng).
 
+## 6. Chốt sau pha 2 (Fable, 2026-12-28) và việc ghép — `r22_ban6.py` → `out/ban6_do.txt` (agent D1)
+
+Đã có: `out/ban6_tin_hieu.txt` (tín hiệu bản 6 chưa lọc bối cảnh: 3.268 lệnh, thắng 33,0 %, hoà vốn 34,6 %; nhóm không trap 28,9 %)
+và `out/boi_canh_ban5.txt` (bối cảnh áp lên lệnh bản 5: bốn bối cảnh được vào 30,9 %, phần bị loại 32,5 %). Chưa có lợi thế.
+
+Quyết định (chọn theo việc tái hiện nhận xét của người học, KHÔNG theo tỉ lệ thắng):
+
+1. `K_MICRO = 2`, `REF_BACK = 1`, `M_DIV = 1`, `D2 = 2` (đạt ca 1, 2, 3 mà không phải lùi đỉnh).
+2. Đơn vị biên độ của ĐỈNH ĐÁY NHỎ (chỉ cho phân kỳ): thêm tham số `mbr_n` (số nến lấy trung vị; mặc định dự kiến 20; lưới {20, 30, 100})
+   vì trung vị 100 nến phản ứng chậm lúc biên độ bung ở giờ mở cửa Mỹ (ca 4: hai đáy 20:44 – 20:58). Chọn `mbr_n` nhỏ nhất trong lưới tái
+   hiện được nhiều ca kiểm 3.5 nhất; hoà thì giữ 100. Cấu trúc giao dịch (K = 3) KHÔNG đổi đơn vị.
+3. `nf` (số bằng chứng thất bại) của MỌI lệnh đếm cả bằng chứng đi kèm KHÔNG cần bóng: phân kỳ (điều kiện giá / CVD đúng tại nến xác
+   nhận), kiệt sức (nến kiệt sức nằm trong cụm), hấp thụ (≥ 3 bóng thua thuộc ≥ 3 nến trong 5 nến trước mà nến xác nhận đã đóng vượt).
+   Cửa bóng (luật 2) chỉ là điều kiện để loại KHÔNG phải trap tự ra lệnh.
+4. Bối cảnh "phá range rồi retest" dùng bản chặt: cú chạm lại cạnh phải xảy ra SAU nến xác nhận phá (`brk_rt_sau` của `bc.py`). Cho
+   phép sửa `bc.py` tối thiểu để `ctx` dùng bản chặt (tham số, mặc định chặt) + cập nhật test của nó.
+5. Luật 2 giữ nguyên dù làm mất ba lệnh người học chấm "Vào đúng" ở bản 5 (53, 57, 68) — báo người học.
+
+Giả thuyết GHI TRƯỚC khi đo bản ghép (mỗi cái chỉ đo, in riêng, không tự động thành luật):
+
+- H1 "đủ chỗ tới đích": lệnh `xu_huong` / `dao_chieu` mà đích (2 × stop-loss) nằm TRƯỚC `weak` (chưa cần phá đỉnh / đáy cũ) so với đích
+  nằm sau `weak`.
+- H2 "thuận cấu trúc, chưa có nhịp hồi" (`no_pb`): trên lệnh bản 5 thắng 37,0 % (473 lệnh, hai nửa 37,4 / 36,5) — thấy SAU khi đo nên
+  chỉ là giả thuyết; đo lại trên tín hiệu bản 6 (mẫu trùng phần lớn ⇒ không phải kiểm độc lập).
+- H3 "sát zone": `at_zone` với `z_dist ≤ 5` điểm (bản 5: 38,6 %, 132 lệnh).
+- H4 phiên: Á / Âu / Mỹ (tín hiệu bản 6: 35,5 / 33,0 / 28,6 %).
+- H5 "bóng trap + bối cảnh": lệnh có bóng trap trong từng bối cảnh so với ngoài bối cảnh (bản 5: ngoài 34,9 %, trong 31,7 %).
+
+`r22_ban6.py` in: (0) bản 5 → tín hiệu bản 6 → bản 6 có bối cảnh; (1) theo bối cảnh chính × (trap / không trap), kèm đối chứng "nến
+`cf6` bất kỳ" và "nến xác nhận bất kỳ" trong cùng bối cảnh; (2) theo cờ; (3) các lát của mục 5.3; (4) H1 – H5; (5) mổ stop-loss:
+với các lệnh thua của từng bối cảnh, bảng phân loại của `r1_mo_sl.post_mortem` (quét stop rồi đi tới đích cũ / sai hướng / đi ngang
+quanh stop…) + khoảng đi thuận lớn nhất trước khi thua (MFE theo R: < 0,5 / 0,5–1 / 1–1,5 / ≥ 1,5); (6) danh sách 40 lệnh để Fable
+soi chart: mỗi bối cảnh được vào 10 lệnh (5 thua "quét stop rồi tới đích", 5 thua "sai hướng"), ghi số thứ tự lệnh trên trang review.
+
 ## 9. Luật của người học (2026-12-28) — nguyên văn rút gọn
 
 1. Trap thì không cần nến xác nhận nổ bóng.

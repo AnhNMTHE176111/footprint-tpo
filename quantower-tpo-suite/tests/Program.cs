@@ -105,6 +105,10 @@ static partial class Tests
             Check(ZonePolicy.IsSingleContract(nm), $"mot hop dong: '{nm}' -> true");
         foreach (var nm in new[] { "/GC:XCEC", "/NQ", "/GCQ26:XCEC", "GC", "NQ", "GC:XCEC", "XAUUSD", "NAS100USD", "USTEC", "", "   ", null })
             Check(!ZonePolicy.IsSingleContract(nm), $"ma lien tuc / khong phai hop dong: '{nm ?? "null"}' -> false");
+        Check(ZonePolicy.IsAlertChart(TimeSpan.FromMinutes(5)), "bao Telegram / goi dien: chart M5 -> duoc gui");
+        foreach (var sec in new[] { 5, 60, 180, 600, 900, 1800, 3600, 14400, 86400 })
+            Check(!ZonePolicy.IsAlertChart(TimeSpan.FromSeconds(sec)), $"bao Telegram / goi dien: khung {sec}s -> khong gui");
+        Check(!ZonePolicy.IsAlertChart(null), "bao Telegram / goi dien: chart khong theo thoi gian -> khong gui");
         Check(ZonePolicy.IsSingleContract("/GC:XCEC", false) && !ZonePolicy.IsSingleContract("GCZ26", true),
               "Quantower bao thang FutureContractType -> dung no thay vi doan theo ten");
 

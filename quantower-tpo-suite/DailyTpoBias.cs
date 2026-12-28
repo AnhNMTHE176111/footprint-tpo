@@ -86,7 +86,7 @@ namespace DailyTpoBias
         // Xem SessionZones.cs: nếu add cả 2 indicator (bias + zone) trên cùng chart,
         // cả hai cùng ghi vào 1 tin Telegram gộp — nhưng chỉ 1 trong số các instance
         // đang chạy (bias/zone, nhiều tab) nên là nơi thực sự BẤM GỬI. Khuyên: bật true
-        // ở CÙNG tab với SessionZones đã bật TeleIsSender, hoặc chỉ bật ở 1 trong 2.
+        // ở CÙNG tab với SessionZones đang bật gửi Telegram (chart M5), hoặc chỉ bật ở 1 trong 2.
         [InputParameter("TG · Tab này ĐƯỢC gửi (chỉ bật 1 tab/chart)", 60)]
         public bool TeleIsSender { get; set; } = false;
         [InputParameter("TG · Kèm lịch tin Forex Factory", 61)]

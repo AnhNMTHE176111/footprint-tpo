@@ -888,7 +888,7 @@ namespace TpoSuite
             _lastTest = TestNow;
             if (!edge) return;
             Log($"nút TEST bật — enabled={Enabled}, có token={!string.IsNullOrWhiteSpace(BotToken)}, có chat_id={!string.IsNullOrWhiteSpace(ChatId)}");
-            if (!Enabled) { Log("BỎ QUA: chưa bật 'Gửi Telegram'"); return; }
+            if (!Enabled) { Log("BỎ QUA: chưa bật 'Gửi Telegram' (Session Zones: hoặc chart không phải khung M5)"); return; }
             if (string.IsNullOrWhiteSpace(BotToken) || string.IsNullOrWhiteSpace(ChatId)) { Log("BỎ QUA: thiếu token hoặc chat_id"); return; }
             Log("TEST → đang gửi HTTP...");
             SendAsync("🔔 TEST — bot TPO chạy OK · " + (symbol ?? ""), null);
@@ -1042,6 +1042,9 @@ namespace TpoSuite
 
     public static class ZonePolicy
     {
+        /// <summary>SessionZones chỉ được gửi Telegram / gọi điện trên chart thời gian khung 5 phút (null = chart không theo thời gian).</summary>
+        public static bool IsAlertChart(TimeSpan? chartPeriod) => chartPeriod == TimeSpan.FromMinutes(5);
+
         // Loại vùng có được SINH ra không.
         public static bool KeepType(string type, ZoneFilter f)
         {

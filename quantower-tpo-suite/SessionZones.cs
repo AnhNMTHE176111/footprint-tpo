@@ -9,7 +9,7 @@
 //      kháng cự / hỗ trợ từ NẾN (cụm ≥ 3 điểm quay đầu M30 bật lại ≥ 1 U) CHỈ khi trùng ≥ 1 thành phần volume
 //      profile của phiên / tuần đã đóng (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). S/R hay VP
 //      đứng một mình không vẽ. Mép xa = điểm quay đầu ngoài cùng, mép gần = mép thành phần VP vươn về phía giá
-//      (kẹp 0,20–0,30 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin + gọi điện (shared/ZoneCall.cs) khi giá vào vùng.
+//      (kẹp 0,20–0,30 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin + gọi điện (shared/ZoneCall.cs) khi giá vào vùng, CHỈ trên chart M5.
 //    Hộp HVN đứng riêng và vùng mạnh / vùng cụm vol cũ đã BỎ khỏi chart (2026-12-07): HVN chỉ hiện qua vùng hợp lưu.
 //    Lớp phụ (tắt mặc định): LVN ngày, VAH/VAL hôm nay, đường VWAP tuần/ngày.
 //  Logic thuần ở ProfileEngine.cs (Confluence / StrongZones / ZonePolicy) — test C# = Python ở tests/.
@@ -63,15 +63,14 @@ namespace SessionZonesNs
         [InputParameter("Lệch giờ so với UTC (Việt Nam = 7)", 30, -12, 14, 1, 0)]
         public int TzOffset { get; set; } = 7;
         // ---------- Telegram (2026-11-26: tin buổi sáng = lịch tin hôm nay + báo khi giá chạm vùng cụm vol) ----------
-        [InputParameter("Gửi Telegram", 40)]
+        // 2026-12-28: chỉ chart khung M5 được gửi tin và gọi điện (TeleOn); khung khác không gửi gì, kể cả tin sáng và gửi thử.
+        // Nhiều chart M5 cùng mở: file khoá trong TeleReport giữ mỗi tin chỉ gửi một lần.
+        [InputParameter("Gửi Telegram và gọi điện (chỉ chart khung M5)", 40)]
         public bool TeleEnabled { get; set; } = false;
         [InputParameter("Bot token", 41)]
         public string TeleBotToken { get; set; } = "";
         [InputParameter("Chat ID", 42)]
         public string TeleChatId { get; set; } = "";
-        // Add indicator này trên NHIỀU tab cùng symbol thì mỗi tab có thể tự bắn tin ⇒ CHỈ bật ở ĐÚNG 1 tab.
-        [InputParameter("Tab này được gửi (chỉ bật ở một chart)", 43)]
-        public bool TeleIsSender { get; set; } = false;
         [InputParameter("Gửi thử ngay (bật rồi tắt)", 44)]
         public bool TeleTestNow { get; set; } = false;
         [InputParameter("Báo lịch tin buổi sáng (Forex Factory, giờ VN)", 45)]
@@ -117,7 +116,7 @@ namespace SessionZonesNs
         public SessionZones() : base()
         {
             Name = "Session Zones";
-            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến M30 đã quay đầu (đỉnh/đáy bật lại ≥ 1 biên độ nến) VÀ trùng thành phần volume profile của phiên / tuần đã đóng. Lớp 30 ngày: ≥ 4 lần quay đầu trong 30 ngày, bắt buộc chạm HVN (ngày / tuần), có thể kèm POC, VAH, VAL, VWAP của tuần đã đóng / hôm qua. Lớp gần: ≥ 2 lần quay đầu trong 5 phiên gần nhất, chạm HVN, VAH / VAL của tuần này hoặc các phiên đã đóng trong tuần, hoặc delta level (hàng delta ≥ 3 lần mức thường, ngoài vùng giá trị). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin khi giá vào vùng. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
+            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến M30 đã quay đầu (đỉnh/đáy bật lại ≥ 1 biên độ nến) VÀ trùng thành phần volume profile của phiên / tuần đã đóng. Lớp 30 ngày: ≥ 4 lần quay đầu trong 30 ngày, bắt buộc chạm HVN (ngày / tuần), có thể kèm POC, VAH, VAL, VWAP của tuần đã đóng / hôm qua. Lớp gần: ≥ 2 lần quay đầu trong 5 phiên gần nhất, chạm HVN, VAH / VAL của tuần này hoặc các phiên đã đóng trong tuần, hoặc delta level (hàng delta ≥ 3 lần mức thường, ngoài vùng giá trị). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin và gọi điện khi giá vào vùng, chỉ khi chart ở khung M5. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
             SeparateWindow = false;
         }
 
@@ -333,7 +332,7 @@ namespace SessionZonesNs
                 var szp = SzParams(tick);
                 List<HlZone> hl = null;
                 HlResult hlr = null;
-                if (ShowConfluence || (TeleEnabled && TeleTouchAlert))
+                if (ShowConfluence || (TeleOn && TeleTouchAlert))
                 {
                     hlr = HlStructure(hd, tick, rowStep, szp);
                     MarkPoints(hlr);
@@ -371,7 +370,7 @@ namespace SessionZonesNs
                 {
                     var touched = _hlTouch.Step(hl, Symbol?.Name, tick);
                     var lastBar = hd[n - 1, SeekOriginHistory.Begin] as HistoryItemBar;
-                    if (TeleEnabled && TeleTouchAlert && lastBar != null && Confluence.IsLive(lastBar.TimeLeft, DateTime.UtcNow))
+                    if (TeleOn && TeleTouchAlert && lastBar != null && Confluence.IsLive(lastBar.TimeLeft, DateTime.UtcNow))
                         foreach (var z in touched)
                             if (_tele.SendOnce(Confluence.AlertKey(Symbol?.Name, z, tick, hlr.DayStart), Confluence.AlertText(Symbol?.Name, z, Fmt)))
                                 ZoneCaller.Call(Confluence.SpeechText(VlCall.SpeakSym(Symbol?.Name), z, Fmt));   // kèm cuộc gọi (call.txt)
@@ -442,11 +441,12 @@ namespace SessionZonesNs
             }
         }
 
+        private bool TeleOn => TeleEnabled && ZonePolicy.IsAlertChart((HistoricalData?.Aggregation as HistoryAggregationTime)?.Period.Duration);
+
         private void ConfigTele()
         {
-            _tele.Enabled = TeleEnabled;
+            _tele.Enabled = TeleOn;
             _tele.TestNow = TeleTestNow;
-            _tele.IsSender = TeleIsSender;
             _tele.ShowNews = TeleShowNews;
             _tele.BotToken = TeleBotToken?.Trim() ?? "";
             _tele.ChatId = TeleChatId?.Trim() ?? "";

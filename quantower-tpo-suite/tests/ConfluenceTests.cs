@@ -291,18 +291,6 @@ static partial class Tests
             Check(File.Exists(path) && new FileInfo(path).Length > 5000, "render " + Path.GetFileName(path) + $" ({zs.Count} vung, {zs.Count(z => z.Kind == "hvn")} hop cho)");
         }
         Check(made == 3, "ve du 3 anh", $"{made}");
-        // [2026-12-28] khung nhìn hẹp quanh giá: vùng ngoài khung phải có nhãn ở mép
-        var c1 = f.Exp.RootElement.GetProperty("cases").EnumerateArray().First(c => c.GetProperty("when_utc").GetString() == "2026-12-03 09:00");
-        int l1 = c1.GetProperty("last").GetInt32(), s1 = c1.GetProperty("start").GetInt32();
-        double nw = f.C[l1];
-        var all = Confluence.Display(Confluence.Compute(Series(f, s1, l1, p), p), nw, f.Tick, p);
-        foreach (int n in new[] { 4, 0 })
-        {
-            var zs = Confluence.NearestPerSide(all, nw, n);
-            string path = Path.Combine(outDir, n == 0 ? "khung_hep_toan_bo.png" : "khung_hep_4_moi_phia.png");
-            RenderHl(f, l1 - 40, l1, zs, path, $"khung hẹp, {(n == 0 ? "toàn bộ" : "4 mỗi phía")}: {zs.Count}/{all.Count} vùng, giá {nw}", true);
-            Check(File.Exists(path), "render " + Path.GetFileName(path) + $" ({zs.Count}/{all.Count} vung)");
-        }
         foreach (var cs in f.Exp.RootElement.GetProperty("cases").EnumerateArray())
         {
             double now = cs.GetProperty("now").GetDouble(); int l = cs.GetProperty("last").GetInt32(), s = cs.GetProperty("start").GetInt32();
@@ -328,10 +316,9 @@ static partial class Tests
         Check(Confluence.NearestPerSide(zs, 102, 0).Count == 13, "che do toan bo -> du 13 vung");
         Check(Confluence.NearestPerSide(zs.Where(z => z.Lo > 100).ToList(), 102, 4).Count == 4, "phia duoi khong co vung -> van chi 4 vung tren");
         Check(Confluence.NearestPerSide(null, 102, 4).Count == 0, "danh sach null -> rong");
-        Check(ConfluencePainter.EdgeText(zs[0], true, v => v.ToString("0")) == "↑ 110–115 · cách 8 · x", "nhan mep: gia vung + khoang cach", ConfluencePainter.EdgeText(zs[0], true, v => v.ToString("0")));
     }
 
-    static void RenderHl(Fx f, int start, int last, List<HlZone> zones, string path, string title, bool edge = false)
+    static void RenderHl(Fx f, int start, int last, List<HlZone> zones, string path, string title)
     {
         const int W = 1500, H = 820, padR = 70;
         int from = start, to = last;
@@ -368,7 +355,7 @@ static partial class Tests
             g.FillRectangle(br, x - cw * 0.35f, y1, Math.Max(1, cw * 0.7f), Math.Max(1, y2 - y1));
         }
         using (var fnt = new Font("Arial", 8, FontStyle.Bold))
-            ConfluencePainter.Paint(g, clip, Y, X, zones, Color.FromArgb(0x26, 0xA6, 0x9A), Color.FromArgb(0xEF, 0x53, 0x50), fnt, cw / 2, edge ? v => v.ToString("0.0#", IC) : null);
+            ConfluencePainter.Paint(g, clip, Y, X, zones, Color.FromArgb(0x26, 0xA6, 0x9A), Color.FromArgb(0xEF, 0x53, 0x50), fnt, cw / 2);
         using (var pn = new Pen(Color.FromArgb(200, 255, 255, 255), 1f) { DashStyle = DashStyle.Dot })
             g.DrawLine(pn, clip.Left, Y(f.C[last]), clip.Right, Y(f.C[last]));
         using (var ft = new Font("Arial", 9, FontStyle.Bold))

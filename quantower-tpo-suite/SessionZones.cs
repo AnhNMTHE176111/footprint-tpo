@@ -40,7 +40,6 @@ namespace SessionZonesNs
         // 2026-12-07: lớp vùng hợp lưu thay vùng cụm vol + vùng mạnh (tên thuộc tính mới ⇒ giá trị cũ không dính sang).
         [InputParameter("Hiện vùng hợp lưu (kháng cự / hỗ trợ trùng volume profile)", 9)]
         public bool ShowConfluence { get; set; } = true;
-        // 2026-12-28: vùng ngoài khung nhìn vẫn có nhãn ở mép trên / dưới chart (giá vùng + khoảng cách) để canh TP.
         [InputParameter("Số vùng hiển thị", 10, variants: new object[] { "4 vùng trên giá + 4 vùng dưới giá", 0, "Toàn bộ", 1 })]
         public int ZoneShowMode { get; set; } = 0;
         [InputParameter("Hiện LVN (chỗ khối lượng mỏng, giá hay xuyên nhanh)", 12)]
@@ -713,10 +712,8 @@ namespace SessionZonesNs
                 {
                     float bw2 = 0;
                     try { bw2 = (float)(CurrentChart.BarsWidth / 2.0); } catch { }
-                    float notePad = 0;      // chừa chỗ cho dòng cảnh báo ở góc dưới-phải
-                    if (!string.IsNullOrEmpty(rs.Note)) using (var fn = new Font("Consolas", 7, FontStyle.Regular)) notePad = gr.MeasureString(rs.Note, fn).Height + 6;
                     ConfluencePainter.Paint(gr, clip, pr => (float)conv.GetChartY(pr), t => (float)conv.GetChartX(t), rs.Confluence,
-                                            SupColor, ResColor, fs, bw2, Fmt, notePad);
+                                            SupColor, ResColor, fs, bw2);
                 }
             }
             if (oldLayers)

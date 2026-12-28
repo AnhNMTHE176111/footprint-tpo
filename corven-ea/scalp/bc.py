@@ -17,7 +17,14 @@ CỘT
              pb_thung (cụm đã thò râu tới / qua mốc bảo vệ, chỉ để đo), counter
              big: cấu trúc lớn so với phía lệnh: +1 thuận, −1 ngược, 0 chưa rõ
   Zone:      at_zone + z_id, z_lo, z_hi, z_label, z_kind, z_pierce, z_in, z_dist (vung.zone_at)
-  Tổng hợp:  ctx, ctx_ten, hop_luu
+             z_mid_ok: zone nằm SAU LƯNG lệnh — buy đóng cửa từ giữa zone trở lên, sell từ giữa zone trở xuống. ctx 'zone' và hop_luu cần
+             at_zone & z_mid_ok (mục 7.1 C) & z_gan; zone_mid = False: bỏ điều kiện z_mid_ok
+             z_gan: at_zone và z_dist ≤ s0 (mục 8.1) — từ giá đóng nến xác nhận tới mép gần của zone không xa hơn stop-loss, tức stop-loss nằm trong
+             hoặc sau zone. s0 = khoảng stop-loss tính từ giá đóng nến xác nhận: cột s0 của S, không có thì tính từ sl; thiếu cả hai → ValueError.
+             zone_gan = False: bỏ điều kiện này, ctx và hop_luu như trước vòng 3
+             z_den: phía giá đi tới zone, theo giá đóng 20 nến trước cụm, cùng phiên: 'tren' / 'duoi' / 'trong' ('' nếu không tại zone); chỉ để đo
+  Tổng hợp:  ctx, ctx_ten, hop_luu. ctx 'pha_ct' = no_pb khi không rơi vào bốn loại đứng trước, xếp TRƯỚC 'zone' (mục 8); hop_luu không đếm nó.
+             pha_ct = False: bỏ loại này, ctx như trước vòng 2
   Cột thô (giá gốc, không lật): strong, strong_bar, weak, weak_bar, leg_ext, rg_top, rg_bot, rg_state, lb_edge, lb_side, lb_conf
 
 CHỖ SPEC CHƯA RÕ, ĐÃ QUYẾT
@@ -44,10 +51,12 @@ from numba import njit
 import cau_truc
 import vung
 
-UU_TIEN = ('range', 'pha_range', 'xu_huong', 'dao_chieu', 'zone', 'khac')
+UU_TIEN = ('range', 'pha_range', 'xu_huong', 'dao_chieu', 'pha_ct', 'zone', 'khac')
+W_DEN = 20                                                    # số nến trước cụm để xét giá đi tới zone từ phía nào
 VAO = ('pha_range', 'xu_huong', 'dao_chieu', 'zone')          # các bối cảnh được vào lệnh
+VAO5 = VAO + ('pha_ct',)                                      # thêm bối cảnh thứ năm (mục 8): mới là giả thuyết, chưa kiểm trên dữ liệu chưa xem
 TEN = dict(range='Đang trong range', pha_range='Phá range rồi retest', xu_huong='Xu hướng — nhịp hồi',
-           dao_chieu='Vừa đảo chiều — nhịp hồi đầu', zone='Tại zone', khac='Không có bối cảnh')
+           dao_chieu='Vừa đảo chiều — nhịp hồi đầu', pha_ct='Vừa phá cấu trúc — chưa hồi', zone='Tại zone', khac='Không có bối cảnh')
 
 
 # ---------------------------------------------------------------- nguồn: cấu trúc, range, zone
@@ -112,9 +121,26 @@ def _range(R, h, l, c, sd, k0, j, lo_of):
                 brk_ext=np.where(lb, far / np.abs(e - R['lb_other'][j]), np.nan))
 
 
-def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True):
+@njit(cache=True)
+def _den(c, sess, k0, lo, hi, W):
+    """+1 / −1 nếu nến gần cụm nhất (trong W nến trước k0, cùng phiên) có giá đóng nằm ngoài zone đóng trên hi / dưới lo; 0 nếu không có nến nào."""
+    out = np.zeros(len(k0), np.int64)
+    for q in range(len(k0)):
+        for i in range(k0[q] - 1, max(k0[q] - W, 0) - 1, -1):
+            if sess[i] != sess[k0[q]]:
+                break
+            if c[i] > hi[q]:
+                out[q] = 1
+                break
+            if c[i] < lo[q]:
+                out[q] = -1
+                break
+    return out
+
+
+def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True, zone_mid=True, sess=None, pha_ct=True, s0=None, zone_gan=True):
     """T: dict cấu trúc giao dịch (trend, n_brk, brk_kind, strong, strong_bar, weak, weak_bar, leg_ext); G: mảng trend của cấu trúc lớn;
-    R / R5: dict range chính / M5 (đã qua them_tol); Zt: kết quả vung.zone_at. -> dict cột, thứ tự như đầu vào."""
+    R / R5: dict range chính / M5 (đã qua them_tol); Zt: kết quả vung.zone_at; s0: khoảng stop-loss từ giá đóng nến xác nhận (None: coi như zone nào cũng đủ gần). -> dict cột, thứ tự như đầu vào."""
     h, l, c = (np.asarray(x, float) for x in (h, l, c))
     sd, j = np.asarray(side, np.int64), np.asarray(i_sig, np.int64)
     k0 = np.minimum(np.asarray(i_k0, np.int64), j)
@@ -137,8 +163,14 @@ def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True):
                  no_pb=thuan & ~co, pb_thung=thuan & co & (lo_c <= st), counter=tr == -sd, big=sd * np.asarray(G)[j])
     X['at_zone'] = Zt.z_id.to_numpy() >= 0
     X.update({k: Zt[k].to_numpy() for k in ('z_id', 'z_lo', 'z_hi', 'z_label', 'z_kind', 'z_pierce', 'z_in', 'z_dist')})
-    bon = [X['brk_rt_sau' if rt_chat else 'brk_rt'], X['ctx_trend'], X['ctx_rev'], X['at_zone']]
-    X['ctx'] = np.select([X['in_rg']] + bon, UU_TIEN[:5], UU_TIEN[5]).astype(object)
+    lo, hi = X['z_lo'].astype(float), X['z_hi'].astype(float)
+    with np.errstate(invalid='ignore'):
+        X['z_mid_ok'] = X['at_zone'] & (sd * c[j] >= sd * (lo + hi) / 2)
+        X['z_gan'] = X['at_zone'] & (True if s0 is None else X['z_dist'].astype(float) <= np.asarray(s0, float))
+    d = _den(c, np.zeros(len(c), np.int64) if sess is None else np.asarray(sess, np.int64), k0, lo, hi, W_DEN)
+    X['z_den'] = np.where(X['at_zone'], np.array(['duoi', 'trong', 'tren'], object)[d + 1], '').astype(object)
+    bon = [X['brk_rt_sau' if rt_chat else 'brk_rt'], X['ctx_trend'], X['ctx_rev'], X['z_mid_ok' if zone_mid else 'at_zone'] & (X['z_gan'] | (not zone_gan))]
+    X['ctx'] = np.select([X['in_rg']] + bon[:3] + [X['no_pb'] & pha_ct, bon[3]], UU_TIEN[:-1], UU_TIEN[-1]).astype(object)
     X['ctx_ten'] = np.array([TEN[k] for k in X['ctx']], object)
     X['hop_luu'] = np.sum(bon, axis=0).astype(np.int64)
     X.update({k: T[k][j] for k in ('strong', 'strong_bar', 'weak', 'weak_bar', 'leg_ext')})
@@ -146,13 +178,21 @@ def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True):
     return X
 
 
-def context(D, P, S, K_T=3.0, MODE_T='P', K_BIG=6.0, rg_tf=1, N=None, rt_chat=True):
+def context(D, P, S, K_T=3.0, MODE_T='P', K_BIG=6.0, rg_tf=1, N=None, rt_chat=True, zone_mid=True, pha_ct=True, zone_gan=True):
     """Bối cảnh của từng dòng của S (xem đầu file). N: Nguon(D) dựng sẵn; None thì tự dựng."""
     N = Nguon(D) if N is None else N
     if N.D is not D:
         raise ValueError('Nguon dựng từ dữ liệu khác')
     k0 = np.minimum(S.i_k0.to_numpy(np.int64), S.i_sig.to_numpy(np.int64))
+    if 's0' in S:
+        s0 = S.s0.to_numpy(float)
+    elif 'sl' in S:
+        s0 = S.side.to_numpy() * (np.asarray(P['c'], float)[S.i_sig.to_numpy(np.int64)] - S.sl.to_numpy(float))
+    elif zone_gan:
+        raise ValueError('bảng tín hiệu phải có cột s0 hoặc sl để biết zone có gần hơn stop-loss không (hoặc zone_gan = False)')
+    else:
+        s0 = None
     Zt = vung.zone_at(N.Z, P, pd.DataFrame(dict(side=S.side.to_numpy(np.int64), i_k0=k0, i_sig=S.i_sig.to_numpy(np.int64))))
     X = loi(P['h'], P['l'], P['c'], S.side.to_numpy(), k0, S.i_sig.to_numpy(), N.st(K_T, MODE_T), N.st(K_BIG, 'P')['trend'],
-            N.rg(rg_tf), N.rg(5), Zt, rt_chat)
+            N.rg(rg_tf), N.rg(5), Zt, rt_chat, zone_mid, D.sess, pha_ct, s0, zone_gan)
     return pd.DataFrame(X, index=S.index)

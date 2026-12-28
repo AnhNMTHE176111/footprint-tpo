@@ -2,7 +2,6 @@
 """Dựng trang xem từng lệnh của bản 6 kèm cấu trúc thị trường, Range Box và zone — CHỈ NQ, CHỈ giai đoạn học (tới 16/10/2026).
 
     python ve_v6.py              # bảng v6.bang_review (tín hiệu + bối cảnh)  -> out/xem_lenh_v6.html
-    python ve_v6.py --ban 5      # tín hiệu bản 5 (v5.py) + bối cảnh          -> out/xem_lenh_v6_ban5.html
     --out <file>                 # ghi ra chỗ khác
 
 Dùng chung khuôn ve_sl.template.html. Các khoá của dữ liệu trang mà chỉ trang này có (khuôn thấy khoá thì mới bật tính năng):
@@ -14,31 +13,38 @@ Dùng chung khuôn ve_sl.template.html. Các khoá của dữ liệu trang mà c
   re   sự kiện range [[nến, 0 phá range / 1 phá thất bại / 2 quay lại range, phía, giá cạnh]]
   ot   1 = vẽ các lệnh khác trong khung hình
   wl, w   nhãn các dòng thông tin thêm và bảng chữ; r[21] = chỉ số trong w của từng dòng; r[22] = zone của lệnh (chỉ số trong z, −1 không có)
+  moc, mn   mốc giờ cấm (gio.py) [[nến của mốc, nến cuối của 15 phút cấm (< nến của mốc nếu không có nến nào), chỉ số trong mn]], mn = tên hiển thị
+  all     các dòng mô tả khi xem mục "Tất cả"
+  r[23]   nhóm trong bộ lọc kết quả, chỉ có ở lệnh bị đóng trước mốc giờ (r[12] của chúng mang số R nên không dùng để lọc được)
   tabcol  tên cột "mục" trong file CSV
 Giá tính bằng tick (điểm × 4), nến tính từ nến đầu trang.
 
-Mỗi bản có một hàm lenh_5 / lenh_6 lo phần: lấy lệnh, tên tín hiệu, ba dòng chữ (bên thất bại, bên thắng, stop-loss), các nến cần đánh dấu."""
-import argparse, json, os, sys, types
+Hàm lenh_6 lo phần: lấy lệnh, tên tín hiệu, ba dòng chữ (bên thất bại, bên thắng, stop-loss), các nến cần đánh dấu."""
+import argparse, json, os, re, sys, types
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
-import trap, v2, v5, bong, ve_sl, bc, cau_truc
+import trap, v2, bong, ve_sl, bc, cau_truc, gio
 from trap import data, BUF
 import ctx   # noqa: E402
 import rv
 from r1_mo_sl import post_mortem
 
+GIO_INFO = f'không vào lệnh trong {gio.SAU} phút từ lúc mở cửa phiên (18:00, 03:00, 09:30) và giờ tin (08:30, 10:00), giờ New York; lệnh đang mở thì đóng ngay trước mốc'
 # bối cảnh chính theo thứ tự mục; hai mục cuối là tín hiệu bị loại
 MUC = [('pha_range', 'Phá range rồi retest', 'range đã được xác nhận phá đúng phía lệnh (trong 60 nến M1), sau nến xác nhận phá giá quay về chạm lại cạnh đó rồi đóng cửa vẫn ở ngoài range'),
        ('xu_huong', 'Xu hướng — nhịp hồi', 'đã có ít nhất hai lần phá cấu trúc liên tiếp cùng phía lệnh, giá đang hồi mà chưa chạm mốc bảo vệ'),
        ('dao_chieu', 'Vừa đảo chiều — nhịp hồi đầu', 'vừa có CHoCH về phía lệnh, đây là nhịp hồi đầu tiên sau đó, giá chưa chạm mốc bảo vệ'),
-       ('zone', 'Tại zone', 'cụm nến setup chạm zone hợp lưu hoặc xuyên qua rồi quay lại; không thuộc ba mục trên'),
+       ('zone', 'Tại zone', 'cụm nến setup chạm zone hợp lưu hoặc xuyên qua rồi quay lại, zone nằm sau lưng lệnh và không xa hơn stop-loss; không thuộc ba mục trên và mục 5'),
+       ('pha_ct', 'Vừa phá cấu trúc — chưa hồi', 'vừa có BOS / CHoCH về phía lệnh mà giá chưa hồi đủ để tạo đỉnh / đáy mới — <b>bối cảnh thứ năm, đang theo dõi — nhóm này mới là giả thuyết</b>'),
        ('range', 'Không vào: đang trong range', 'có tín hiệu nhưng giá còn trong một range chưa bị phá, nên đứng ngoài'),
-       ('khac', 'Không vào: không có bối cảnh', 'có tín hiệu nhưng không phá range, không có nhịp hồi thuận cấu trúc, không ở zone, nên đứng ngoài')]
+       ('khac', 'Không vào: không có bối cảnh', 'có tín hiệu nhưng không thuộc bối cảnh nào ở năm mục đầu (kể cả khi zone chắn phía trước lệnh hoặc xa hơn stop-loss), nên đứng ngoài')]
 CTX = [m[0] for m in MUC]
-SL_INFO = 'có bóng trap thì sau bóng trap xa nhất, test lại chuỗi thì sau mép xa của chuỗi, còn lại thì sau râu xa nhất của cụm nến; đều cách 1 điểm'
+SL_INFO = 'sau bóng trap xa nhất; không có bóng trap thì sau mép xa của chuỗi; còn lại sau râu xa nhất của cụm nến; đều cách 1 điểm'
 FILTERS = ['Có bóng trap', 'Có phân kỳ CVD', 'Có kiệt sức', 'Có hấp thụ', 'Có test lại chuỗi', 'Thuận cấu trúc lớn', 'Ngược cấu trúc lớn',
            'Tại zone (kể cả khi bối cảnh chính khác)', 'Phá range thất bại', 'Từ hai bối cảnh trở lên']
+DONG_SOM = 'Đóng trước mốc giờ (mở cửa phiên / tin)'
 WL = ['Bối cảnh', 'Cấu trúc', 'Range', 'Zone', 'Cấu trúc lớn']
+DEN = dict(tren='giá tới zone từ trên', duoi='giá tới zone từ dưới', trong='trước đó giá nằm trong zone')
 EV = dict(BreakConfirmed=0, FailBreak=1, ReEntry=2)
 q = lambda x: np.rint(np.asarray(x, float) * 4)
 q1 = lambda x: round(float(x) * 4, 1)                    # cạnh range có thể lẻ hơn một tick
@@ -57,55 +63,12 @@ def nguon(D):
 
 
 # ---------------------------------------------------------------- lệnh của từng bản
-class Nen:
-    """Tìm nến M1 có cực trị trong một nến khung lớn."""
-
-    def __init__(self, D, A):
-        self.D, self.A = D, A
-
-    def ext(self, a, b, sd):
-        return a + int(np.argmax(self.D.h[a:b + 1] if sd < 0 else -self.D.l[a:b + 1]))
-
-    def trong(self, i, tf, sd):
-        a = max(i - tf + 1, self.A)
-        while self.D.sess[a] != self.D.sess[i]:
-            a += 1
-        return self.ext(a, i, sd)
-
-
-def lenh_5(D, m, A):
-    """-> P, T (có mọi cột bối cảnh của bc.context), danh sách theo từng lệnh dict(kind, tf, tag, chu = [bên thất bại, bên thắng, stop-loss], e), ma trận bằng chứng (n × 5)."""
-    P = v5.prep(D); T = v5.trades(D, v5.signals(D, P, m)).reset_index(drop=True); F = Nen(D, A)
-    h = {k: v5.has(T, k) for k in v2.KINDS}
-    out = []
-    for x, w in enumerate(T.itertuples()):
-        sd, j, kd, tf, ik = int(w.side), int(w.i_sig), int(w.kind), int(w.tf), int(w.i_key)
-        key = int(w.k_TRAPB) if h['TRAPB'][x] else ik if tf == 1 or h['STKR'][x] and kd == v5.iK('STKR') else F.trong(ik, tf, sd)
-        d1 = bool(h['DIV'][x]); d2 = bool(w.div2) and not d1
-        p0 = F.trong(int(w.div_ref), int(w.div_tf), sd) if d1 and w.div_ref >= A else int(w.d2_ref) if d2 and w.d2_ref >= A else None
-        mark = []
-        if h['STKR'][x] and int(w.k_STKR) != key:
-            mark.append([int(w.k_STKR), 'Nến test'])
-        if h['TRAPB'][x] and int(w.k0_TRAPB) != key:
-            mark.append([int(w.k0_TRAPB), 'Nến trap'])
-        if d1 and h['TRAPB'][x]:
-            mark.append([F.trong(int(w.k_DIV), int(w.div_tf), sd), 'Nến phân kỳ'])
-        why = [v5.NAME[k].lower().replace('cvd', 'CVD') for k in v5.FAIL if h[k][x]]
-        t2 = f'phân kỳ CVD (lực {"sell" if sd > 0 else "buy"} mạnh hơn mà giá không phá {"đáy" if sd > 0 else "đỉnh"} cũ)'
-        out.append(dict(kind=kd, tf=tf, key=key, mark=mark, div=None if p0 is None else (p0, F.ext(max(min(int(w.i_k0), j), A), j, sd), None),
-                        tag=v5.tags(w.kt) + (' + Phân kỳ CVD (lực mạnh hơn, giá không qua)' if d2 else ''),
-                        chu=[', '.join(why + [t2] * d2), ben_thang(w), sl_text(P, w)]))
-    ev = np.c_[h['TRAPB'], h['DIV'] | T.div2.values.astype(bool), h['EXH'], h['ABS'], h['STKR']]
-    return P, pd.concat([T, bc.context(D, P, T, N=nguon(D))], axis=1), out, ev
-
-
 def lenh_6(D, m, A):
-    """Như lenh_5, nhưng tín hiệu + bối cảnh lấy NGUYÊN từ v6.bang_review(D, P, m) → (S, T): số thứ tự lệnh trên trang = số dòng của T + 1."""
+    """-> P, T, danh sách theo từng lệnh dict(kind, tf, key, mark, div, tag, chu = [bên thất bại, bên thắng, stop-loss]), ma trận bằng chứng (n × 5).
+    Tín hiệu + bối cảnh lấy NGUYÊN từ v6.bang_review(D, P, m) → (S, T): số thứ tự lệnh trên trang = số dòng của T + 1."""
     import v6
-    if not hasattr(v6, 'bang_review'):
-        sys.exit('v6.py chưa có hàm bang_review(D, P, m) nên chưa dựng được trang bản 6. Tạm xem bằng: python ve_v6.py --ban 5')
     P = v6.prep(D); T = v6.bang_review(D, P, m)[1].reset_index(drop=True)
-    thieu = [k for k in ('ctx', 'hop_luu', 'z_id', 'brk_rt_sau', 'pb_depth') if k not in T]
+    thieu = [k for k in ('ctx', 'hop_luu', 'z_id', 'brk_rt_sau', 'pb_depth', 'z_mid_ok', 'z_gan', 'z_den', 'dong_som', 'moc_ten') if k not in T]
     if thieu:
         sys.exit(f'Bảng lệnh của v6.bang_review thiếu cột bối cảnh: {thieu}')
     assert (np.diff(T.i_sig.values) >= 0).all(), 'bảng của v6.bang_review phải sắp theo i_sig'
@@ -163,7 +126,7 @@ def bos_thu(B, n):
 
 def chu_boi_canh(w, thu, zten):
     """Năm chuỗi ứng với WL cho một lệnh (w: dòng của bc.context kèm side)."""
-    c = bc.TEN[w.ctx] + ('' if w.ctx in bc.VAO else ' (không vào)')
+    c = bc.TEN[w.ctx] + ('' if w.ctx in bc.VAO else ' (đang theo dõi)' if w.ctx in bc.VAO5 else ' (không vào)')
     if w.tr == 0:
         s = 'chưa rõ hướng'
     else:
@@ -181,7 +144,11 @@ def chu_boi_canh(w, thu, zten):
                  (f'vừa phá {canh} {w.brk_age} nến trước' if w.brk_age else f'phá {canh} ngay ở nến xác nhận') + (', đã chạm lại cạnh' if w.brk_rt_sau else ', cụm nến chỉ chạm cạnh trước lúc phá được xác nhận' if w.brk_rt else ', chưa chạm lại cạnh'))
     z = 'không ở zone nào'
     if w.at_zone:
-        z = zten + ' (' + ('xuyên rồi quay lại' if w.z_pierce else 'trong zone' if w.z_in else f'cách {gon(w.z_dist)} điểm') + ')'
+        z = zten + ' (' + ('xuyên rồi quay lại' if w.z_pierce else 'trong zone' if w.z_in else f'cách {gon(w.z_dist)} điểm') + '; ' + DEN[w.z_den] + ')'
+        if not w.z_mid_ok:
+            z += ' — zone chắn phía trước lệnh — không tính là bối cảnh zone'
+        elif not w.z_gan:
+            z += ' — zone xa hơn stop-loss — không tính là bối cảnh zone'
     return [c, s, '; '.join(r) or 'không có range', z, 'thuận' if w.big > 0 else 'ngược' if w.big < 0 else 'chưa rõ']
 
 
@@ -229,25 +196,44 @@ def lop_range(R, A, N):
     return rg, [[int(j) - A, EV[k], int(s), q1(t if s > 0 else b)] for j, k, s, t, b in zip(X.j, X.kind, X.side, X.top, X.bot)]
 
 
+def ten_moc(t):
+    """Tên mốc của gio.py → chữ ngắn trên chart: 'mở cửa phiên Mỹ 09:30' → 'Mở cửa phiên Mỹ', 'giờ tin 08:30' → 'Giờ tin 08:30 New York'."""
+    x = [re.sub(r'^(mở cửa phiên \S+) \d\d:\d\d$', r'\1', re.sub(r'^(giờ tin \d\d:\d\d)$', r'\1 New York', p)) for p in t.split(' + ')]
+    return ' + '.join(p[:1].upper() + p[1:] for p in x)
+
+
+def lop_gio(D, A, N):
+    """Mốc giờ cấm trong trang và nến cuối của khoảng cấm sau mốc (theo đúng luật của gio.cam: nến mở trước mốc + SAU phút)."""
+    M = gio.moc_nen(D); M = M[(M.bar >= A) & (M.bar < N)]
+    ten = {}
+    moc = [[int(w.bar) - A, min(int(np.searchsorted(D.t, w.t + gio.SAU * 60)), N) - 1 - A, ten.setdefault(ten_moc(w.ten), len(ten))] for w in M.itertuples()]
+    return moc, list(ten)
+
+
+def so_do(B, T, t):
+    r = rv.line(B, T, t)
+    R = f'{r["R_lo"]:+.2f}'.replace('.', ',').replace('-', '−')
+    return ['Số đo', f'{vn(r["n"], 0)} lệnh · {vn(r["per_day"])} lệnh/ngày · SL trung vị {gon(r["sl_tv"])} điểm · <b>{R}R mỗi lệnh</b> (đã trừ phí) · thắng {vn(100 * r["wr_lo"])} % '
+                     f'(hoà vốn {vn(100 * r["hoa_von"])} %; {vn(T.dong_som.sum(), 0)} lệnh đóng trước mốc giờ bị tính là không thắng)']
+
+
 def muc_info(D, T, kb, ses):
     B, out = types.SimpleNamespace(D=D, days=len(ses), mid=np.median(ses)), []
     for j, (_, t, mo_ta) in enumerate(MUC):
-        a = [['Bối cảnh', mo_ta], ['SL', SL_INFO]]
+        a = [['Bối cảnh', mo_ta], ['SL', SL_INFO], ['Giờ cấm', GIO_INFO]]
         if (kb == j).any():
-            r = rv.line(B, T[kb == j], t)
-            a.append(['Số đo', f'{vn(r["n"], 0)} lệnh · {vn(r["per_day"])} lệnh/ngày · SL trung vị {gon(r["sl_tv"])} điểm · '
-                               f'thắng {vn(100 * r["wr_lo"])} % (hoà vốn {vn(100 * r["hoa_von"])} %)'])
+            a.append(so_do(B, T[kb == j], t))
         out.append(dict(t=t, a=a))
-    return out
+    return out, [['SL', SL_INFO], ['Giờ cấm', GIO_INFO], so_do(B, T, 'Tất cả')]
 
 
 # ---------------------------------------------------------------- dựng trang
-def build(ban=6, D=None):
+def build(D=None):
     """-> (dữ liệu trang, T)."""
     D = data.load('NQ') if D is None else D
     C, Bg = ctx.load('NQ'), bong.load(D)
     m = data.split_mask(D, 'DEV'); im = np.flatnonzero(m); A, N = int(im[0]), int(im[-1]) + 1      # trang chứa các nến A .. N − 1
-    P, T, L, ev = (lenh_5 if ban == 5 else lenh_6)(D, m, A)
+    P, T, L, ev = lenh_6(D, m, A)
     G = nguon(D); st = G.st(3.0, 'P'); assert T.columns.is_unique
     Pm = post_mortem(D, T)
     k0, k = Bg['dot_ptr'][A], Bg['dot_ptr'][N]; di = np.repeat(np.arange(D.n), np.diff(Bg['dot_ptr']))[k0:k] - A
@@ -265,7 +251,7 @@ def build(ban=6, D=None):
     bang, tr = {}, []
     for x, (w, p, b) in enumerate(zip(T.itertuples(), Pm.itertuples(), L)):
         sd, j, res = int(w.side), int(w.i_sig), int(w.res_p)
-        lab = ('M1 không phân xử được (tính như thua)' if not w.sure else 'Thắng' if res == 1 else 'Hết giờ' if res == 4 else 'Thua: ' + p.nhan)
+        lab = (f'Đóng trước {w.moc_ten}: ' + f'{w.R_p:+.2f}R'.replace('.', ',').replace('-', '−') if w.dong_som else 'M1 không phân xử được (tính như thua)' if not w.sure else 'Thắng' if res == 1 else 'Hết giờ' if res == 4 else 'Thua: ' + p.nhan)
         dv = b['div']
         e = [None if dv is None else dv[0] - A, (j if dv is None else dv[1]) - A, b['key'] - A, None]
         e += [int(q(w.zlo)), int(q(w.zhi)), max(int(w.z_ref) - A, 0)] if ev[x, 4] else [None] * 3
@@ -279,23 +265,22 @@ def build(ban=6, D=None):
         tr.append([j - A, int(w.i_fill) - A, int(w.i_exit_p) - A, sd, int(q(w.fill)), b['kind'], b['tf'], n0(w.tr_15), n0(w.tr_60), n0(w.tr_240),
                    int(p.t_tp) if (res == 2 and p.tp_after) else 0, round(float(w.mfe), 2), lab, e,
                    int(q(w.fill - sd * w.s)), int(q(w.fill + sd * v2.RR * w.s)), res, int(flag[x]), b['tag'], b['chu'], int(kb[x]),
-                   [bang.setdefault(t, len(bang)) for t in chu], z])
-    rg, re = lop_range(G.rg(1), A, N)
-    out.update(tr=tr, mode='trap', K=list(v2.NAMES), KL=list(v2.KEY_LABEL), hide0=1, before=90, after=40, st=lop_cau_truc(st, A, N), rg=rg, re=re, ot=1,
-               wl=WL, w=list(bang), tabcol='boi_canh', fo=[[1 << i, t] for i, t in enumerate(FILTERS)], tabs=muc_info(D, T, kb, np.unique(D.sess[m])),
+                   [bang.setdefault(t, len(bang)) for t in chu], z] + ([DONG_SOM] if w.dong_som else []))
+    rg, sk = lop_range(G.rg(1), A, N); moc, mn = lop_gio(D, A, N)
+    tabs, tat_ca = muc_info(D, T, kb, np.unique(D.sess[m]))
+    out.update(tr=tr, mode='trap', K=list(v2.NAMES), KL=list(v2.KEY_LABEL), hide0=1, before=90, after=40, st=lop_cau_truc(st, A, N), rg=rg, re=sk, ot=1, moc=moc, mn=mn, all=tat_ca,
+               wl=WL, w=list(bang), tabcol='boi_canh', fo=[[1 << i, t] for i, t in enumerate(FILTERS)], tabs=tabs,
                verd=['Không nên vào', 'Vào đúng', 'Sai hướng', 'Vào sớm / muộn', 'SL đặt sai chỗ'],
-               title='Bản 6: vào lệnh theo cấu trúc, range và zone — NQ, giai đoạn học', key='nq-v6-review', exp='nhan-xet-lenh-v6.csv', png='lenh-v6')
-    if ban == 5:                                                 # số thứ tự lệnh khác bản 6 nên không dùng chung chỗ lưu nhận xét
-        out.update(title='Tín hiệu bản 5 kèm bối cảnh — NQ, giai đoạn học', key='nq-v6-ban5-review', exp='nhan-xet-lenh-v6-ban5.csv', png='lenh-v6-ban5')
+               title='Bản 6: vào lệnh theo cấu trúc, range và zone — NQ, giai đoạn học', key='nq-v6-vong2-review', exp='nhan-xet-lenh-v6-vong2.csv', png='lenh-v6-vong2')      # số thứ tự lệnh đổi thì đổi khoá
     return out, T
 
 
 def main():
     a = argparse.ArgumentParser(description='Trang xem lệnh kèm cấu trúc, range, zone (NQ, giai đoạn học)')
-    a.add_argument('--ban', type=int, choices=(5, 6), default=6); a.add_argument('--out')
+    a.add_argument('--out')
     a = a.parse_args()
-    out, T = build(a.ban)
-    path = a.out or os.path.join(HERE, 'out', 'xem_lenh_v6.html' if a.ban == 6 else 'xem_lenh_v6_ban5.html')
+    out, T = build()
+    path = a.out or os.path.join(HERE, 'out', 'xem_lenh_v6.html')
     html = open(os.path.join(HERE, 've_sl.template.html'), encoding='utf-8').read()
     with open(path, 'w', encoding='utf-8') as f:
         f.write(html.replace('/*DATA*/null', json.dumps(out, separators=(',', ':'), ensure_ascii=False)))

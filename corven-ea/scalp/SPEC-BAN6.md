@@ -286,6 +286,99 @@ với các lệnh thua của từng bối cảnh, bảng phân loại của `r1_
 quanh stop…) + khoảng đi thuận lớn nhất trước khi thua (MFE theo R: < 0,5 / 0,5–1 / 1–1,5 / ≥ 1,5); (6) danh sách 40 lệnh để Fable
 soi chart: mỗi bối cảnh được vào 10 lệnh (5 thua "quét stop rồi tới đích", 5 thua "sai hướng"), ghi số thứ tự lệnh trên trang review.
 
+## 7. Vòng cải tiến 1 (Fable, 2026-12-28) — sau khi đo bản ghép và soi 11 chart lệnh thua
+
+Kết quả bản ghép (`out/ban6_do.txt`, commit 7a081c3): bốn bối cảnh được vào 887 lệnh thắng 29,3 %, phần bị loại 34,7 %; không
+nhóm nào đủ ba dấu trừ `no_pb` (H2). Soi chart 11 lệnh thua (342, 1546, 2790, 726, 1600, 2713, 897, 906, 1827, 1823, 2184) thấy:
+
+- (c1) Range Box M1 quá vụn: một vùng đi ngang mà mắt người coi là MỘT range bị cắt thành nhiều hộp nhỏ lồng nhau (342, 1546, 2790);
+  "phá range" của hộp nhỏ không phải cú phá có nghĩa.
+- (c2) Chế độ P giữ hướng cũ quá lâu khi giá bò chậm ngược lại mà không tạo đỉnh đáy ≥ K · mbr (1827: "uptrend" trong lúc giá giảm đều
+  80 phút; 1600: "downtrend" trong lúc giá đã hồi 71 % bằng một nhịp tăng 58 nến).
+- (c3) "Tại zone" không xét phía: lệnh buy ngay mép DƯỚI một zone nằm chắn phía trên (1823).
+- (c4) 6 / 11 lệnh chạm stop-loss ngay phút vào lệnh hoặc 1 phút sau (342, 1600, 2713, 906, 1827, 2184).
+- (c5) 906 vào 9 phút sau giờ mở cửa Mỹ, giữa cú đảo chiều chữ V.
+
+### 7.1 Thay đổi THUẬT TOÁN (mặc định mới)
+
+**A. Giờ cấm — luật người học bổ sung 2026-12-28:** "tránh lệnh theo khung mở cửa và tin tức; nếu có lệnh thì đóng trước lúc ra
+tin / mở cửa phiên; chỉ vào lệnh sau 15 phút tin / mở cửa phiên". File mới `gio.py`:
+
+- Mốc (giờ New York, tính theo `mod_ny` của nến; kiểm tra lại `mod_ny` là phút mở nến, đã tính giờ mùa hè):
+  mở cửa phiên Á 18:00, phiên Âu 03:00, phiên Mỹ 09:30 (đúng ranh phiên đang dùng trong `r21_tin_hieu.SES`);
+  tin: repo KHÔNG có lịch tin của giai đoạn học (và không được tải) ⇒ mặc định chặn theo GIỜ CỐ ĐỊNH 08:30 và 10:00 mỗi ngày.
+  Nếu có file `lich_tin.csv` (cột `ngay` YYYY-MM-DD theo lịch New York, `gio_ny` HH:MM, `ten`) với ≥ 1 dòng thì mốc tin lấy từ file,
+  bỏ giờ cố định. Ghi định dạng này trong docstring; KHÔNG tạo file mẫu.
+- Làm việc trên trục "phút kể từ 18:00" `u = (mod_ny − 1080) mod 1440` trong từng phiên. Nến của mốc T = nến đầu tiên trong phiên có
+  `u ≥ uT`.
+- KHÔNG vào lệnh khi nến VÀO (nến kế nến xác nhận) có `uT ≤ u < uT + SAU` với bất kỳ mốc nào; `SAU = 15`. Tham số `TRUOC` (số phút
+  trước mốc cũng không vào), mặc định 0.
+- Lệnh đang mở: nến giữ cuối cùng = nến cuối có `u < uT` của mốc kế tiếp sau nến vào. Tới hết nến đó chưa chạm stop-loss / đích thì
+  thoát ở giá ĐÓNG của nến đó (trừ phí), tính như lệnh "hết giờ" (`res = 4`, R dở dang), thêm cột `dong_som` (bool) và `moc_ten`.
+- `v6.trades6` / `v6.bang_review` / `v6.ban6` áp luật này mặc định; có tham số tắt (`gio=False`) để so. Không sửa `../engine/`;
+  `trap.py` chỉ được thêm tham số tuỳ chọn không đổi hành vi cũ. Test: mốc đúng nến (kể cả phiên thiếu nến, ngày đổi giờ mùa hè), lệnh
+  vào trong 15 phút bị chặn, lệnh qua mốc bị đóng đúng giá, lệnh chạm đích trước mốc không đổi, `gio=False` cho đúng số cũ.
+
+**B. `mbr_n = 30`** cho đỉnh đáy nhỏ của phân kỳ (20 và 30 cùng đạt ca 1–4; 30 không sinh "phân kỳ kiểu hai với đỉnh 02:00" tại cụm
+02:22 – 02:29 mà người học đã bảo chưa phải phân kỳ). Chọn theo ca kiểm, không theo tỉ lệ thắng.
+
+**C. Zone phải nằm SAU LƯNG lệnh (c3):** `bc.context` thêm `z_mid_ok` = buy: `c[j] ≥ (z_lo + z_hi) / 2`; sell: `c[j] ≤` giữa zone.
+Bối cảnh `'zone'` cần `at_zone & z_mid_ok`. Thêm cột đo `z_den` = phía giá đi tới zone: `'tren'` nếu close cao nhất của 20 nến trước
+cụm (cùng phiên) > `z_hi`, `'duoi'` nếu close thấp nhất < `z_lo`, cả hai ⇒ lấy phía của nến gần cụm hơn, không có ⇒ `'trong'`.
+
+Bối cảnh range / cấu trúc CHƯA đổi ở vòng này (c1, c2 chỉ đo, mục 7.2), để mỗi vòng tách được tác dụng của từng thay đổi.
+
+### 7.2 Chỉ ĐO (ghi trước, không tự thành luật) — `r23_vong1.py` → `out/ban6_vong1.txt`
+
+- G0 Tác dụng của từng thay đổi A / B / C: bản 7a081c3 → +B → +B+C → +A (mặc định mới), trên "mọi tín hiệu" và "lệnh bản 6".
+  Riêng A: không luật / chỉ ba mốc mở cửa / mở cửa + tin giờ cố định (mặc định) / thêm `TRUOC = 5`; số lệnh bị chặn, số lệnh bị đóng
+  sớm, và tỉ lệ thắng (chấm kiểu cũ) của chính các lệnh bị chặn / bị đóng sớm — để biết luật bỏ đi lệnh tốt hay xấu.
+- G1 (c1, c2) Thang đo bối cảnh: `bc.context` với (`rg_tf`, `K_T`) ∈ {(1, 3) hiện hành, (5, 3), (1, 6), (5, 6)}: sáu bối cảnh chính +
+  "cả bốn được vào" + đối chứng nến `cf6` bất kỳ.
+- H2' `no_pb` đo lại dưới luật mới (mọi tín hiệu / có trap / không trap / trong range / ngoài range).
+- H6 (c2) Tuổi nhịp hồi: `pb_bars` = số nến từ nến của `weak` tới j: ≤ 15 / 15–30 / 30–60 / > 60; `brk_tuoi` = số nến từ lần BOS /
+  CHoCH gần nhất tới j: ≤ 30 / 30–60 / 60–120 / > 120. Giả thuyết: nhịp hồi kéo dài > 60 nến xấu hơn.
+- H7 Stop-loss so với biên độ: `s / mbr[j]`: < 1 / 1–1,5 / 1,5–2,5 / > 2,5. Giả thuyết: stop-loss < 1 mbr nằm trong nhiễu.
+- H8 (c4) Vào bằng limit thay vì market: sau nến xác nhận j đặt buy limit tại giữa nến xác nhận `(h[j] + l[j]) / 2`, chờ tối đa 3 nến
+  (j + 1 .. j + 3), không khớp thì bỏ. Stop-loss giữ nguyên (cách giá limit < 2 điểm thì bỏ), đích = 2 lần khoảng stop-loss mới.
+  Kịch bản xấu: nến khớp mà low ≤ stop-loss ⇒ thua; nến khớp không được tính chạm đích. Áp luật giờ cấm (không đặt / huỷ ở mốc).
+  In: tỉ lệ khớp; n, thắng, R, hai nửa của lệnh limit; lệnh market của ĐÚNG tập khớp và của tập không khớp. Tự viết trong r23, không
+  sửa bộ chấm chung.
+- G2 Thời gian tới lúc chạm stop-loss của lệnh thua: ngay nến vào / nến kế / 2–3 nến / 4–10 / > 10; theo bối cảnh và đối chứng `cf6`.
+- G3 Danh sách soi chart mới (số thứ tự trên trang review SAU khi dựng lại): mỗi bối cảnh được vào 4 lệnh thua chạm stop ≤ 1 nến, 4
+  lệnh thua khác, 4 lệnh thắng; bốc ngẫu nhiên, seed cố định.
+
+Chạy lại `r22_ban6.py` (bảng chính theo mặc định mới) và giữ nguyên định dạng. Tiêu chí như cũ: vượt hoà vốn cả hai nửa VÀ cận dưới
+khoảng 90 % của R > 0 mới gọi là "có dấu hiệu"; đếm tổng số dòng đã in để biết bao nhiêu dòng đạt do may.
+
+## 8. Vòng cải tiến 2 (Fable, 2026-12-28) — sau `out/ban6_vong1.txt`
+
+Vòng 1 cho thấy (giai đoạn học): A / B / C không đổi được kết quả (lệnh bản 6: 739 lệnh, thắng 28,0 %, R −0,133); Range Box M5 không
+giúp; K = 6 đỡ xấu hơn K = 3 nhưng lệnh trong bối cảnh vẫn không hơn lệnh ngoài; H6, H7, H8 không ủng hộ. Ba bối cảnh "phá range rồi
+retest", "xu hướng — nhịp hồi", "vừa đảo chiều — nhịp hồi đầu" thua ở mọi thang đo. Hai nhóm còn dương: "tại zone" sau khi xét phía
+(128 lệnh, R +0,133, cận dưới còn âm) và `no_pb` (280 lệnh, 38,6 %, R +0,216, hai nửa 38,8 / 38,3, khoảng 90 % +0,07..+0,37).
+
+`no_pb` là nhóm tốt nhất chọn ra SAU khi đã in khoảng 500 dòng số đo trên cùng 65 phiên ⇒ mức +2,4 độ lệch chuẩn của nó hoàn toàn
+có thể do may. Nó chỉ được coi là giả thuyết cho tới khi chấm một lần trên dữ liệu chưa xem (giai đoạn 2 — chờ người học cho phép).
+
+**Thay đổi vòng 2 — thêm bối cảnh thứ năm `'pha_ct'` = "Vừa phá cấu trúc — chưa hồi":** lệnh thuận hướng cấu trúc giao dịch
+(`tr = side`) khi sau lần BOS / CHoCH gần nhất giá CHƯA hồi đủ K · mbr (chưa có `weak`) — đúng cột `no_pb` hiện có. Căn cứ luật: câu
+cuối luật 4 của người học ("phá cấu trúc, đảo chiều ⇒ lại dùng các setup để entry"). Thứ tự ưu tiên của `ctx`:
+`range` → `pha_range` → `xu_huong` → `dao_chieu` → `pha_ct` → `zone` → `khac`. `bc.VAO` (bốn bối cảnh gốc) GIỮ NGUYÊN; thêm
+`bc.VAO5 = VAO + ('pha_ct',)`. `hop_luu` không đổi. Tên hiển thị: "Vừa phá cấu trúc — chưa hồi".
+
+`r22_ban6.py` thêm: dòng "BẢN 6 + bối cảnh thứ năm" (và bản một vị thế một lúc) ở bảng (0); khối `pha_ct` ở bảng (1) kèm hai đối
+chứng; mục mới (8) mô tả `pha_ct` (chỉ để người học hiểu nhóm này, không chọn lát nào làm luật): sau CHoCH / sau BOS; số nến từ lần
+phá tới j: ≤ 10 / 10–30 / > 30; có trap / không; phiên Á / Âu / Mỹ; từng tháng; buy / sell; mổ stop-loss + thời gian tới lúc chạm
+stop như G2. Cập nhật test của `bc.py`.
+
+### 8.1 Vòng 3 (sửa lỗi nhỏ thấy khi soi chart trang mới)
+
+Lệnh 2259 (sell) được xếp "Tại zone" dù giá đóng nến xác nhận cách zone 70,25 điểm và stop-loss (52,75 điểm) còn chưa tới zone: cụm
+nến chỉ chạm zone bằng một râu rồi giá chạy xa. Sửa: bối cảnh `'zone'` cần thêm `z_gan` = `z_dist ≤ s0` (khoảng từ giá đóng nến xác
+nhận tới mép gần của zone không lớn hơn khoảng stop-loss tính từ giá đóng ⇒ stop-loss nằm trong hoặc sau zone, zone thật sự che lưng
+lệnh). Lệnh đóng cửa trong zone có `z_dist = 0` nên luôn đạt. Chọn theo logic, không theo kết quả. `hop_luu` dùng cùng điều kiện.
+
 ## 9. Luật của người học (2026-12-28) — nguyên văn rút gọn
 
 1. Trap thì không cần nến xác nhận nổ bóng.

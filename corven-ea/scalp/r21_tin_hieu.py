@@ -117,7 +117,7 @@ def main():
     out = [f'TÍN HIỆU BẢN 6, CHƯA LỌC BỐI CẢNH. Giai đoạn học: {B.days} phiên. R:R 1:2, phí {trap.COST} điểm, mỗi tín hiệu một lệnh. wr_lo = tỉ lệ thắng kịch bản xấu; '
            'hoa_von = mức thắng cần để hoà vốn; R_lo = R mỗi lệnh sau phí;\nR_90 = khoảng 90 %; thang_10000 = tài khoản 10.000 $ sau 21 phiên, 25 $ mỗi lệnh.']
     add = lambda rows, T, nm: rows.append(L(B, T, nm))
-    sc = lambda S: v6.trades6(D, S)
+    sc = lambda S: v6.trades6(D, S, gio=False)
 
     # ------------------------------------------------ 5.0
     S5 = v5.signals(D, P, m); T5 = v5.trades(D, S5)

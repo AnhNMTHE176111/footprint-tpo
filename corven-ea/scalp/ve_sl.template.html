@@ -12,7 +12,7 @@ button{cursor:pointer}button:hover{background:#303030}button[aria-pressed=true]{
 #wrap{position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%}
 #tip{position:absolute;pointer-events:none;background:#262626;border:1px solid #555;border-radius:6px;padding:6px 9px;font-size:12.5px;white-space:pre-line;display:none;max-width:320px}
 #fQ,#fA{max-width:230px}#tabs button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;padding:5px 11px;text-align:left}#tabs small{font-size:11.5px;color:var(--m)}#tabs button[aria-pressed=true] small{color:#444}#about{font-size:13px;column-gap:18px;row-gap:1px}
-[hidden]{display:none!important}.foot{border-top:1px solid var(--b);border-bottom:0}#note{flex:1;min-width:240px;height:34px;resize:vertical}
+.gon{gap:6px}.gon button,#tabs.gon button{padding:5px 7px}.gon #verd button{margin-right:2px!important}[hidden]{display:none!important}.foot{border-top:1px solid var(--b);border-bottom:0}#note{flex:1;min-width:240px;height:34px;resize:vertical}
 #empty{position:absolute;inset:0;display:none;place-items:center;color:var(--m)}
 </style></head><body>
 <div><div class="row" id="tabs" hidden></div><div class="row" id="about" hidden></div><div class="row" id="filters">
@@ -30,7 +30,7 @@ button{cursor:pointer}button:hover{background:#303030}button[aria-pressed=true]{
 <div class="row foot">
  <span id="verd"></span><textarea id="note" placeholder="Nhận xét của bạn về lệnh này (tự lưu)…"></textarea>
  <button id="exp">Tải file nhận xét</button><button id="png">Lưu ảnh</button>
- <button id="tf" aria-pressed="false" title="Phím M">Khung M5</button><button id="lST" aria-pressed="true" hidden>Cấu trúc</button><button id="lRG" aria-pressed="true" hidden>Range</button><button id="lOT" aria-pressed="true" hidden>Lệnh khác</button><button id="lOB" aria-pressed="false">Order Block</button><button id="lVA" aria-pressed="true">VWAP / VA</button>
+ <button id="tf" aria-pressed="false" title="Phím M">Khung M5</button><button id="lST" aria-pressed="true" hidden>Cấu trúc</button><button id="lRG" aria-pressed="true" hidden>Range</button><button id="lOT" aria-pressed="true" hidden>Lệnh khác</button><button id="lGC" aria-pressed="true" hidden>Giờ cấm</button><button id="lOB" aria-pressed="false">Order Block</button><button id="lVA" aria-pressed="true">VWAP / VA</button>
 </div>
 <script>
 const R=/*DATA*/null;
@@ -45,23 +45,23 @@ const idx=a=>{const p=new Int32Array(N+1);for(const x of a)p[x[0]+1]++;for(let i
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
 const KEY=R.key||'nq-sl3-review';let rev={};try{rev=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rev))}catch(e){}};
-let list=[],pos=0,before=R.before||36,after=R.after||19,tf5=false,showOB=false,showVA=true,showST=!!R.st,showRG=!!R.rg,showOT=!!R.ot,geo=null;
+let list=[],pos=0,before=R.before||36,after=R.after||19,tf5=false,showOB=false,showVA=true,showST=!!R.st,showRG=!!R.rg,showOT=!!R.ot,showGC=!!R.moc,geo=null;
 const vn=t=>new Date((t+25200)*1000).toISOString(),hm=t=>vn(t).slice(11,16),dm=t=>vn(t).slice(8,10)+'/'+vn(t).slice(5,7);
 const fp=(p,off)=>((p-off)/4).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ny=t=>+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'}).format(new Date(t*1000)).replace(':','');
 const PH=R.tr.map(r=>{const m=ny(TM[r[0]]);return m>=1800||m<300?'A':m<930?'E':'U'});
 K.forEach((k,i)=>{const c=R.tr.filter(r=>r[5]===i).length;if(c||!R.hide0)$('fK').add(new Option(`${k} (${c})`,i))});$('fK').add(new Option('Mọi tín hiệu',''),0);$('fK').value='';
-[...new Set(R.tr.map(r=>r[12]))].forEach(a=>$('fA').add(new Option((TRAP?'':'Sau SL: ')+a,a)));
+[...new Set(R.tr.map(r=>r[23]||r[12]))].forEach(a=>$('fA').add(new Option((TRAP?'':'Sau SL: ')+a,a)));
 if(TRAP){$('fA').options[0].text='Mọi kết quả';const o=$('fQ').options,q=R.fq||['Râu trap dài + thuận H1','Râu trap dài','Thuận H1'];o[1].text=q[0];o[2].text=q[1];o[3].text=q[2];o[1].value='3';o[2].value='1';o[3].value='2';o[4].remove();if(R.fo){while(o.length>1)o[1].remove();R.fo.forEach(q=>$('fQ').add(new Option(q[1],q[0])))}}
 // các mục (kịch bản): R.tabs = [{t: tên, a: [[nhãn, chữ], …]}], r[20] = số thứ tự mục của lệnh; tab = -1 là mọi lệnh
 const TABS=R.tabs||[],PK=KEY+'-muc';let tab=-1,last={};try{last=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
 function drawTabs(){if(!TABS.length)return;const n=TABS.map(()=>0),d=TABS.map(()=>0);R.tr.forEach((r,i)=>{n[r[20]]++;if(rev[i+1])d[r[20]]++});const sum=a=>a.reduce((x,y)=>x+y,0),f=x=>x.toLocaleString('vi-VN');
  [...$('tabs').children].forEach((b,q)=>{const j=q<TABS.length?q:-1;b.setAttribute('aria-pressed',tab===j);b.lastChild.textContent=`đã nhận xét ${f(j<0?sum(d):d[j])} / ${f(j<0?sum(n):n[j])}`});
- $('about').hidden=tab<0;$('about').innerHTML=tab<0?'':TABS[tab].a.map(x=>`<span><span class="muted">${x[0]}:</span> ${x[1]}</span>`).join('')}
+ const ab=tab<0?R.all||[]:TABS[tab].a;$('about').hidden=!ab.length;$('about').innerHTML=ab.map(x=>`<span><span class="muted">${x[0]}:</span> ${x[1]}</span>`).join('')}
 function setTab(j){tab=j;drawTabs();apply(last[j])}
 if(TABS.length){$('tabs').hidden=false;$('fK').hidden=true;[...TABS.map((x,j)=>[`${j+1}. ${x.t}`,j]),['Tất cả',-1]].forEach(([t,j])=>{const b=document.createElement('button');b.append(t,document.createElement('small'));b.onclick=()=>{setTab(j);b.blur()};$('tabs').append(b)})}
 function apply(keep){const cur=list[pos],f=i=>$(i).value;list=[];R.tr.forEach((r,i)=>{if(tab>=0&&r[20]!==tab)return;const los=LOSER[r[5]],tr=r[7]>0&&r[8]>0,ng=r[7]<0&&r[8]<0,q=f('fQ');
- if(f('fK')!==''&&r[5]!=f('fK')||f('fS')&&r[3]!=f('fS')||f('fP')&&PH[i]!==f('fP')||f('fA')&&r[12]!==f('fA'))return;
+ if(f('fK')!==''&&r[5]!=f('fK')||f('fS')&&r[3]!=f('fS')||f('fP')&&PH[i]!==f('fP')||f('fA')&&(r[23]||r[12])!==f('fA'))return;
  if(TRAP){if(q&&(r[17]&q)!=q)return}else if(q==='1'&&!los||q==='2'&&!tr||q==='3'&&!(los&&tr)||q==='4'&&!ng)return;
  const dn=!!rev[i+1];if(f('fR')==='1'&&!dn||f('fR')==='0'&&dn)return;list.push(i)});
  pos=Math.max(0,list.indexOf(keep??cur));show()}
@@ -100,6 +100,7 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
   g.setLineDash([5,4]);for(let q=0;q<5;q++){const p=R.ses[sa][q+1];if(p==null||p<lo||p>hi)continue;g.strokeStyle='#777';g.lineWidth=1;g.beginPath();g.moveTo(X(s0)-bw/2,Y(p));g.lineTo(X(s1)+bw/2,Y(p));g.stroke();zl.push([nm[q],X(s1)+bw/2-6,Y(p)-8,'#b5b5b5','right'])}g.setLineDash([]);
   g.strokeStyle='#c9c9c9';g.lineWidth=1.5;g.beginPath();let ps=-1;for(let i=a;i<=b;i++){if(R.vw[i]==null)continue;const y=Y(C[i]+R.vw[i]);S0[i]===ps?g.lineTo(X(i),y):g.moveTo(X(i),y);ps=S0[i]}g.stroke();const vy=Y(C[b]+(R.vw[b]||0));zl.push(['VWAP',X(b)-4,vy-9,'#c9c9c9','right'])}
  // cấu trúc, range (chỉ khi dữ liệu có R.st, R.rg): phần nằm dưới nến
+ const mv=showGC?R.moc.filter(z=>z[0]>=a&&z[0]<=b||z[1]>=a&&z[0]<a):[];for(const[i,e]of mv){const x=X(i)-bw/2;if(e>=i){g.fillStyle='rgba(214,120,214,.09)';g.fillRect(x,y0-4,X(Math.min(e,b))+bw/2-x,y1-y0+8)}if(i>=a){g.strokeStyle='rgba(224,140,224,.85)';g.lineWidth=1.5;g.setLineDash([6,4]);g.beginPath();g.moveTo(x,y0-4);g.lineTo(x,y1+8);g.stroke();g.setLineDash([])}}
  const NZ=zl.length,late=[],bub=[],hz=(i0,i1,p,col,w,ds)=>{if(i1<a||i0>b||p<lo||p>hi)return;g.strokeStyle=col;g.lineWidth=w;g.setLineDash(ds||[]);g.beginPath();g.moveTo(X(Math.max(i0,a))-bw/2,Y(p));g.lineTo(X(Math.min(i1,b))+bw/2,Y(p));g.stroke();g.setLineDash([])};
  if(showRG)for(const z of R.rg){const[s0,bi,s1,d,s2,sg]=z;if(Math.max(s1,s2)<a||s0>b)continue;
   const part=(i0,i1,known)=>{let pv=null;for(let j=0;j<sg.length;j++){const u=Math.max(i0,sg[j][0],a),v=Math.min(i1,j+1<sg.length?sg[j+1][0]-1:s1,b);if(u>v)continue;const x=X(u)-bw/2,x2=X(v)+bw/2,yt=Y(sg[j][1]),yb=Y(sg[j][2]);
@@ -128,7 +129,7 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
  if(k===0){const[p1,p2]=e,f=(i,tf)=>{let v=null;for(let j=Math.max(0,i-tf+1);j<=i;j++)v=v==null?(sd>0?L[j]:H[j]):sd>0?Math.min(v,L[j]):Math.max(v,H[j]);return v};if(p1!=null&&p2!=null&&p2>=a){g.strokeStyle=TX;g.lineWidth=2;g.beginPath();const xa=X(p1),xb=X(p2);g.moveTo(xa,Y(f(p1,r[6])));g.lineTo(xb,Y(f(p2,r[6])));g.stroke();geoDiv=[p1,p2]}}
  if(TRAP){const[p0,ix,it]=e,pr=i=>sd>0?L[i]:H[i];if(p0!=null&&ix>=a){g.strokeStyle=TX;g.lineWidth=2;g.beginPath();g.moveTo(X(p0),Y(pr(p0)));g.lineTo(X(ix),Y(pr(ix)));g.stroke()}if(e[3]!=null){g.strokeStyle=TX;g.lineWidth=1.5;g.setLineDash([2,3]);const x=Math.max(LM,X(Math.max(it,a))-bw*14);g.beginPath();g.moveTo(x,Y(e[3]));g.lineTo(X(fi),Y(e[3]));g.stroke();g.setLineDash([]);zl.unshift(['Mức bị phá rồi quay lại',x,Y(e[3])+(sd>0?10:-9),TX])}if(e[4]!=null){const z0=Math.max(e[6]??it,a);box(z0,sig,e[4],e[5],'rgba(255,255,255,.07)','rgba(255,255,255,.7)');zl.unshift(['Chuỗi mất cân bằng',X(z0)-bw/2,Y(e[5])-9,TX])}pt(it,R.KL?R.KL[r[5]]:'Nến trap',sig!==it&&R.hide0);if(sig!==it)pt(sig,'Xác nhận');if(e[7])for(const m of e[7])pt(m[0],m[1],1)}
  if(k===1){pt(e[0],'Nến hấp thụ');if(e[1]!==e[0])pt(e[1],'Test lại')}if(k===2)pt(e[0],'Nến kiệt sức');if(k===4)pt(sig,`Ô POC ${sd>0?'Ask':'Bid'} ${e[2]} / ${sd>0?'Bid':'Ask'} ${e[3]}`);
- if(R.st||R.rg)over();else for(const z of zl)lab(...z);g.restore();
+ if(R.st||R.rg||R.moc)over();else for(const z of zl)lab(...z);g.restore();
  // cấu trúc, range, lệnh khác: phần nằm trên nến. Thứ tự giành chỗ của chữ: dấu tín hiệu, HH / HL / LH / LL, BOS / CHoCH, zone của lệnh, số lệnh khác, range, zone
  function over(){const ns=zl.length-NZ;zl.slice(0,ns).forEach(z=>lab(...z));used.push(...tri,...bub);const oth=showOT?R.tr.map((z,i)=>[z,i]).filter(([z,i])=>i!==list[pos]&&z[1]>=a&&z[1]<=b&&z[4]>=lo&&z[4]<=hi):[],rev_=showRG?R.re.filter(z=>z[0]>=a&&z[0]<=b&&z[3]>=lo&&z[3]<=hi):[];
   for(const[z]of oth)used.push([X(z[1])-5,Y(z[4]),10]);for(const z of rev_)used.push([X(z[0])-4,Y(z[3]),8]);
@@ -141,7 +142,8 @@ function draw(){if(!list.length)return;const dpr=devicePixelRatio||1,W=cv.client
    for(const[j,d,k,s]of br){const x=X(Math.max(s,a)),x2=X(Math.min(j,b)),y=Y(d>0?H[s]:L[s]),cs=[];for(const dy of[-8,9,-20,21,-32,33])for(const f of[.5,.3,.7,.1,.9])cs.push([x+f*(x2-x),y+dy]);plc(k===2?'CHoCH':'BOS',cs,d>0?UP:DN)}
    g.font='12px system-ui,"Segoe UI",sans-serif'}
   if(showST)for(const[q,t,cl]of[[R.st.so,'Mốc bảo vệ','#7fb0ff'],[R.st.wk,'Mốc sẽ bị phá tiếp','#f5b83d']]){const z=q.find(z=>z[0]<=sig&&z[1]>=sig);if(z&&(z[2]<lo||z[2]>hi)){const u=z[2]>hi,s=`${u?'↑':'↓'} ${t} lúc vào lệnh: ${fp(z[2],off)}`,w=g.measureText(s).width/2,cs=[];for(let k=0;k<4;k++)for(const x of[LM+w+6,LM+w+230,LM+w+460])cs.push([x,u?y0+6+k*14:y1-8-k*14]);plc(s,cs,cl)}}
-  if(tz&&tz[1]>=a&&tz[0]<=b){const t='Zone của lệnh: '+tz[4],w=g.measureText(t).width/2,x=X(Math.max(tz[0],a)),cs=[];for(let k=0;k<6;k++)for(const y of[Math.max(Y(tz[3])+9,y0+8),Y(tz[2])+9,Y(tz[3])-8])cs.push([x+w+5+k*70,y]);plc(t,cs,'#ffd75e')}
+  for(const[i,e,n]of mv){if(i<a)continue;const t=R.mn[n],w=g.measureText(t).width/2+6,x=X(i)-bw/2,cs=[];for(let k=0;k<6;k++)for(const y of[y0+7+k*15,y1-9-k*15])cs.push([x+w,y],[x-w,y]);plc(t,cs,'#e6a3e6')}
+  if(tz&&tz[1]>=a&&tz[0]<=b){const t=(r[21]&&/chắn phía trước/.test(R.w[r[21][3]])?'Zone chắn phía trước: ':'Zone của lệnh: ')+tz[4],w=g.measureText(t).width/2,x=X(Math.max(tz[0],a)),cs=[];for(let k=0;k<6;k++)for(const y of[Math.max(Y(tz[3])+9,y0+8),Y(tz[2])+9,Y(tz[3])-8])cs.push([x+w+5+k*70,y]);plc(t,cs,'#ffd75e')}
   oth.forEach(([z,i])=>{const x=X(z[1]),y=Y(z[4]),v=z[3]>0?-1:1,bo=/không vào/i.test(TABS[z[20]].t),cl=bo?'#9aa0a8':z[3]>0?'#7db8f7':'#f39a6b';g.strokeStyle=cl;g.lineWidth=1.5;g.beginPath();g.moveTo(x,y+5*v);g.lineTo(x-5,y-4*v);g.lineTo(x+5,y-4*v);g.closePath();g.stroke();const w2=g.measureText('#'+(i+1)).width/2+9;plc('#'+(i+1),[[x+w2,y],[x-w2,y],...grid(x,y-14*v,-v,3),...grid(x,y+14*v,v,3)],cl);
    hit.push([x,y,7,`Lệnh số ${i+1} · ${z[3]>0?'BUY':'SELL'} · ${z[18]}\nBối cảnh: ${R.w[z[21][0]]}\nKết quả: ${z[12]}`])});
   if(showRG){const nm=['phá range','phá thất bại','quay lại range'];g.font='11px system-ui,"Segoe UI",sans-serif';for(const[j,k,s,p]of rev_){const x=X(j),y=Y(p),v=k?s:-s,cl=k?'#8fb8b4':'#5fe0d3';g.fillStyle=cl;g.beginPath();g.moveTo(x,y+5*v);g.lineTo(x-4,y-3*v);g.lineTo(x+4,y-3*v);g.fill();hit.push([x,y,6,`Range: ${nm[k]} (cạnh ${s>0?'trên':'dưới'})`]);plc(nm[k],[...grid(x,y-s*14,-s,3),...grid(x,y+s*14,s,3)],cl)}g.font='12px system-ui,"Segoe UI",sans-serif'}
@@ -168,7 +170,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY>0?1.2:1/1.2;
 const go=d=>{if(list.length){pos=(pos+d+list.length)%list.length;show()}};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('pos').onchange=()=>{pos=Math.min(list.length-1,Math.max(0,(+$('pos').value||1)-1));show()};
 for(const i of['fK','fQ','fS','fP','fA','fR'])$(i).onchange=e=>{apply();e.target.blur()};$('note').oninput=()=>put({n:$('note').value.trim()});
-const tog=(i,f)=>$(i).onclick=()=>{const v=$(i).getAttribute('aria-pressed')!=='true';$(i).setAttribute('aria-pressed',v);f(v);draw()};tog('tf',v=>tf5=v);tog('lOB',v=>showOB=v);tog('lVA',v=>showVA=v);tog('lST',v=>showST=v);tog('lRG',v=>showRG=v);tog('lOT',v=>showOT=v);$('lST').hidden=!R.st;$('lRG').hidden=!R.rg;$('lOT').hidden=!R.ot;if(R.st)$('note').style.minWidth='130px';
+const tog=(i,f)=>$(i).onclick=()=>{const v=$(i).getAttribute('aria-pressed')!=='true';$(i).setAttribute('aria-pressed',v);f(v);draw()};tog('tf',v=>tf5=v);tog('lOB',v=>showOB=v);tog('lVA',v=>showVA=v);tog('lST',v=>showST=v);tog('lRG',v=>showRG=v);tog('lOT',v=>showOT=v);$('lST').hidden=!R.st;$('lRG').hidden=!R.rg;$('lOT').hidden=!R.ot;tog('lGC',v=>showGC=v);$('lGC').hidden=!R.moc;if(R.moc)for(const e of[$('verd').parentNode,$('tabs')])e.classList.add('gon');if(R.st)$('note').style.minWidth=R.moc?'90px':'130px';
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='m'||e.key==='M')$('tf').click();else if(e.key>='1'&&e.key<='5'&&list.length)verdict(e.key-1)});
 const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 $('png').onclick=()=>{if(list.length)cv.toBlob(b=>dl(b,`${R.png||'lenh-thua'}-${list[pos]+1}.png`))};

@@ -8,6 +8,7 @@ import pytest
 
 import bc
 import cau_truc
+import gio
 import v6
 import ve_v6
 import vung
@@ -27,39 +28,46 @@ def test_bos_thu():
     assert ve_v6.bos_thu(B, 10).tolist() == [-1, -1, 1, 1, 2, 0, 0, 0, 1, 1]
 
 
-@pytest.fixture(scope='module', params=[5, 6])
-def tr(request):
-    if request.param == 6 and not hasattr(v6, 'bang_review'):
-        pytest.skip('v6.py chưa có bang_review')
+def test_ten_moc():
+    f = ve_v6.ten_moc
+    assert [f(t) for _, t in gio.MO_CUA + gio.TIN] == ['Mở cửa phiên Á', 'Mở cửa phiên Âu', 'Mở cửa phiên Mỹ', 'Giờ tin 08:30 New York', 'Giờ tin 10:00 New York']
+    assert f('tin: Nonfarm + mở cửa phiên Mỹ 09:30') == 'Tin: Nonfarm + Mở cửa phiên Mỹ'
+
+
+@pytest.fixture(scope='module')
+def tr():
     D = data.load('NQ')
-    out, T = ve_v6.build(request.param, D)
-    im = np.flatnonzero(data.split_mask(D, 'DEV'))
-    return dict(ban=request.param, D=D, R=out, T=T, A=int(im[0]), N=int(im[-1]) + 1)
+    out, T = ve_v6.build(D)
+    m = data.split_mask(D, 'DEV'); im = np.flatnonzero(m)
+    return dict(D=D, R=out, T=T, X=v6.bang_review(D, v6.prep(D), m)[1].reset_index(drop=True), A=int(im[0]), N=int(im[-1]) + 1)
 
 
 @need_cache
 def test_boi_canh_khop(tr):
-    """Mục, dòng chữ và cờ của từng lệnh khớp với bối cảnh. Bản 5: bc.context gọi lại từ đầu; bản 6: đúng bảng của v6.bang_review."""
-    D, R, T = tr['D'], tr['R'], tr['T']
-    if tr['ban'] == 5:
-        X = bc.context(D, dict(h=D.h, l=D.l, c=D.c), T[['side', 'i_k0', 'i_sig']])
-    else:
-        im = data.split_mask(D, 'DEV'); X = v6.bang_review(D, v6.prep(D), im)[1].reset_index(drop=True)
-        assert (X.i_sig.values == T.i_sig.values).all() and (X.side.values == T.side.values).all()
-    assert len(R['tr']) == len(X) and R['tabs'][-1]['t'].startswith('Không vào')
+    """Mục, dòng chữ và cờ của từng lệnh khớp với đúng bảng của v6.bang_review."""
+    R, T, X = tr['R'], tr['T'], tr['X']
+    assert (X.i_sig.values == T.i_sig.values).all() and (X.side.values == T.side.values).all()
+    assert len(R['tr']) == len(X) and [t['t'] for t in R['tabs']][:5] == [bc.TEN[k] for k in ('pha_range', 'xu_huong', 'dao_chieu', 'zone', 'pha_ct')]
+    assert set(ve_v6.CTX) == set(bc.TEN) and all(t['t'].startswith('Không vào') for t in R['tabs'][5:]) and 'giả thuyết' in R['tabs'][4]['a'][0][1]
     for r, w in zip(R['tr'], X.itertuples()):
         assert ve_v6.CTX[r[20]] == w.ctx
         s = [R['w'][k] for k in r[21]]
-        assert s[0].startswith(bc.TEN[w.ctx]) and ('không vào' in s[0]) == (w.ctx not in bc.VAO)
+        assert s[0].startswith(bc.TEN[w.ctx]) and ('không vào' in s[0]) == (w.ctx in ('range', 'khac')) and ('đang theo dõi' in s[0]) == (w.ctx == 'pha_ct')
         assert s[1].startswith({1: 'uptrend', -1: 'downtrend', 0: 'chưa rõ'}[w.tr]) and ('nhịp hồi sâu' in s[1]) == w.pb
+        assert w.ctx != 'pha_ct' or 'chưa có nhịp hồi' in s[1]
         assert ('đang trong range' in s[2]) == w.in_rg and ('quay lại trong range' in s[2]) == (w.brk_fail or w.brk_fail_ng)
         assert (r[22] >= 0) == w.at_zone and (s[3] == 'không ở zone nào') == (not w.at_zone)
+        assert ('không tính là bối cảnh zone' in s[3]) == (w.at_zone and not (w.z_mid_ok and w.z_gan))
+        assert ('zone chắn phía trước lệnh' in s[3]) == (w.at_zone and not w.z_mid_ok)
+        assert ('zone xa hơn stop-loss' in s[3]) == (w.at_zone and w.z_mid_ok and not w.z_gan)
+        assert w.ctx != 'zone' or 'không tính là bối cảnh zone' not in s[3]
+        assert not w.at_zone or ve_v6.DEN[w.z_den] in s[3]
         assert s[4] == {1: 'thuận', -1: 'ngược', 0: 'chưa rõ'}[w.big]
         assert [bool(r[17] >> b & 1) for b in (5, 6, 7, 8, 9)] == [w.big > 0, w.big < 0, w.at_zone, w.brk_fail, w.hop_luu >= 2]
         if w.at_zone:
             z = R['z'][r[22]]
             assert z[2:4] == [round(w.z_lo * 4), round(w.z_hi * 4)] and z[0] <= r[0] <= z[1]
-    n = np.bincount([r[20] for r in R['tr']], minlength=6)
+    n = np.bincount([r[20] for r in R['tr']], minlength=7)
     assert n.tolist() == [(X.ctx == k).sum() for k in ve_v6.CTX]
 
 
@@ -105,3 +113,31 @@ def test_lop_ve_khop_mang(tr):
             if V['rg_id'][j] == w.rid:
                 q = sg[np.searchsorted(sg[:, 0], j - A, side='right') - 1]
                 assert abs(q[1] - 4 * V['rg_top'][j]) < .06 and abs(q[2] - 4 * V['rg_bot'][j]) < .06
+
+
+@need_cache
+def test_dong_som(tr):
+    """Lệnh bị đóng trước mốc: chữ kết quả đúng tên mốc và đúng R; chỉ những lệnh đó có nhóm lọc riêng; không lệnh nào còn ghi nhầm Hết giờ."""
+    X = tr['X']
+    assert X.dong_som.any()
+    for r, w in zip(tr['R']['tr'], X.itertuples()):
+        assert (len(r) == 24) == bool(w.dong_som) == r[12].startswith('Đóng trước')
+        if w.dong_som:
+            assert r[23] == ve_v6.DONG_SOM and r[16] == 4 and r[12].startswith(f'Đóng trước {w.moc_ten}: ') and r[12].endswith('R')
+            so = r[12].rsplit(': ', 1)[1][:-1]
+            assert so[0] in '+−' and float(so.replace('−', '-').replace(',', '.')) == pytest.approx(w.R_p, abs=.0051)
+
+
+@need_cache
+def test_lop_gio(tr):
+    """Dải cấm trên trang = đúng các nến mà gio.cam cấm vào lệnh; vạch nằm ở nến của mốc; không lệnh nào vào trong dải."""
+    D, R, A, N = tr['D'], tr['R'], tr['A'], tr['N']
+    y = np.zeros(N - A, bool)
+    for i, e, k in R['moc']:
+        assert 0 <= i < N - A and i - 1 <= e < N - A and 0 <= k < len(R['mn'])
+        y[i:e + 1] = True
+    np.testing.assert_array_equal(y, gio.cam(D, np.arange(A, N)) != '')
+    M = gio.moc_nen(D)
+    assert [x[0] + A for x in R['moc']] == M.bar[(M.bar >= A) & (M.bar < N)].tolist()
+    assert not y[[r[1] for r in R['tr']]].any()
+    assert R['key'] != 'nq-v6-review' and R['exp'] != 'nhan-xet-lenh-v6.csv'

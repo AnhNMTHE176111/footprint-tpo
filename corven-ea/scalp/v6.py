@@ -14,10 +14,10 @@ Nến xác nhận của b – e phải đạt cf6: thân + delta thuận, có b�
     S, T = v6.bang_review(D, P, mask)                                        # MỌI tín hiệu + cột bối cảnh (dùng chung với trang review)
     S = v6.ban6(D, P, mask)                                                  # lệnh của bản 6: chỉ các bối cảnh được vào (bc.VAO)
 
-ĐỈNH ĐÁY NHỎ CỦA PHÂN KỲ: K_MICRO = 2, đơn vị biên độ = trung vị 20 nến (MBR_N). Chọn theo ca kiểm 3.5, KHÔNG nhìn tỉ lệ thắng: với
-K_MICRO = 2, MBR_N = 20 và 30 đúng cả ca 1 – 4, MBR_N = 100 sai ca 4 (hai đáy 20:44 – 20:58); quy tắc đặt trước là lấy số nhỏ nhất → 20.
-Điểm cần biết: với MBR_N = 20, các đỉnh 02:22 – 02:29 không phân kỳ VỚI NHAU (đúng ca 2) nhưng lại là phân kỳ kiểu hai so với đỉnh 02:00;
-MBR_N = 30 thì không. Bảng: out/ban6_do.txt.
+ĐỈNH ĐÁY NHỎ CỦA PHÂN KỲ: K_MICRO = 2, đơn vị biên độ = trung vị 30 nến (MBR_N). Chọn theo ca kiểm 3.5, KHÔNG nhìn tỉ lệ thắng: 20 và 30 cùng
+đúng ca 1 – 4 (100 sai ca 4); 30 không sinh thêm "phân kỳ kiểu hai so với đỉnh 02:00" tại cụm 02:22 – 02:29 như 20. Bảng: out/ban6_do.txt.
+
+GIỜ CẤM (gio.py): trades6, ban6, bang_review mặc định áp luật mở cửa / giờ tin; gio = False để tắt, gio = dict(tin=…, truoc=…, sau=…) để đổi.
 
 BẰNG CHỨNG ĐI KÈM (hàm kem): lệnh đã ra nhờ bằng chứng khác được đếm thêm phân kỳ / kiệt sức / hấp thụ đang đúng tại nến xác nhận dù nến đó
 không có bóng chạm thân. is_div1, is_div2, is_exh, is_abs, nf và các cột vị trí (k_DIV, d_*, k_EXH, k_ABS, n_dot…) tính CẢ bằng chứng đi kèm;
@@ -48,6 +48,7 @@ from numba import njit
 import bc
 import bong
 import cau_truc
+import gio as giocam
 import trap
 import trig
 import v2
@@ -57,7 +58,7 @@ from trap import data, BUF, HALF
 WICK_CF = 1 / 3               # râu phía đóng cửa của nến xác nhận, so với biên độ
 G_O = 3                       # số nến M1 chờ nến xác nhận (loại không phải trap); lưới {2, 3, 5}
 K_MICRO = 2.0                 # đỉnh đáy nhỏ; lưới {1, 1.5, 2, 3}
-MBR_N = 20                    # số nến lấy trung vị (high − low) làm đơn vị biên độ của phân kỳ; lưới {20, 30, 100}
+MBR_N = 30                    # số nến lấy trung vị (high − low) làm đơn vị biên độ của phân kỳ; lưới {20, 30, 100}
 REF_BACK = 1                  # lưới {1, 2}
 M_DIV = 1.0                   # lưới {0.5, 1, 2}
 D2 = 2.0                      # lưới {1, 2, 4}
@@ -543,9 +544,11 @@ def signals6(D, P, mask, C=None, cap=S_CAP, s_max=S_MAX, base=None, di_kem=True,
     return S
 
 
-def trades6(D, S, f=None):
-    """Chấm lệnh như v5.trades: mỗi tín hiệu một lệnh, đích 2 lần stop-loss, phí 0,5 điểm, thoát sau 240 nến hoặc hết phiên."""
-    return trap.score(D, S if f is None else S[f], rr=v2.RR, max_bars=v2.MAX_BARS, one=False)
+def trades6(D, S, f=None, gio=True):
+    """Chấm lệnh như v5.trades: mỗi tín hiệu một lệnh, đích 2 lần stop-loss, phí 0,5 điểm, thoát sau 240 nến hoặc hết phiên. gio (xem đầu file):
+    bỏ lệnh vào trong giờ cấm, đóng sớm lệnh vắt qua mốc; thêm cột dong_som, moc_ten."""
+    T = trap.score(D, S if f is None else S[f], rr=v2.RR, max_bars=v2.MAX_BARS, one=False)
+    return T if gio is False else giocam.ap(D, T, cost=trap.COST, **({} if gio is True else gio))
 
 
 # ---------------------------------------------------------------- 6. ghép bối cảnh
@@ -558,14 +561,21 @@ def boi_canh(D, P, S, N=None, **kw):
     return pd.concat([S, X], axis=1)
 
 
-def ban6(D, P, mask, N=None, **kw):
-    """Lệnh của bản 6 = tín hiệu nằm trong bối cảnh được vào (bc.VAO). kw → signals6."""
+def _moc_cam(D, S, gio):
+    kw = {} if gio in (True, False) else gio
+    return np.full(len(S), '', object) if gio is False else giocam.cam(D, np.minimum(S.i_sig.values + 1, D.n - 1), **kw)
+
+
+def ban6(D, P, mask, N=None, gio=True, nam=False, **kw):
+    """Tín hiệu của bản 6 = trong bối cảnh được vào (bc.VAO; nam = True: bc.VAO5, thêm 'pha_ct') và ngoài giờ cấm. kw → signals6. Chấm bằng trades6(D, S) với cùng gio."""
     S = boi_canh(D, P, signals6(D, P, mask, **kw), N)
-    return S[S.ctx.isin(bc.VAO)].reset_index(drop=True)
+    return S[S.ctx.isin(bc.VAO5 if nam else bc.VAO).values & (_moc_cam(D, S, gio) == '')].reset_index(drop=True)
 
 
-def bang_review(D, P, m, N=None):
-    """-> (S, T): MỌI tín hiệu bản 6 kèm cột bối cảnh (cả 'range', 'khac'), và bảng đã chấm, sắp theo i_sig. Lệnh số x trên trang review là dòng
-    x − 1 của T. T ít dòng hơn S khi stop-loss tính từ giá vào dưới 2 điểm (trap.score không vào các lệnh đó)."""
+def bang_review(D, P, m, N=None, gio=True):
+    """-> (S, T): MỌI tín hiệu bản 6 kèm cột bối cảnh (cả 'range', 'khac') và moc_cam (tên mốc giờ cấm, '' = được vào); T = bảng đã chấm, sắp
+    theo i_sig, KHÔNG có các lệnh bị giờ cấm, có thêm dong_som (bị đóng trước mốc) và moc_ten (tên mốc đó). Lệnh số x trên trang review là dòng
+    x − 1 của T. Stop-loss tính từ giá vào dưới 2 điểm cũng không vào (trap.score). Danh sách mốc để vẽ vạch dọc: gio.moc_nen(D)."""
     S = boi_canh(D, P, signals6(D, P, m), N)
-    return S, trades6(D, S)
+    S['moc_cam'] = _moc_cam(D, S, gio)
+    return S, trades6(D, S, gio=gio)

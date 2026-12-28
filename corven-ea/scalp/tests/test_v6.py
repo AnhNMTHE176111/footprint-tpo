@@ -579,7 +579,7 @@ def test_ghep_giu_thu_tu(monkeypatch):
     monkeypatch.setattr(v6, 'signals6', lambda *a, **k: S)
     x = v6.boi_canh(None, None, S)
     pd.testing.assert_frame_equal(x, S.assign(ctx=ctx))
-    y = v6.ban6(None, None, None)
+    y = v6.ban6(None, None, None, gio=False)
     assert y.ctx.tolist() == ['zone', 'pha_range', 'xu_huong', 'dao_chieu'] and y.a.tolist() == [1, 3, 4, 5] and y.index.tolist() == [0, 1, 2, 3]
     with pytest.raises(AssertionError):
         v6.boi_canh(None, None, S.assign(ctx='x'))                           # trùng tên cột
@@ -601,14 +601,16 @@ def test_mo_sl():
 
 def test_trades6(monkeypatch):
     got = {}
-    monkeypatch.setattr(v6.trap, 'score', lambda D, S, **kw: got.update(kw, n=len(S)))
-    v6.trades6(None, pd.DataFrame(dict(a=[1, 2, 3])), np.array([True, False, True]))
-    assert got == dict(rr=2.0, max_bars=240, one=False, n=2)
+    monkeypatch.setattr(v6.trap, 'score', lambda D, S, **kw: got.update(kw, n=len(S)) or 'T')
+    monkeypatch.setattr(v6.giocam, 'ap', lambda D, T, **kw: (T, kw))
+    S, f = pd.DataFrame(dict(a=[1, 2, 3])), np.array([True, False, True])
+    assert v6.trades6(None, S, f, gio=False) == 'T' and got == dict(rr=2.0, max_bars=240, one=False, n=2)
+    assert v6.trades6(None, S) == ('T', dict(cost=.5)) and v6.trades6(None, S, gio=dict(truoc=5)) == ('T', dict(cost=.5, truoc=5))      # mặc định BẬT
 
 
 def test_mac_dinh():
     assert (v6.WICK_CF, v6.G_O, v6.K_MICRO, v6.REF_BACK, v6.M_DIV, v6.D2, v6.W_DIV) == (1 / 3, 3, 2, 1, 1, 2, 60)
-    assert v6.MBR_N == 20 and v6.cau_truc.MBR_FLOOR == 1
+    assert v6.MBR_N == 30 and v6.cau_truc.MBR_FLOOR == 1
     assert (v6.S_CAP, v6.S_MAX, v5.G_TRAP) == (40, 3, 5)
 
 
@@ -649,9 +651,16 @@ def test_that_bang_review(real):
     x = S.set_index(['i_sig', 'side']).loc[list(zip(T.i_sig, T.side))]
     for c in ('ctx', 'hop_luu', 'z_id', 'nf', 'ten', 'pb', 'lb_side'):
         assert (x[c].values == T[c].values).all()
-    assert S.drop(columns='ctx_ten').ctx.isin(bc.UU_TIEN).all() and len(S) - len(T) < 10
+    assert S.ctx.isin(bc.UU_TIEN).all() and (T.moc_cam == '').all() and 0 <= (S.moc_cam == '').sum() - len(T) < 10
     y = v6.ban6(real.D, real.P, real.m, N)
-    pd.testing.assert_frame_equal(y, S[S.ctx.isin(bc.VAO)].reset_index(drop=True))
+    pd.testing.assert_frame_equal(y, S[S.ctx.isin(bc.VAO) & (S.moc_cam == '')].drop(columns='moc_cam').reset_index(drop=True))
+    y5 = v6.ban6(real.D, real.P, real.m, N, nam=True)
+    pd.testing.assert_frame_equal(y5[y5.ctx != 'pha_ct'].reset_index(drop=True), y)
+    assert (y5.ctx == 'pha_ct').sum() == ((S.ctx == 'pha_ct') & (S.moc_cam == '')).sum() > 50
+    S0, T0 = v6.bang_review(real.D, real.P, real.m, N, gio=False)            # tắt luật giờ: đúng bảng chấm cũ
+    assert (S0.moc_cam == '').all() and 'dong_som' not in T0
+    pd.testing.assert_frame_equal(T0, v6.trap.score(real.D, S0, rr=2.0, max_bars=240, one=False))
+    pd.testing.assert_frame_equal(S0.drop(columns='moc_cam'), S.drop(columns='moc_cam'))
     # cắt dữ liệu ngay sau nến xác nhận của một lệnh bản 6: mọi dòng trước đó y hệt, kể cả cột bối cảnh
     k = int(np.random.default_rng(4).choice(y.i_sig.values[y.i_sig.values > 30000])) + 1
     d = _cut(real.D, k); d.tpp = real.D.tpp
@@ -660,7 +669,7 @@ def test_that_bang_review(real):
     P = {q: (v[:k + 1] if q == 'dot_ptr' else v[:e] if q in ('dot_p', 'dot_side') else v[:k]) if isinstance(v, np.ndarray) else v for q, v in P.items()}
     Z = N.Z[N.Z.i_known < k]
     M = bc.Nguon(d, Z=Z.assign(i_exp=Z.i_exp.clip(upper=k - 1)), cache=False)
-    full = S[S.i_sig < k].reset_index(drop=True)
+    full = S[S.i_sig < k].drop(columns='moc_cam').reset_index(drop=True)
     assert len(full) > 500
     pd.testing.assert_frame_equal(v6.boi_canh(d, P, v6.signals6(d, P, real.m[:k]), M), full, check_dtype=False)
 
@@ -749,8 +758,8 @@ def lenh(R, hm, sd):
 
 @need_cache
 def test_ca_2_hai_cap_dinh_0222_khong_phai_phan_ky(real):
-    """02:26 – 02:29 không phân kỳ với 02:22 / 02:23. Ghi nhận hiện trạng: với đơn vị biên độ 20 nến, đỉnh liền trước là 02:00 và so với NÓ thì
-    là kiểu hai; với 30 nến thì không phân kỳ với đỉnh nào."""
+    """02:26 – 02:29 không phân kỳ với 02:22 / 02:23. Ghi nhận hiện trạng: với đơn vị biên độ 30 nến (mặc định) không phân kỳ với đỉnh nào;
+    với 20 nến, đỉnh liền trước là 02:00 và so với NÓ thì là kiểu hai (lý do chọn 30)."""
     ref = (at(real.D, '26:22'), at(real.D, '26:23'))
     for n, t in ((20, 2), (30, 0), (100, 0)):
         E, R, T, _ = v6.div_state(real.P, mbr_n=n)

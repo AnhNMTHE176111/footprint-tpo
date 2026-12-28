@@ -85,7 +85,18 @@ def test_nhip_hoi(sd, nb, kind, tt, rev, ctx):
 @side
 def test_chua_co_nhip_hoi(sd):
     x = buy(sd, T=T_(trend=1, n_brk=3, kind=1, strong=95.0))
-    assert x.no_pb and not (x.pb or x.ctx_trend or x.counter) and np.isnan(x.pb_depth) and x.ctx == 'khac'
+    assert x.no_pb and not (x.pb or x.ctx_trend or x.counter) and np.isnan(x.pb_depth) and (x.ctx, x.hop_luu) == ('pha_ct', 0) and x.ctx_ten == 'Vừa phá cấu trúc — chưa hồi'
+
+
+@side
+def test_pha_ct_thu_tu(sd):
+    """Sau range và phá range rồi retest, trước zone; hop_luu không đếm; tắt pha_ct thì như trước vòng 2; ngược cấu trúc thì không phải."""
+    T = T_(trend=1, n_brk=1, kind=2, strong=95.0)
+    for kw, ctx, cu, hl in ((dict(tai=True), 'pha_ct', 'zone', 1), ({}, 'pha_ct', 'khac', 0), (dict(R=R_(lb=LB), tai=True), 'pha_range', 'pha_range', 2),
+                            (dict(R=R_(busy=True, state=0, pos=.5), tai=True), 'range', 'range', 1)):
+        x, y = buy(sd, T=T, **kw), buy(sd, T=T, pha_ct=False, **kw)
+        assert (x.ctx, x.hop_luu, x.no_pb) == (ctx, hl, True) and (y.ctx, y.hop_luu) == (cu, hl)
+    assert buy(sd, T=T_(trend=-1, n_brk=1, kind=2, strong=120.0), tai=True).ctx == 'zone'
 
 
 @side
@@ -219,8 +230,56 @@ def test_uu_tien(sd, rg, rt, tr, tai, ctx, hl):
     assert (x.ctx, x.hop_luu, x.at_zone) == (ctx, hl, bool(tai)) and x.ctx_ten == bc.TEN[ctx]
 
 
+@side
+@pytest.mark.parametrize('close, ok', [(92.5, True), (92.25, False), (91.0, False), (96.0, True)], ids=['đúng giữa zone', 'dưới giữa', 'gần mép dưới', 'trên zone'])
+def test_zone_phai_nam_sau_lung(sd, close, ok):
+    """Zone 90 – 95: buy cần đóng cửa từ 92,5 trở lên. zone_mid = False: chỉ cần tại zone như trước."""
+    x = buy(sd, tai=True, close=close)
+    assert (x.at_zone, x.z_mid_ok, x.ctx, x.hop_luu) == (True, ok, 'zone' if ok else 'khac', int(ok))
+    y = buy(sd, tai=True, close=close, zone_mid=False)
+    assert (y.z_mid_ok, y.ctx, y.hop_luu) == (ok, 'zone', 1)
+    assert not buy(sd, close=close).z_mid_ok and buy(sd, close=close).z_den == ''
+
+
+@side
+@pytest.mark.parametrize('dist, s0, gan', [(4.0, 4.0, True), (4.25, 4.0, False), (70.25, 52.75, False), (0.0, 0.25, True), (1.0, None, True)],
+                         ids=['đúng bằng stop-loss', 'xa hơn một tick', 'lệnh 2259', 'đóng cửa trong zone', 'không cho s0'])
+def test_zone_phai_gan_hon_stop(sd, dist, s0, gan, monkeypatch):
+    """Zone xa hơn stop-loss không phải bối cảnh zone và không vào hợp lưu; zone_gan = False thì như trước vòng 3."""
+    Z0 = Z_
+    monkeypatch.setitem(globals(), 'Z_', lambda n=1, tai=False: Z0(n, tai).assign(z_dist=dist if tai else NAN))
+    kw = dict(tai=True, s0=None if s0 is None else [s0])
+    x, y = buy(sd, **kw), buy(sd, zone_gan=False, **kw)
+    assert (x.at_zone, x.z_mid_ok, x.z_gan, x.ctx, x.hop_luu) == (True, True, gan, 'zone' if gan else 'khac', int(gan))
+    assert (y.z_gan, y.ctx, y.hop_luu) == (gan, 'zone', 1)
+    x = buy(sd, T=T_(n_brk=2, kind=1, **UP), **kw)                       # bối cảnh khác không bị ảnh hưởng, chỉ hợp lưu đổi
+    assert (x.ctx, x.hop_luu) == ('xu_huong', 1 + gan)
+    assert not buy(sd, s0=[99.0]).z_gan                                  # không tại zone nào
+
+
+def test_z_den():
+    """Zone 90 – 95, cụm bắt đầu ở nến 30: nến gần cụm nhất đóng ngoài zone quyết định; chỉ xét 20 nến trước cụm, cùng phiên."""
+    def den(gia, sess=None, lat=False):
+        n = 40
+        c = np.full(n, 92.0)
+        for k, v in gia.items():
+            c[k] = v
+        e = lambda d: {k: np.full(n, v[0]) for k, v in d.items()}
+        T, R, Z = e(T_()), e(R_()), Z_(tai=True)
+        sd = 1
+        if lat:
+            c, sd, Z = -c, -1, Z.assign(z_lo=-95.0, z_hi=-90.0)
+        return bc.loi(c + 1, c - 1, c, [sd], [30], [33], T, np.zeros(n, int), R, R, Z, sess=sess)['z_den'][0]
+    s = np.repeat([0, 1], [25, 15])
+    for g, sess, k in (({}, None, 'trong'), ({20: 96}, None, 'tren'), ({20: 89}, None, 'duoi'), ({20: 96, 25: 89}, None, 'duoi'), ({25: 96, 20: 89}, None, 'tren'), ({20: 95}, None, 'trong'),
+                       ({10: 96}, None, 'tren'), ({9: 96}, None, 'trong'), ({30: 96}, None, 'trong'), ({24: 96}, s, 'trong'), ({25: 96}, s, 'tren')):
+        assert den(g, sess) == k, (g, k)
+        assert den(g, sess, lat=True) == dict(tren='duoi', duoi='tren', trong='trong')[k]
+
+
 def test_ten_day_du():
-    assert set(bc.TEN) == set(bc.UU_TIEN) and set(bc.VAO) == set(bc.UU_TIEN) - {'range', 'khac'}
+    assert set(bc.TEN) == set(bc.UU_TIEN) and set(bc.VAO) == set(bc.UU_TIEN) - {'range', 'khac', 'pha_ct'}
+    assert bc.VAO5 == bc.VAO + ('pha_ct',) and bc.UU_TIEN.index('dao_chieu') < bc.UU_TIEN.index('pha_ct') < bc.UU_TIEN.index('zone')
 
 
 def test_cot_tho():
@@ -270,13 +329,18 @@ def test_that_bat_bien(real):
     assert not (X.brk_rt & (X.brk_fail | X.brk_fail_ng)).any()
     assert X.brk_age[X.brk_rt].between(0, vung.W_BRK).all() and (X.brk_ext[X.brk_rt] > 0).all()
     assert (X.at_zone == (X.z_id >= 0)).all()
-    assert (X.hop_luu == X.brk_rt_sau.astype(int) + X.ctx_trend + X.ctx_rev + X.at_zone).all()
+    assert (X.hop_luu == X.brk_rt_sau.astype(int) + X.ctx_trend + X.ctx_rev + (X.z_mid_ok & X.z_gan)).all()
+    assert not (X.z_mid_ok & ~X.at_zone).any() and (X.at_zone & ~X.z_mid_ok).any() and X.z_mid_ok[X.ctx == 'zone'].all()
+    s0 = s * (real.P['c'][S.i_sig.values] - S.sl)
+    assert (X.z_gan == (X.at_zone & (X.z_dist <= s0))).all() and X.z_gan[X.ctx == 'zone'].all() and X.z_gan[X.at_zone & X.z_in].all()
+    assert (X.z_dist[X.z_in] == 0).all() and (X.z_mid_ok & ~X.z_gan).any()
+    assert ((X.z_den != '') == X.at_zone).all() and set(X.z_den) == {'', 'tren', 'duoi', 'trong'}
     assert (X.hop_luu[X.ctx.isin(bc.VAO)] >= 1).all() and (X.hop_luu[X.ctx == 'khac'] == 0).all()
-    assert set(X.ctx) == set(bc.UU_TIEN)
+    assert set(X.ctx) == set(bc.UU_TIEN) and X.no_pb[X.ctx == 'pha_ct'].all() and not X.no_pb[X.ctx.isin(['xu_huong', 'dao_chieu', 'zone', 'khac'])].any()
     assert not set(X.columns) & set(S.columns)
 
 
-def cham(real, r, K=3.0, mode='P'):
+def cham(real, r, x, K=3.0, mode='P'):
     """Viết lại thẳng theo lời SPEC cho MỘT lệnh, trên giá gốc (hai nhánh buy / sell viết riêng)."""
     P, T, R, j, a = real.P, real.G.st(K, mode), real.G.rg(1), r.i_sig, min(r.i_k0, r.i_sig)
     lo, hi, c = min(P['l'][a:j + 1]), max(P['h'][a:j + 1]), P['c'][j]
@@ -295,10 +359,13 @@ def cham(real, r, K=3.0, mode='P'):
         rt = lo <= e + tol and c > e if r.side > 0 else hi >= e - tol and c < e
         b = max(a, R['lb_conf'][j] + 1)
         sau = rt and b <= j and (min(P['l'][b:j + 1]) <= e + tol if r.side > 0 else max(P['h'][b:j + 1]) >= e - tol)
+    ct = tr == r.side and wb < 0
     trend, rev = pb and T['n_brk'][j] >= 2, pb and T['n_brk'][j] == 1 and T['brk_kind'][j] == 2
     z = bool(((real.G.Z.i_known <= j) & (j <= real.G.Z.i_exp) & ((lo <= real.G.Z.hi) & (c >= real.G.Z.lo) if r.side > 0 else
                                                                 (hi >= real.G.Z.lo) & (c <= real.G.Z.hi))).any())
-    ctx = ('range' if R['rg_busy'][j] else 'pha_range' if sau else 'xu_huong' if trend else 'dao_chieu' if rev else 'zone' if z else 'khac')
+    giua = z and (c >= (x.z_lo + x.z_hi) / 2 if r.side > 0 else c <= (x.z_lo + x.z_hi) / 2)          # zone được chọn: test_vung.py kiểm riêng
+    giua = giua and max(c - x.z_hi if r.side > 0 else x.z_lo - c, 0) <= abs(c - r.sl)                # mục 8.1: không xa hơn stop-loss
+    ctx = ('range' if R['rg_busy'][j] else 'pha_range' if sau else 'xu_huong' if trend else 'dao_chieu' if rev else 'pha_ct' if ct else 'zone' if giua else 'khac')
     return pb, dep, low, rt, sau, trend, rev, z, ctx
 
 
@@ -308,7 +375,7 @@ def test_that_doi_chieu(real, K, mode):
     X = real.X if (K, mode) == (3.0, 'P') else bc.context(real.D, real.P, real.S, K_T=K, MODE_T=mode, N=real.G)
     ix = np.random.default_rng(3).choice(len(real.S), 1500, replace=False)
     for q in ix:
-        pb, dep, low, rt, sau, trend, rev, z, ctx = cham(real, real.S.iloc[q], K, mode)
+        pb, dep, low, rt, sau, trend, rev, z, ctx = cham(real, real.S.iloc[q], X.iloc[q], K, mode)
         x = X.iloc[q]
         assert (x.pb, x.pb_low, x.brk_rt, x.brk_rt_sau, x.ctx_trend, x.ctx_rev, x.at_zone, x.ctx) == (pb, low, rt, sau, trend, rev, z, ctx)
         assert not pb or x.pb_depth == pytest.approx(dep)
@@ -342,11 +409,12 @@ def test_that_lat_guong(real):
     Q = dict(h=-P['l'], l=-P['h'], c=-P['c'])
     Sg = S.assign(side=-S.side)
     mg = lat(*M, Z_())[:4]
-    X = pd.DataFrame(bc.loi(Q['h'], Q['l'], Q['c'], Sg.side, Sg.i_k0, Sg.i_sig, *mg, vung.zone_at(Zg, Q, Sg)))
+    X = pd.DataFrame(bc.loi(Q['h'], Q['l'], Q['c'], Sg.side, Sg.i_k0, Sg.i_sig, *mg, vung.zone_at(Zg, Q, Sg), sess=real.D.sess, s0=S.s0))
     for k in GIA + DAU:
         X[k] = -X[k]
     X[['rg_top', 'rg_bot']] = X[['rg_bot', 'rg_top']].values
     X[['z_lo', 'z_hi']] = X[['z_hi', 'z_lo']].values
+    X['z_den'] = X.z_den.map(dict(tren='duoi', duoi='tren', trong='trong')).fillna('')
     pd.testing.assert_frame_equal(X, real.X, check_dtype=False)
 
 
@@ -366,5 +434,15 @@ def test_that_api(real):
     pd.testing.assert_frame_equal(L.drop(columns=q), real.X.drop(columns=q))
     d = L.hop_luu != real.X.hop_luu
     assert d.any() and (d == (real.X.brk_rt & ~real.X.brk_rt_sau)).all() and (L.ctx == real.X.ctx)[~d].all()
+    V = bc.context(D, P, S, N=real.G, zone_gan=False)             # chỉ đổi ở lệnh có zone sau lưng nhưng xa hơn stop-loss
+    pd.testing.assert_frame_equal(V.drop(columns=q), real.X.drop(columns=q))
+    d = V.hop_luu != real.X.hop_luu
+    assert d.any() and (d == (real.X.z_mid_ok & ~real.X.z_gan)).all() and (V.ctx == real.X.ctx)[~d].all()
+    assert set(zip(V.ctx[V.ctx != real.X.ctx], real.X.ctx[V.ctx != real.X.ctx])) == {('zone', 'khac')}
+    pd.testing.assert_frame_equal(bc.context(D, P, S.drop(columns='s0'), N=real.G), real.X)       # không có s0 thì tính từ sl
+    K = S[['side', 'i_k0', 'i_sig']]
+    pd.testing.assert_frame_equal(bc.context(D, P, K, N=real.G, zone_gan=False)[q], V[q])
+    with pytest.raises(ValueError):
+        bc.context(D, P, K, N=real.G)
     with pytest.raises(ValueError):
         bc.context(_cut(D, 20000), P, S, N=real.G)

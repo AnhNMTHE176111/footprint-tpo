@@ -304,6 +304,71 @@ phép lọc 3 lần biên độ; (6) "đợi nhịp hồi rõ ràng" chưa có �
 Trang review: `out/xem_lenh_v5.html` (`python ve_v5.py`) — 5.475 lệnh, bộ lọc riêng cho từng kiểu lệnh mới (bị thò râu qua, xác nhận
 sau 4–5 nến, 15 phút đầu phiên Mỹ, stop-loss trên 40 điểm, lệnh chưa có trên trang bản 4, lệnh cũ có stop-loss đặt lại).
 
+## 4h. Bản 6: vào lệnh theo cấu trúc thị trường, range và zone, có giờ cấm (`v6.py`, `bc.py`, 2026-12-28)
+
+Nguồn: năm luật mới của người học + luật giờ (mục 9 và 7.1 của `SPEC-BAN6.md`) và `nhan-xet-lenh-v5.csv` (10 nhận xét). Chỉ giai
+đoạn học (65 phiên), R:R 1:2, hoà vốn khoảng 34,6 %. **Giai đoạn 2 chưa chấm với bản 6.**
+
+**Thuật toán nền (không nhìn tương lai, có test):**
+
+- Cấu trúc thị trường `cau_truc.py`: đỉnh / đáy được xác nhận khi giá đảo chiều ≥ 3 lần biên độ trung vị 100 nến M1; gắn nhãn HH /
+  HL / LH / LL; BOS và CHoCH tính bằng giá đóng cửa vượt mốc; mốc bảo vệ = đáy (đỉnh) đã sinh ra cú phá gần nhất. Khoảng 99 đỉnh
+  đáy, 11,8 BOS và 6,8 CHoCH mỗi phiên. Đối chứng: tỉ lệ giá "đi tiếp" sau BOS / CHoCH không khác chuỗi nến đảo dấu ngẫu nhiên.
+- Range `vung.py`: chạy nguyên Range Box trên NQ M1: 24,8 range mỗi phiên, 48 % số nến nằm trong range, sau khi "phá đã xác nhận"
+  73,7 % đóng cửa trở lại trong range trong 60 nến.
+- Zone: vùng hợp lưu của SessionZones (`levels_C.pkl`), đã kiểm không nhìn tương lai.
+- Tín hiệu `v6.py`: trap không cần nến xác nhận nổ bóng; mọi bằng chứng thất bại khác cần bóng phe thắng nổ trong thân nến xác
+  nhận; phân kỳ CVD tính trên đỉnh đáy nhỏ (đúng 4 ca người học chỉ); hấp thụ theo bóng; bằng chứng đi kèm.
+- Bối cảnh `bc.py`: đang trong range (không vào) → phá range rồi retest → xu hướng, nhịp hồi → vừa đảo chiều, nhịp hồi đầu → vừa phá
+  cấu trúc, chưa hồi (bối cảnh thứ năm, thêm ở vòng 2) → tại zone (zone phải nằm sau lưng lệnh) → không có bối cảnh (không vào).
+- Giờ cấm `gio.py`: không vào trong 15 phút từ mốc mở cửa phiên (18:00, 03:00, 09:30 New York) và mốc tin; lệnh đang mở thì đóng
+  trước mốc. Repo không có lịch tin của giai đoạn học nên mốc tin tạm là giờ cố định 08:30 và 10:00 mỗi ngày; có `lich_tin.csv`
+  (cột `ngay`, `gio_ny`, `ten`) thì dùng file.
+
+| Nhóm (sau ba vòng cải tiến) | Số lệnh | Lệnh/ngày | SL trung vị | Thắng | R mỗi lệnh | Khoảng 90 % của R |
+|---|---|---|---|---|---|---|
+| Bản 5 | 5.475 | 84,2 | 15,5 | 32,1 % | −0,057 | −0,09..−0,03 |
+| Tín hiệu bản 6, chưa lọc bối cảnh | 3.001 | 46,2 | 14,75 | 31,9 % | −0,018 | −0,05..+0,02 |
+| **Bản 6, bốn bối cảnh của người học** | 706 | 10,9 | 14,25 | 27,9 % | −0,141 | −0,23..−0,06 |
+| – phá range rồi retest | 112 | 1,7 | 15,75 | 25,0 % | −0,250 | −0,46..−0,01 |
+| – xu hướng, nhịp hồi | 237 | 3,6 | 14,0 | 30,4 % | −0,089 | −0,24..+0,07 |
+| – vừa đảo chiều, nhịp hồi đầu | 262 | 4,0 | 13,5 | 23,3 % | −0,254 | −0,39..−0,12 |
+| – tại zone | 95 | 1,5 | 16,0 | 37,9 % | +0,167 | −0,06..+0,37 |
+| Bối cảnh thứ năm: vừa phá cấu trúc, chưa hồi | 191 | 2,9 | 18,25 | 36,6 % | +0,187 | +0,01..+0,37 |
+| Bản 6 + bối cảnh thứ năm | 897 | 13,8 | 15,0 | 29,8 % | −0,071 | −0,15..+0,01 |
+| Bị loại: đang trong range | 1.348 | 20,7 | 15,0 | 32,6 % | +0,007 | −0,05..+0,07 |
+| Bị loại: không có bối cảnh | 756 | 11,6 | 14,25 | 32,9 % | +0,001 | −0,08..+0,08 |
+
+Tỉ lệ thắng tính lệnh bị đóng sớm trước mốc giờ là không thắng (dù phần lớn đang lãi) nên đọc cột R. Tài khoản 10.000 $, 25 $ mỗi
+lệnh, 21 phiên: bản 6 bốn bối cảnh ≈ 9.190 $; thêm bối cảnh thứ năm ≈ 9.480 $; riêng bối cảnh thứ năm ≈ 10.290 $.
+
+**Đọc kết quả.**
+
+- Lọc theo cấu trúc và range làm kết quả XẤU đi: bốn bối cảnh thắng kém phần bị loại khoảng 5 điểm phần trăm (khoảng 90 %:
+  1,8..8,6). "Phá range rồi retest" và "vừa đảo chiều, nhịp hồi đầu" âm rõ; đối chứng "nến xác nhận mạnh bất kỳ" trong cùng bối cảnh
+  cũng âm như vậy, tức là chính bối cảnh xấu chứ không phải tín hiệu. Trên M1, phần lớn cú phá range và cú đảo chiều cấu trúc quay đầu.
+- Đổi thang đo không cứu được: Range Box M5 cho cùng kết quả; cấu trúc thang gấp đôi (6 lần biên độ) đỡ xấu hơn (31,3 %, R −0,05)
+  nhưng lệnh trong bối cảnh vẫn không hơn lệnh ngoài.
+- Luật giờ cấm bỏ đúng lệnh xấu ở hai mốc: 15 phút đầu phiên Mỹ 138 lệnh thắng 26,1 %, phiên Âu 66 lệnh 27,3 %. Mốc tin 08:30 thì
+  ngược lại (64 lệnh, 40,6 %, mẫu nhỏ). Tổng thể R không đổi (−0,022 → −0,018).
+- Đã đo và loại: vào bằng buy limit / sell limit ở giữa nến xác nhận (khớp 70,7 %, R −0,092, bỏ lỡ đúng các lệnh chạy ngay); SL nhỏ
+  hơn một lần biên độ không xấu hơn; nhịp hồi kéo dài không xấu hơn; "đích nằm trước đỉnh / đáy cũ" không tốt hơn.
+- Hai nhóm còn dương: "tại zone" khi zone nằm sau lưng lệnh, và bối cảnh thứ năm. Bối cảnh thứ năm trùng với điều đã thấy ở bản 5
+  (lệnh bóng trap vào ngay sau nến lập đỉnh / đáy 20 nến theo hướng lệnh: 39,7 %) — nhưng nó được chọn ra sau khi đã in khoảng 500
+  dòng số đo trên cùng 65 phiên, và chưa tách được khỏi đối chứng (chênh +5,1 điểm, khoảng 90 % −0,4..+10,7). **Chưa phải lợi thế.**
+  Cách kiểm duy nhất còn lại: đóng băng bản 6 rồi chấm một lần trên giai đoạn 2 (nếu người học cho phép) hoặc trên dữ liệu NQ mới.
+
+**Nhận xét bản 5 đã xử lý:** ba lệnh người học ghi "bỏ lỡ" thật ra đã có ở bản 5 (lệnh 31, 34, 28); cặp đỉnh 02:22 – 02:26 không còn
+là phân kỳ; lệnh sell 14:33 (râu dài) không còn; lệnh sell 21:49 và buy 20:59 đã có. Luật 2 (bóng nổ trong thân) làm mất ba lệnh
+người học chấm "Vào đúng" ở bản 5 (53, 57, 68) và không giúp nhóm không phải trap (đo trước vòng 1: có cửa bóng 766 lệnh thắng 28,9 %, bỏ cửa bóng 4.049 lệnh thắng 31,3 %).
+
+**Những chỗ tôi tự diễn giải, cần người học xác nhận:** (1) đỉnh đáy cấu trúc = đảo chiều ≥ 3 lần biên độ trung vị; (2) range = Range
+Box chạy trên M1; (3) "nhịp hồi" = giá đã hồi ≥ 3 lần biên độ mà chưa chạm mốc bảo vệ; (4) mốc mở cửa phiên Á / Âu / Mỹ = 18:00 /
+03:00 / 09:30 New York; (5) mốc tin = 08:30 và 10:00 mỗi ngày vì chưa có lịch tin; (6) zone phải nằm sau lưng lệnh và không xa hơn stop-loss.
+
+Số đo: `python r22_ban6.py` → `out/ban6_do.txt`; vòng 1: `python r23_vong1.py` → `out/ban6_vong1.txt`. Trang review:
+`python ve_v6.py` → `out/xem_lenh_v6.html`, chia mục theo bối cảnh, có vẽ đỉnh đáy, BOS / CHoCH, Range Box, zone và mốc giờ.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -321,7 +386,7 @@ Cho thuật toán tổng thể (mục 4e): thêm dữ liệu M1 cùng loại s�
 
 ```
 cd corven-ea/scalp
-python -m pytest tests -q        # 811 test: bộ chấm sim.py, trap.py, v2.py, v5.py
+python -m pytest tests -q        # 1.800 test: bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, trang review
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
@@ -339,8 +404,13 @@ python ve_v2.py                  # trang xem lệnh bản 3 -> out/xem_lenh_v3.h
 python ve_v2.py DEV 4            # trang xem lệnh bản 4 -> out/xem_lenh_v4.html
 python r19_ban5.py               # đo từng thay đổi của bản 5 trên giai đoạn học -> out/ban5_do.txt
 python ve_v5.py                  # trang xem lệnh bản 5 -> out/xem_lenh_v5.html
+python r20_cau_truc.py           # số mô tả cấu trúc thị trường -> out/cau_truc_do.txt      python r20_vung.py   # range, zone -> out/vung_do.txt
+python r22_ban6.py               # bản 6: tín hiệu + bối cảnh + giờ cấm, giai đoạn học -> out/ban6_do.txt
+python r23_vong1.py              # vòng cải tiến 1 của bản 6 -> out/ban6_vong1.txt
+python ve_v6.py                  # trang xem lệnh bản 6 -> out/xem_lenh_v6.html
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
-`bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review.
+`bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review ·
+`cau_truc.py` cấu trúc thị trường · `vung.py` Range Box và zone · `v6.py` tín hiệu bản 6 · `bc.py` bối cảnh · `gio.py` giờ cấm.
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

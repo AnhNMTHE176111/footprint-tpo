@@ -17,7 +17,7 @@ Nến xác nhận của b – e phải đạt cf6: thân + delta thuận, có b�
 ĐỈNH ĐÁY NHỎ CỦA PHÂN KỲ: K_MICRO = 2, đơn vị biên độ = trung vị 30 nến (MBR_N). Chọn theo ca kiểm 3.5, KHÔNG nhìn tỉ lệ thắng: 20 và 30 cùng
 đúng ca 1 – 4 (100 sai ca 4); 30 không sinh thêm "phân kỳ kiểu hai so với đỉnh 02:00" tại cụm 02:22 – 02:29 như 20. Bảng: out/ban6_do.txt.
 
-GIỜ CẤM (gio.py): trades6, ban6, bang_review mặc định áp luật mở cửa / giờ tin; gio = False để tắt, gio = dict(tin=…, truoc=…, sau=…) để đổi.
+GIỜ CẤM (gio.py): trades6, ban6, bang_review mặc định áp luật mở cửa phiên Mỹ / giờ tin; gio = False để tắt, gio = dict(tin=…, truoc=…, sau=…, mo_cua=…) để đổi.
 
 BẰNG CHỨNG ĐI KÈM (hàm kem): lệnh đã ra nhờ bằng chứng khác được đếm thêm phân kỳ / kiệt sức / hấp thụ đang đúng tại nến xác nhận dù nến đó
 không có bóng chạm thân. is_div1, is_div2, is_exh, is_abs, nf và các cột vị trí (k_DIV, d_*, k_EXH, k_ABS, n_dot…) tính CẢ bằng chứng đi kèm;

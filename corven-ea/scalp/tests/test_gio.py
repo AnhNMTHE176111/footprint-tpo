@@ -56,18 +56,42 @@ def khong_lich(monkeypatch, tmp_path):
 def test_moc_dung_nen():
     D = phien('2026-07-01', '2026-07-02')
     M = gio.moc_nen(D)
+    assert [gio_ny(D, i) for i in M.bar] == ['08:30', '09:30', '10:00'] * 2
+    assert M.sess.tolist() == [0] * 3 + [1] * 3 and (D.t[M.bar] == M.t).all()
+    assert M.loai.tolist() == ['tin', 'mo_cua', 'tin'] * 2 and M.ten.iloc[1] == 'mở cửa phiên Mỹ 09:30'
+    assert [gio_ny(D, i) for i in gio.moc_nen(D, tin=False).bar] == ['09:30'] * 2
+
+
+def test_ba_moc_cu():
+    """Truyền mo_cua = BA_MOC thì có lại ba mốc mở cửa của các vòng 1 – 3."""
+    D = phien('2026-07-01', '2026-07-02')
+    M = gio.moc_nen(D, mo_cua=gio.BA_MOC)
     assert [gio_ny(D, i) for i in M.bar] == ['18:00', '03:00', '08:30', '09:30', '10:00'] * 2
-    assert M.sess.tolist() == [0] * 5 + [1] * 5 and (D.t[M.bar] == M.t).all()
-    assert M.loai.tolist() == ['mo_cua', 'mo_cua', 'tin', 'mo_cua', 'tin'] * 2 and M.ten.iloc[3] == 'mở cửa phiên Mỹ 09:30'
-    M = gio.moc_nen(D, tin=False)
-    assert [gio_ny(D, i) for i in M.bar] == ['18:00', '03:00', '09:30'] * 2
+    assert M.loai.tolist() == ['mo_cua', 'mo_cua', 'tin', 'mo_cua', 'tin'] * 2
+    j = [nen(D, '2026-07-02 ' + x) for x in ('03:05', '18:05')]
+    assert gio.cam(D, j, mo_cua=gio.BA_MOC).tolist() == ['mở cửa phiên Âu 03:00', 'mở cửa phiên Á 18:00'] and gio.cam(D, j).tolist() == ['', '']
+    X = cham_lenh(D, '02:50', 1, 10, mo_cua=gio.BA_MOC)[1]
+    assert (gio_ny(D, X.i_exit_p[0]), X.moc_ten[0]) == ('02:59', 'mở cửa phiên Âu 03:00')
+
+
+@side
+def test_phien_a_au_khong_khoa(sd):
+    """Vào 03:05 và 18:05 được; lệnh vắt qua 03:00 giữ tới đích như chấm không luật giờ."""
+    D = phien('2026-07-01', '2026-07-02')
+    for s in ('03:05', '18:05'):
+        assert len(cham_lenh(D, s, sd, 10)[1]) == 1
+    k = nen(D, '2026-07-02 03:20')
+    D.h[k], D.l[k] = (121, 99) if sd > 0 else (101, 79)
+    T, X = cham_lenh(D, '02:50', sd, 10)
+    assert (X.res_p[0], X.i_exit_p[0], X.dong_som[0], X.moc_ten[0]) == (1, k, False, '')
+    pd.testing.assert_frame_equal(X[T.columns], T, check_dtype=False)
 
 
 @pytest.mark.parametrize('truoc, sau', [('2026-03-05', '2026-03-08'), ('2026-10-29', '2026-11-01')], ids=['sang giờ mùa hè', 'về giờ mùa đông'])
 def test_doi_gio_mua_he(truoc, sau):
     """Giờ UTC của mốc lệch một tiếng giữa hai phiên, giờ New York thì không."""
     D = phien(truoc, sau)
-    M = gio.moc_nen(D)
+    M = gio.moc_nen(D, mo_cua=gio.BA_MOC)
     assert [gio_ny(D, i) for i in M.bar] == ['18:00', '03:00', '08:30', '09:30', '10:00'] * 2
     u = (M.t.values % 86400) // 3600
     assert abs(u[3] - u[8]) == 1
@@ -81,12 +105,13 @@ def test_phien_thieu_nen():
     assert gio.cam(D, [b, b + 10, b + 11]).tolist() == ['mở cửa phiên Mỹ 09:30'] * 2 + ['']      # đếm theo đồng hồ: 09:34, 09:44, 09:45
     # phiên bắt đầu trễ: mốc đã qua từ 15 phút trở lên thì không có; mới qua 5 phút thì nến đầu phiên là nến của mốc
     D = phien('2026-07-01', tu='20:21')
-    assert gio.moc_nen(D).ten.iloc[0] == 'mở cửa phiên Âu 03:00'
+    B = dict(mo_cua=gio.BA_MOC)
+    assert gio.moc_nen(D, **B).ten.iloc[0] == 'mở cửa phiên Âu 03:00'
     D = phien('2026-07-01', tu='18:05')
-    assert gio.moc_nen(D).bar.iloc[0] == 0 and gio.cam(D, [0, 9, 10]).tolist() == ['mở cửa phiên Á 18:00'] * 2 + ['']
+    assert gio.moc_nen(D, **B).bar.iloc[0] == 0 and gio.cam(D, [0, 9, 10], **B).tolist() == ['mở cửa phiên Á 18:00'] * 2 + ['']
     # phiên nghỉ sớm lúc 09:00: không có mốc 09:30, 10:00
     D = phien('2026-07-02', den='09:00')
-    assert gio.moc_nen(D).ten.tolist() == ['mở cửa phiên Á 18:00', 'mở cửa phiên Âu 03:00', 'giờ tin 08:30']
+    assert gio.moc_nen(D).ten.tolist() == ['giờ tin 08:30']
 
 
 def test_lich_tin(tmp_path):
@@ -94,8 +119,8 @@ def test_lich_tin(tmp_path):
     p = tmp_path / 'lich.csv'
     p.write_text('ngay,gio_ny,ten\n2026-07-02,08:30,Nonfarm\n2026-07-02,14:00,FOMC\n2026-07-02,09:30,Tin trùng giờ\n2026-07-02,17:30,Lúc nghỉ\n2025-01-01,08:30,Ngoài dữ liệu\n', encoding='utf-8')
     M = gio.moc_nen(D, lich=str(p))
-    assert [(k, gio_ny(D, i)) for k, i in zip(M.sess, M.bar)] == [(0, '18:00'), (0, '03:00'), (0, '08:30'), (0, '09:30'), (0, '14:00'), (1, '18:00'), (1, '03:00'), (1, '09:30')]
-    assert M.ten[2] == 'tin: Nonfarm' and M.ten[3] == 'mở cửa phiên Mỹ 09:30 + tin: Tin trùng giờ'
+    assert [(k, gio_ny(D, i)) for k, i in zip(M.sess, M.bar)] == [(0, '08:30'), (0, '09:30'), (0, '14:00'), (1, '09:30')]
+    assert M.ten[0] == 'tin: Nonfarm' and M.ten[1] == 'mở cửa phiên Mỹ 09:30 + tin: Tin trùng giờ'
     assert 'tin: Nonfarm' not in set(gio.moc_nen(D, tin=False, lich=str(p)).ten)
     p.write_text('ngay,gio_ny,ten\n', encoding='utf-8')                      # file rỗng → quay về giờ cố định
     assert gio.moc_nen(D, lich=str(p)).equals(gio.moc_nen(D))
@@ -109,7 +134,7 @@ def test_cam_15_phut():
     D = phien('2026-07-01', '2026-07-02')
     f = lambda s, **k: gio.cam(D, [nen(D, '2026-07-02 ' + s)], **k)[0]
     for s, t in (('09:29', ''), ('09:30', 'mở cửa phiên Mỹ 09:30'), ('09:44', 'mở cửa phiên Mỹ 09:30'), ('09:45', ''), ('09:59', ''), ('10:00', 'giờ tin 10:00'), ('10:14', 'giờ tin 10:00'),
-                 ('10:15', ''), ('16:59', ''), ('18:00', 'mở cửa phiên Á 18:00'), ('18:14', 'mở cửa phiên Á 18:00'), ('18:15', '')):
+                 ('10:15', ''), ('16:59', ''), ('18:00', ''), ('18:05', ''), ('03:00', ''), ('03:05', '')):
         assert f(s) == t, s
     assert f('09:29', truoc=5) == f('09:25', truoc=5) == 'mở cửa phiên Mỹ 09:30' and f('09:24', truoc=5) == ''
     assert f('09:49', sau=20) == 'mở cửa phiên Mỹ 09:30' and f('10:00', tin=False) == ''

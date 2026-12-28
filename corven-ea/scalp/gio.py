@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Giờ cấm — luật của người học (2026-12-28), mục 7.1 A của SPEC-BAN6.md: không vào lệnh trong 15 phút đầu sau mở cửa phiên / giờ ra tin;
+"""Giờ cấm — luật của người học (2026-12-28), mục 7.1 A của SPEC-BAN6.md: không vào lệnh trong 15 phút đầu sau mở cửa phiên Mỹ / giờ ra tin;
 lệnh đang mở thì đóng trước mốc đó. Chỉ NQ, nến M1.
 
     M = gio.moc_nen(D)          # DataFrame các mốc: bar (nến đầu tiên từ mốc trở đi), ten, loai ('mo_cua' / 'tin'), t (giây UTC của mốc), sess
@@ -7,7 +7,8 @@ lệnh đang mở thì đóng trước mốc đó. Chỉ NQ, nến M1.
     ten = gio.cam(D, i_vao)     # tên mốc đang cấm nến vào i_vao ('' = được vào)
 
 MỐC (giờ New York; đã tính giờ mùa hè — cột mod_ny của feat.py khớp múi giờ America/New_York ở mọi nến):
-  mở cửa phiên Á 18:00, phiên Âu 03:00, phiên Mỹ 09:30;
+  mở cửa: chỉ phiên Mỹ 09:30 (MO_CUA) — người học chốt lại sau vòng 3: phiên Á 18:00 và phiên Âu 03:00 không khoá;
+  tham số mo_cua nhận danh sách mốc khác, ví dụ BA_MOC = ba mốc mở cửa của các vòng 1 – 3 (r23_vong1.py dùng để ra đúng số cũ);
   tin: giờ cố định 08:30 và 10:00 MỖI ngày, vì repo không có lịch tin. Nếu cạnh file này có `lich_tin.csv` với ít nhất một dòng thì mốc tin
   lấy từ file và bỏ giờ cố định. Định dạng (UTF-8, có dòng tiêu đề):
       ngay,gio_ny,ten                 ngay = YYYY-MM-DD theo lịch New York; gio_ny = HH:MM giờ New York; ten = tên tin
@@ -31,7 +32,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LICH = os.path.join(HERE, 'lich_tin.csv')
 NY = 'America/New_York'
 SAU, TRUOC = 15, 0
-MO_CUA = ((1080, 'mở cửa phiên Á 18:00'), (180, 'mở cửa phiên Âu 03:00'), (570, 'mở cửa phiên Mỹ 09:30'))
+MO_CUA = ((570, 'mở cửa phiên Mỹ 09:30'),)
+BA_MOC = ((1080, 'mở cửa phiên Á 18:00'), (180, 'mở cửa phiên Âu 03:00')) + MO_CUA          # mặc định của các vòng 1 – 3
 TIN = ((510, 'giờ tin 08:30'), (600, 'giờ tin 10:00'))
 
 
@@ -55,14 +57,14 @@ def doc_lich(path=None):
     return pd.DataFrame(dict(t=((t - pd.Timestamp(0, tz='UTC')) // pd.Timedelta(seconds=1)).to_numpy(np.int64), ten=('tin: ' + X.ten.fillna('').str.strip()).to_numpy(object)))
 
 
-def moc_nen(D, tin=True, sau=SAU, lich=None):
-    """Mọi mốc có trong dữ liệu, sắp theo thời gian (xem đầu file). tin = False: chỉ ba mốc mở cửa. lich: đường dẫn lịch tin khác mặc định."""
+def moc_nen(D, tin=True, sau=SAU, lich=None, mo_cua=MO_CUA):
+    """Mọi mốc có trong dữ liệu, sắp theo thời gian (xem đầu file). tin = False: chỉ mốc mở cửa. mo_cua: ((phút trong ngày theo giờ New York, tên), …). lich: đường dẫn lịch tin khác mặc định."""
     t, s = np.asarray(D.t), np.asarray(D.sess)
     a = np.flatnonzero(np.r_[True, s[1:] != s[:-1]]); b = np.r_[a[1:], len(t)]          # phiên = [a, b)
     ua = (phut_ny(t[a]) - 1080) % 1440                                                 # phút kể từ 18:00 của nến đầu phiên
     L = doc_lich(lich) if tin else None
     rows = []
-    for loai, ds in (('mo_cua', MO_CUA), ('tin', TIN if tin and L is None else ())):
+    for loai, ds in (('mo_cua', mo_cua), ('tin', TIN if tin and L is None else ())):
         for m, ten in ds:
             T = t[a] + ((m - 1080) % 1440 - ua) * 60
             rows += [(int(x), ten, loai, k) for k, x in enumerate(T) if t[a[k]] < x + sau * 60]
@@ -111,9 +113,9 @@ def nen_cuoi(D, i_vao, M):
     return last, ten
 
 
-def ap(D, T, tin=True, sau=SAU, truoc=TRUOC, cost=.5, lich=None):
+def ap(D, T, tin=True, sau=SAU, truoc=TRUOC, cost=.5, lich=None, mo_cua=MO_CUA):
     """Áp luật lên bảng lệnh đã chấm bằng trap.score. Trả bảng mới, đánh lại chỉ số từ 0, có thêm dong_som, moc_ten."""
-    M = moc_nen(D, tin=tin, sau=sau, lich=lich)
+    M = moc_nen(D, tin=tin, sau=sau, lich=lich, mo_cua=mo_cua)
     T = T[cam(D, T.i_fill.values, M, sau, truoc) == ''].reset_index(drop=True)
     i, sd, f = T.i_fill.values.astype(np.int64), T.side.values, T.fill.values
     last, ten = nen_cuoi(D, i, M)

@@ -321,26 +321,26 @@ Nguồn: năm luật mới của người học + luật giờ (mục 9 và 7.1 
   nhận; phân kỳ CVD tính trên đỉnh đáy nhỏ (đúng 4 ca người học chỉ); hấp thụ theo bóng; bằng chứng đi kèm.
 - Bối cảnh `bc.py`: đang trong range (không vào) → phá range rồi retest → xu hướng, nhịp hồi → vừa đảo chiều, nhịp hồi đầu → vừa phá
   cấu trúc, chưa hồi (bối cảnh thứ năm, thêm ở vòng 2) → tại zone (zone phải nằm sau lưng lệnh) → không có bối cảnh (không vào).
-- Giờ cấm `gio.py`: không vào trong 15 phút từ mốc mở cửa phiên (18:00, 03:00, 09:30 New York) và mốc tin; lệnh đang mở thì đóng
-  trước mốc. Repo không có lịch tin của giai đoạn học nên mốc tin tạm là giờ cố định 08:30 và 10:00 mỗi ngày; có `lich_tin.csv`
+- Giờ cấm `gio.py`: không vào trong 15 phút từ mốc mở cửa phiên Mỹ (09:30 New York) và mốc tin; lệnh đang mở thì đóng trước mốc.
+  Người học chốt chỉ khoá mở cửa phiên Mỹ, không khoá phiên Âu / Á (bản đầu khoá cả ba mốc, số đo đó ở `out/ban6_vong1.txt`). Repo không có lịch tin của giai đoạn học nên mốc tin tạm là giờ cố định 08:30 và 10:00 mỗi ngày; có `lich_tin.csv`
   (cột `ngay`, `gio_ny`, `ten`) thì dùng file.
 
-| Nhóm (sau ba vòng cải tiến) | Số lệnh | Lệnh/ngày | SL trung vị | Thắng | R mỗi lệnh | Khoảng 90 % của R |
+| Nhóm (sau ba vòng cải tiến, chỉ khoá mở cửa phiên Mỹ + giờ tin) | Số lệnh | Lệnh/ngày | SL trung vị | Thắng | R mỗi lệnh | Khoảng 90 % của R |
 |---|---|---|---|---|---|---|
 | Bản 5 | 5.475 | 84,2 | 15,5 | 32,1 % | −0,057 | −0,09..−0,03 |
-| Tín hiệu bản 6, chưa lọc bối cảnh | 3.001 | 46,2 | 14,75 | 31,9 % | −0,018 | −0,05..+0,02 |
-| **Bản 6, bốn bối cảnh của người học** | 706 | 10,9 | 14,25 | 27,9 % | −0,141 | −0,23..−0,06 |
+| Tín hiệu bản 6, chưa lọc bối cảnh | 3.073 | 47,3 | 14,75 | 32,3 % | −0,020 | −0,06..+0,02 |
+| **Bản 6, bốn bối cảnh của người học** | 728 | 11,2 | 14,5 | 28,6 % | −0,136 | −0,22..−0,05 |
 | – phá range rồi retest | 112 | 1,7 | 15,75 | 25,0 % | −0,250 | −0,46..−0,01 |
-| – xu hướng, nhịp hồi | 237 | 3,6 | 14,0 | 30,4 % | −0,089 | −0,24..+0,07 |
-| – vừa đảo chiều, nhịp hồi đầu | 262 | 4,0 | 13,5 | 23,3 % | −0,254 | −0,39..−0,12 |
-| – tại zone | 95 | 1,5 | 16,0 | 37,9 % | +0,167 | −0,06..+0,37 |
-| Bối cảnh thứ năm: vừa phá cấu trúc, chưa hồi | 191 | 2,9 | 18,25 | 36,6 % | +0,187 | +0,01..+0,37 |
-| Bản 6 + bối cảnh thứ năm | 897 | 13,8 | 15,0 | 29,8 % | −0,071 | −0,15..+0,01 |
-| Bị loại: đang trong range | 1.348 | 20,7 | 15,0 | 32,6 % | +0,007 | −0,05..+0,07 |
-| Bị loại: không có bối cảnh | 756 | 11,6 | 14,25 | 32,9 % | +0,001 | −0,08..+0,08 |
+| – xu hướng, nhịp hồi | 251 | 3,9 | 14,0 | 30,3 % | −0,110 | −0,25..+0,03 |
+| – vừa đảo chiều, nhịp hồi đầu | 268 | 4,1 | 13,5 | 24,3 % | −0,231 | −0,38..−0,10 |
+| – tại zone | 97 | 1,5 | 16,0 | 40,2 % | +0,195 | −0,04..+0,39 |
+| Bối cảnh thứ năm: vừa phá cấu trúc, chưa hồi | 199 | 3,1 | 17,5 | 36,2 % | +0,154 | −0,02..+0,33 |
+| Bản 6 + bối cảnh thứ năm | 927 | 14,3 | 15,0 | 30,2 % | −0,073 | −0,15..+0,01 |
+| Bị loại: đang trong range | 1.380 | 21,2 | 15,0 | 33,1 % | +0,007 | −0,05..+0,07 |
+| Bị loại: không có bối cảnh | 766 | 11,8 | 14,5 | 33,4 % | −0,004 | −0,08..+0,07 |
 
 Tỉ lệ thắng tính lệnh bị đóng sớm trước mốc giờ là không thắng (dù phần lớn đang lãi) nên đọc cột R. Tài khoản 10.000 $, 25 $ mỗi
-lệnh, 21 phiên: bản 6 bốn bối cảnh ≈ 9.190 $; thêm bối cảnh thứ năm ≈ 9.480 $; riêng bối cảnh thứ năm ≈ 10.290 $.
+lệnh, 21 phiên: bản 6 bốn bối cảnh ≈ 9.200 $; thêm bối cảnh thứ năm ≈ 9.450 $; riêng bối cảnh thứ năm ≈ 10.250 $.
 
 **Đọc kết quả.**
 
@@ -349,13 +349,15 @@ lệnh, 21 phiên: bản 6 bốn bối cảnh ≈ 9.190 $; thêm bối cảnh th
   cũng âm như vậy, tức là chính bối cảnh xấu chứ không phải tín hiệu. Trên M1, phần lớn cú phá range và cú đảo chiều cấu trúc quay đầu.
 - Đổi thang đo không cứu được: Range Box M5 cho cùng kết quả; cấu trúc thang gấp đôi (6 lần biên độ) đỡ xấu hơn (31,3 %, R −0,05)
   nhưng lệnh trong bối cảnh vẫn không hơn lệnh ngoài.
-- Luật giờ cấm bỏ đúng lệnh xấu ở hai mốc: 15 phút đầu phiên Mỹ 138 lệnh thắng 26,1 %, phiên Âu 66 lệnh 27,3 %. Mốc tin 08:30 thì
-  ngược lại (64 lệnh, 40,6 %, mẫu nhỏ). Tổng thể R không đổi (−0,022 → −0,018).
+- Luật giờ cấm bỏ đúng lệnh xấu ở mốc mở cửa: 15 phút đầu phiên Mỹ 138 lệnh thắng 26,1 %; phiên Âu 66 lệnh 27,3 % (người học chọn
+  không khoá mốc này: 72 lệnh vào lại thắng 30,6 %, R −0,12). Mốc tin 08:30 thì ngược lại (64 lệnh, 40,6 %, mẫu nhỏ). Tổng thể R
+  không đổi (−0,022 → −0,020).
 - Đã đo và loại: vào bằng buy limit / sell limit ở giữa nến xác nhận (khớp 70,7 %, R −0,092, bỏ lỡ đúng các lệnh chạy ngay); SL nhỏ
   hơn một lần biên độ không xấu hơn; nhịp hồi kéo dài không xấu hơn; "đích nằm trước đỉnh / đáy cũ" không tốt hơn.
 - Hai nhóm còn dương: "tại zone" khi zone nằm sau lưng lệnh, và bối cảnh thứ năm. Bối cảnh thứ năm trùng với điều đã thấy ở bản 5
   (lệnh bóng trap vào ngay sau nến lập đỉnh / đáy 20 nến theo hướng lệnh: 39,7 %) — nhưng nó được chọn ra sau khi đã in khoảng 500
-  dòng số đo trên cùng 65 phiên, và chưa tách được khỏi đối chứng (chênh +5,1 điểm, khoảng 90 % −0,4..+10,7). **Chưa phải lợi thế.**
+  dòng số đo trên cùng 65 phiên, chưa tách được khỏi đối chứng, và chỉ cần thêm 8 lệnh (khi bỏ khoá phiên Âu / Á) là khoảng 90 % của
+  R đã chứa 0. **Chưa phải lợi thế.**
   Cách kiểm duy nhất còn lại: đóng băng bản 6 rồi chấm một lần trên giai đoạn 2 (nếu người học cho phép) hoặc trên dữ liệu NQ mới.
 
 **Nhận xét bản 5 đã xử lý:** ba lệnh người học ghi "bỏ lỡ" thật ra đã có ở bản 5 (lệnh 31, 34, 28); cặp đỉnh 02:22 – 02:26 không còn
@@ -363,8 +365,8 @@ là phân kỳ; lệnh sell 14:33 (râu dài) không còn; lệnh sell 21:49 và
 người học chấm "Vào đúng" ở bản 5 (53, 57, 68) và không giúp nhóm không phải trap (đo trước vòng 1: có cửa bóng 766 lệnh thắng 28,9 %, bỏ cửa bóng 4.049 lệnh thắng 31,3 %).
 
 **Những chỗ tôi tự diễn giải, cần người học xác nhận:** (1) đỉnh đáy cấu trúc = đảo chiều ≥ 3 lần biên độ trung vị; (2) range = Range
-Box chạy trên M1; (3) "nhịp hồi" = giá đã hồi ≥ 3 lần biên độ mà chưa chạm mốc bảo vệ; (4) mốc mở cửa phiên Á / Âu / Mỹ = 18:00 /
-03:00 / 09:30 New York; (5) mốc tin = 08:30 và 10:00 mỗi ngày vì chưa có lịch tin; (6) zone phải nằm sau lưng lệnh và không xa hơn stop-loss.
+Box chạy trên M1; (3) "nhịp hồi" = giá đã hồi ≥ 3 lần biên độ mà chưa chạm mốc bảo vệ; (4) mốc mở cửa phiên Mỹ = 09:30 New York (đã được người học
+chốt); (5) mốc tin = 08:30 và 10:00 mỗi ngày vì chưa có lịch tin; (6) zone phải nằm sau lưng lệnh và không xa hơn stop-loss.
 
 Số đo: `python r22_ban6.py` → `out/ban6_do.txt`; vòng 1: `python r23_vong1.py` → `out/ban6_vong1.txt`. Trang review:
 `python ve_v6.py` → `out/xem_lenh_v6.html`, chia mục theo bối cảnh, có vẽ đỉnh đáy, BOS / CHoCH, Range Box, zone và mốc giờ.

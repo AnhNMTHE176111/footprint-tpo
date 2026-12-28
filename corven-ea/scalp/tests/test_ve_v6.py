@@ -30,7 +30,7 @@ def test_bos_thu():
 
 def test_ten_moc():
     f = ve_v6.ten_moc
-    assert [f(t) for _, t in gio.MO_CUA + gio.TIN] == ['Mở cửa phiên Á', 'Mở cửa phiên Âu', 'Mở cửa phiên Mỹ', 'Giờ tin 08:30 New York', 'Giờ tin 10:00 New York']
+    assert [f(t) for _, t in gio.BA_MOC + gio.TIN] == ['Mở cửa phiên Á', 'Mở cửa phiên Âu', 'Mở cửa phiên Mỹ', 'Giờ tin 08:30 New York', 'Giờ tin 10:00 New York']
     assert f('tin: Nonfarm + mở cửa phiên Mỹ 09:30') == 'Tin: Nonfarm + Mở cửa phiên Mỹ'
 
 
@@ -140,4 +140,5 @@ def test_lop_gio(tr):
     M = gio.moc_nen(D)
     assert [x[0] + A for x in R['moc']] == M.bar[(M.bar >= A) & (M.bar < N)].tolist()
     assert not y[[r[1] for r in R['tr']]].any()
-    assert R['key'] != 'nq-v6-review' and R['exp'] != 'nhan-xet-lenh-v6.csv'
+    assert R['key'] == 'nq-v6-vong3-review' and R['exp'] == 'nhan-xet-lenh-v6-vong3.csv'
+    assert R['mn'] and not any('phiên Á' in x or 'phiên Âu' in x for x in R['mn']) and all('phiên Mỹ (09:30) và giờ tin (08:30, 10:00)' in t['a'][2][1] for t in R['tabs'])

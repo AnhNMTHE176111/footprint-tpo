@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Vòng 23 — đo vòng cải tiến 1 của bản 6 (SPEC-BAN6.md mục 7.2). CHỈ giai đoạn học.
     python r23_vong1.py            # ghi out/ban6_vong1.txt
-Ghim theo mặc định của vòng 1 (chưa có bối cảnh 'pha_ct' của mục 8, chưa đòi zone gần hơn stop-loss của mục 8.1).
+Ghim theo mặc định của vòng 1 (chưa có bối cảnh 'pha_ct' của mục 8, chưa đòi zone gần hơn stop-loss của mục 8.1; giờ cấm có đủ ba mốc mở cửa: gio.BA_MOC).
 G0 tác dụng từng thay đổi · G1 thang đo bối cảnh · H2' no_pb · H6 tuổi nhịp hồi · H7 stop-loss so với biên độ · H8 vào bằng limit ·
 G2 thời gian tới lúc chạm stop-loss · G3 danh sách soi chart. Tất cả chỉ ĐO, không tự thành luật; các mốc chia khoảng đặt trước khi chấm.
 
@@ -44,10 +44,10 @@ def gia_limit(D, j, sd):
 
 
 def vao_limit(D, S, M=None, cho=LUI, rr=v2.RR, max_bars=v2.MAX_BARS, cost=trap.COST, sau=gio.SAU, qua=.25):
-    """Chấm mỗi tín hiệu của S (side, i_sig, sl) như một lệnh limit, kịch bản xấu. M = gio.moc_nen(D). -> DataFrame cùng thứ tự với S:
+    """Chấm mỗi tín hiệu của S (side, i_sig, sl) như một lệnh limit, kịch bản xấu. M = gio.moc_nen(D, mo_cua=gio.BA_MOC). -> DataFrame cùng thứ tự với S:
     tt = 'khop' / 'khong_khop' / 'bo' (stop-loss cách limit dưới 2 điểm, bị giờ cấm, hoặc nến kế khác phiên / cách trên 5 phút), rồi i_sig,
     side, s, fill, i_fill, i_exit_p, res_p, R_p, mfe, dong_som. Nến khớp không được tính chạm đích."""
-    M = gio.moc_nen(D, sau=sau) if M is None else M
+    M = gio.moc_nen(D, sau=sau, mo_cua=gio.BA_MOC) if M is None else M
     j, sd, sl = S.i_sig.values.astype(np.int64), S.side.values.astype(np.int64), S.sl.values.astype(float)
     n = len(D.t); e = np.minimum(j + 1, n - 1)
     lim = gia_limit(D, j, sd); s = sd * (lim - sl)
@@ -122,7 +122,7 @@ def main():
     f = lambda S, mid: pd.concat([S, bc.context(D, P, S, N=N, zone_mid=mid, pha_ct=False, zone_gan=False)], axis=1)
     A0, A1, A2 = f(S20, False), f(S30, False), f(S30, True)
     CU = [v6.trades6(D, X, gio=False) for X in (A0, A1, A2)]
-    S, T = v6.bang_review(D, P, m, N)
+    S, T = v6.bang_review(D, P, m, N, gio=dict(mo_cua=gio.BA_MOC))
     S, T = (bo_pha_ct(X) for X in (S, T))
     cot = ['i_sig', 'side', 'sl', 'ctx', 'nf']
     assert S[cot].equals(A2[cot]) and m[T.i_sig.values].all()
@@ -133,7 +133,7 @@ def main():
     BT = [('không luật giờ', False), ('chỉ ba mốc mở cửa', dict(tin=False)), ('mở cửa + giờ tin cố định (mặc định)', True), ('mặc định + cấm 5 phút trước mốc', dict(truoc=5))]
     ds, ds2 = [], []
     for nm, g in BT:
-        X = v6.trades6(D, A2, gio=g)
+        X = v6.trades6(D, A2, gio=g and dict({} if g is True else g, mo_cua=gio.BA_MOC))
         for t, h in (('mọi tín hiệu', lambda Z: np.ones(len(Z), bool)), ('lệnh bản 6', vao)):
             ds.append((f'{t} · {nm}', X[h(X)]))
             if g is False:
@@ -146,13 +146,13 @@ def main():
     out += ['\nG0b. LUẬT GIỜ CẤM: số lệnh bị ảnh hưởng (gốc = + B + C, không luật giờ)', pd.DataFrame(rows).to_string(index=False)]
     bang('G0c. CÁC BIẾN THỂ GIỜ CẤM', ds)
     bang('G0d. LỆNH BỊ LUẬT BỎ ĐI / ĐÓNG SỚM, chấm kiểu cũ (không luật giờ): bỏ đi lệnh tốt hay xấu', ds2)
-    q = gio.cam(D, K.i_fill.values)
+    q = gio.cam(D, K.i_fill.values, mo_cua=gio.BA_MOC)
     bang('G0e. LỆNH BỊ CẤM theo từng mốc (mọi tín hiệu, chấm kiểu cũ)', [(t, K[q == t]) for t in sorted(set(q) - {''})] + [('không bị cấm', K[q == ''])])
     a, b = K[q != ''], K[q == '']
     out.append(f'Lệnh bị cấm trừ lệnh không bị cấm: {wr(a) - wr(b):+.1f} điểm phần trăm, khoảng 90 % {pc(*rb.boot2(D, a, b))}.')
 
     # ------------------------------------------------ G1
-    C0 = gio.ap(D, r22.doi_chung_cf6(B), cost=trap.COST)
+    C0 = gio.ap(D, r22.doi_chung_cf6(B), cost=trap.COST, mo_cua=gio.BA_MOC)
     rows = []
     for tf, k in ((1, 3), (5, 3), (1, 6), (5, 6)):
         X, C = rb.ghep(D, P, T, N, rg_tf=tf, K_T=k, pha_ct=False, zone_gan=False), rb.ghep(D, P, C0, N, rg_tf=tf, K_T=k, pha_ct=False, zone_gan=False)
@@ -189,7 +189,7 @@ def main():
     out.append(f'< 1 trừ ≥ 1 lần biên độ, mọi tín hiệu: {wr(a) - wr(b):+.1f} điểm phần trăm (90 % {pc(*rb.boot2(D, a, b))}).')
 
     # ------------------------------------------------ H8
-    M = gio.moc_nen(D)
+    M = gio.moc_nen(D, mo_cua=gio.BA_MOC)
     X = vao_limit(D, T, M).assign(ctx=T.ctx.values)
     ds, rows = [], []
     for t, h in (('mọi tín hiệu', np.ones(len(T), bool)), ('lệnh bản 6', vao(T))):

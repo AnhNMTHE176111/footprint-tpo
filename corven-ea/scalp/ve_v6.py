@@ -29,7 +29,7 @@ import ctx   # noqa: E402
 import rv
 from r1_mo_sl import post_mortem
 
-GIO_INFO = f'không vào lệnh trong {gio.SAU} phút từ lúc mở cửa phiên (18:00, 03:00, 09:30) và giờ tin (08:30, 10:00), giờ New York; lệnh đang mở thì đóng ngay trước mốc'
+GIO_INFO = f'không vào lệnh trong {gio.SAU} phút từ lúc mở cửa phiên Mỹ (09:30) và giờ tin (08:30, 10:00), giờ New York; lệnh đang mở thì đóng ngay trước mốc'
 # bối cảnh chính theo thứ tự mục; hai mục cuối là tín hiệu bị loại
 MUC = [('pha_range', 'Phá range rồi retest', 'range đã được xác nhận phá đúng phía lệnh (trong 60 nến M1), sau nến xác nhận phá giá quay về chạm lại cạnh đó rồi đóng cửa vẫn ở ngoài range'),
        ('xu_huong', 'Xu hướng — nhịp hồi', 'đã có ít nhất hai lần phá cấu trúc liên tiếp cùng phía lệnh, giá đang hồi mà chưa chạm mốc bảo vệ'),
@@ -42,7 +42,7 @@ CTX = [m[0] for m in MUC]
 SL_INFO = 'sau bóng trap xa nhất; không có bóng trap thì sau mép xa của chuỗi; còn lại sau râu xa nhất của cụm nến; đều cách 1 điểm'
 FILTERS = ['Có bóng trap', 'Có phân kỳ CVD', 'Có kiệt sức', 'Có hấp thụ', 'Có test lại chuỗi', 'Thuận cấu trúc lớn', 'Ngược cấu trúc lớn',
            'Tại zone (kể cả khi bối cảnh chính khác)', 'Phá range thất bại', 'Từ hai bối cảnh trở lên']
-DONG_SOM = 'Đóng trước mốc giờ (mở cửa phiên / tin)'
+DONG_SOM = 'Đóng trước mốc giờ (mở cửa phiên Mỹ / tin)'
 WL = ['Bối cảnh', 'Cấu trúc', 'Range', 'Zone', 'Cấu trúc lớn']
 DEN = dict(tren='giá tới zone từ trên', duoi='giá tới zone từ dưới', trong='trước đó giá nằm trong zone')
 EV = dict(BreakConfirmed=0, FailBreak=1, ReEntry=2)
@@ -271,7 +271,7 @@ def build(D=None):
     out.update(tr=tr, mode='trap', K=list(v2.NAMES), KL=list(v2.KEY_LABEL), hide0=1, before=90, after=40, st=lop_cau_truc(st, A, N), rg=rg, re=sk, ot=1, moc=moc, mn=mn, all=tat_ca,
                wl=WL, w=list(bang), tabcol='boi_canh', fo=[[1 << i, t] for i, t in enumerate(FILTERS)], tabs=tabs,
                verd=['Không nên vào', 'Vào đúng', 'Sai hướng', 'Vào sớm / muộn', 'SL đặt sai chỗ'],
-               title='Bản 6: vào lệnh theo cấu trúc, range và zone — NQ, giai đoạn học', key='nq-v6-vong2-review', exp='nhan-xet-lenh-v6-vong2.csv', png='lenh-v6-vong2')      # số thứ tự lệnh đổi thì đổi khoá
+               title='Bản 6: vào lệnh theo cấu trúc, range và zone — NQ, giai đoạn học', key='nq-v6-vong3-review', exp='nhan-xet-lenh-v6-vong3.csv', png='lenh-v6-vong3')      # số thứ tự lệnh đổi thì đổi khoá
     return out, T
 
 

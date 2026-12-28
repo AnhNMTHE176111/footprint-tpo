@@ -379,6 +379,12 @@ nến chỉ chạm zone bằng một râu rồi giá chạy xa. Sửa: bối c�
 nhận tới mép gần của zone không lớn hơn khoảng stop-loss tính từ giá đóng ⇒ stop-loss nằm trong hoặc sau zone, zone thật sự che lưng
 lệnh). Lệnh đóng cửa trong zone có `z_dist = 0` nên luôn đạt. Chọn theo logic, không theo kết quả. `hop_luu` dùng cùng điều kiện.
 
+### 8.2 Người học sửa luật giờ (2026-12-28, sau báo cáo vòng 3)
+
+"Chỉ cần mở cửa phiên Mỹ thôi, phiên Âu không cần khoá" ⇒ `gio.MO_CUA` chỉ còn mốc 09:30 New York; bỏ mốc 18:00 và 03:00 (mục 7.1 A
+ghi ba mốc là bản đầu; `r23_vong1.py` ghim `gio.BA_MOC` để giữ nguyên `out/ban6_vong1.txt`). Mốc tin giữ nguyên. Kết quả: thêm 72
+lệnh (thắng 30,6 %, R −0,12); bản 6 bốn bối cảnh 728 lệnh, R −0,136; bối cảnh thứ năm 199 lệnh, R +0,154 (khoảng 90 % −0,02..+0,33).
+
 ## 9. Luật của người học (2026-12-28) — nguyên văn rút gọn
 
 1. Trap thì không cần nến xác nhận nổ bóng.

@@ -128,7 +128,7 @@ def main():
     out = [f'BẢN 6 ĐÃ GHÉP BỐI CẢNH. NQ, giai đoạn học: {B.days} phiên. R:R 1:2, phí {trap.COST} điểm, mỗi tín hiệu một lệnh (trừ dòng ghi khác).',
            'wr_lo = tỉ lệ thắng kịch bản xấu; hoa_von = mức thắng cần để hoà vốn; R_lo = R mỗi lệnh sau phí; R_90 = khoảng 90 % (bốc lại theo phiên); '
            'thang_10000 = tài khoản 10.000 $ sau 21 phiên, 25 $ mỗi lệnh.',
-           f'Mặc định sau vòng 1: giờ cấm (15 phút sau mở cửa phiên 18:00 / 03:00 / 09:30 và giờ tin 08:30 / 10:00 New York; đóng lệnh trước mốc), đỉnh đáy nhỏ trung vị {v6.MBR_N} nến, zone phải '
+           f'Mặc định hiện hành: giờ cấm (15 phút sau mở cửa phiên Mỹ 09:30 và giờ tin 08:30 / 10:00 New York; đóng lệnh trước mốc), đỉnh đáy nhỏ trung vị {v6.MBR_N} nến, zone phải '
            f'nằm sau lưng lệnh và không xa hơn stop-loss (vòng 3). {int((S.moc_cam != "").sum())} tín hiệu bị giờ cấm; {int(T.dong_som.sum())} lệnh bị đóng sớm (tính là không thắng, R dở dang).',
            'dat = ba dấu: thắng trên hoà vốn ở nửa đầu / ở nửa sau / cận dưới khoảng 90 % của R trên 0 (x = đạt).']
 

@@ -2,8 +2,9 @@
 
 **Yêu cầu:** R:R 1:2, stop-loss dưới 4 điểm (thường 1–3 điểm), giữ số lệnh, tăng tỉ lệ thắng bằng cách mổ từng lệnh thua.
 **Dữ liệu:** chỉ NQ trong `data-export/`, nến 1 phút có footprint, 18/06 → 11/12/2026 (đã bù giá chỗ nối hợp đồng tháng 9).
-Tìm luật trên 18/06 → 16/10 (65 phiên); 19/10 → 11/12 (40 phiên) để kiểm mù, **đã mở hai lần**: một lần cho các luật ở mục 4,
-một lần cho các luật trap ở mục 4d. Giai đoạn này không còn "mù" nữa — luật mới phải kiểm trên dữ liệu NQ sau 11/12.
+Tìm luật trên 18/06 → 16/10 (65 phiên); 19/10 → 11/12 (40 phiên) để kiểm mù, **đã mở ba lần**: một lần cho các luật ở mục 4,
+một lần cho các luật trap ở mục 4d, một lần cho thuật toán tổng thể bản 3 ở mục 4e. Giai đoạn này không còn "mù" nữa — luật mới
+phải kiểm trên dữ liệu NQ sau 11/12.
 
 **Kết luận:** chưa có luật nào tăng được tỉ lệ thắng một cách kiểm chứng được. Lý do gốc nằm ở mục 1.
 
@@ -159,6 +160,71 @@ R +0,30, khoảng 90 % +0,02 .. +0,58); ngoài giờ Âu 34 % rồi 24 %. Riêng
 Trang xem từng lệnh của luật chính: `out/xem_lenh_trap.html` (212 lệnh giai đoạn học), `out/xem_lenh_trap_kiem_mu.html` (161 lệnh
 giai đoạn kiểm mù). Sổ lệnh: `out/so_trap_luat_chinh_DEV.csv`, `out/so_trap_luat_chinh_LOCK.csv`.
 
+## 4e. Thuật toán tổng thể bản 3: MỌI setup + chờ nến xác nhận + stop-loss qua râu, sau 10 vòng review (`v2.py`, 2026-12-28)
+
+Người học yêu cầu áp nhận xét của mình cho **toàn bộ lệnh cũ**, không chỉ thêm lệnh trap, với hai điều bắt buộc:
+**(1) chờ nến xác nhận rồi mới vào; (2) dời stop-loss qua râu nến.** Bóng trap chỉ là một cách cho thấy một phe thất bại.
+
+**Khuôn chung.** Nến setup (biết ngay khi nến đó đóng) → nến xác nhận là nến M1 đầu tiên đến SAU nến setup trong 3 nến của khung
+(thân và delta thuận lệnh, đóng trong 40 % biên độ phía thuận lệnh, đóng vượt thân nến setup) → vào market ở giá mở nến kế →
+stop-loss qua râu xa nhất của cụm (nến setup .. nến xác nhận) + 1 điểm → đích gấp đôi. Nếu trước đó có nến vượt râu nến setup mà
+không phải nến xác nhận thì setup huỷ. Nhiều setup chung một nến xác nhận = một lệnh, stop-loss lấy cái xa nhất.
+Nến setup: bóng trap (bóng nằm trọn trong râu); phân kỳ CVD (M1/M3/M5/M15); kiệt sức; Fail Break (phá mức tính theo **giá đóng cửa**,
+nến xác nhận đóng trở lại trong mức); test lại chuỗi mất cân bằng (lần chạm đầu tiên tính từ nến kế, nến test không tự xác nhận);
+hấp thụ; ô POC lệch. Cả 10 nến người học chỉ ra ngày 18/06 đều được vào đúng nến, đúng stop-loss (có test).
+
+**10 vòng review trên giai đoạn học** (`r18_review.py` → `out/review_10_vong.txt`; mỗi vòng một câu hỏi rút từ nhận xét):
+
+| Vòng | Câu hỏi | Số đo (giai đoạn học) | Quyết định |
+|---|---|---|---|
+| 1 | Lệnh thua thế nào; cửa chặn có chặn mất lệnh tốt? | 62 % lệnh thua đi ngang quanh stop, 23 % sai hướng, 11 % quét stop rồi tới đích; lệnh bị từng cửa chặn loại thắng 25–34 %; 46.344 nến xác nhận bất kỳ thắng 32,6 % | không đổi |
+| 2 | Nến xác nhận mạnh hơn có tốt hơn? | thân lớn, delta lớn, đóng sát đỉnh, có bóng nổ trong thân: 31–34 % ở mọi mức | không đổi |
+| 3 | Bằng chứng một phe thất bại | có bóng trap 32,9 % so với 30,6 %; phân kỳ / hấp thụ / kiệt sức / Fail Break **không** bóng trap: 29,4 / 26,9 / 27,5 / 28,8 %; phân kỳ + bóng trap 41 % | **đổi** (xem dưới) |
+| 4 | Xu hướng, nhịp hồi, đà cuối sóng | thuận hay ngược M15 / H1 / H4: 31–32 %; đánh ngược nhịp chạy mạnh 28–29 %, vào thuận đà 35,9 % nhưng trên mọi nến xác nhận thì mất (32–34 %) | không đổi |
+| 5 | CVD đồng thuận, bằng chứng ngược phía | 30,7–32,3 % | không đổi |
+| 6 | Stop-loss | chỉ qua nến xác nhận: R −0,10; qua râu cả cụm: R −0,04; đệm rộng hơn, dời qua đỉnh đáy 15 nến: trong nhiễu | giữ luật qua râu cụm |
+| 7 | Test lại chuỗi | nến test ăn nông 34,9 %, ăn sâu ~30 % — nhưng hai lệnh người học khen đều là test xuyên vùng | không đổi |
+| 8 | Vào ở nến nào, market hay limit | vào ngay nến trap 33,5 %; limit ở giữa nến xác nhận 30 % (lệnh giá hồi về được là lệnh xấu: 22 %; lệnh chạy luôn: 50 %) | giữ market sau nến xác nhận |
+| 9 | Tín hiệu ngược khi đang giữ, vào lại, chuỗi thua | thoát theo tín hiệu ngược: R −0,063 so với −0,042 | không đổi |
+| 10 | Tổng hợp + kiểm tra trần | mô hình học nửa này chọn lệnh nửa kia từ 94 biến: 30 % lệnh "đẹp nhất" thắng 32–35 % | đóng băng bản 3 |
+
+**Bản 3 = bản 2 + hai thay đổi:** bỏ hẳn hấp thụ và ô POC lệch; phân kỳ CVD / Fail Break / kiệt sức không tự ra lệnh nữa, chỉ là lý
+do đi kèm một lệnh đã có bóng trap hoặc test lại chuỗi. **Hạng A** = bóng trap + ít nhất một lý do đi kèm; **hạng B** = bóng trap
+đứng một mình, hoặc test lại chuỗi không có bóng trap. Đóng băng ở commit `07e01e3`, ghi dự kiến trong docstring, rồi chấm giai
+đoạn 2 đúng một lần (`out/tong_the_LOCK.txt`).
+
+**Kết quả** (R:R 1:2, phí 0,5 điểm, mỗi dòng một sổ riêng, một vị thế một lúc; thắng theo kịch bản xấu; mức hoà vốn 34,6 % / 34,1 %):
+
+| Nhóm | Giai đoạn học: lệnh/ngày · thắng · R | Giai đoạn 2: lệnh/ngày · thắng · R |
+|---|---|---|
+| **Tổng thể bản 3 (A + B)** | 37,4 · 32,5 % · −0,04 | 45,3 · **32,3 %** · −0,04 |
+| **Hạng A** (bóng trap + lý do đi kèm) | 5,8 · 37,9 % · +0,14 | 8,2 · **31,9 %** · −0,05 |
+| · phân kỳ CVD + bóng trap | 3,7 · 42,1 % · +0,26 | 4,3 · 31,8 % · −0,06 |
+| · Fail Break + bóng trap | 0,8 · 37,0 % · +0,13 | 0,7 · 34,5 % · +0,06 |
+| · test lại chuỗi + bóng trap | 1,6 · 32,7 % · −0,03 | 3,2 · 31,8 % · −0,06 |
+| Hạng B | 35,5 · 31,3 % · −0,08 | 42,7 · 31,6 % · −0,06 |
+| · bóng trap đứng một mình | 22,4 · 31,3 % · −0,07 | 28,4 · 33,4 % · −0,00 |
+| · test lại chuỗi, không bóng trap | 19,8 · 30,5 % · −0,12 | 22,6 · 30,9 % · −0,09 |
+| Mọi lệnh có bóng trap | 25,5 · 33,0 % · −0,02 | 32,5 · 34,1 % · +0,02 |
+| Bản 2 (mọi setup, chưa bỏ gì) | 46,5 · 32,5 % · −0,04 | 53,8 · 31,7 % · −0,05 |
+| Đã bỏ: setup không có bóng trap | 22,5 · 30,6 % · −0,10 | 26,8 · 34,4 % · +0,04 |
+| Đối chứng: mọi nến xác nhận, không cần setup | 69,1 · 33,1 % · −0,01 | 76,8 · 32,9 % · −0,02 |
+| Đối chứng: vào ngẫu nhiên, cùng khoảng stop-loss | 30,0–32,6 % | 32,7–34,6 % |
+
+Tài khoản 10.000 $, 25 $ mỗi lệnh, sau 1 tháng: tổng thể ≈ 9.175 $ (học) / ≈ 9.110 $ (giai đoạn 2); hạng A ≈ 10.430 $ / ≈ 9.780 $.
+
+**Kết luận.** Hạng A **không giữ được** (37,9 % → 31,9 %, dưới hoà vốn và dưới cả tổng thể) — đúng như cảnh báo ghi trước. Nhóm
+"đã bỏ vì không rõ ràng" ở giai đoạn 2 lại thắng 34,4 %, cao hơn nhóm giữ lại (32,3 %), ngược với giai đoạn học (30,6 % so với
+32,5 %): khác biệt đó là nhiễu. Ở cả hai giai đoạn mọi nhóm lệnh nằm trong 30–34 %, bằng việc vào ngẫu nhiên với R:R 1:2. Tức là trên nến M1, **"setup +
+nến xác nhận + stop-loss qua râu" như đã mã hoá chưa có lợi thế**; hai điều bắt buộc của người học làm lệnh hợp lý hơn (stop-loss
+qua râu cụm tốt hơn hẳn stop-loss sát nến) nhưng không tạo ra lợi thế.
+
+Đối chiếu với 5.601 lệnh của bản gốc (`r17_doi_chieu_cu.py`, giai đoạn học): bản 3 còn giữ 2.344 lệnh (41,8 %), bỏ 3.257. Trong
+2.995 lệnh thua chắc của bản gốc: bỏ 1.814, 320 lệnh thành thắng, 861 vẫn thua. Trong lệnh thắng cũ: bỏ 856, 427 thành thua.
+
+Trang xem từng lệnh (lọc được hạng A, có ô nhận xét + xuất CSV): `out/xem_lenh_v3.html` (2.432 lệnh giai đoạn học),
+`out/xem_lenh_v3_giai_doan_2.html` (1.810 lệnh giai đoạn 2).
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -168,11 +234,15 @@ lệnh limit đặt đúng một giá và lệnh vào lúc phá mức với stop
 Cho luật trap (mục 4d): dữ liệu NQ M1 có footprint **sau 11/12/2026** (càng nhiều tuần càng tốt, ít nhất 6 tuần) để kiểm mù giả
 thuyết "trap + phân kỳ CVD trong giờ Âu" — khoảng 1,1–1,4 lệnh / ngày nên cần ≥ 30 phiên mới có ~40 lệnh.
 
+Cho thuật toán tổng thể (mục 4e): thêm dữ liệu M1 cùng loại sẽ không đổi được kết luận — 94 biến bối cảnh đã đo đều không tách
+được lệnh thắng thua. Muốn đi tiếp cần **thông tin khác loại**: nhận xét của người học trên các lệnh ở `out/xem_lenh_v3.html`
+(đặc biệt lệnh hạng A thua và lệnh thắng họ cho là "đẹp") để tìm thứ họ nhìn thấy mà bản mã hoá chưa có, hoặc dữ liệu mịn hơn 1 phút.
+
 ## 6. Chạy lại
 
 ```
 cd corven-ea/scalp
-python -m pytest tests -q        # 237 test của bộ chấm sim.py + 210 test của trap.py
+python -m pytest tests -q        # 561 test: bộ chấm sim.py, trap.py, v2.py
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
@@ -183,8 +253,12 @@ python r12_bien_the.py           # biến thể          python r13_vung_chac.py
 python r14_kiem_trap.py DEV      # 6 luật đóng băng (LOCK đã chấm một lần, script không cho chấm lại)
 python r15_mo_sl_luat_chinh.py DEV   # mổ từng stop-loss của luật chính (DEV | LOCK)
 python ve_trap.py                # trang xem lệnh luật chính -> out/xem_lenh_trap.html; thêm LOCK -> out/xem_lenh_trap_kiem_mu.html
+python r18_review.py             # 10 vòng review bản 2 trên giai đoạn học -> out/review_10_vong.txt
+python r16_tong_the.py DEV       # bảng tổng thể bản 3 theo hạng / setup (LOCK đã chấm một lần, script không cho chấm lại)
+python r17_doi_chieu_cu.py       # đối chiếu với lệnh bản gốc
+python ve_v2.py                  # trang xem lệnh bản 3 -> out/xem_lenh_v3.html; thêm LOCK -> out/xem_lenh_v3_giai_doan_2.html
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
-`bong.py` bóng · `trap.py`, `luat_trap.py` luật trap.
+`bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 · `rv.py` khung đo của các vòng review.
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

@@ -2761,6 +2761,18 @@ namespace TpoSuite
             return outp.OrderBy(z => z.Lo).ToList();
         }
 
+        // 2026-12-28 — chỉ lọc để VẼ: n vùng gần giá nhất ở trên + n vùng gần nhất ở dưới + mọi vùng giá đang đứng trong; n ≤ 0 ⇒ toàn bộ.
+        // Trả theo Lo tăng dần. Báo Telegram / gọi điện vẫn dùng danh sách đầy đủ của Display.
+        public static List<HlZone> NearestPerSide(IList<HlZone> shown, double now, int n)
+        {
+            var src = shown ?? new List<HlZone>();
+            if (n <= 0) return src.OrderBy(z => z.Lo).ToList();
+            return src.Where(z => z.Inside)
+                .Concat(src.Where(z => !z.Inside && z.Lo > now).OrderBy(z => z.Dist).ThenBy(z => z.Lo).Take(n))
+                .Concat(src.Where(z => !z.Inside && z.Lo <= now).OrderBy(z => z.Dist).ThenByDescending(z => z.Lo).Take(n))
+                .OrderBy(z => z.Lo).ToList();
+        }
+
         // Dòng tóm tắt Telegram: gần giá trước, tối đa 4.
         public static string SummaryLine(IList<HlZone> shown, Func<double, string> fmt, int max = 4)
         {
@@ -2845,21 +2857,48 @@ namespace TpoSuite
     // Vẽ vùng hợp lưu + hộp HVN chờ — dùng chung cho OnPaintChart (Quantower) và test render PNG (SPEC §7, §0.8).
     public static class ConfluencePainter
     {
+        public static string EdgeText(HlZone z, bool up, Func<double, string> fmt)
+            => (up ? "↑ " : "↓ ") + fmt(z.Lo) + "–" + fmt(z.Hi) + (z.Inside ? " · giá đang trong vùng · " : " · cách " + fmt(z.Dist) + " · ") + z.Label;
+
+        // Nhãn các vùng ngoài khung nhìn, xếp chồng ở mép trên / dưới theo đúng thứ tự giá (cao ở trên). Mỗi mép chiếm tối đa 1/3 chiều cao:
+        // thừa thì giữ vùng gần khung nhìn nhất, còn lại ghi "+n vùng xa hơn". Trả chiều cao đã dùng.
+        static float PaintEdge(Graphics g, Rectangle clip, List<HlZone> zs, bool up, Color sup, Color res, Font font, Func<double, string> fmt, float pad)
+        {
+            if (zs.Count == 0) return 0f;
+            float textH = font.GetHeight(g) + 1f;
+            int cap = Math.Max(1, (int)(clip.Height / 3f / textH));
+            var near = up ? zs.OrderBy(z => z.Lo).ToList() : zs.OrderByDescending(z => z.Hi).ToList();
+            int take = near.Count <= cap ? near.Count : Math.Max(1, cap - 1);
+            var rows = near.Take(take).Select(z => (txt: EdgeText(z, up, fmt), col: z.Side > 0 ? sup : res)).ToList();
+            if (near.Count > take) rows.Add(((up ? "↑ " : "↓ ") + "+" + (near.Count - take) + " vùng xa hơn", Color.Silver));
+            for (int i = 0; i < rows.Count; i++)      // rows[0] = gần khung nhìn nhất ⇒ nằm phía trong
+            {
+                float y = up ? clip.Top + (rows.Count - 1 - i) * textH : clip.Bottom - pad - 3f - (rows.Count - i) * textH;
+                var sz = g.MeasureString(rows[i].txt, font);
+                float x = clip.Right - sz.Width - 6f;
+                using (var bg = new SolidBrush(Color.FromArgb(215, 16, 16, 20))) g.FillRectangle(bg, x - 2f, y, sz.Width + 4f, textH);
+                using (var br = new SolidBrush(rows[i].col)) g.DrawString(rows[i].txt, font, br, x, y);
+            }
+            return rows.Count * textH + 5f;
+        }
+
         public const int FillAlpha = 40, FillAlphaInside = 70, FarAlpha = 230, NearAlpha = 190;
         public const int HvnFillAlpha = 22, HvnFillAlphaInside = 50, HvnEdgeAlpha = 190;
         public const float FarWidth = 1.5f, NearWidth = 1f, Tri = 4f;
 
         // toX: giờ → hoành độ (null ⇒ dải kéo từ mép trái, không vẽ chấm). barHalf: nửa bề rộng nến chart.
         public static void Paint(Graphics g, Rectangle clip, Func<double, float> toY, Func<DateTime, float> toX, IList<HlZone> zones,
-                                 Color sup, Color res, Font font, float barHalf = 0f)
+                                 Color sup, Color res, Font font, float barHalf = 0f, Func<double, string> fmt = null, float bottomPad = 0f)
         {
             if (g == null || zones == null || zones.Count == 0) return;
             var vis = new List<(HlZone z, float top, float bot, float x0, Color col)>();
+            var above = new List<HlZone>(); var below = new List<HlZone>();   // vùng nằm ngoài khung nhìn ⇒ nhãn ở mép (khi có fmt)
             foreach (var z in zones)
             {
                 float yHi = toY(z.Hi), yLo = toY(z.Lo);
                 float top = Math.Min(yHi, yLo), bot = Math.Max(yHi, yLo);
-                if (bot < clip.Top || top > clip.Bottom) continue;
+                if (bot < clip.Top) { above.Add(z); continue; }
+                if (top > clip.Bottom) { below.Add(z); continue; }
                 float x0 = clip.Left;
                 if (toX != null && z.OldestT != default)
                 {
@@ -2867,6 +2906,12 @@ namespace TpoSuite
                     if (!float.IsNaN(xo) && xo > clip.Left) x0 = Math.Min(xo, clip.Right - 1);
                 }
                 vis.Add((z, top, bot, x0, z.Side > 0 ? sup : res));
+            }
+            float topUsed = 0f, botUsed = bottomPad;
+            if (fmt != null)
+            {
+                topUsed = PaintEdge(g, clip, above, true, sup, res, font, fmt, 0f);
+                botUsed += PaintEdge(g, clip, below, false, sup, res, font, fmt, bottomPad);
             }
             if (vis.Count == 0) return;
             // hộp chờ vẽ trước (nằm dưới), vùng hợp lưu đè lên
@@ -2909,7 +2954,8 @@ namespace TpoSuite
                         }
             }
             float textH = font.GetHeight(g) + 1f;
-            var ys = StrongZonePainter.LayoutLabels(vis.Select(v => (v.top, v.bot)).ToList(), textH, clip.Top, clip.Bottom);
+            // nhãn của vùng trong khung né các nhãn mép
+            var ys = StrongZonePainter.LayoutLabels(vis.Select(v => (v.top, v.bot)).ToList(), textH, clip.Top + topUsed, clip.Bottom - botUsed);
             using var italic = new Font(font.FontFamily, font.Size, FontStyle.Italic);
             for (int i = 0; i < vis.Count; i++)
             {

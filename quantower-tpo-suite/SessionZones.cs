@@ -40,6 +40,9 @@ namespace SessionZonesNs
         // 2026-12-07: lớp vùng hợp lưu thay vùng cụm vol + vùng mạnh (tên thuộc tính mới ⇒ giá trị cũ không dính sang).
         [InputParameter("Hiện vùng hợp lưu (kháng cự / hỗ trợ trùng volume profile)", 9)]
         public bool ShowConfluence { get; set; } = true;
+        // 2026-12-28: vùng ngoài khung nhìn vẫn có nhãn ở mép trên / dưới chart (giá vùng + khoảng cách) để canh TP.
+        [InputParameter("Số vùng hiển thị", 10, variants: new object[] { "4 vùng trên giá + 4 vùng dưới giá", 0, "Toàn bộ", 1 })]
+        public int ZoneShowMode { get; set; } = 0;
         [InputParameter("Hiện LVN (chỗ khối lượng mỏng, giá hay xuyên nhanh)", 12)]
         public bool ShowLvn { get; set; } = false;
         [InputParameter("Hiện VAH/VAL hôm nay", 13)]
@@ -87,6 +90,7 @@ namespace SessionZonesNs
         private const bool UseVolume = true;          // volume theo giá (thiếu thì tự rơi về TPO)
         private const int ZoneLookbackSessions = 10;
         private const int MaxLvn = 2;
+        private const int ZonesPerSide = 4;           // chế độ mặc định: số vùng hợp lưu vẽ mỗi phía giá
         private const double ZoneRangeAtr = 3.0;      // bán kính lớp phụ ×ATR20 (chỉ dùng khi ZoneRadiusPrices = 0)
         private const double ZoneRadiusPrices = 12.0; // bán kính lớp phụ (VAH/VAL hôm nay, LVN) — "giá" của vàng ≈ 1 U GC
         private const int MaxZones = 5;
@@ -340,7 +344,7 @@ namespace SessionZonesNs
                     if (hlr.Approx)
                         note = (note == null ? "" : note + "\n") + "⚠ Thiếu khối lượng theo giá — thành phần volume profile tính gần đúng";
                 }
-                lock (_sync) _render = new ZoneRenderState { Zones = zones, Confluence = ShowConfluence ? hl : null, Note = note,
+                lock (_sync) _render = new ZoneRenderState { Zones = zones, Confluence = ShowConfluence ? Confluence.NearestPerSide(hl, nowPrice, ZoneShowMode == 1 ? 0 : ZonesPerSide) : null, Note = note,
                                                              NowPrice = nowPrice, Tick = tick };
 
                 // ---- tổng hợp GỌN cho Telegram ----
@@ -709,8 +713,10 @@ namespace SessionZonesNs
                 {
                     float bw2 = 0;
                     try { bw2 = (float)(CurrentChart.BarsWidth / 2.0); } catch { }
+                    float notePad = 0;      // chừa chỗ cho dòng cảnh báo ở góc dưới-phải
+                    if (!string.IsNullOrEmpty(rs.Note)) using (var fn = new Font("Consolas", 7, FontStyle.Regular)) notePad = gr.MeasureString(rs.Note, fn).Height + 6;
                     ConfluencePainter.Paint(gr, clip, pr => (float)conv.GetChartY(pr), t => (float)conv.GetChartX(t), rs.Confluence,
-                                            SupColor, ResColor, fs, bw2);
+                                            SupColor, ResColor, fs, bw2, Fmt, notePad);
                 }
             }
             if (oldLayers)

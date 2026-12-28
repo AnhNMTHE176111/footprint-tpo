@@ -103,6 +103,10 @@ Bước 1–3 chỉ tính lại khi có nến M30 mới.
 
 ### 0.7 Bước 4–5 — biên, chọn vùng vẽ (chạy lại mỗi khi giá đổi)
 
+> **2026-12-28 — thay luật biên và luật phía bên dưới:** `lo, hi` = phủ cả hai kết quả `Bounds(side = −1)` và `Bounds(side = +1)` (`BoundsBoth` / `bounds_both`),
+> không phụ thuộc giá ⇒ vùng đứng yên khi giá phá qua. Phía xét theo biên đã phủ: `now > hi` ⇒ hỗ trợ, `now < lo` ⇒ kháng cự, trong vùng ⇒ `SideOf(closes, lo, hi)`.
+> Mép vẽ nét liền khi trùng điểm quay đầu ngoài cùng, nét đứt khi đã nới (cả mép xa lẫn mép gần). Số đo: `../bien_vung_2026-12-28/KET-QUA.md`.
+
 **Vùng hợp lưu**: phía và biên **y như lần 2** (§4 bước 4 bên dưới: mép xa = điểm quay đầu ngoài cùng, mép gần = mép VP về phía giá, kẹp `[WMin; HlWMax] × U`).
 Bỏ điều kiện `dist > HlRadius × U`. Sắp ứng viên: có dải HVN trước → nhiều tên hơn → `n` lớn hơn → `newest` lớn hơn → `lo` nhỏ hơn (ổn định);
 duyệt, giữ vùng z nếu với mọi vùng k đã giữ `max(z.lo, k.lo) − min(z.hi, k.hi) ≥ HlSep × U`.

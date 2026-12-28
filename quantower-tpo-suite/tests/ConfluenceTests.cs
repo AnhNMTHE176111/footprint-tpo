@@ -43,6 +43,11 @@ static partial class Tests
         (lo, hi) = Confluence.Bounds(Cl(60, 80, 52.33, 52.33, "vwap_d1"), -1, 100, 0.25, p);
         Check(lo == 52.25 && hi == 80, "VWAP 52,33 -> mep duoi lam tron xuong 52,25", $"{lo}-{hi}");
 
+        (lo, hi) = Confluence.BoundsBoth(Cl(55, 80, 50, 100, "hvn_w1"), 100, 0.25, p);
+        Check(lo == 50 && hi == 85, "bien ve = phu ca hai vi tri (khang cu 50-80, ho tro 55-85) -> 50-85", $"{lo}-{hi}");
+        (lo, hi) = Confluence.BoundsBoth(Cl(100, 140, 100, 140, "hvn_w1"), 100, 0.25, p);
+        Check(lo == 100 && hi == 140, "loi rong hon tran 0,30U -> phu ca loi", $"{lo}-{hi}");
+
         // Nhãn theo kỳ
         var nm = Confluence.SortNames(new[] { "val_w3", "poc_w1", "hvn_w1" });
         Check(nm.SequenceEqual(new[] { "hvn_w1", "poc_w1", "val_w3" }), "sap ten: theo ky roi theo loai");
@@ -61,10 +66,12 @@ static partial class Tests
         Check(Confluence.Display(r0, 66, 0.25, p).Count == 0, "gia trong loi, chua nen nao dong ngoai (SideOf = 0) -> bo");
         r0.Closes = new[] { 40.0, 70.0, 65.0 };
         var sh = Confluence.Display(r0, 66, 0.25, p);
-        Check(sh.Count == 1 && sh[0].Side == -1 && sh[0].Inside && sh[0].Lo == 50 && sh[0].Hi == 80 && sh[0].Label == "Kháng cự · 5 lần · HVN tuần trước",
-              "gia trong loi, vao tu duoi -> khang cu 50-80", sh.Count > 0 ? sh[0].Label : "rong");
+        Check(sh.Count == 1 && sh[0].Side == -1 && sh[0].Inside && sh[0].Lo == 50 && sh[0].Hi == 85 && sh[0].Label == "Kháng cự · 5 lần · HVN tuần trước",
+              "gia trong loi, vao tu duoi -> khang cu 50-85", sh.Count > 0 ? sh[0].Label : "rong");
         sh = Confluence.Display(r0, 130, 0.25, p);
-        Check(sh.Count == 1 && sh[0].Side == 1 && sh[0].Lo == 55 && sh[0].Hi == 85 && sh[0].NearWidened, "gia vuot len -> doi vai ho tro 55-85, mep gan net dut");
+        Check(sh.Count == 1 && sh[0].Side == 1 && sh[0].Lo == 50 && sh[0].Hi == 85 && sh[0].NearWidened && sh[0].FarWidened, "gia vuot len -> doi vai ho tro, vung DUNG YEN 50-85, hai mep da noi net dut");
+        sh = Confluence.Display(r0, 80.25, 0.25, p);
+        Check(sh.Count == 1 && sh[0].Side == -1 && sh[0].Inside && sh[0].Lo == 50 && sh[0].Hi == 85, "gia vua vuot dinh loi 1 tick, con trong vung -> van khang cu, khong doi mau");
         Check(Confluence.Display(r0, 5000, 0.25, p).Count == 1, "vung cach gia 49U van ve (bo ban kinh)");
         // HlSep: vùng hợp lưu luôn thắng hộp chờ nằm sát
         var r1 = new HlResult { U = 100, J = 2, Closes = new[] { 40.0, 40.0, 40.0 }, KyTen = KyMau, Clusters = { Cl(55, 80, 50, 100, "hvn_w1") },
@@ -228,6 +235,13 @@ static partial class Tests
                     + "||" + string.Join(";", x.Fresh.Select(q => $"{q.Name},{q.Lo:R},{q.Hi:R},{q.State},{q.Away}"));
                 if (Cl30(r0) != Cl30(r)) errs0.Add($"{cs.GetProperty("when_utc").GetString()}: cum 30 ngay / hop cho doi khi bat lop gan");
                 n0 += ee.Count;
+            }
+            // giá chạy từ dưới lên trên mọi vùng: mỗi cụm chỉ có MỘT vị trí, danh sách vùng hợp lưu không đổi
+            {
+                string Pos(double at) => string.Join(";", Confluence.Display(r, at, f.Tick, p).Where(z => z.Kind == "hl").Select(z => $"{z.Lo:R}-{z.Hi:R}"));
+                double a = zs.Count > 0 ? zs.Min(z => z.Lo) - 50 : now, b = zs.Count > 0 ? zs.Max(z => z.Hi) + 50 : now;
+                string p0s = Pos(a);
+                for (double at = a; at <= b; at += Math.Max(f.Tick, (b - a) / 400)) if (Pos(at) != p0s) { errs.Add($"vung doi cho khi gia = {at}"); break; }
             }
             if (errs.Count == 0) ok++;
             else Console.WriteLine($"    {cs.GetProperty("when_utc").GetString()} now {now}: " + string.Join(" | ", errs));

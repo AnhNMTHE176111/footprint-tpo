@@ -8,8 +8,8 @@
 //    VÙNG HỢP LƯU (2026-12-07, research/hop_luu_sr_vp_2026-12-07/SPEC.md — lớp chính, bật mặc định):
 //      kháng cự / hỗ trợ từ NẾN (cụm ≥ 3 điểm quay đầu M30 bật lại ≥ 1 U) CHỈ khi trùng ≥ 1 thành phần volume
 //      profile của phiên / tuần đã đóng (HVN ngày/tuần, POC / VAH / VAL / VWAP hôm qua và tuần trước). S/R hay VP
-//      đứng một mình không vẽ. Mép xa = điểm quay đầu ngoài cùng, mép gần = mép thành phần VP vươn về phía giá
-//      (kẹp 0,20–0,30 U). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin + gọi điện (shared/ZoneCall.cs) khi giá vào vùng, CHỈ trên chart M5.
+//      đứng một mình không vẽ. Biên = các điểm quay đầu + phần VP vươn ra hai bên (mỗi phía kẹp 0,20–0,30 U),
+//      đứng yên khi giá phá qua (2026-12-28). Xanh hỗ trợ / đỏ kháng cự, ▲▼ = từng lần quay đầu. Báo Telegram 1 tin + gọi điện (shared/ZoneCall.cs) khi giá vào vùng, CHỈ trên chart M5.
 //    Hộp HVN đứng riêng và vùng mạnh / vùng cụm vol cũ đã BỎ khỏi chart (2026-12-07): HVN chỉ hiện qua vùng hợp lưu.
 //    Lớp phụ (tắt mặc định): LVN ngày, VAH/VAL hôm nay, đường VWAP tuần/ngày.
 //  Logic thuần ở ProfileEngine.cs (Confluence / StrongZones / ZonePolicy) — test C# = Python ở tests/.
@@ -119,7 +119,7 @@ namespace SessionZonesNs
         public SessionZones() : base()
         {
             Name = "Session Zones";
-            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến M30 đã quay đầu (đỉnh/đáy bật lại ≥ 1 biên độ nến) VÀ trùng thành phần volume profile của phiên / tuần đã đóng. Lớp 30 ngày: ≥ 4 lần quay đầu trong 30 ngày, bắt buộc chạm HVN (ngày / tuần), có thể kèm POC, VAH, VAL, VWAP của tuần đã đóng / hôm qua. Lớp gần: ≥ 2 lần quay đầu trong 5 phiên gần nhất, chạm HVN, VAH / VAL của tuần này hoặc các phiên đã đóng trong tuần, hoặc delta level (hàng delta ≥ 3 lần mức thường, ngoài vùng giá trị). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Mép xa (nét liền đậm) = đỉnh cao nhất / đáy thấp nhất đã quay đầu; mép gần = mép thành phần volume profile vươn về phía giá (nét đứt khi đã nới). Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin và gọi điện khi giá vào vùng, chỉ khi chart ở khung M5. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
+            Description = "Vùng hợp lưu = kháng cự / hỗ trợ nơi nến M30 đã quay đầu (đỉnh/đáy bật lại ≥ 1 biên độ nến) VÀ trùng thành phần volume profile của phiên / tuần đã đóng. Lớp 30 ngày: ≥ 4 lần quay đầu trong 30 ngày, bắt buộc chạm HVN (ngày / tuần), có thể kèm POC, VAH, VAL, VWAP của tuần đã đóng / hôm qua. Lớp gần: ≥ 2 lần quay đầu trong 5 phiên gần nhất, chạm HVN, VAH / VAL của tuần này hoặc các phiên đã đóng trong tuần, hoặc delta level (hàng delta ≥ 3 lần mức thường, ngoài vùng giá trị). Kháng cự / hỗ trợ đứng một mình hay HVN / VAH… đứng một mình đều không vẽ. Vùng phủ các lần quay đầu cộng phần volume profile vươn ra hai bên và đứng yên khi giá phá qua, chỉ đổi vai sau khi giá ra hẳn phía bên kia. Mép nét liền = đúng đỉnh / đáy đã quay đầu; nét đứt = mép đã nới theo volume profile. Xanh = hỗ trợ, đỏ = kháng cự, ▲▼ = từng lần quay đầu, nền đậm khi giá đang trong vùng. Báo Telegram một tin và gọi điện khi giá vào vùng, chỉ khi chart ở khung M5. Add vào chart bất kỳ — tự lấy dữ liệu M30, vùng không đổi khi đổi khung. Cần Volume Analysis.";
             SeparateWindow = false;
         }
 

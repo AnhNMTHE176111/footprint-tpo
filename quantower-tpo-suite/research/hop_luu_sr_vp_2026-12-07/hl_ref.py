@@ -477,6 +477,12 @@ def bounds(cl, side, u, tick, p=P):
     return lo, hi
 
 
+def bounds_both(cl, u, tick, p=P):
+    """2026-12-28 — biên ĐƯỢC VẼ: phủ cả hai vị trí của bounds (kháng cự lẫn hỗ trợ) ⇒ không phụ thuộc giá, vùng đứng yên khi giá phá qua."""
+    a, b = bounds(cl, -1, u, tick, p), bounds(cl, 1, u, tick, p)
+    return min(a[0], b[0]), max(a[1], b[1])
+
+
 def comp_text(names, ky_ten, p=P):
     """Mỗi KỲ một cụm từ: các loại của kỳ đó nối bằng '/', rồi tới tên kỳ. Vd 'HVN/VAH tuần trước + POC tuần 16/11 + VAL hôm qua'.
     names đã sắp theo thu_tu_key ⇒ cụm từ ra theo thứ tự: tuần này, tuần trước, tuần cũ hơn…, hôm qua."""
@@ -508,11 +514,11 @@ def display(S, st, now, p=P):
     if not np.isfinite(u) or not np.isfinite(now): return out
     cand = []
     for cl in list(st['clusters']) + list(st.get('near', [])):
-        if now > cl['pmax']: side = 1
-        elif now < cl['pmin']: side = -1
-        else: side = side_of(S.c, cl['pmin'], cl['pmax'], st['j'], p['SideLookback'])
+        lo, hi = bounds_both(cl, u, S.tick, p)
+        if now > hi: side = 1
+        elif now < lo: side = -1
+        else: side = side_of(S.c, lo, hi, st['j'], p['SideLookback'])       # giá trong vùng ⇒ giữ vai theo phía đã đi vào
         if side == 0: continue
-        lo, hi = bounds(cl, side, u, S.tick, p)
         inside = lo <= now <= hi
         dist = 0.0 if inside else (now - hi if now > hi else lo - now)
         z = dict(kind='hl', lo=lo, hi=hi, side=side, inside=inside, dist=dist, n=cl['n'], nhigh=cl['nhigh'], names=list(cl['names']),

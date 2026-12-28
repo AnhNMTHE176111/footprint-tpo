@@ -449,7 +449,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26504.25,
+     "lo": 26496.0,
      "hi": 26533.0,
      "side": 1,
      "inside": false,
@@ -481,7 +481,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26805.0,
+     "lo": 26801.5,
      "hi": 26848.0,
      "side": 1,
      "inside": false,
@@ -567,7 +567,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.75,
      "side": -1,
      "inside": false,
      "dist": 284.75,
@@ -615,11 +615,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 1303.75,
+     "dist": 1296.75,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -688,7 +688,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26805.0,
+     "lo": 26801.5,
      "hi": 26848.0,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN/POC hôm qua"
@@ -697,14 +697,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.75,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -1091,7 +1091,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26504.25,
+     "lo": 26496.0,
      "hi": 26533.0,
      "side": 1,
      "inside": false,
@@ -1124,7 +1124,7 @@
      "near": false,
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26848.0,
      "side": -1,
      "inside": false,
      "dist": 1.5,
@@ -1209,7 +1209,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.75,
      "side": -1,
      "inside": false,
      "dist": 420.75,
@@ -1257,11 +1257,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 1439.75,
+     "dist": 1432.75,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -1331,7 +1331,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26848.0,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN/POC hôm qua"
     },
@@ -1339,14 +1339,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.75,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -1733,7 +1733,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26504.25,
+     "lo": 26496.0,
      "hi": 26533.0,
      "side": 1,
      "inside": false,
@@ -1765,7 +1765,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26805.0,
+     "lo": 26801.5,
      "hi": 26848.0,
      "side": 1,
      "inside": false,
@@ -1899,11 +1899,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 839.75,
+     "dist": 832.75,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -1972,7 +1972,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26805.0,
+     "lo": 26801.5,
      "hi": 26848.0,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN/POC hôm qua"
@@ -1988,7 +1988,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -2362,8 +2362,8 @@
      "near": true,
      "state": "",
      "lo": 26496.0,
-     "hi": 26524.75,
-     "side": -1,
+     "hi": 26533.0,
+     "side": 1,
      "inside": true,
      "dist": 0.0,
      "n": 2,
@@ -2371,7 +2371,7 @@
      "names": [
       "val_d1"
      ],
-     "label": "Kháng cự · 2 lần · VAL hôm qua",
+     "label": "Hỗ trợ · 2 lần · VAL hôm qua",
      "pmin": 26504.25,
      "pmax": 26524.75,
      "oldest": 883,
@@ -2394,7 +2394,7 @@
      "near": false,
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26848.0,
      "side": -1,
      "inside": false,
      "dist": 303.0,
@@ -2484,7 +2484,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.75,
      "side": -1,
      "inside": false,
      "dist": 722.25,
@@ -2532,11 +2532,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 1741.25,
+     "dist": 1734.25,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -2606,7 +2606,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26848.0,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN/POC hôm qua"
     },
@@ -2614,14 +2614,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.75,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28239.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -3179,10 +3179,10 @@
      "near": true,
      "state": "",
      "lo": 25998.0,
-     "hi": 26042.0,
+     "hi": 26046.5,
      "side": 1,
      "inside": false,
-     "dist": 120.5,
+     "dist": 116.0,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -3215,7 +3215,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26102.25,
+     "lo": 26102.0,
      "hi": 26142.25,
      "side": 1,
      "inside": false,
@@ -3258,7 +3258,7 @@
      "near": true,
      "state": "",
      "lo": 26225.5,
-     "hi": 26255.0,
+     "hi": 26274.0,
      "side": -1,
      "inside": false,
      "dist": 63.0,
@@ -3292,11 +3292,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26357.5,
+     "lo": 26351.0,
      "hi": 26401.5,
      "side": -1,
      "inside": false,
-     "dist": 195.0,
+     "dist": 188.5,
      "n": 3,
      "nhigh": 2,
      "names": [
@@ -3330,7 +3330,7 @@
      "near": true,
      "state": "",
      "lo": 26495.25,
-     "hi": 26524.75,
+     "hi": 26533.75,
      "side": -1,
      "inside": false,
      "dist": 332.75,
@@ -3367,7 +3367,7 @@
      "near": false,
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26849.0,
      "side": -1,
      "inside": false,
      "dist": 639.0,
@@ -3456,11 +3456,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27093.0,
+     "lo": 27091.5,
      "hi": 27137.0,
      "side": -1,
      "inside": false,
-     "dist": 930.5,
+     "dist": 929.0,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -3495,7 +3495,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27264.75,
      "side": -1,
      "inside": false,
      "dist": 1058.25,
@@ -3543,11 +3543,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 2076.25,
+     "dist": 2070.25,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -3617,7 +3617,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26849.0,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11"
     },
@@ -3625,14 +3625,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27264.75,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -4190,10 +4190,10 @@
      "near": true,
      "state": "",
      "lo": 25998.0,
-     "hi": 26042.0,
+     "hi": 26046.5,
      "side": 1,
      "inside": false,
-     "dist": 26.5,
+     "dist": 22.0,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -4269,7 +4269,7 @@
      "near": true,
      "state": "",
      "lo": 26225.5,
-     "hi": 26255.0,
+     "hi": 26274.0,
      "side": -1,
      "inside": false,
      "dist": 157.0,
@@ -4303,11 +4303,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26357.5,
+     "lo": 26350.75,
      "hi": 26401.5,
      "side": -1,
      "inside": false,
-     "dist": 289.0,
+     "dist": 282.25,
      "n": 4,
      "nhigh": 3,
      "names": [
@@ -4346,7 +4346,7 @@
      "near": true,
      "state": "",
      "lo": 26495.25,
-     "hi": 26524.75,
+     "hi": 26533.75,
      "side": -1,
      "inside": false,
      "dist": 426.75,
@@ -4383,7 +4383,7 @@
      "near": false,
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26849.0,
      "side": -1,
      "inside": false,
      "dist": 733.0,
@@ -4472,11 +4472,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27093.0,
+     "lo": 27091.5,
      "hi": 27137.0,
      "side": -1,
      "inside": false,
-     "dist": 1024.5,
+     "dist": 1023.0,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -4511,7 +4511,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27264.75,
      "side": -1,
      "inside": false,
      "dist": 1152.25,
@@ -4559,11 +4559,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 2170.25,
+     "dist": 2164.25,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -4633,7 +4633,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26849.0,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11"
     },
@@ -4641,14 +4641,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27264.75,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -5226,7 +5226,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26002.5,
+     "lo": 25998.0,
      "hi": 26046.5,
      "side": -1,
      "inside": true,
@@ -5306,7 +5306,7 @@
      "near": true,
      "state": "",
      "lo": 26225.5,
-     "hi": 26255.0,
+     "hi": 26274.0,
      "side": -1,
      "inside": false,
      "dist": 222.25,
@@ -5345,11 +5345,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26357.5,
+     "lo": 26350.75,
      "hi": 26401.5,
      "side": -1,
      "inside": false,
-     "dist": 354.25,
+     "dist": 347.5,
      "n": 4,
      "nhigh": 3,
      "names": [
@@ -5388,7 +5388,7 @@
      "near": true,
      "state": "",
      "lo": 26495.25,
-     "hi": 26524.75,
+     "hi": 26533.75,
      "side": -1,
      "inside": false,
      "dist": 492.0,
@@ -5425,7 +5425,7 @@
      "near": false,
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26849.0,
      "side": -1,
      "inside": false,
      "dist": 798.25,
@@ -5514,11 +5514,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27093.0,
+     "lo": 27091.5,
      "hi": 27137.0,
      "side": -1,
      "inside": false,
-     "dist": 1089.75,
+     "dist": 1088.25,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -5553,7 +5553,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27264.75,
      "side": -1,
      "inside": false,
      "dist": 1217.5,
@@ -5601,11 +5601,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "inside": false,
-     "dist": 2235.5,
+     "dist": 2229.5,
      "n": 10,
      "nhigh": 3,
      "names": [
@@ -5683,7 +5683,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26849.0,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11"
     },
@@ -5691,14 +5691,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27264.75,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28282.75,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -6328,10 +6328,10 @@
      "near": true,
      "state": "",
      "lo": 25587.75,
-     "hi": 25633.5,
+     "hi": 25637.25,
      "side": 1,
      "inside": false,
-     "dist": 483.0,
+     "dist": 479.25,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -6418,45 +6418,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25998.0,
-     "hi": 26043.75,
-     "side": 1,
-     "inside": false,
-     "dist": 72.75,
-     "n": 3,
-     "nhigh": 1,
-     "names": [
-      "dbuy_d1",
-      "dbuy_d2"
-     ],
-     "label": "Hỗ trợ · 3 lần · delta buy hôm qua + delta buy ngày 24/11",
-     "pmin": 25998.0,
-     "pmax": 26046.5,
-     "oldest": 903,
-     "newest": 1000,
-     "pts": [
-      [
-       903,
-       26000.0,
-       -1
-      ],
-      [
-       943,
-       26046.5,
-       1
-      ],
-      [
-       1000,
-       25998.0,
-       -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
-     "lo": 26096.5,
+     "lo": 26090.5,
      "hi": 26142.25,
      "side": -1,
      "inside": true,
@@ -6506,7 +6468,7 @@
      "near": true,
      "state": "",
      "lo": 26224.25,
-     "hi": 26255.0,
+     "hi": 26275.75,
      "side": -1,
      "inside": false,
      "dist": 107.75,
@@ -6543,11 +6505,11 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26355.75,
+     "lo": 26350.75,
      "hi": 26401.5,
      "side": -1,
      "inside": false,
-     "dist": 239.25,
+     "dist": 234.25,
      "n": 4,
      "nhigh": 3,
      "names": [
@@ -6586,7 +6548,7 @@
      "near": true,
      "state": "",
      "lo": 26494.0,
-     "hi": 26524.75,
+     "hi": 26535.0,
      "side": -1,
      "inside": false,
      "dist": 377.5,
@@ -6623,7 +6585,7 @@
      "near": false,
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26850.75,
      "side": -1,
      "inside": false,
      "dist": 685.0,
@@ -6702,11 +6664,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 27205.75,
+     "lo": 27199.0,
      "hi": 27251.5,
      "side": -1,
      "inside": false,
-     "dist": 1089.25,
+     "dist": 1082.5,
      "n": 5,
      "nhigh": 3,
      "names": [
@@ -6751,11 +6713,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28284.5,
      "side": -1,
      "inside": false,
-     "dist": 2122.25,
+     "dist": 2116.25,
      "n": 11,
      "nhigh": 4,
      "names": [
@@ -6846,14 +6808,14 @@
      "kind": "hl",
      "state": "",
      "lo": 26801.5,
-     "hi": 26841.0,
+     "hi": 26850.75,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN tuần này + HVN ngày 23/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 27205.75,
+     "lo": 27199.0,
      "hi": 27251.5,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN tuần trước + HVN/VAL tuần 02/11"
@@ -6861,7 +6823,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 28238.75,
+     "lo": 28232.75,
      "hi": 28284.5,
      "side": -1,
      "label": "Kháng cự · 11 lần · HVN tuần 02/11"
@@ -7635,10 +7597,10 @@
      "near": true,
      "state": "",
      "lo": 25587.75,
-     "hi": 25630.5,
+     "hi": 25637.25,
      "side": 1,
      "inside": false,
-     "dist": 1214.75,
+     "dist": 1208.0,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -7672,10 +7634,10 @@
      "near": true,
      "state": "",
      "lo": 25900.75,
-     "hi": 25943.5,
+     "hi": 25945.0,
      "side": 1,
      "inside": false,
-     "dist": 901.75,
+     "dist": 900.25,
      "n": 6,
      "nhigh": 4,
      "names": [
@@ -7724,45 +7686,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25998.0,
-     "hi": 26040.75,
-     "side": 1,
-     "inside": false,
-     "dist": 804.5,
-     "n": 3,
-     "nhigh": 1,
-     "names": [
-      "dbuy_d2",
-      "dbuy_d3"
-     ],
-     "label": "Hỗ trợ · 3 lần · delta buy ngày 25/11 + delta buy ngày 24/11",
-     "pmin": 25998.0,
-     "pmax": 26046.5,
-     "oldest": 903,
-     "newest": 1000,
-     "pts": [
-      [
-       903,
-       26000.0,
-       -1
-      ],
-      [
-       943,
-       26046.5,
-       1
-      ],
-      [
-       1000,
-       25998.0,
-       -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
-     "lo": 26090.5,
+     "lo": 26073.5,
      "hi": 26119.25,
      "side": 1,
      "inside": false,
@@ -7796,7 +7720,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26230.0,
+     "lo": 26226.25,
      "hi": 26272.75,
      "side": 1,
      "inside": false,
@@ -7836,10 +7760,10 @@
      "near": false,
      "state": "",
      "lo": 26317.0,
-     "hi": 26359.75,
+     "hi": 26366.5,
      "side": 1,
      "inside": false,
-     "dist": 485.5,
+     "dist": 478.75,
      "n": 4,
      "nhigh": 2,
      "names": [
@@ -7880,7 +7804,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26504.25,
+     "lo": 26496.0,
      "hi": 26533.0,
      "side": 1,
      "inside": false,
@@ -7917,7 +7841,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26805.0,
+     "lo": 26801.5,
      "hi": 26847.75,
      "side": 1,
      "inside": true,
@@ -7998,7 +7922,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "inside": false,
      "dist": 375.5,
@@ -8046,11 +7970,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "inside": false,
-     "dist": 1396.5,
+     "dist": 1391.75,
      "n": 10,
      "nhigh": 4,
      "names": [
@@ -8128,14 +8052,14 @@
      "kind": "hl",
      "state": "",
      "lo": 26317.0,
-     "hi": 26359.75,
+     "hi": 26366.5,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần này + HVN/VAH hôm qua + HVN ngày 24/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 26805.0,
+     "lo": 26801.5,
      "hi": 26847.75,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần này + HVN ngày 23/11"
@@ -8144,14 +8068,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -8957,10 +8881,10 @@
      "near": true,
      "state": "",
      "lo": 25587.75,
-     "hi": 25630.5,
+     "hi": 25637.25,
      "side": 1,
      "inside": false,
-     "dist": 1156.5,
+     "dist": 1149.75,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -8994,10 +8918,10 @@
      "near": true,
      "state": "",
      "lo": 25900.75,
-     "hi": 25943.5,
+     "hi": 25945.0,
      "side": 1,
      "inside": false,
-     "dist": 843.5,
+     "dist": 842.0,
      "n": 6,
      "nhigh": 4,
      "names": [
@@ -9046,45 +8970,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25998.0,
-     "hi": 26040.75,
-     "side": 1,
-     "inside": false,
-     "dist": 746.25,
-     "n": 3,
-     "nhigh": 1,
-     "names": [
-      "dbuy_d2",
-      "dbuy_d3"
-     ],
-     "label": "Hỗ trợ · 3 lần · delta buy ngày 25/11 + delta buy ngày 24/11",
-     "pmin": 25998.0,
-     "pmax": 26046.5,
-     "oldest": 903,
-     "newest": 1000,
-     "pts": [
-      [
-       903,
-       26000.0,
-       -1
-      ],
-      [
-       943,
-       26046.5,
-       1
-      ],
-      [
-       1000,
-       25998.0,
-       -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
-     "lo": 26090.5,
+     "lo": 26073.5,
      "hi": 26119.25,
      "side": 1,
      "inside": false,
@@ -9118,7 +9004,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26230.0,
+     "lo": 26226.25,
      "hi": 26272.75,
      "side": 1,
      "inside": false,
@@ -9158,10 +9044,10 @@
      "near": false,
      "state": "",
      "lo": 26317.0,
-     "hi": 26359.75,
+     "hi": 26366.5,
      "side": 1,
      "inside": false,
-     "dist": 427.25,
+     "dist": 420.5,
      "n": 4,
      "nhigh": 2,
      "names": [
@@ -9202,7 +9088,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26504.25,
+     "lo": 26496.0,
      "hi": 26533.0,
      "side": 1,
      "inside": false,
@@ -9284,7 +9170,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "inside": false,
      "dist": 433.75,
@@ -9332,11 +9218,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "inside": false,
-     "dist": 1454.75,
+     "dist": 1450.0,
      "n": 10,
      "nhigh": 4,
      "names": [
@@ -9414,7 +9300,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26317.0,
-     "hi": 26359.75,
+     "hi": 26366.5,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần này + HVN/VAH hôm qua + HVN ngày 24/11"
     },
@@ -9430,14 +9316,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -10243,10 +10129,10 @@
      "near": true,
      "state": "",
      "lo": 25587.75,
-     "hi": 25630.5,
+     "hi": 25637.25,
      "side": 1,
      "inside": false,
-     "dist": 621.25,
+     "dist": 614.5,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -10280,10 +10166,10 @@
      "near": true,
      "state": "",
      "lo": 25900.75,
-     "hi": 25943.5,
+     "hi": 25945.0,
      "side": 1,
      "inside": false,
-     "dist": 308.25,
+     "dist": 306.75,
      "n": 6,
      "nhigh": 4,
      "names": [
@@ -10332,45 +10218,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25998.0,
-     "hi": 26040.75,
-     "side": 1,
-     "inside": false,
-     "dist": 211.0,
-     "n": 3,
-     "nhigh": 1,
-     "names": [
-      "dbuy_d2",
-      "dbuy_d3"
-     ],
-     "label": "Hỗ trợ · 3 lần · delta buy ngày 25/11 + delta buy ngày 24/11",
-     "pmin": 25998.0,
-     "pmax": 26046.5,
-     "oldest": 903,
-     "newest": 1000,
-     "pts": [
-      [
-       903,
-       26000.0,
-       -1
-      ],
-      [
-       943,
-       26046.5,
-       1
-      ],
-      [
-       1000,
-       25998.0,
-       -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
-     "lo": 26090.5,
+     "lo": 26073.5,
      "hi": 26119.25,
      "side": 1,
      "inside": false,
@@ -10404,7 +10252,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26230.0,
+     "lo": 26226.25,
      "hi": 26272.75,
      "side": 1,
      "inside": true,
@@ -10443,11 +10291,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26323.75,
+     "lo": 26317.0,
      "hi": 26366.5,
      "side": -1,
      "inside": false,
-     "dist": 72.0,
+     "dist": 65.25,
      "n": 4,
      "nhigh": 2,
      "names": [
@@ -10489,7 +10337,7 @@
      "near": true,
      "state": "",
      "lo": 26496.0,
-     "hi": 26524.75,
+     "hi": 26533.0,
      "side": -1,
      "inside": false,
      "dist": 244.25,
@@ -10570,7 +10418,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "inside": false,
      "dist": 969.0,
@@ -10618,11 +10466,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "inside": false,
-     "dist": 1990.0,
+     "dist": 1985.25,
      "n": 10,
      "nhigh": 4,
      "names": [
@@ -10699,7 +10547,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26323.75,
+     "lo": 26317.0,
      "hi": 26366.5,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN tuần này + HVN/VAH hôm qua + HVN ngày 24/11"
@@ -10716,14 +10564,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -11529,10 +11377,10 @@
      "near": true,
      "state": "",
      "lo": 25587.75,
-     "hi": 25630.5,
+     "hi": 25637.25,
      "side": 1,
      "inside": false,
-     "dist": 778.75,
+     "dist": 772.0,
      "n": 3,
      "nhigh": 1,
      "names": [
@@ -11566,10 +11414,10 @@
      "near": true,
      "state": "",
      "lo": 25900.75,
-     "hi": 25943.5,
+     "hi": 25945.0,
      "side": 1,
      "inside": false,
-     "dist": 465.75,
+     "dist": 464.25,
      "n": 6,
      "nhigh": 4,
      "names": [
@@ -11618,45 +11466,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25998.0,
-     "hi": 26040.75,
-     "side": 1,
-     "inside": false,
-     "dist": 368.5,
-     "n": 3,
-     "nhigh": 1,
-     "names": [
-      "dbuy_d2",
-      "dbuy_d3"
-     ],
-     "label": "Hỗ trợ · 3 lần · delta buy ngày 25/11 + delta buy ngày 24/11",
-     "pmin": 25998.0,
-     "pmax": 26046.5,
-     "oldest": 903,
-     "newest": 1000,
-     "pts": [
-      [
-       903,
-       26000.0,
-       -1
-      ],
-      [
-       943,
-       26046.5,
-       1
-      ],
-      [
-       1000,
-       25998.0,
-       -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
-     "lo": 26090.5,
+     "lo": 26073.5,
      "hi": 26119.25,
      "side": 1,
      "inside": false,
@@ -11690,7 +11500,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26230.0,
+     "lo": 26226.25,
      "hi": 26272.75,
      "side": 1,
      "inside": false,
@@ -11730,10 +11540,10 @@
      "near": false,
      "state": "",
      "lo": 26317.0,
-     "hi": 26359.75,
+     "hi": 26366.5,
      "side": 1,
      "inside": false,
-     "dist": 49.5,
+     "dist": 42.75,
      "n": 4,
      "nhigh": 2,
      "names": [
@@ -11774,46 +11584,8 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26405.0,
-     "hi": 26447.75,
-     "side": -1,
-     "inside": true,
-     "dist": 0.0,
-     "n": 3,
-     "nhigh": 3,
-     "names": [
-      "dbuy_d1",
-      "vah_d3"
-     ],
-     "label": "Kháng cự · 3 lần · delta buy hôm qua + VAH ngày 24/11",
-     "pmin": 26401.5,
-     "pmax": 26447.75,
-     "oldest": 892,
-     "newest": 1069,
-     "pts": [
-      [
-       892,
-       26447.75,
-       1
-      ],
-      [
-       1003,
-       26401.5,
-       1
-      ],
-      [
-       1069,
-       26436.0,
-       1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
      "lo": 26496.0,
-     "hi": 26524.75,
+     "hi": 26533.0,
      "side": -1,
      "inside": false,
      "dist": 86.75,
@@ -11894,7 +11666,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "inside": false,
      "dist": 811.5,
@@ -11942,11 +11714,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "inside": false,
-     "dist": 1832.5,
+     "dist": 1827.75,
      "n": 10,
      "nhigh": 4,
      "names": [
@@ -12024,7 +11796,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26317.0,
-     "hi": 26359.75,
+     "hi": 26366.5,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần này + HVN/VAH hôm qua + HVN ngày 24/11"
     },
@@ -12040,14 +11812,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27263.5,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần trước + VAL tuần 02/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 28241.75,
+     "lo": 28237.0,
      "hi": 28284.5,
      "side": -1,
      "label": "Kháng cự · 10 lần · HVN tuần 02/11"
@@ -12389,7 +12161,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -12454,7 +12226,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26311.25,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -12518,7 +12290,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "inside": false,
@@ -12563,7 +12335,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "inside": false,
      "dist": 323.5,
@@ -12605,80 +12377,13 @@
        -1
       ]
      ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "inside": false,
-     "dist": 402.25,
-     "n": 9,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11",
-     "pmin": 27293.25,
-     "pmax": 27339.0,
-     "oldest": 449,
-     "newest": 836,
-     "pts": [
-      [
-       449,
-       27323.75,
-       1
-      ],
-      [
-       467,
-       27319.0,
-       1
-      ],
-      [
-       722,
-       27339.0,
-       -1
-      ],
-      [
-       792,
-       27293.25,
-       1
-      ],
-      [
-       811,
-       27326.0,
-       1
-      ],
-      [
-       814,
-       27325.5,
-       1
-      ],
-      [
-       819,
-       27321.75,
-       1
-      ],
-      [
-       833,
-       27322.0,
-       -1
-      ],
-      [
-       836,
-       27303.0,
-       -1
-      ]
-     ]
     }
    ],
    "zones_no_near": [
     {
      "kind": "hl",
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần trước + VWAP tuần 16/11 + VAH hôm qua"
@@ -12687,17 +12392,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11"
     }
    ]
   },
@@ -13047,7 +12744,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -13112,7 +12809,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26311.25,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -13176,7 +12873,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "inside": false,
@@ -13221,7 +12918,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "inside": false,
      "dist": 172.5,
@@ -13263,73 +12960,6 @@
        -1
       ]
      ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "inside": false,
-     "dist": 251.25,
-     "n": 9,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11",
-     "pmin": 27293.25,
-     "pmax": 27339.0,
-     "oldest": 449,
-     "newest": 836,
-     "pts": [
-      [
-       449,
-       27323.75,
-       1
-      ],
-      [
-       467,
-       27319.0,
-       1
-      ],
-      [
-       722,
-       27339.0,
-       -1
-      ],
-      [
-       792,
-       27293.25,
-       1
-      ],
-      [
-       811,
-       27326.0,
-       1
-      ],
-      [
-       814,
-       27325.5,
-       1
-      ],
-      [
-       819,
-       27321.75,
-       1
-      ],
-      [
-       833,
-       27322.0,
-       -1
-      ],
-      [
-       836,
-       27303.0,
-       -1
-      ]
-     ]
     }
    ],
    "zones_no_near": [
@@ -13344,7 +12974,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần trước + VWAP tuần 16/11 + VAH hôm qua"
@@ -13353,17 +12983,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11"
     }
    ]
   },
@@ -13713,7 +13335,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -13778,7 +13400,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26311.25,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -13842,7 +13464,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "inside": false,
@@ -13887,7 +13509,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "inside": false,
      "dist": 78.0,
@@ -13929,73 +13551,6 @@
        -1
       ]
      ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "inside": false,
-     "dist": 156.75,
-     "n": 9,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11",
-     "pmin": 27293.25,
-     "pmax": 27339.0,
-     "oldest": 449,
-     "newest": 836,
-     "pts": [
-      [
-       449,
-       27323.75,
-       1
-      ],
-      [
-       467,
-       27319.0,
-       1
-      ],
-      [
-       722,
-       27339.0,
-       -1
-      ],
-      [
-       792,
-       27293.25,
-       1
-      ],
-      [
-       811,
-       27326.0,
-       1
-      ],
-      [
-       814,
-       27325.5,
-       1
-      ],
-      [
-       819,
-       27321.75,
-       1
-      ],
-      [
-       833,
-       27322.0,
-       -1
-      ],
-      [
-       836,
-       27303.0,
-       -1
-      ]
-     ]
     }
    ],
    "zones_no_near": [
@@ -14010,7 +13565,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần trước + VWAP tuần 16/11 + VAH hôm qua"
@@ -14019,17 +13574,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11"
     }
    ]
   },
@@ -14379,7 +13926,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -14444,7 +13991,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26311.25,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -14508,7 +14055,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "inside": false,
@@ -14609,7 +14156,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26864.25,
+     "lo": 26854.25,
      "hi": 26893.75,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN tuần trước + VWAP tuần 16/11 + VAH hôm qua"
@@ -14954,7 +14501,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -15019,7 +14566,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26311.25,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -15127,7 +14674,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "inside": false,
      "dist": 307.25,
@@ -15169,73 +14716,6 @@
        -1
       ]
      ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "inside": false,
-     "dist": 386.0,
-     "n": 9,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11",
-     "pmin": 27293.25,
-     "pmax": 27339.0,
-     "oldest": 449,
-     "newest": 836,
-     "pts": [
-      [
-       449,
-       27323.75,
-       1
-      ],
-      [
-       467,
-       27319.0,
-       1
-      ],
-      [
-       722,
-       27339.0,
-       -1
-      ],
-      [
-       792,
-       27293.25,
-       1
-      ],
-      [
-       811,
-       27326.0,
-       1
-      ],
-      [
-       814,
-       27325.5,
-       1
-      ],
-      [
-       819,
-       27321.75,
-       1
-      ],
-      [
-       833,
-       27322.0,
-       -1
-      ],
-      [
-       836,
-       27303.0,
-       -1
-      ]
-     ]
     }
    ],
    "zones_no_near": [
@@ -15259,17 +14739,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11"
     }
    ]
   },
@@ -15603,7 +15075,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -15733,7 +15205,7 @@
      "near": false,
      "state": "",
      "lo": 26805.0,
-     "hi": 26841.0,
+     "hi": 26844.5,
      "side": -1,
      "inside": false,
      "dist": 505.0,
@@ -15776,7 +15248,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "inside": false,
      "dist": 920.75,
@@ -15818,73 +15290,6 @@
        -1
       ]
      ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "inside": false,
-     "dist": 999.5,
-     "n": 9,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11",
-     "pmin": 27293.25,
-     "pmax": 27339.0,
-     "oldest": 449,
-     "newest": 836,
-     "pts": [
-      [
-       449,
-       27323.75,
-       1
-      ],
-      [
-       467,
-       27319.0,
-       1
-      ],
-      [
-       722,
-       27339.0,
-       -1
-      ],
-      [
-       792,
-       27293.25,
-       1
-      ],
-      [
-       811,
-       27326.0,
-       1
-      ],
-      [
-       814,
-       27325.5,
-       1
-      ],
-      [
-       819,
-       27321.75,
-       1
-      ],
-      [
-       833,
-       27322.0,
-       -1
-      ],
-      [
-       836,
-       27303.0,
-       -1
-      ]
-     ]
     }
    ],
    "zones_no_near": [
@@ -15900,7 +15305,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26805.0,
-     "hi": 26841.0,
+     "hi": 26844.5,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN/POC tuần trước"
     },
@@ -15908,17 +15313,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11"
     }
    ]
   },
@@ -16252,7 +15649,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 25587.75,
+     "lo": 25571.25,
      "hi": 25614.25,
      "side": 1,
      "inside": false,
@@ -16285,7 +15682,7 @@
      "near": true,
      "state": "",
      "lo": 26208.5,
-     "hi": 26246.0,
+     "hi": 26248.0,
      "side": -1,
      "inside": false,
      "dist": 8.5,
@@ -16382,7 +15779,7 @@
      "near": false,
      "state": "",
      "lo": 26805.0,
-     "hi": 26841.0,
+     "hi": 26844.5,
      "side": -1,
      "inside": false,
      "dist": 605.0,
@@ -16425,7 +15822,7 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "inside": false,
      "dist": 1020.75,
@@ -16467,73 +15864,6 @@
        -1
       ]
      ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "inside": false,
-     "dist": 1099.5,
-     "n": 9,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11",
-     "pmin": 27293.25,
-     "pmax": 27339.0,
-     "oldest": 449,
-     "newest": 836,
-     "pts": [
-      [
-       449,
-       27323.75,
-       1
-      ],
-      [
-       467,
-       27319.0,
-       1
-      ],
-      [
-       722,
-       27339.0,
-       -1
-      ],
-      [
-       792,
-       27293.25,
-       1
-      ],
-      [
-       811,
-       27326.0,
-       1
-      ],
-      [
-       814,
-       27325.5,
-       1
-      ],
-      [
-       819,
-       27321.75,
-       1
-      ],
-      [
-       833,
-       27322.0,
-       -1
-      ],
-      [
-       836,
-       27303.0,
-       -1
-      ]
-     ]
     }
    ],
    "zones_no_near": [
@@ -16549,7 +15879,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26805.0,
-     "hi": 26841.0,
+     "hi": 26844.5,
      "side": -1,
      "label": "Kháng cự · 4 lần · HVN/POC tuần trước"
     },
@@ -16557,17 +15887,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27258.0,
+     "hi": 27260.25,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN/POC tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27299.5,
-     "hi": 27339.0,
-     "side": -1,
-     "label": "Kháng cự · 9 lần · HVN tuần 16/11"
     }
    ]
   },
@@ -16951,7 +16273,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26246.0,
+     "lo": 26231.5,
      "hi": 26280.75,
      "side": 1,
      "inside": false,
@@ -16983,7 +16305,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26316.0,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -17016,10 +16338,10 @@
      "near": false,
      "state": "",
      "lo": 26805.0,
-     "hi": 26839.75,
+     "hi": 26841.0,
      "side": 1,
      "inside": false,
-     "dist": 341.0,
+     "dist": 339.75,
      "n": 4,
      "nhigh": 0,
      "names": [
@@ -17059,10 +16381,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27057.25,
+     "hi": 27059.5,
      "side": 1,
      "inside": false,
-     "dist": 123.5,
+     "dist": 121.25,
      "n": 7,
      "nhigh": 3,
      "names": [
@@ -17110,38 +16432,6 @@
        1179,
        27022.5,
        -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": true,
-     "state": "",
-     "lo": 27216.0,
-     "hi": 27239.5,
-     "side": -1,
-     "inside": false,
-     "dist": 35.25,
-     "n": 2,
-     "nhigh": 2,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Kháng cự · 2 lần · HVN tuần 16/11",
-     "pmin": 27238.0,
-     "pmax": 27239.5,
-     "oldest": 1173,
-     "newest": 1178,
-     "pts": [
-      [
-       1173,
-       27238.0,
-       1
-      ],
-      [
-       1178,
-       27239.5,
-       1
       ]
      ]
     },
@@ -17221,7 +16511,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26805.0,
-     "hi": 26839.75,
+     "hi": 26841.0,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN/POC tuần trước"
     },
@@ -17229,7 +16519,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27057.25,
+     "hi": 27059.5,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN/POC/VWAP hôm qua"
     },
@@ -17623,7 +16913,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26246.0,
+     "lo": 26231.5,
      "hi": 26280.75,
      "side": 1,
      "inside": false,
@@ -17655,7 +16945,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26316.0,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -17688,10 +16978,10 @@
      "near": false,
      "state": "",
      "lo": 26805.0,
-     "hi": 26839.75,
+     "hi": 26841.0,
      "side": 1,
      "inside": false,
-     "dist": 395.0,
+     "dist": 393.75,
      "n": 4,
      "nhigh": 0,
      "names": [
@@ -17731,10 +17021,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27057.25,
+     "hi": 27059.5,
      "side": 1,
      "inside": false,
-     "dist": 177.5,
+     "dist": 175.25,
      "n": 9,
      "nhigh": 3,
      "names": [
@@ -17792,68 +17082,6 @@
        1196,
        27040.75,
        -1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27220.75,
-     "hi": 27255.5,
-     "side": 1,
-     "inside": true,
-     "dist": 0.0,
-     "n": 8,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần 16/11",
-     "pmin": 27220.75,
-     "pmax": 27258.0,
-     "oldest": 435,
-     "newest": 1181,
-     "pts": [
-      [
-       435,
-       27251.5,
-       1
-      ],
-      [
-       439,
-       27220.75,
-       1
-      ],
-      [
-       456,
-       27258.0,
-       1
-      ],
-      [
-       729,
-       27235.5,
-       -1
-      ],
-      [
-       751,
-       27225.75,
-       -1
-      ],
-      [
-       1173,
-       27238.0,
-       1
-      ],
-      [
-       1178,
-       27239.5,
-       1
-      ],
-      [
-       1181,
-       27229.75,
-       1
       ]
      ]
     },
@@ -17938,7 +17166,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26805.0,
-     "hi": 26839.75,
+     "hi": 26841.0,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN/POC tuần trước"
     },
@@ -17946,17 +17174,9 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27057.25,
+     "hi": 27059.5,
      "side": 1,
      "label": "Hỗ trợ · 9 lần · HVN/POC/VWAP hôm qua"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27220.75,
-     "hi": 27255.5,
-     "side": 1,
-     "label": "Hỗ trợ · 8 lần · HVN tuần 16/11"
     },
     {
      "kind": "hl",
@@ -18364,7 +17584,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26246.0,
+     "lo": 26231.5,
      "hi": 26280.75,
      "side": 1,
      "inside": false,
@@ -18396,7 +17616,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 26317.0,
+     "lo": 26316.0,
      "hi": 26350.75,
      "side": 1,
      "inside": false,
@@ -18429,10 +17649,10 @@
      "near": false,
      "state": "",
      "lo": 26805.0,
-     "hi": 26839.75,
+     "hi": 26841.0,
      "side": 1,
      "inside": false,
-     "dist": 694.25,
+     "dist": 693.0,
      "n": 4,
      "nhigh": 0,
      "names": [
@@ -18472,10 +17692,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27057.25,
+     "hi": 27059.5,
      "side": 1,
      "inside": false,
-     "dist": 476.75,
+     "dist": 474.5,
      "n": 9,
      "nhigh": 3,
      "names": [
@@ -18574,69 +17794,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 27220.75,
-     "hi": 27255.5,
-     "side": 1,
-     "inside": false,
-     "dist": 278.5,
-     "n": 8,
-     "nhigh": 6,
-     "names": [
-      "hvn_w2"
-     ],
-     "label": "Hỗ trợ · 8 lần · HVN tuần 16/11",
-     "pmin": 27220.75,
-     "pmax": 27258.0,
-     "oldest": 435,
-     "newest": 1181,
-     "pts": [
-      [
-       435,
-       27251.5,
-       1
-      ],
-      [
-       439,
-       27220.75,
-       1
-      ],
-      [
-       456,
-       27258.0,
-       1
-      ],
-      [
-       729,
-       27235.5,
-       -1
-      ],
-      [
-       751,
-       27225.75,
-       -1
-      ],
-      [
-       1173,
-       27238.0,
-       1
-      ],
-      [
-       1178,
-       27239.5,
-       1
-      ],
-      [
-       1181,
-       27229.75,
-       1
-      ]
-     ]
-    },
-    {
-     "kind": "hl",
-     "near": false,
-     "state": "",
-     "lo": 27293.25,
+     "lo": 27291.25,
      "hi": 27326.0,
      "side": 1,
      "inside": false,
@@ -18713,7 +17871,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26805.0,
-     "hi": 26839.75,
+     "hi": 26841.0,
      "side": 1,
      "label": "Hỗ trợ · 4 lần · HVN/POC tuần trước"
     },
@@ -18721,22 +17879,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27057.25,
+     "hi": 27059.5,
      "side": 1,
      "label": "Hỗ trợ · 9 lần · HVN/POC/VWAP hôm qua"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 27220.75,
-     "hi": 27255.5,
-     "side": 1,
-     "label": "Hỗ trợ · 8 lần · HVN tuần 16/11"
-    },
-    {
-     "kind": "hl",
-     "state": "",
-     "lo": 27293.25,
+     "lo": 27291.25,
      "hi": 27326.0,
      "side": 1,
      "label": "Hỗ trợ · 9 lần · HVN tuần 16/11"
@@ -19231,10 +18381,10 @@
      "near": true,
      "state": "",
      "lo": 26317.0,
-     "hi": 26348.75,
+     "hi": 26350.75,
      "side": 1,
      "inside": false,
-     "dist": 944.25,
+     "dist": 942.25,
      "n": 2,
      "nhigh": 2,
      "names": [
@@ -19262,7 +18412,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26864.25,
+     "lo": 26863.5,
      "hi": 26895.25,
      "side": 1,
      "inside": false,
@@ -19321,10 +18471,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27054.25,
+     "hi": 27059.5,
      "side": 1,
      "inside": false,
-     "dist": 238.75,
+     "dist": 233.5,
      "n": 9,
      "nhigh": 3,
      "names": [
@@ -19480,11 +18630,11 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 27294.25,
+     "lo": 27293.25,
      "hi": 27326.0,
      "side": -1,
      "inside": false,
-     "dist": 1.25,
+     "dist": 0.25,
      "n": 9,
      "nhigh": 7,
      "names": [
@@ -19556,7 +18706,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26864.25,
+     "lo": 26863.5,
      "hi": 26895.25,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN tuần trước + VWAP tuần 16/11"
@@ -19565,7 +18715,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27054.25,
+     "hi": 27059.5,
      "side": 1,
      "label": "Hỗ trợ · 9 lần · HVN tuần này + HVN ngày 30/11"
     },
@@ -19580,7 +18730,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 27294.25,
+     "lo": 27293.25,
      "hi": 27326.0,
      "side": -1,
      "label": "Kháng cự · 9 lần · HVN tuần 16/11"
@@ -20075,10 +19225,10 @@
      "near": true,
      "state": "",
      "lo": 26317.0,
-     "hi": 26348.75,
+     "hi": 26350.75,
      "side": 1,
      "inside": false,
-     "dist": 955.0,
+     "dist": 953.0,
      "n": 2,
      "nhigh": 2,
      "names": [
@@ -20106,7 +19256,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 26864.25,
+     "lo": 26863.5,
      "hi": 26895.25,
      "side": 1,
      "inside": false,
@@ -20165,10 +19315,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27054.25,
+     "hi": 27059.5,
      "side": 1,
      "inside": false,
-     "dist": 249.5,
+     "dist": 244.25,
      "n": 9,
      "nhigh": 3,
      "names": [
@@ -20330,7 +19480,7 @@
      "near": false,
      "state": "",
      "lo": 27293.25,
-     "hi": 27325.0,
+     "hi": 27326.0,
      "side": 1,
      "inside": true,
      "dist": 0.0,
@@ -20405,7 +19555,7 @@
     {
      "kind": "hl",
      "state": "",
-     "lo": 26864.25,
+     "lo": 26863.5,
      "hi": 26895.25,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN tuần trước + VWAP tuần 16/11"
@@ -20414,7 +19564,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27054.25,
+     "hi": 27059.5,
      "side": 1,
      "label": "Hỗ trợ · 9 lần · HVN tuần này + HVN ngày 30/11"
     },
@@ -20430,7 +19580,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27293.25,
-     "hi": 27325.0,
+     "hi": 27326.0,
      "side": 1,
      "label": "Hỗ trợ · 9 lần · HVN tuần 16/11"
     }
@@ -21024,10 +20174,10 @@
      "near": false,
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "inside": false,
-     "dist": 405.25,
+     "dist": 401.0,
      "n": 7,
      "nhigh": 3,
      "names": [
@@ -21082,10 +20232,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "inside": false,
-     "dist": 247.0,
+     "dist": 246.75,
      "n": 8,
      "nhigh": 2,
      "names": [
@@ -21144,7 +20294,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27085.0,
+     "lo": 27082.0,
      "hi": 27103.0,
      "side": 1,
      "inside": false,
@@ -21212,10 +20362,10 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "inside": false,
-     "dist": 48.75,
+     "dist": 44.75,
      "n": 10,
      "nhigh": 5,
      "names": [
@@ -21378,7 +20528,7 @@
      "near": true,
      "state": "",
      "lo": 27532.0,
-     "hi": 27553.0,
+     "hi": 27557.0,
      "side": -1,
      "inside": false,
      "dist": 235.75,
@@ -21427,7 +20577,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN tuần trước + VWAP tuần 16/11"
     },
@@ -21435,7 +20585,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11"
     },
@@ -21443,7 +20593,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "label": "Hỗ trợ · 10 lần · HVN tuần 16/11"
     },
@@ -22045,10 +21195,10 @@
      "near": false,
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "inside": false,
-     "dist": 696.75,
+     "dist": 692.5,
      "n": 7,
      "nhigh": 3,
      "names": [
@@ -22103,10 +21253,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "inside": false,
-     "dist": 538.5,
+     "dist": 538.25,
      "n": 8,
      "nhigh": 2,
      "names": [
@@ -22165,7 +21315,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27085.0,
+     "lo": 27082.0,
      "hi": 27103.0,
      "side": 1,
      "inside": false,
@@ -22233,10 +21383,10 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "inside": false,
-     "dist": 340.25,
+     "dist": 336.25,
      "n": 10,
      "nhigh": 5,
      "names": [
@@ -22304,7 +21454,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 27303.0,
+     "lo": 27299.25,
      "hi": 27326.0,
      "side": 1,
      "inside": false,
@@ -22366,7 +21516,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27360.75,
+     "lo": 27354.25,
      "hi": 27381.0,
      "side": 1,
      "inside": false,
@@ -22398,7 +21548,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27539.0,
+     "lo": 27532.0,
      "hi": 27557.0,
      "side": 1,
      "inside": false,
@@ -22448,7 +21598,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN tuần trước + VWAP tuần 16/11"
     },
@@ -22456,7 +21606,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11"
     },
@@ -22464,14 +21614,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "label": "Hỗ trợ · 10 lần · HVN tuần 16/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 27303.0,
+     "lo": 27299.25,
      "hi": 27326.0,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần 16/11"
@@ -23066,10 +22216,10 @@
      "near": false,
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "inside": false,
-     "dist": 654.0,
+     "dist": 649.75,
      "n": 7,
      "nhigh": 3,
      "names": [
@@ -23124,10 +22274,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "inside": false,
-     "dist": 495.75,
+     "dist": 495.5,
      "n": 8,
      "nhigh": 2,
      "names": [
@@ -23186,7 +22336,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27085.0,
+     "lo": 27082.0,
      "hi": 27103.0,
      "side": 1,
      "inside": false,
@@ -23254,10 +22404,10 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "inside": false,
-     "dist": 297.5,
+     "dist": 293.5,
      "n": 10,
      "nhigh": 5,
      "names": [
@@ -23325,7 +22475,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 27303.0,
+     "lo": 27299.25,
      "hi": 27326.0,
      "side": 1,
      "inside": false,
@@ -23387,7 +22537,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27360.75,
+     "lo": 27354.25,
      "hi": 27381.0,
      "side": 1,
      "inside": false,
@@ -23419,7 +22569,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27539.0,
+     "lo": 27532.0,
      "hi": 27557.0,
      "side": 1,
      "inside": true,
@@ -23469,7 +22619,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN tuần trước + VWAP tuần 16/11"
     },
@@ -23477,7 +22627,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11"
     },
@@ -23485,14 +22635,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "label": "Hỗ trợ · 10 lần · HVN tuần 16/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 27303.0,
+     "lo": 27299.25,
      "hi": 27326.0,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần 16/11"
@@ -24115,10 +23265,10 @@
      "near": false,
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "inside": false,
-     "dist": 503.75,
+     "dist": 499.5,
      "n": 7,
      "nhigh": 3,
      "names": [
@@ -24173,10 +23323,10 @@
      "near": false,
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "inside": false,
-     "dist": 345.5,
+     "dist": 345.25,
      "n": 8,
      "nhigh": 2,
      "names": [
@@ -24235,7 +23385,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27085.0,
+     "lo": 27082.0,
      "hi": 27103.0,
      "side": 1,
      "inside": false,
@@ -24303,10 +23453,10 @@
      "near": false,
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "inside": false,
-     "dist": 147.25,
+     "dist": 143.25,
      "n": 10,
      "nhigh": 5,
      "names": [
@@ -24374,7 +23524,7 @@
      "kind": "hl",
      "near": false,
      "state": "",
-     "lo": 27303.0,
+     "lo": 27299.25,
      "hi": 27326.0,
      "side": 1,
      "inside": false,
@@ -24436,7 +23586,7 @@
      "kind": "hl",
      "near": true,
      "state": "",
-     "lo": 27360.75,
+     "lo": 27354.25,
      "hi": 27381.0,
      "side": 1,
      "inside": false,
@@ -24469,7 +23619,7 @@
      "near": false,
      "state": "",
      "lo": 27421.75,
-     "hi": 27445.0,
+     "hi": 27448.5,
      "side": -1,
      "inside": false,
      "dist": 27.0,
@@ -24570,7 +23720,7 @@
      "kind": "hl",
      "state": "",
      "lo": 26864.25,
-     "hi": 26891.0,
+     "hi": 26895.25,
      "side": 1,
      "label": "Hỗ trợ · 7 lần · HVN tuần trước + VWAP tuần 16/11"
     },
@@ -24578,7 +23728,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27022.5,
-     "hi": 27049.25,
+     "hi": 27049.5,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần này + HVN ngày 30/11"
     },
@@ -24586,14 +23736,14 @@
      "kind": "hl",
      "state": "",
      "lo": 27220.75,
-     "hi": 27247.5,
+     "hi": 27251.5,
      "side": 1,
      "label": "Hỗ trợ · 10 lần · HVN tuần 16/11"
     },
     {
      "kind": "hl",
      "state": "",
-     "lo": 27303.0,
+     "lo": 27299.25,
      "hi": 27326.0,
      "side": 1,
      "label": "Hỗ trợ · 8 lần · HVN tuần 16/11"
@@ -24602,7 +23752,7 @@
      "kind": "hl",
      "state": "",
      "lo": 27421.75,
-     "hi": 27445.0,
+     "hi": 27448.5,
      "side": -1,
      "label": "Kháng cự · 5 lần · HVN ngày 01/12"
     }

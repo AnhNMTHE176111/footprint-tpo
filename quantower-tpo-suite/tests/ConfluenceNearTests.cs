@@ -139,7 +139,7 @@ static partial class Tests
         var nbig = new HlCluster { Pmin = 85, Pmax = 100, VpLo = 85, VpHi = 100, N = 9, Band = true, Names = new List<string> { "hvn_w0", "vah_w0", "dsell_d1" }, NearLayer = true };
         rr = new HlResult { U = 100, J = 2, Closes = new[] { 40.0, 40.0, 40.0 }, KyTen = KyMau, Clusters = { c30 }, NearClusters = { nbig } };
         sh = Confluence.Display(rr, 20, 0.25, p);
-        Check(sh.Count == 1 && !sh[0].NearLayer && sh[0].Lo == 50 && sh[0].Hi == 80, "vung 30 ngay thang vung lop gan sat no (lop gan 9 lan, 3 ten van thua)",
+        Check(sh.Count == 1 && !sh[0].NearLayer && sh[0].Lo == 50 && sh[0].Hi == 85, "vung 30 ngay thang vung lop gan sat no (lop gan 9 lan, 3 ten van thua)",
               string.Join(" | ", sh.Select(z => $"{z.Lo}-{z.Hi} {z.Label}")));
         rr.Clusters.Clear();
         sh = Confluence.Display(rr, 20, 0.25, p);

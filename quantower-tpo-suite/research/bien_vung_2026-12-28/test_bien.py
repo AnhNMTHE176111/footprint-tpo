@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""test_bien.py — kiểm do_bien.py: (1) luật F trần 0,30 U phải ra đúng vùng của hl_ref.display; (2) biên U / L / V ca dựng tay;
+"""test_bien.py — kiểm do_bien.py: (1) luật U (phủ cả hai) trần 0,30 U phải ra đúng vùng của hl_ref.display (từ 28/12 display dùng luật này; trước đó là luật F, đã kiểm 658 / 658); (2) biên U / L / V ca dựng tay;
 (3) bộ chấm lệnh trên chuỗi giá dựng tay. Chạy: python test_bien.py"""
 import sys, types
 import numpy as np
@@ -17,7 +17,7 @@ def check(ok, name, extra=''):
 
 
 def t_display():
-    print('[1] luật F 0,30 U = hl_ref.display (vùng hợp lưu)')
+    print('[1] luật U 0,30 U = hl_ref.display (vùng hợp lưu)')
     D = B.load(); rs = np.random.RandomState(3); ck = {}
     n30 = len(D.m30_t); tot = bad = nz = 0
     for L in rs.randint(D.L0, n30, 60):
@@ -31,7 +31,7 @@ def t_display():
             now = float(now)
             ref = sorted((z['lo'], z['hi']) for z in H.display(S, st, now) if z['kind'] == 'hl')
             sides = tuple(1 if now > c['pmax'] else -1 if now < c['pmin'] else c['side_in'] for c in cls)
-            got = sorted((z[0], z[1]) for z in B.disp(cls, sides, 'F', 0.30, H.P['HlSep'] * st['u']))
+            got = sorted((z[0], z[1]) for z in B.disp(cls, sides, 'U', 0.30, H.P['HlSep'] * st['u']))
             tot += 1; bad += ref != got; nz += len(ref)
     check(bad == 0 and tot > 400 and nz > 1000, 'khớp mọi thời điểm thử', '%d / %d lệch, %d vùng' % (bad, tot, nz))
 

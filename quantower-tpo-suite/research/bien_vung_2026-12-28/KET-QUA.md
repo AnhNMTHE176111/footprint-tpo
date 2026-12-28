@@ -25,7 +25,8 @@ Người dùng thấy vùng "HVN tuần 14/12 + VWAP hôm qua" đang là kháng 
    nên phải thêm luật phụ để chọn phía; giá tới từ phía không được nới thì chạm thẳng lõi.
 
 **Đề xuất: hướng 1 (phủ cả hai vị trí), giữ trần 0,30 U cho mỗi phía.** Mép gần lúc giá tới vẫn là mép hiện tại (báo cùng
-lúc hoặc sớm hơn), mép xa lùi thêm trung vị 2 điểm, không cần luật chọn phía. Chưa sửa code — chờ người dùng chốt.
+lúc hoặc sớm hơn), mép xa lùi thêm trung vị 2 điểm, không cần luật chọn phía. Người dùng chốt hướng 1
+ngày 28/12, đã sửa `Confluence.BoundsBoth` + `hl_ref.bounds_both`; vai chỉ đổi khi giá ra hẳn phía kia của vùng.
 
 ## 1. Số chính
 
@@ -71,7 +72,7 @@ Giai đoạn đo: 11/09 → 11/12/2026, 66 phiên, /NQ M1 đã bù chỗ nối 1
   Một nến M1 chạm cả đích lẫn dừng lỗ ⇒ tính thua. 25 $ = 1 R.
 - Đây là so sánh hình học giữa các cách đặt biên trên cùng dữ liệu, không phải kiểm định mù, và không phải cách vào lệnh
   bằng order flow của người dùng.
-- Kiểm: `python test_bien.py` — luật hiện tại trong bộ đo khớp `hl_ref.display` ở 658 / 658 thời điểm (5.641 vùng); biên
+- Kiểm: `python test_bien.py` — luật cũ trong bộ đo khớp `hl_ref.display` cũ ở 658 / 658 thời điểm (5.641 vùng); sau khi sửa, hướng 1 trong bộ đo khớp `display` mới; biên
   U / L / V và bộ chấm lệnh qua 17 ca dựng tay.
 
 ## 3. Chạy lại

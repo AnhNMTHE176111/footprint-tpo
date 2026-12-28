@@ -2431,7 +2431,8 @@ namespace TpoSuite
         public string Label = "", Comp = "";   // Comp = phần thành phần của nhãn ("HVN/POC tuần trước + VAL hôm qua")
         public DateTime OldestT;               // vùng hợp lưu: lần quay đầu cũ nhất; hộp chờ: nến sau lúc profile chốt
         public DateTime EndT;                  // hộp chờ: giờ nến cuối profile nguồn (khoá Telegram)
-        public double Far => Side < 0 ? Hi : Lo;          // mép xa (điểm quay đầu ngoài cùng)
+        public double Far => Side < 0 ? Hi : Lo;          // mép xa giá
+        public bool FarWidened => Side < 0 ? Math.Abs(Hi - Pmax) > 1e-9 : Math.Abs(Lo - Pmin) > 1e-9;    // mép xa đã nới quá điểm quay đầu ngoài cùng ⇒ nét đứt
         public double Near => Side < 0 ? Lo : Hi;         // mép gần giá
         public bool NearWidened => Side < 0 ? Math.Abs(Lo - Pmin) > 1e-9 : Math.Abs(Hi - Pmax) > 1e-9;   // mép gần đã nới ⇒ nét đứt
     }
@@ -2692,6 +2693,14 @@ namespace TpoSuite
             return (lo, hi);
         }
 
+        // 2026-12-28 — vùng ĐƯỢC VẼ phủ cả hai vị trí của Bounds (kháng cự lẫn hỗ trợ) ⇒ giá phá qua thì vùng đứng yên, chỉ đổi vai.
+        // Trước đây biên theo phía giá nên cả vùng nhảy sang bên kia lõi (đo: research/bien_vung_2026-12-28/KET-QUA.md).
+        public static (double lo, double hi) BoundsBoth(HlCluster c, double u, double tick, StrongZoneParams p)
+        {
+            var r = Bounds(c, -1, u, tick, p); var s = Bounds(c, 1, u, tick, p);
+            return (Math.Min(r.lo, s.lo), Math.Max(r.hi, s.hi));
+        }
+
         // Nhãn thành phần: mỗi KỲ một cụm từ (loại nối "/", rồi tên kỳ), cụm từ nối " + ", tối đa HlMaxNames rồi " +n".
         // names phải đã sắp theo OrderKey.
         public static string CompText(IList<string> names, IDictionary<string, string> kyTen, StrongZoneParams p)
@@ -2729,9 +2738,10 @@ namespace TpoSuite
             // 2026-12-24: ứng viên = cụm 30 ngày RỒI cụm lớp gần (cùng luật phía / biên / nhãn); vùng lớp gần xếp sau mọi vùng 30 ngày.
             foreach (var c in r.Clusters.Concat(r.NearClusters ?? new List<HlCluster>()))
             {
-                int side = now > c.Pmax ? 1 : now < c.Pmin ? -1 : StrongZones.SideOf(r.Closes, c.Pmin, c.Pmax, r.J, p.SideLookback);
+                // biên không phụ thuộc giá; vai đổi khi giá ra hẳn phía kia của vùng, giá còn trong vùng thì giữ vai theo phía đã đi vào
+                var (lo, hi) = BoundsBoth(c, u, tick, p);
+                int side = now > hi ? 1 : now < lo ? -1 : StrongZones.SideOf(r.Closes, lo, hi, r.J, p.SideLookback);
                 if (side == 0) continue;
-                var (lo, hi) = Bounds(c, side, u, tick, p);
                 bool inside = lo <= now && now <= hi;
                 double dist = inside ? 0 : now > hi ? now - hi : lo - now;
                 string comp = CompText(c.Names, r.KyTen, p);
@@ -2900,7 +2910,10 @@ namespace TpoSuite
                     g.FillRectangle(fill, v.x0, v.top, w, h);
                 float yFar = toY(v.z.Far), yNear = toY(v.z.Near);
                 using (var far = new Pen(Color.FromArgb(FarAlpha, v.col), FarWidth))
+                {
+                    if (v.z.FarWidened) far.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
                     g.DrawLine(far, v.x0, yFar, clip.Right, yFar);
+                }
                 using (var near = new Pen(Color.FromArgb(NearAlpha, v.col), NearWidth))
                 {
                     if (v.z.NearWidened) near.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;

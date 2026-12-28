@@ -11,10 +11,11 @@ button{cursor:pointer}button:hover{background:#303030}button[aria-pressed=true]{
 #pos{width:74px;text-align:right}.muted{color:var(--m)}.sp{flex:1}#info b{font-weight:600}#info{column-gap:18px;row-gap:2px}
 #wrap{position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%}
 #tip{position:absolute;pointer-events:none;background:#262626;border:1px solid #555;border-radius:6px;padding:6px 9px;font-size:12.5px;white-space:pre-line;display:none;max-width:320px}
-.foot{border-top:1px solid var(--b);border-bottom:0}#note{flex:1;min-width:240px;height:34px;resize:vertical}
+#fQ,#fA{max-width:230px}#tabs button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;padding:5px 11px;text-align:left}#tabs small{font-size:11.5px;color:var(--m)}#tabs button[aria-pressed=true] small{color:#444}#about{font-size:13px;column-gap:18px;row-gap:1px}
+[hidden]{display:none!important}.foot{border-top:1px solid var(--b);border-bottom:0}#note{flex:1;min-width:240px;height:34px;resize:vertical}
 #empty{position:absolute;inset:0;display:none;place-items:center;color:var(--m)}
 </style></head><body>
-<div class="row" id="filters">
+<div><div class="row" id="tabs" hidden></div><div class="row" id="about" hidden></div><div class="row" id="filters">
  <select id="fK" aria-label="Tín hiệu"></select>
  <select id="fQ" aria-label="Điều kiện"><option value="">Mọi điều kiện</option><option value="3">Một bên thua + thuận M15 + H1</option><option value="1">Có một bên thua</option><option value="2">Thuận M15 + H1</option><option value="4">Ngược M15 + H1</option></select>
  <select id="fS" aria-label="Phía"><option value="">Buy và sell</option><option value="1">Chỉ buy</option><option value="-1">Chỉ sell</option></select>
@@ -24,7 +25,7 @@ button{cursor:pointer}button:hover{background:#303030}button[aria-pressed=true]{
  <span class="sp"></span>
  <button id="prev" title="Phím ←">← Trước</button><input id="pos" inputmode="numeric" aria-label="Vị trí"><span id="tot" class="muted"></span><button id="next" title="Phím →">Sau →</button>
 </div>
-<div class="row" id="info"></div>
+</div><div class="row" id="info"></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="tip"></div><div id="empty">Không có lệnh nào khớp bộ lọc.</div></div>
 <div class="row foot">
  <span id="verd"></span><textarea id="note" placeholder="Nhận xét của bạn về lệnh này (tự lưu)…"></textarea>
@@ -52,21 +53,28 @@ const PH=R.tr.map(r=>{const m=ny(TM[r[0]]);return m>=1800||m<300?'A':m<930?'E':'
 K.forEach((k,i)=>{const c=R.tr.filter(r=>r[5]===i).length;if(c||!R.hide0)$('fK').add(new Option(`${k} (${c})`,i))});$('fK').add(new Option('Mọi tín hiệu',''),0);$('fK').value='';
 [...new Set(R.tr.map(r=>r[12]))].forEach(a=>$('fA').add(new Option((TRAP?'':'Sau SL: ')+a,a)));
 if(TRAP){$('fA').options[0].text='Mọi kết quả';const o=$('fQ').options,q=R.fq||['Râu trap dài + thuận H1','Râu trap dài','Thuận H1'];o[1].text=q[0];o[2].text=q[1];o[3].text=q[2];o[1].value='3';o[2].value='1';o[3].value='2';o[4].remove();if(R.fo){while(o.length>1)o[1].remove();R.fo.forEach(q=>$('fQ').add(new Option(q[1],q[0])))}}
-function apply(keep){const cur=list[pos],f=i=>$(i).value;list=[];R.tr.forEach((r,i)=>{const los=LOSER[r[5]],tr=r[7]>0&&r[8]>0,ng=r[7]<0&&r[8]<0,q=f('fQ');
+// các mục (kịch bản): R.tabs = [{t: tên, a: [[nhãn, chữ], …]}], r[20] = số thứ tự mục của lệnh; tab = -1 là mọi lệnh
+const TABS=R.tabs||[],PK=KEY+'-muc';let tab=-1,last={};try{last=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
+function drawTabs(){if(!TABS.length)return;const n=TABS.map(()=>0),d=TABS.map(()=>0);R.tr.forEach((r,i)=>{n[r[20]]++;if(rev[i+1])d[r[20]]++});const sum=a=>a.reduce((x,y)=>x+y,0),f=x=>x.toLocaleString('vi-VN');
+ [...$('tabs').children].forEach((b,q)=>{const j=q<TABS.length?q:-1;b.setAttribute('aria-pressed',tab===j);b.lastChild.textContent=`đã nhận xét ${f(j<0?sum(d):d[j])} / ${f(j<0?sum(n):n[j])}`});
+ $('about').hidden=tab<0;$('about').innerHTML=tab<0?'':TABS[tab].a.map(x=>`<span><span class="muted">${x[0]}:</span> ${x[1]}</span>`).join('')}
+function setTab(j){tab=j;drawTabs();apply(last[j])}
+if(TABS.length){$('tabs').hidden=false;$('fK').hidden=true;[...TABS.map((x,j)=>[`${j+1}. ${x.t}`,j]),['Tất cả',-1]].forEach(([t,j])=>{const b=document.createElement('button');b.append(t,document.createElement('small'));b.onclick=()=>{setTab(j);b.blur()};$('tabs').append(b)})}
+function apply(keep){const cur=list[pos],f=i=>$(i).value;list=[];R.tr.forEach((r,i)=>{if(tab>=0&&r[20]!==tab)return;const los=LOSER[r[5]],tr=r[7]>0&&r[8]>0,ng=r[7]<0&&r[8]<0,q=f('fQ');
  if(f('fK')!==''&&r[5]!=f('fK')||f('fS')&&r[3]!=f('fS')||f('fP')&&PH[i]!==f('fP')||f('fA')&&r[12]!==f('fA'))return;
  if(TRAP){if(q&&(r[17]&q)!=q)return}else if(q==='1'&&!los||q==='2'&&!tr||q==='3'&&!(los&&tr)||q==='4'&&!ng)return;
  const dn=!!rev[i+1];if(f('fR')==='1'&&!dn||f('fR')==='0'&&dn)return;list.push(i)});
  pos=Math.max(0,list.indexOf(keep??cur));show()}
 function show(){const n=list.length;$('empty').style.display=n?'none':'grid';$('pos').value=n?pos+1:0;$('tot').textContent='/ '+n.toLocaleString('vi-VN');
  if(!n){$('info').textContent='';g.clearRect(0,0,cv.width,cv.height);geo=null;return}
- const i=list[pos],r=R.tr[i],w=v=>v>0?'thuận':v<0?'ngược':'chưa rõ',off=r[1]<R.roll?R.off:0,s=r[3];history.replaceState(null,'','#'+(i+1));
+ const i=list[pos],r=R.tr[i],w=v=>v>0?'thuận':v<0?'ngược':'chưa rõ',off=r[1]<R.roll?R.off:0,s=r[3];history.replaceState(null,'','#'+(i+1));if(TABS.length){last[tab]=i;try{localStorage.setItem(PK,JSON.stringify(last))}catch(e){}}
  const held=r[2]-r[1],SLp=r[14]??r[4]-12*s,TPp=r[15]??r[4]+24*s,pts=p=>(Math.abs(p-r[4])/4).toLocaleString('vi-VN'),res=r[16]??2;
  $('info').innerHTML=`<b>Lệnh số ${i+1}</b><b style="color:${s>0?BUY:SELL}">${s>0?'▲ BUY':'▼ SELL'} market</b><span>${dm(TM[r[1]])} · ${hm(TM[r[1]])} giờ VN</span><span><span class="muted">Tín hiệu</span> ${r[18]||K[r[5]]+', M'+r[6]}</span>
  <span><span class="muted">Entry</span> ${fp(r[4],off)} <span class="muted">SL</span> ${fp(SLp,off)} (cách ${pts(SLp)} điểm) <span class="muted">TP</span> ${fp(TPp,off)} (cách ${pts(TPp)} điểm)</span>
  ${r[19]?`<span><span class="muted">Bên thất bại:</span> ${r[19][0]||'chưa thấy'}</span><span><span class="muted">Bên thắng:</span> ${r[19][1]}</span>${r[19][2]?`<span><span class="muted">SL đặt:</span> ${r[19][2]}</span>`:''}`:TRAP?`<span><span class="muted">${R.flag||'Râu trap dài'}</span> ${r[17]&1?'có':'không'}</span>`:`<span><span class="muted">Một bên thua</span> ${LOSER[r[5]]?'có':'không'}</span>`}<span><span class="muted">M15</span> ${w(r[7])} <span class="muted">H1</span> ${w(r[8])} <span class="muted">H4</span> ${w(r[9])}</span>
  <span><span class="muted">${res===1?'Chạm TP':res===2?'Chạm SL':'Thoát'}</span> ${held?'sau '+held+' phút':'ngay phút vào lệnh'}</span><span><span class="muted">${TRAP?'Kết quả':'Sau SL'}</span> ${r[12]}${r[10]?` (${r[10]} phút)`:''}</span>`;
  const v=rev[i+1]||{};$('note').value=v.n||'';$('verd').innerHTML='';VERD.forEach((x,j)=>{const b=document.createElement('button');b.textContent=`${j+1}. ${x}`;b.setAttribute('aria-pressed',v.v===j);b.onclick=()=>verdict(j);b.style.marginRight='4px';$('verd').append(b)});draw()}
-function put(o){if(!list.length)return;const i=list[pos]+1,v={...(rev[i]||{}),...o};if(v.v==null&&!v.n)delete rev[i];else rev[i]=v;save()}
+function put(o){if(!list.length)return;const i=list[pos]+1,v={...(rev[i]||{}),...o};if(v.v==null&&!v.n)delete rev[i];else rev[i]=v;save();drawTabs()}
 function verdict(j){const c=rev[list[pos]+1];put({v:c&&c.v===j?null:j});show()}
 function bars(a,b){const o=[];if(!tf5){for(let i=a;i<=b;i++)o.push({a:i,b:i,o:O[i],h:H[i],l:L[i],c:C[i],c0:CV[i]-R.d[i],c1:CV[i],ch:Math.max(CV[i],CV[i]-R.d[i]),cl:Math.min(CV[i],CV[i]-R.d[i])});return o}
  for(let i=a;i<=b;i++){const k=Math.floor(TM[i]/300),p=o[o.length-1];if(p&&p.k===k){p.b=i;p.h=Math.max(p.h,H[i]);p.l=Math.min(p.l,L[i]);p.c=C[i];p.c1=CV[i];p.ch=Math.max(p.ch,CV[i]);p.cl=Math.min(p.cl,CV[i])}
@@ -138,6 +146,6 @@ const tog=(i,f)=>$(i).onclick=()=>{const v=$(i).getAttribute('aria-pressed')!=='
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);else if(e.key==='m'||e.key==='M')$('tf').click();else if(e.key>='1'&&e.key<='5'&&list.length)verdict(e.key-1)});
 const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 $('png').onclick=()=>{if(list.length)cv.toBlob(b=>dl(b,`${R.png||'lenh-thua'}-${list[pos]+1}.png`))};
-$('exp').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';let s='\ufeffso_lenh,gio_vn,phia,tin_hieu,danh_gia,nhan_xet\n';for(const i of Object.keys(rev).sort((a,b)=>a-b)){const r=R.tr[i-1];if(r)s+=[i,vn(TM[r[1]]).slice(0,16).replace('T',' '),r[3]>0?'buy':'sell',q(r[18]||K[r[5]]+' M'+r[6]),q(rev[i].v==null?'':VERD[rev[i].v]),q(rev[i].n||'')].join(',')+'\n'}dl(new Blob([s],{type:'text/csv'}),R.exp||'nhan-xet-lenh-thua.csv')};
-new ResizeObserver(draw).observe($('wrap'));apply(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+$('exp').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';let s='\ufeffso_lenh,gio_vn,phia,'+(TABS.length?'kich_ban,':'')+'tin_hieu,danh_gia,nhan_xet\n';for(const i of Object.keys(rev).sort((a,b)=>a-b)){const r=R.tr[i-1];if(r)s+=[i,vn(TM[r[1]]).slice(0,16).replace('T',' '),r[3]>0?'buy':'sell',...(TABS.length?[q(`${r[20]+1}. ${TABS[r[20]].t}`)]:[]),q(r[18]||K[r[5]]+' M'+r[6]),q(rev[i].v==null?'':VERD[rev[i].v]),q(rev[i].n||'')].join(',')+'\n'}dl(new Blob([s],{type:'text/csv'}),R.exp||'nhan-xet-lenh-thua.csv')};
+new ResizeObserver(draw).observe($('wrap'));{const h=(parseInt(location.hash.slice(1))||0)-1,ok=h>=0&&h<R.tr.length;if(TABS.length){tab=ok?R.tr[h][20]:0;drawTabs()}apply(ok?h:TABS.length?last[tab]:0)}
 </script></body></html>

@@ -909,3 +909,18 @@ def test_1806_sell_2043_bi_loai_vi_40_diem(real):
     r = v5.signals(real.D, real.P, real.m, cap=0)
     r = r[(r.i_sig == at(real.D, '20:43')) & (r.side == -1)]
     assert len(r) == 1 and r.s0.iloc[0] > 40 and r.nf.iloc[0] == 1
+
+
+# ---------------------------------------------------------------- 6 mục kịch bản của trang review
+def test_kich_ban_moi_to_hop_dung_mot_muc():
+    import ve_v5
+    T, D, E, Z, F, A = (1 << v5.iK(k) for k in ('TRAPB', 'DIV', 'EXH', 'STKR', 'FB', 'ABS'))
+    cases = [(T, 0), (T | F | A, 0), (T | D, 1), (T | E, 1), (T | Z, 2), (T | Z | D | E, 2), (Z, 3), (Z | D, 3), (Z | E | A, 3),
+             (D, 4), (D | E, 4), (E, 5), (E | F, 5)]
+    assert ve_v5.kich_ban(pd.DataFrame(dict(kinds=[k for k, _ in cases]))).tolist() == [m for _, m in cases]
+
+
+@need_cache
+def test_kich_ban_phu_het_lenh_that(real):
+    import ve_v5
+    assert np.bincount(ve_v5.kich_ban(v5.trades(real.D, real.S)), minlength=6).tolist() == [2234, 299, 114, 1303, 1513, 12]

@@ -65,6 +65,14 @@ S_MAX, OPEN_NY, OPEN_SKIP = 3.0, 570, 15          # bỏ lệnh stop-loss > 3 n�
 DROP = ('ABS', 'POCL')                            # bản 3: bỏ hẳn hai setup này
 TRIG = ('TRAPB', 'STKR')                          # bản 3: chỉ hai loại này tự ra lệnh; các loại khác là lý do đi kèm
 REASON = ('DIV', 'EXH', 'FB', 'STKR')             # lý do đi kèm bóng trap → hạng A
+# Bản 4 (ban=4, 2026-12-28, luật người học đặt): mỗi lệnh phải đủ HAI điều kiện, riêng test lại chuỗi được miễn điều kiện cần.
+#   điều kiện cần (một bên thất bại): bóng trap / phân kỳ CVD / hấp thụ / kiệt sức — có một là đạt;
+#   điều kiện đủ (một bên thắng), xét trên nến xác nhận: bóng nổ trong thân / chuỗi mất cân bằng thuận lệnh / thân đủ lớn, trong đó
+#   "thân đủ lớn" = râu phía đóng cửa ngắn, hoặc đóng vượt cực trị cụm nến setup, hoặc thân dài so với cả nến. WICK_MAX, BODY_MIN là mốc tạm đặt.
+DROP4 = ('POCL',)
+FAIL = ('TRAPB', 'DIV', 'ABS', 'EXH')
+WICK_MAX, BODY_MIN = 0.25, 0.5
+WIN_NAMES = dict(w_dot='bóng nổ trong thân', w_stk='chuỗi mất cân bằng', w_wick='râu phía đóng cửa ngắn', w_beyond='đóng vượt cụm nến setup', w_body='thân dài')
 COLS = ['kind', 'tf', 'side', 'i_key', 'i_k0', 'ext', 'edge', 'G', 'free', 'lvl', 'i_ref']
 
 
@@ -351,10 +359,30 @@ def grade(S):
     return np.where((k & 1 == 1) & r, 'A', 'B')
 
 
+def conds(P, S):
+    """Hai điều kiện của bản 4 cho từng lệnh ứng viên. -> DataFrame cùng thứ tự S: fail (điều kiện cần), w_* (từng bằng chứng một bên
+    thắng), win (điều kiện đủ), ok4 (được vào lệnh). Chỉ dùng nến ≤ nến xác nhận."""
+    o, h, l, c = P['o'], P['h'], P['l'], P['c']
+    j, buy, kd = S.i_sig.values.astype(np.int64), S.side.values > 0, S.kinds.values
+    rng = np.maximum(h[j] - l[j], 1e-9)
+    far = np.array([h[a:b + 1].max() if u else l[a:b + 1].min() for a, b, u in zip(S.i_k0.values, S.i_key.values, buy)], float)
+    X = pd.DataFrame(index=S.index)
+    X['fail'] = np.any([(kd >> KINDS.index(k)) & 1 == 1 for k in FAIL], axis=0)
+    X['w_dot'] = np.where(buy, P['bb'][j], P['bs'][j]) > 0
+    X['w_stk'] = np.where(buy, P['zB'][j], P['zS'][j]).astype(bool)
+    X['w_wick'] = np.where(buy, h[j] - c[j], c[j] - l[j]) / rng <= WICK_MAX + 1e-9
+    X['w_beyond'] = np.where(buy, c[j] > far, c[j] < far)
+    X['w_body'] = np.abs(c[j] - o[j]) / rng >= BODY_MIN - 1e-9
+    X['win'] = X[list(WIN_NAMES)].any(axis=1)
+    X['ok4'] = X.win & (X.fail | ((kd >> KINDS.index('STKR')) & 1 == 1))
+    return X
+
+
 def signals(D, P, mask, S=None, s_max=S_MAX, open_skip=OPEN_SKIP, ban=3):
     """Lệnh ứng viên trong các nến thuộc `mask`, kèm bối cảnh và hai phép lọc chung (stop-loss ≤ 3 nến trung bình; không vào trong
-    15 phút đầu phiên Mỹ). ban = 3: thêm luật "rõ ràng" + cột hạng; ban = 2: như bản 2 (mọi setup, để đối chiếu). -> DataFrame."""
-    S = entries(D, P, drop=DROP if ban == 3 else ()) if S is None else S
+    15 phút đầu phiên Mỹ). ban = 3: thêm luật "rõ ràng" + cột hạng; ban = 2: như bản 2 (mọi setup, để đối chiếu);
+    ban = 4: luật hai điều kiện (conds), kèm các cột của conds. -> DataFrame."""
+    S = entries(D, P, drop={3: DROP, 4: DROP4}.get(ban, ())) if S is None else S
     S = S[mask[S.i_sig.values]].sort_values('i_sig', kind='stable').reset_index(drop=True)
     j, sd = S.i_sig.values.astype(np.int64), S.side.values.astype(np.int64)
     X = feat.signed(feat.load(D), j, sd)[['tr_15', 'tr_60', 'tr_240', 'mod_ny']]
@@ -366,6 +394,9 @@ def signals(D, P, mask, S=None, s_max=S_MAX, open_skip=OPEN_SKIP, ban=3):
     ok = (S.s0_rel.values <= s_max) & ~((m >= OPEN_NY) & (m < OPEN_NY + open_skip))
     if ban == 3:
         ok &= clear(S)
+    if ban == 4:
+        S = pd.concat([S, conds(P, S)], axis=1)
+        ok &= S.ok4.values
     S = S[ok].reset_index(drop=True)
     S['grade'] = grade(S)
     return S

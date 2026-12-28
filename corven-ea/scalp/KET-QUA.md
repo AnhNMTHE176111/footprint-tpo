@@ -225,6 +225,26 @@ qua râu cụm tốt hơn hẳn stop-loss sát nến) nhưng không tạo ra l�
 Trang xem từng lệnh (lọc được hạng A, có ô nhận xét + xuất CSV): `out/xem_lenh_v3.html` (2.432 lệnh giai đoạn học),
 `out/xem_lenh_v3_giai_doan_2.html` (1.810 lệnh giai đoạn 2).
 
+## 4f. Bản 4: mỗi lệnh đủ hai điều kiện — đang chờ người học review (`v2.conds`, `ban=4`, 2026-12-28)
+
+Luật người học đặt: **điều kiện cần** (một bên thất bại) = bóng trap / phân kỳ CVD / hấp thụ / kiệt sức; **điều kiện đủ** (một bên thắng,
+xét trên nến xác nhận) = bóng nổ trong thân / chuỗi mất cân bằng / thân đủ lớn (râu phía đóng cửa ≤ 1/4 nến, hoặc đóng vượt cụm nến setup,
+hoặc thân ≥ 1/2 nến — hai mốc này tạm đặt). Test lại chuỗi được miễn điều kiện cần để review. Fail Break chỉ đi kèm. Ô POC lệch bỏ.
+
+Chỉ giai đoạn học, R:R 1:2, hoà vốn khoảng 34,6 %. Giai đoạn 2 chưa chấm với bản này. Các dòng con đếm trùng khi lệnh có nhiều bằng chứng.
+
+| Nhóm | Số lệnh | Lệnh/ngày | Thắng | R mỗi lệnh |
+|---|---|---|---|---|
+| Tổng thể | 2.890 | 44,5 | 32,5 % | −0,04 |
+| Đủ cả hai điều kiện | 2.151 | 33,1 | 32,4 % | −0,04 |
+| – có bóng trap | 1.282 | 19,7 | 34,5 % | +0,03 |
+| – có phân kỳ CVD | 962 | 14,8 | 31,9 % | −0,05 |
+| – có hấp thụ | 121 | 1,9 | 21,5 % | −0,39 |
+| – có kiệt sức | 21 | 0,3 | 33,3 % | +0,11 |
+| Test lại chuỗi, chưa thấy bên thất bại | 739 | 11,4 | 32,6 % | −0,06 |
+
+Trang review: `out/xem_lenh_v4.html` (`python ve_v2.py DEV 4`).
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất

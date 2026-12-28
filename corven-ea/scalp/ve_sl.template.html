@@ -51,7 +51,7 @@ const ny=t=>+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'
 const PH=R.tr.map(r=>{const m=ny(TM[r[0]]);return m>=1800||m<300?'A':m<930?'E':'U'});
 K.forEach((k,i)=>$('fK').add(new Option(`${k} (${R.tr.filter(r=>r[5]===i).length})`,i)));$('fK').add(new Option('Mọi tín hiệu',''),0);$('fK').value='';
 [...new Set(R.tr.map(r=>r[12]))].forEach(a=>$('fA').add(new Option((TRAP?'':'Sau SL: ')+a,a)));
-if(TRAP){$('fA').options[0].text='Mọi kết quả';const o=$('fQ').options,q=R.fq||['Râu trap dài + thuận H1','Râu trap dài','Thuận H1'];o[1].text=q[0];o[2].text=q[1];o[3].text=q[2];o[1].value='3';o[2].value='1';o[3].value='2';o[4].remove()}
+if(TRAP){$('fA').options[0].text='Mọi kết quả';const o=$('fQ').options,q=R.fq||['Râu trap dài + thuận H1','Râu trap dài','Thuận H1'];o[1].text=q[0];o[2].text=q[1];o[3].text=q[2];o[1].value='3';o[2].value='1';o[3].value='2';o[4].remove();if(R.fo){while(o.length>1)o[1].remove();R.fo.forEach(q=>$('fQ').add(new Option(q[1],q[0])))}}
 function apply(keep){const cur=list[pos],f=i=>$(i).value;list=[];R.tr.forEach((r,i)=>{const los=LOSER[r[5]],tr=r[7]>0&&r[8]>0,ng=r[7]<0&&r[8]<0,q=f('fQ');
  if(f('fK')!==''&&r[5]!=f('fK')||f('fS')&&r[3]!=f('fS')||f('fP')&&PH[i]!==f('fP')||f('fA')&&r[12]!==f('fA'))return;
  if(TRAP){if(q&&(r[17]&q)!=q)return}else if(q==='1'&&!los||q==='2'&&!tr||q==='3'&&!(los&&tr)||q==='4'&&!ng)return;
@@ -63,7 +63,7 @@ function show(){const n=list.length;$('empty').style.display=n?'none':'grid';$('
  const held=r[2]-r[1],SLp=r[14]??r[4]-12*s,TPp=r[15]??r[4]+24*s,pts=p=>(Math.abs(p-r[4])/4).toLocaleString('vi-VN'),res=r[16]??2;
  $('info').innerHTML=`<b>Lệnh số ${i+1}</b><b style="color:${s>0?BUY:SELL}">${s>0?'▲ BUY':'▼ SELL'} market</b><span>${dm(TM[r[1]])} · ${hm(TM[r[1]])} giờ VN</span><span><span class="muted">Tín hiệu</span> ${r[18]||K[r[5]]+', M'+r[6]}</span>
  <span><span class="muted">Entry</span> ${fp(r[4],off)} <span class="muted">SL</span> ${fp(SLp,off)} (cách ${pts(SLp)} điểm) <span class="muted">TP</span> ${fp(TPp,off)} (cách ${pts(TPp)} điểm)</span>
- ${TRAP?`<span><span class="muted">${R.flag||'Râu trap dài'}</span> ${r[17]&1?'có':'không'}</span>`:`<span><span class="muted">Một bên thua</span> ${LOSER[r[5]]?'có':'không'}</span>`}<span><span class="muted">M15</span> ${w(r[7])} <span class="muted">H1</span> ${w(r[8])} <span class="muted">H4</span> ${w(r[9])}</span>
+ ${r[19]?`<span><span class="muted">Bên thất bại:</span> ${r[19][0]||'chưa thấy'}</span><span><span class="muted">Bên thắng:</span> ${r[19][1]}</span>`:TRAP?`<span><span class="muted">${R.flag||'Râu trap dài'}</span> ${r[17]&1?'có':'không'}</span>`:`<span><span class="muted">Một bên thua</span> ${LOSER[r[5]]?'có':'không'}</span>`}<span><span class="muted">M15</span> ${w(r[7])} <span class="muted">H1</span> ${w(r[8])} <span class="muted">H4</span> ${w(r[9])}</span>
  <span><span class="muted">${res===1?'Chạm TP':res===2?'Chạm SL':'Thoát'}</span> ${held?'sau '+held+' phút':'ngay phút vào lệnh'}</span><span><span class="muted">${TRAP?'Kết quả':'Sau SL'}</span> ${r[12]}${r[10]?` (${r[10]} phút)`:''}</span>`;
  const v=rev[i+1]||{};$('note').value=v.n||'';$('verd').innerHTML='';VERD.forEach((x,j)=>{const b=document.createElement('button');b.textContent=`${j+1}. ${x}`;b.setAttribute('aria-pressed',v.v===j);b.onclick=()=>verdict(j);b.style.marginRight='4px';$('verd').append(b)});draw()}
 function put(o){if(!list.length)return;const i=list[pos]+1,v={...(rev[i]||{}),...o};if(v.v==null&&!v.n)delete rev[i];else rev[i]=v;save()}

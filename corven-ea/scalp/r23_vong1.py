@@ -98,10 +98,11 @@ def vao_limit(D, S, M=None, cho=LUI, rr=v2.RR, max_bars=v2.MAX_BARS, cost=trap.C
 def bo_pha_ct(X):
     """ctx, hop_luu như ở vòng 1: lệnh 'pha_ct' và lệnh bị loại vì zone xa trở về 'zone' (nếu z_mid_ok) hoặc 'khac'."""
     c = np.where(X.ctx.isin(['pha_ct', 'zone', 'khac']), np.where(X.z_mid_ok, 'zone', 'khac'), X.ctx).astype(object)
-    return X.assign(hop_luu=X.hop_luu + (X.z_mid_ok & ~X.z_gan), ctx=c, ctx_ten=[TEN[k] for k in c])
+    return X.assign(hop_luu=X.hop_luu.astype(int) - X.z_gan.astype(int) + X.z_mid_ok.astype(int), ctx=c, ctx_ten=[TEN[k] for k in c])
 
 
 def main():
+    v6.luat_cu()
     B = rt.base(); D, P, m = B.D, B.P, B.m
     B.OFF, B.ROLL = float(D.meta['ROLL_OFFSET']), int(pd.Timestamp(D.meta['roll_time_utc'], tz='UTC').timestamp())
     N, B6 = bc.Nguon(D), v6.base6(D, P, B.frames)
@@ -155,7 +156,7 @@ def main():
     C0 = gio.ap(D, r22.doi_chung_cf6(B), cost=trap.COST, mo_cua=gio.BA_MOC)
     rows = []
     for tf, k in ((1, 3), (5, 3), (1, 6), (5, 6)):
-        X, C = rb.ghep(D, P, T, N, rg_tf=tf, K_T=k, pha_ct=False, zone_gan=False), rb.ghep(D, P, C0, N, rg_tf=tf, K_T=k, pha_ct=False, zone_gan=False)
+        X, C = rb.ghep(D, P, T, N, rg_tf=tf, K_T=k, pha_ct=False, zone_gan=False, zone_mid=True), rb.ghep(D, P, C0, N, rg_tf=tf, K_T=k, pha_ct=False, zone_gan=False, zone_mid=True)
         ds = []
         for nm, h in [(TEN[c] + ('' if c in VAO else '  [không vào]'), lambda Z, c=c: Z.ctx.values == c) for c in UU_TIEN] + [('CẢ BỐN ĐƯỢC VÀO', vao)]:
             ds += [(nm, X[h(X)]), ('    [đối chứng] nến cf6 bất kỳ', C[h(C)])]
@@ -166,7 +167,7 @@ def main():
 
     # ------------------------------------------------ H2'
     tb, rg, o = T.is_trap.values, T.in_rg.values, T.no_pb.values
-    C = rb.ghep(D, P, C0, N, pha_ct=False, zone_gan=False)
+    C = rb.ghep(D, P, C0, N, pha_ct=False, zone_gan=False, zone_mid=True)
     bang("H2'. THUẬN CẤU TRÚC, CHƯA CÓ NHỊP HỒI (no_pb) dưới mặc định mới", [('no_pb, mọi tín hiệu', T[o]), ('    có bóng trap', T[o & tb]), ('    không bóng trap', T[o & ~tb]), ('    đang trong range', T[o & rg]),
          ('    ngoài range', T[o & ~rg]), ('không no_pb', T[~o]), ('    [đối chứng] nến cf6 bất kỳ, no_pb', C[C.no_pb.values])], 'Cùng 65 phiên đã dùng để thấy nhóm này → KHÔNG phải kiểm độc lập.')
     out.append(f'no_pb trừ phần còn lại: {wr(T[o]) - wr(T[~o]):+.1f} (90 % {pc(*rb.boot2(D, T[o], T[~o]))}); trừ đối chứng no_pb: {wr(T[o]) - wr(C[C.no_pb.values]):+.1f} (90 % {pc(*rb.boot2(D, T[o], C[C.no_pb.values]))}).')

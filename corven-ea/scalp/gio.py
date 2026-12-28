@@ -9,8 +9,8 @@ lệnh đang mở thì đóng trước mốc đó. Chỉ NQ, nến M1.
 MỐC (giờ New York; đã tính giờ mùa hè — cột mod_ny của feat.py khớp múi giờ America/New_York ở mọi nến):
   mở cửa: chỉ phiên Mỹ 09:30 (MO_CUA) — người học chốt lại sau vòng 3: phiên Á 18:00 và phiên Âu 03:00 không khoá;
   tham số mo_cua nhận danh sách mốc khác, ví dụ BA_MOC = ba mốc mở cửa của các vòng 1 – 3 (r23_vong1.py dùng để ra đúng số cũ);
-  tin: giờ cố định 08:30 và 10:00 MỖI ngày, vì repo không có lịch tin. Nếu cạnh file này có `lich_tin.csv` với ít nhất một dòng thì mốc tin
-  lấy từ file và bỏ giờ cố định. Định dạng (UTF-8, có dòng tiêu đề):
+  tin: CHỈ tin đỏ USD của Forex Factory, đọc từ `lich_tin.csv` cạnh file này (cập nhật bằng lay_lich_tin.py). Từ vòng 4 không còn giờ cố định
+  (TIN rỗng; TIN_CU = 08:30 và 10:00 mỗi ngày của các vòng 1 – 3). File bắt đầu từ 18/10/2026 ⇒ giai đoạn học KHÔNG có mốc tin nào. Định dạng (UTF-8, có dòng tiêu đề):
       ngay,gio_ny,ten                 ngay = YYYY-MM-DD theo lịch New York; gio_ny = HH:MM giờ New York; ten = tên tin
       2026-07-02,08:30,Nonfarm
 
@@ -34,7 +34,8 @@ NY = 'America/New_York'
 SAU, TRUOC = 15, 0
 MO_CUA = ((570, 'mở cửa phiên Mỹ 09:30'),)
 BA_MOC = ((1080, 'mở cửa phiên Á 18:00'), (180, 'mở cửa phiên Âu 03:00')) + MO_CUA          # mặc định của các vòng 1 – 3
-TIN = ((510, 'giờ tin 08:30'), (600, 'giờ tin 10:00'))
+TIN = ()                                      # giờ tin cố định mỗi ngày khi không có lịch
+TIN_CU = ((510, 'giờ tin 08:30'), (600, 'giờ tin 10:00'))
 
 
 def phut_ny(t):

@@ -17,8 +17,8 @@ CỘT
              pb_thung (cụm đã thò râu tới / qua mốc bảo vệ, chỉ để đo), counter
              big: cấu trúc lớn so với phía lệnh: +1 thuận, −1 ngược, 0 chưa rõ
   Zone:      at_zone + z_id, z_lo, z_hi, z_label, z_kind, z_pierce, z_in, z_dist (vung.zone_at)
-             z_mid_ok: zone nằm SAU LƯNG lệnh — buy đóng cửa từ giữa zone trở lên, sell từ giữa zone trở xuống. ctx 'zone' và hop_luu cần
-             at_zone & z_mid_ok (mục 7.1 C) & z_gan; zone_mid = False: bỏ điều kiện z_mid_ok
+             z_mid_ok: zone nằm SAU LƯNG lệnh — buy đóng cửa từ giữa zone trở lên, sell từ giữa zone trở xuống. Từ vòng 4 chỉ để đo:
+             ctx 'zone' và hop_luu cần at_zone & z_gan (người học: chỉ cần tại zone xuất hiện cụm tín hiệu); zone_mid = True: đòi thêm z_mid_ok như vòng 1 – 3
              z_gan: at_zone và z_dist ≤ s0 (mục 8.1) — từ giá đóng nến xác nhận tới mép gần của zone không xa hơn stop-loss, tức stop-loss nằm trong
              hoặc sau zone. s0 = khoảng stop-loss tính từ giá đóng nến xác nhận: cột s0 của S, không có thì tính từ sl; thiếu cả hai → ValueError.
              zone_gan = False: bỏ điều kiện này, ctx và hop_luu như trước vòng 3
@@ -138,7 +138,7 @@ def _den(c, sess, k0, lo, hi, W):
     return out
 
 
-def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True, zone_mid=True, sess=None, pha_ct=True, s0=None, zone_gan=True):
+def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True, zone_mid=False, sess=None, pha_ct=True, s0=None, zone_gan=True):
     """T: dict cấu trúc giao dịch (trend, n_brk, brk_kind, strong, strong_bar, weak, weak_bar, leg_ext); G: mảng trend của cấu trúc lớn;
     R / R5: dict range chính / M5 (đã qua them_tol); Zt: kết quả vung.zone_at; s0: khoảng stop-loss từ giá đóng nến xác nhận (None: coi như zone nào cũng đủ gần). -> dict cột, thứ tự như đầu vào."""
     h, l, c = (np.asarray(x, float) for x in (h, l, c))
@@ -178,7 +178,7 @@ def loi(h, l, c, side, i_k0, i_sig, T, G, R, R5, Zt, rt_chat=True, zone_mid=True
     return X
 
 
-def context(D, P, S, K_T=3.0, MODE_T='P', K_BIG=6.0, rg_tf=1, N=None, rt_chat=True, zone_mid=True, pha_ct=True, zone_gan=True):
+def context(D, P, S, K_T=3.0, MODE_T='P', K_BIG=6.0, rg_tf=1, N=None, rt_chat=True, zone_mid=False, pha_ct=True, zone_gan=True):
     """Bối cảnh của từng dòng của S (xem đầu file). N: Nguon(D) dựng sẵn; None thì tự dựng."""
     N = Nguon(D) if N is None else N
     if N.D is not D:

@@ -112,6 +112,7 @@ def them_bang_chung(B, C, base):
 
 
 def main():
+    v6.luat_cu()
     B = base(); D, P, m = B.D, B.P, B.m
     B6 = v6.base6(D, P, B.frames)
     out = [f'TÍN HIỆU BẢN 6, CHƯA LỌC BỐI CẢNH. Giai đoạn học: {B.days} phiên. R:R 1:2, phí {trap.COST} điểm, mỗi tín hiệu một lệnh. wr_lo = tỉ lệ thắng kịch bản xấu; '
@@ -134,7 +135,7 @@ def main():
     out += [f'\n5.0. BẢN 5 → TÍN HIỆU BẢN 6 ({len(S6)} tín hiệu, {len(T6)} lệnh chấm được)', rv.table(rows)]
 
     # ------------------------------------------------ đối chứng
-    rows, f = [], lambda S: S[(S.s0 > 0) & (S.s0 <= v6.S_MAX * S.ar20) & (S.s0 <= v6.S_CAP)]
+    rows, f = [], lambda S: S[(S.s0 > 0) & (S.s0 <= v6.S_MAX * S.ar20) & (S.s0 <= v5.S_CAP)]
     for nm, kw in (('nến đạt cf6 bất kỳ', {}), ('nến đạt cf6 bất kỳ, bỏ cửa bóng', dict(dot=False))):
         q = []
         for s, ok in zip((1, -1), v6.cf6(P, **kw)):

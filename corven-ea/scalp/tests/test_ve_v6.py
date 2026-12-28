@@ -30,7 +30,7 @@ def test_bos_thu():
 
 def test_ten_moc():
     f = ve_v6.ten_moc
-    assert [f(t) for _, t in gio.BA_MOC + gio.TIN] == ['Mở cửa phiên Á', 'Mở cửa phiên Âu', 'Mở cửa phiên Mỹ', 'Giờ tin 08:30 New York', 'Giờ tin 10:00 New York']
+    assert [f(t) for _, t in gio.BA_MOC + gio.TIN_CU] == ['Mở cửa phiên Á', 'Mở cửa phiên Âu', 'Mở cửa phiên Mỹ', 'Giờ tin 08:30 New York', 'Giờ tin 10:00 New York']
     assert f('tin: Nonfarm + mở cửa phiên Mỹ 09:30') == 'Tin: Nonfarm + Mở cửa phiên Mỹ'
 
 
@@ -57,9 +57,7 @@ def test_boi_canh_khop(tr):
         assert w.ctx != 'pha_ct' or 'chưa có nhịp hồi' in s[1]
         assert ('đang trong range' in s[2]) == w.in_rg and ('quay lại trong range' in s[2]) == (w.brk_fail or w.brk_fail_ng)
         assert (r[22] >= 0) == w.at_zone and (s[3] == 'không ở zone nào') == (not w.at_zone)
-        assert ('không tính là bối cảnh zone' in s[3]) == (w.at_zone and not (w.z_mid_ok and w.z_gan))
-        assert ('zone chắn phía trước lệnh' in s[3]) == (w.at_zone and not w.z_mid_ok)
-        assert ('zone xa hơn stop-loss' in s[3]) == (w.at_zone and w.z_mid_ok and not w.z_gan)
+        assert ('không tính là bối cảnh zone' in s[3]) == ('zone xa hơn stop-loss' in s[3]) == (w.at_zone and not w.z_gan)
         assert w.ctx != 'zone' or 'không tính là bối cảnh zone' not in s[3]
         assert not w.at_zone or ve_v6.DEN[w.z_den] in s[3]
         assert s[4] == {1: 'thuận', -1: 'ngược', 0: 'chưa rõ'}[w.big]
@@ -140,5 +138,5 @@ def test_lop_gio(tr):
     M = gio.moc_nen(D)
     assert [x[0] + A for x in R['moc']] == M.bar[(M.bar >= A) & (M.bar < N)].tolist()
     assert not y[[r[1] for r in R['tr']]].any()
-    assert R['key'] == 'nq-v6-vong3-review' and R['exp'] == 'nhan-xet-lenh-v6-vong3.csv'
-    assert R['mn'] and not any('phiên Á' in x or 'phiên Âu' in x for x in R['mn']) and all('phiên Mỹ (09:30) và giờ tin (08:30, 10:00)' in t['a'][2][1] for t in R['tabs'])
+    assert R['key'] == 'nq-v6-vong4-review' and R['exp'] == 'nhan-xet-lenh-v6-vong4.csv'
+    assert R['mn'] and not any('phiên Á' in x or 'phiên Âu' in x for x in R['mn']) and all('phiên Mỹ (09:30 New York) và tin đỏ USD' in t['a'][2][1] for t in R['tabs'])

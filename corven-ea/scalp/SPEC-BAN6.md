@@ -385,6 +385,11 @@ lệnh). Lệnh đóng cửa trong zone có `z_dist = 0` nên luôn đạt. Ch�
 ghi ba mốc là bản đầu; `r23_vong1.py` ghim `gio.BA_MOC` để giữ nguyên `out/ban6_vong1.txt`). Mốc tin giữ nguyên. Kết quả: thêm 72
 lệnh (thắng 30,6 %, R −0,12); bản 6 bốn bối cảnh 728 lệnh, R −0,136; bối cảnh thứ năm 199 lệnh, R +0,154 (khoảng 90 % −0,02..+0,33).
 
+### 8.3 Vòng 4 — người học review bối cảnh và tín hiệu (2026-12-28)
+
+Thay các chỗ trái ngược ở trên: tại zone không cần `z_mid_ok`; `cf6` nhận bóng chạm thân hoặc chuỗi mất cân bằng của phe thắng; stop-loss < 30 điểm; giờ tin = mở cửa phiên
+Mỹ + tin đỏ USD Forex Factory (`lich_tin.csv`), không còn giờ cố định. `v6.luat_cu()` trả lại luật cũ cho r21 / r23. Số đo: KET-QUA.md mục 4i.
+
 ## 9. Luật của người học (2026-12-28) — nguyên văn rút gọn
 
 1. Trap thì không cần nến xác nhận nổ bóng.

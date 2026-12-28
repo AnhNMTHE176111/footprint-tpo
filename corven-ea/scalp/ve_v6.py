@@ -29,20 +29,20 @@ import ctx   # noqa: E402
 import rv
 from r1_mo_sl import post_mortem
 
-GIO_INFO = f'không vào lệnh trong {gio.SAU} phút từ lúc mở cửa phiên Mỹ (09:30) và giờ tin (08:30, 10:00), giờ New York; lệnh đang mở thì đóng ngay trước mốc'
+GIO_INFO = f'mở cửa phiên Mỹ (09:30 New York) và tin đỏ USD của Forex Factory: lệnh đang mở thì đóng ngay trước mốc, {gio.SAU} phút sau mới vào lại. Giai đoạn học này chưa có lịch tin nên chỉ áp mốc mở cửa'
 # bối cảnh chính theo thứ tự mục; hai mục cuối là tín hiệu bị loại
 MUC = [('pha_range', 'Phá range rồi retest', 'range đã được xác nhận phá đúng phía lệnh (trong 60 nến M1), sau nến xác nhận phá giá quay về chạm lại cạnh đó rồi đóng cửa vẫn ở ngoài range'),
        ('xu_huong', 'Xu hướng — nhịp hồi', 'đã có ít nhất hai lần phá cấu trúc liên tiếp cùng phía lệnh, giá đang hồi mà chưa chạm mốc bảo vệ'),
        ('dao_chieu', 'Vừa đảo chiều — nhịp hồi đầu', 'vừa có CHoCH về phía lệnh, đây là nhịp hồi đầu tiên sau đó, giá chưa chạm mốc bảo vệ'),
-       ('zone', 'Tại zone', 'cụm nến setup chạm zone hợp lưu hoặc xuyên qua rồi quay lại, zone nằm sau lưng lệnh và không xa hơn stop-loss; không thuộc ba mục trên và mục 5'),
+       ('zone', 'Tại zone', 'cụm nến setup chạm zone hợp lưu hoặc xuyên qua rồi quay lại, zone không xa hơn stop-loss; không thuộc ba mục trên và mục 5'),
        ('pha_ct', 'Vừa phá cấu trúc — chưa hồi', 'vừa có BOS / CHoCH về phía lệnh mà giá chưa hồi đủ để tạo đỉnh / đáy mới — <b>bối cảnh thứ năm, đang theo dõi — nhóm này mới là giả thuyết</b>'),
        ('range', 'Không vào: đang trong range', 'có tín hiệu nhưng giá còn trong một range chưa bị phá, nên đứng ngoài'),
-       ('khac', 'Không vào: không có bối cảnh', 'có tín hiệu nhưng không thuộc bối cảnh nào ở năm mục đầu (kể cả khi zone chắn phía trước lệnh hoặc xa hơn stop-loss), nên đứng ngoài')]
+       ('khac', 'Không vào: không có bối cảnh', 'có tín hiệu nhưng không thuộc bối cảnh nào ở năm mục đầu (kể cả khi zone xa hơn stop-loss), nên đứng ngoài')]
 CTX = [m[0] for m in MUC]
-SL_INFO = 'sau bóng trap xa nhất; không có bóng trap thì sau mép xa của chuỗi; còn lại sau râu xa nhất của cụm nến; đều cách 1 điểm'
+SL_INFO = 'sau bóng trap xa nhất; không có bóng trap thì sau mép xa của chuỗi; còn lại sau râu xa nhất của cụm nến; đều cách 1 điểm; bỏ lệnh có SL từ 30 điểm trở lên'
 FILTERS = ['Có bóng trap', 'Có phân kỳ CVD', 'Có kiệt sức', 'Có hấp thụ', 'Có test lại chuỗi', 'Thuận cấu trúc lớn', 'Ngược cấu trúc lớn',
            'Tại zone (kể cả khi bối cảnh chính khác)', 'Phá range thất bại', 'Từ hai bối cảnh trở lên']
-DONG_SOM = 'Đóng trước mốc giờ (mở cửa phiên Mỹ / tin)'
+DONG_SOM = 'Đóng trước giờ tin'
 WL = ['Bối cảnh', 'Cấu trúc', 'Range', 'Zone', 'Cấu trúc lớn']
 DEN = dict(tren='giá tới zone từ trên', duoi='giá tới zone từ dưới', trong='trước đó giá nằm trong zone')
 EV = dict(BreakConfirmed=0, FailBreak=1, ReEntry=2)
@@ -145,9 +145,7 @@ def chu_boi_canh(w, thu, zten):
     z = 'không ở zone nào'
     if w.at_zone:
         z = zten + ' (' + ('xuyên rồi quay lại' if w.z_pierce else 'trong zone' if w.z_in else f'cách {gon(w.z_dist)} điểm') + '; ' + DEN[w.z_den] + ')'
-        if not w.z_mid_ok:
-            z += ' — zone chắn phía trước lệnh — không tính là bối cảnh zone'
-        elif not w.z_gan:
+        if not w.z_gan:
             z += ' — zone xa hơn stop-loss — không tính là bối cảnh zone'
     return [c, s, '; '.join(r) or 'không có range', z, 'thuận' if w.big > 0 else 'ngược' if w.big < 0 else 'chưa rõ']
 
@@ -220,11 +218,11 @@ def so_do(B, T, t):
 def muc_info(D, T, kb, ses):
     B, out = types.SimpleNamespace(D=D, days=len(ses), mid=np.median(ses)), []
     for j, (_, t, mo_ta) in enumerate(MUC):
-        a = [['Bối cảnh', mo_ta], ['SL', SL_INFO], ['Giờ cấm', GIO_INFO]]
+        a = [['Bối cảnh', mo_ta], ['SL', SL_INFO], ['Giờ tin', GIO_INFO]]
         if (kb == j).any():
             a.append(so_do(B, T[kb == j], t))
         out.append(dict(t=t, a=a))
-    return out, [['SL', SL_INFO], ['Giờ cấm', GIO_INFO], so_do(B, T, 'Tất cả')]
+    return out, [['SL', SL_INFO], ['Giờ tin', GIO_INFO], so_do(B, T, 'Tất cả')]
 
 
 # ---------------------------------------------------------------- dựng trang
@@ -271,7 +269,7 @@ def build(D=None):
     out.update(tr=tr, mode='trap', K=list(v2.NAMES), KL=list(v2.KEY_LABEL), hide0=1, before=90, after=40, st=lop_cau_truc(st, A, N), rg=rg, re=sk, ot=1, moc=moc, mn=mn, all=tat_ca,
                wl=WL, w=list(bang), tabcol='boi_canh', fo=[[1 << i, t] for i, t in enumerate(FILTERS)], tabs=tabs,
                verd=['Không nên vào', 'Vào đúng', 'Sai hướng', 'Vào sớm / muộn', 'SL đặt sai chỗ'],
-               title='Bản 6: vào lệnh theo cấu trúc, range và zone — NQ, giai đoạn học', key='nq-v6-vong3-review', exp='nhan-xet-lenh-v6-vong3.csv', png='lenh-v6-vong3')      # số thứ tự lệnh đổi thì đổi khoá
+               title='Bản 6: vào lệnh theo cấu trúc, range và zone — NQ, giai đoạn học', key='nq-v6-vong4-review', exp='nhan-xet-lenh-v6-vong4.csv', png='lenh-v6-vong4')      # số thứ tự lệnh đổi thì đổi khoá
     return out, T
 
 

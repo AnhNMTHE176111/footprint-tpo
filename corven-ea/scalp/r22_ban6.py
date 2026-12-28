@@ -6,7 +6,7 @@ Số thứ tự lệnh = số dòng của bảng đó + 1 (trùng với trang re
 
 HAI ĐỐI CHỨNG trong cùng bối cảnh, đều không cần bằng chứng một bên thất bại, stop-loss qua râu xa nhất của 2 nến cuối thêm 1 điểm:
   "nến xác nhận bất kỳ" = v2._cf (thân + delta thuận, đóng trong 40 % biên độ phía thuận);
-  "nến cf6 bất kỳ"      = v6.cf6 (thân + delta thuận, râu ≤ 1/3, có bóng phe thắng chạm thân).
+  "nến cf6 bất kỳ"      = v6.cf6 (thân + delta thuận, râu ≤ 1/3, có bóng phe thắng chạm thân hoặc chuỗi mất cân bằng).
 Từ vòng cải tiến 1 (mục 7 của SPEC): luật giờ cấm (gio.py) áp cho lệnh bản 6 VÀ hai đối chứng; lệnh bản 5 giữ nguyên cách chấm cũ (không luật giờ).
 Năm giả thuyết H1 – H5 được ghi trong SPEC trước khi chạy file này; chỉ đo, không biến thành luật."""
 import os, sys, warnings
@@ -128,8 +128,8 @@ def main():
     out = [f'BẢN 6 ĐÃ GHÉP BỐI CẢNH. NQ, giai đoạn học: {B.days} phiên. R:R 1:2, phí {trap.COST} điểm, mỗi tín hiệu một lệnh (trừ dòng ghi khác).',
            'wr_lo = tỉ lệ thắng kịch bản xấu; hoa_von = mức thắng cần để hoà vốn; R_lo = R mỗi lệnh sau phí; R_90 = khoảng 90 % (bốc lại theo phiên); '
            'thang_10000 = tài khoản 10.000 $ sau 21 phiên, 25 $ mỗi lệnh.',
-           f'Mặc định hiện hành: giờ cấm (15 phút sau mở cửa phiên Mỹ 09:30 và giờ tin 08:30 / 10:00 New York; đóng lệnh trước mốc), đỉnh đáy nhỏ trung vị {v6.MBR_N} nến, zone phải '
-           f'nằm sau lưng lệnh và không xa hơn stop-loss (vòng 3). {int((S.moc_cam != "").sum())} tín hiệu bị giờ cấm; {int(T.dong_som.sum())} lệnh bị đóng sớm (tính là không thắng, R dở dang).',
+           f'Mặc định hiện hành: giờ tin (mở cửa phiên Mỹ 09:30 New York + tin đỏ USD Forex Factory trong lich_tin.csv, giai đoạn học KHÔNG có dòng nào; đóng lệnh trước mốc, vào lại sau 15 phút), stop-loss dưới {v6.S_CAP:g} điểm, nến xác nhận có bóng hoặc chuỗi mất cân bằng, đỉnh đáy nhỏ trung vị {v6.MBR_N} nến, zone '
+           f'không xa hơn stop-loss (vòng 4). {int((S.moc_cam != "").sum())} tín hiệu bị giờ cấm; {int(T.dong_som.sum())} lệnh bị đóng sớm (tính là không thắng, R dở dang).',
            'dat = ba dấu: thắng trên hoà vốn ở nửa đầu / ở nửa sau / cận dưới khoảng 90 % của R trên 0 (x = đạt).']
 
     # ------------------------------------------------ 0
@@ -138,8 +138,7 @@ def main():
           ('BẢN 6, một vị thế một lúc', T[vao][dedup(T[vao])]), ('BẢN 6 + bối cảnh thứ năm (vừa phá cấu trúc — chưa hồi)', T[vao5]), ('    có bóng trap', T[vao5 & tb]), ('    không bóng trap', T[vao5 & ~tb]),
           ('BẢN 6 + bối cảnh thứ năm, một vị thế một lúc', T[vao5][dedup(T[vao5])]), ('chỉ bối cảnh thứ năm', T[ct]),
           ('phần bị loại khỏi cả năm bối cảnh (đang trong range + không có bối cảnh)', T[~vao5]),
-          ('    bản 6 nếu cho vào thêm lệnh trong range', T[vao | (T.ctx.values == 'range')]), ('    bản 6 nếu cho vào thêm lệnh không có bối cảnh', T[vao | (T.ctx.values == 'khac')]),
-          ('    bốn bối cảnh như trước vòng 2 (tính cả lệnh tại zone nay sang bối cảnh thứ năm hoặc bị loại vì zone xa hơn stop-loss)', T[vao | (T.ctx.isin(['pha_ct', 'khac']).to_numpy() & b_('z_mid_ok'))])]
+          ('    bản 6 nếu cho vào thêm lệnh trong range', T[vao | (T.ctx.values == 'range')]), ('    bản 6 nếu cho vào thêm lệnh không có bối cảnh', T[vao | (T.ctx.values == 'khac')])]
     ds += [(f'    bản 6 nếu bỏ "{TEN[k]}"', T[vao & (T.ctx.values != k)]) for k in VAO]
     bang(f'0. BẢN 5 → TÍN HIỆU BẢN 6 → BẢN 6 ({len(S)} tín hiệu, {len(T)} lệnh chấm được; {int(vao.sum())} lệnh thuộc bản 6)', ds)
 

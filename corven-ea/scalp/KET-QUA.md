@@ -371,6 +371,29 @@ chốt); (5) mốc tin = 08:30 và 10:00 mỗi ngày vì chưa có lịch tin; (
 Số đo: `python r22_ban6.py` → `out/ban6_do.txt`; vòng 1: `python r23_vong1.py` → `out/ban6_vong1.txt`. Trang review:
 `python ve_v6.py` → `out/xem_lenh_v6.html`, chia mục theo bối cảnh, có vẽ đỉnh đáy, BOS / CHoCH, Range Box, zone và mốc giờ.
 
+## 4i. Bản 6, vòng 4: bốn thay đổi theo review của người học (2026-12-28)
+
+1. **Tại zone:** bỏ điều kiện đóng cửa từ giữa zone; cụm tín hiệu xuất hiện tại zone là đủ. Vẫn giữ: zone không xa hơn stop-loss.
+2. **Nến xác nhận của bốn loại không phải trap:** thân, delta thuận và râu ≤ 1/3 luôn bắt buộc; thêm bóng phe thắng chạm thân HOẶC chuỗi mất cân bằng của phe thắng.
+3. **Stop-loss dưới 30 điểm** (từ 30 trở lên thì bỏ lệnh), thay luật 40 điểm.
+4. **Giờ tin** = mở cửa phiên Mỹ 09:30 New York + tin đỏ USD của Forex Factory (`lich_tin.csv`, cập nhật bằng `lay_lich_tin.py`). Bỏ giờ cố định 08:30 và 10:00. Lịch có từ 18/10/2026
+   nên giai đoạn học mới chỉ áp mốc mở cửa phiên Mỹ. Mục 4h mô tả luật trước vòng này.
+
+Giai đoạn học, R:R 1:2, hoà vốn khoảng 34,7 % (`out/ban6_do.txt`):
+
+| Nhóm | Lệnh | Lệnh/ngày | SL trung vị | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
+|---|---|---|---|---|---|---|---|
+| Bốn bối cảnh được vào | 767 | 11,8 | 14,0 | 29,1 % | −0,134 | −0,22..−0,04 | 9.170 |
+| Phá range rồi retest | 110 | 1,7 | 14,9 | 24,5 % | −0,276 | −0,49..−0,04 | 9.755 |
+| Xu hướng, nhịp hồi | 250 | 3,8 | 13,75 | 30,8 % | −0,104 | −0,25..+0,05 | 9.790 |
+| Vừa đảo chiều, nhịp hồi đầu | 268 | 4,1 | 13,25 | 26,5 % | −0,187 | −0,34..−0,03 | 9.595 |
+| Tại zone | 139 | 2,1 | 14,75 | 34,5 % | +0,026 | −0,13..+0,18 | 10.030 |
+| Vừa phá cấu trúc, chưa hồi (theo dõi) | 179 | 2,8 | 16,25 | 36,9 % | +0,114 | −0,09..+0,31 | 10.164 |
+
+Chưa có lợi thế. "Tại zone" thêm lệnh nhưng giảm từ +0,195R xuống +0,026R.
+
+Lưu ý: `test_vung.py::test_that_zone_khong_nhin_tuong_lai` đang không qua vì SessionZones vừa đổi cách đặt biên vùng, còn bộ đệm zone `levels_C.pkl` vẫn theo cách cũ. Zone trong bảng trên là zone cũ.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất

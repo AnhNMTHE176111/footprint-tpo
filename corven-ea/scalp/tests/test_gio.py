@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 import gio
+import lay_lich_tin
 import r23_vong1 as r23
 import sim
 import trap
@@ -42,6 +43,9 @@ def nen(D, s):
     return j
 
 
+TIN_GOC = gio.TIN
+
+
 def gio_ny(D, i):
     return pd.to_datetime(D.t[i], unit='s', utc=True).tz_convert('America/New_York').strftime('%H:%M')
 
@@ -50,6 +54,26 @@ def gio_ny(D, i):
 def khong_lich(monkeypatch, tmp_path):
     """Test không phụ thuộc việc người dùng có đặt lich_tin.csv cạnh gio.py hay không."""
     monkeypatch.setattr(gio, 'LICH', str(tmp_path / 'khong_co.csv'))
+    monkeypatch.setattr(gio, 'TIN', gio.TIN_CU)                              # máy móc của mốc được test bằng giờ cố định; mặc định: test_mac_dinh_tin
+
+
+def test_mac_dinh_tin(monkeypatch, tmp_path):
+    """Mặc định không có giờ tin cố định: không lịch thì chỉ còn mở cửa phiên Mỹ; có lịch thì thêm đúng tin trong lịch."""
+    monkeypatch.setattr(gio, 'TIN', TIN_GOC)
+    D = phien('2026-07-01', '2026-07-02')
+    assert TIN_GOC == () and [gio_ny(D, i) for i in gio.moc_nen(D).bar] == ['09:30'] * 2
+    p = tmp_path / 'l.csv'
+    p.write_text('ngay,gio_ny,ten\n2026-07-02,08:30,"Non-Farm, Unemployment"\n', encoding='utf-8')
+    assert [gio_ny(D, i) for i in gio.moc_nen(D, lich=str(p)).bar] == ['08:30', '09:30', '09:30']
+
+
+def test_lay_lich_tin():
+    e = lambda d, t, c='USD', i='High': dict(date=d, title=t, country=c, impact=i)
+    x = [e('2026-07-02T08:30:00-04:00', 'B'), e('2026-07-02T08:30:00-04:00', 'A'), e('2026-07-02T09:00:00-04:00', 'C', 'EUR'), e('2026-07-02T10:00:00-04:00', 'D', i='Medium'),
+         e('2026-07-03T10:16:00-04:00', 'Không giờ'), e('2026-07-05T18:00:00+00:00', 'E')]
+    cu = pd.DataFrame([['2026-07-01', '08:30', 'cũ'], ['2026-07-03', '08:30', 'đã huỷ']], columns=['ngay', 'gio_ny', 'ten'])
+    assert lay_lich_tin.gop(cu, x).values.tolist() == [['2026-07-01', '08:30', 'cũ'], ['2026-07-02', '08:30', 'A, B'], ['2026-07-05', '14:00', 'E']]
+    assert lay_lich_tin.gop(cu, {'events': []}).equals(cu)
 
 
 # ================================================================ mốc
@@ -289,11 +313,11 @@ def test_that_luat_gio(real):
     """Viết lại luật bằng đồng hồ New York, từng lệnh một."""
     D, T = real.D, real.T
     T0 = v6.trades6(D, real.S, gio=False)
-    mod = gio.phut_ny(D.t); MOC = [m for m, _ in gio.MO_CUA + gio.TIN]
+    mod = gio.phut_ny(D.t); MOC = [m for m, _ in gio.MO_CUA]                      # lịch tin chưa phủ giai đoạn học
     assert (D.s_nbar[np.unique(D.sess[real.m])] > 800).all()
     cam = np.array([any(0 <= (x - m) % 1440 < 15 for m in MOC) for x in mod[T0.i_fill]])
     k = T0[~cam].reset_index(drop=True)
-    assert (k.i_sig.values == T.i_sig.values).all() and cam.sum() > 200
+    assert (k.i_sig.values == T.i_sig.values).all() and cam.sum() > 30
     # nến giữ của lệnh không bao giờ chạm mốc nào; lệnh không đóng sớm y hệt chấm cũ
     for w in T.itertuples():
         x = mod[w.i_fill:w.i_exit_p + 1]
@@ -303,4 +327,4 @@ def test_that_luat_gio(real):
     f = ~T.dong_som.values
     c = list(T0.columns)
     pd.testing.assert_frame_equal(T.loc[f, c], k.loc[f, c], check_dtype=False)
-    assert (k.i_exit_p.values[~f] > T.i_exit_p.values[~f]).all() and (~f).sum() > 30
+    assert (k.i_exit_p.values[~f] > T.i_exit_p.values[~f]).all() and (~f).sum() > 5

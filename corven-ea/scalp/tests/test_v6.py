@@ -51,11 +51,11 @@ def test_cham_dung_nen():
 
 
 # ================================================================ 3.1 cf6
-def cf(sd, bar, dot=(1, 0), **kw):
-    """bar = (o, h, l, c, delta) theo phía buy; dot = (có bóng phe thắng, có bóng phe thua)."""
+def cf(sd, bar, dot=(1, 0), chuoi=(0, 0), **kw):
+    """bar = (o, h, l, c, delta) theo phía buy; dot / chuoi = (phe thắng có, phe thua có) bóng chạm thân / chuỗi mất cân bằng."""
     b = Bars([bar]); b = b if sd > 0 else b.mirror()
-    x = [np.array([bool(q)]) for q in (dot if sd > 0 else dot[::-1])]
-    r = v6.cf6(dict(o=b.o, h=b.h, l=b.l, c=b.c, dl=b.dl, wb=x[0], ws=x[1]), **kw)
+    x, z = ([np.array([bool(q)]) for q in (y if sd > 0 else y[::-1])] for y in (dot, chuoi))
+    r = v6.cf6(dict(o=b.o, h=b.h, l=b.l, c=b.c, dl=b.dl, wb=x[0], ws=x[1], zB=z[0], zS=z[1]), **kw)
     assert not r[1 if sd > 0 else 0][0]
     return bool(r[0 if sd > 0 else 1][0])
 
@@ -69,6 +69,9 @@ def test_cf6_tung_cua(sd):
     assert not cf(sd, (100, 109, 97, 105, 0)) and not cf(sd, (100, 109, 97, 105, -5))      # delta
     assert not cf(sd, (105, 109, 97, 105, 5)) and not cf(sd, (106, 109, 97, 105, 5))       # doji, thân ngược
     assert not cf(sd, G_, dot=(0, 1)) and not cf(sd, G_, dot=(0, 0))         # chỉ có bóng phe thua / không có bóng
+    assert cf(sd, G_, dot=(0, 0), chuoi=(1, 0)) and not cf(sd, G_, dot=(0, 0), chuoi=(0, 1))      # chuỗi của phe thắng thay được bóng
+    assert not cf(sd, G_, dot=(0, 0), chuoi=(1, 0), stk=False)
+    assert not cf(sd, (100, 109, 97, 105, -5), chuoi=(1, 0)) and not cf(sd, (100, 109.25, 97, 105, 5), chuoi=(1, 0))      # delta và râu vẫn bắt buộc
     b = Bars([G_])
     assert v6.cf6(dict(o=b.o, h=b.h, l=b.l, c=b.c, dl=b.dl, wb=np.zeros(1, bool), ws=np.zeros(1, bool)), dot=False)[0][0]
 
@@ -296,12 +299,15 @@ def rnd_P(seed, mirror=False, cut=None):
     """P đủ cho mọi loại bằng chứng; mỗi đoạn dữ liệu 3 phiên."""
     b, r = random_bars(seed)
     dots, bigs = rnd_dots(b, r), rnd_dots(b, r)
+    zB, zS = r.random((2, len(b.o))) < .1
     if mirror:
+        zB, zS = zS, zB
         b = b.mirror(); dots, bigs = ((p, -x, -s) for p, x, s in (dots, bigs))
     if cut:
         b = b.cut(cut); dots, bigs = ((p[:cut + 1], x[:p[cut]], s[:p[cut]]) for p, x, s in (dots, bigs))
     P = P_of(b, *v5._dot_lv(b.o, b.h, b.l, b.c, *dots, *bigs), dots)
     P['wb'], P['ws'] = v6._body_dots(b.o, b.c, *dots, *bigs)
+    P['zB'], P['zS'] = zB[:len(b.o)], zS[:len(b.o)]
     s = b.sess
     P['seg'] = (s // 3).astype(np.int64)
     P['cvd'] = data.session_cvd(b.dl, s)
@@ -498,10 +504,10 @@ def test_loc(sig):
         assert n([(k, 10)]) == 1, k                                          # cả năm loại đều tự ra lệnh, chuỗi được miễn nf ≥ 1
         assert n([(k, 10)], win=False) == (k != 'TRAPB'), k                  # điều kiện "bên thắng" chỉ áp cho lệnh có bóng trap
         assert n([(k, 0)]) == 0 and n([(k, -3)]) == 0
-        assert n([(k, 40)]) == 1 and n([(k, 40.25)]) == 0 and n([(k, 40.25)], cap=0) == 1
-        assert n([(k, 30)], ar20=10) == 1 and n([(k, 30.25)], ar20=10) == 0 and n([(k, 30.25)], ar20=10, s_max=0) == 1
+        assert n([(k, 29.75)]) == 1 and n([(k, 30)]) == 0 and n([(k, 30)], cap=0) == 1
+        assert n([(k, 24)], ar20=8) == 1 and n([(k, 24.25)], ar20=8) == 0 and n([(k, 24.25)], ar20=8, s_max=0) == 1
     assert n([('TRAPB', 10), ('DIV', 10)], win=False) == 0
-    assert n([('TRAPB', 41), ('DIV', 41)]) == 1 and n([('TRAPB', 41), ('STKR', 41)]) == 0
+    assert n([('TRAPB', 31), ('DIV', 31)]) == 0                              # nhiều bằng chứng cũng không được miễn
     assert n([('DIV', 10)], mask=False) == 0                                 # bảng rỗng vẫn chạy
     r = sig([('TRAPB', 10), ('EXH', 10)]).iloc[0]
     assert (r.s0, r.ar20, r.gap, r.nf, r.ten) == (10, 100, 2, 2, 'Bóng trap + Kiệt sức M1')
@@ -599,19 +605,28 @@ def test_mo_sl():
     assert [q[k] for k in r22.NHAN] == [25, 0, 50, 25] and [q[k] for k, _, _ in r22.MFE] == [25] * 4
 
 
+def test_luat_cu(sig, monkeypatch):
+    for m, k in ((v6, 'S_CAP'), (v6, 'CAP_CU'), (v6, 'STK_CF'), (v6.giocam, 'TIN'), (v6.giocam, 'LICH')):
+        monkeypatch.setattr(m, k, getattr(m, k))                             # trả lại sau test
+    v6.luat_cu()
+    n = lambda *a: len(sig(*a))
+    assert n([('DIV', 40)]) == 1 and n([('DIV', 40.25)]) == 0 and n([('TRAPB', 41), ('DIV', 41)]) == 1
+    assert v6.giocam.TIN == v6.giocam.TIN_CU and not v6.STK_CF
+
+
 def test_trades6(monkeypatch):
     got = {}
     monkeypatch.setattr(v6.trap, 'score', lambda D, S, **kw: got.update(kw, n=len(S)) or 'T')
     monkeypatch.setattr(v6.giocam, 'ap', lambda D, T, **kw: (T, kw))
     S, f = pd.DataFrame(dict(a=[1, 2, 3])), np.array([True, False, True])
-    assert v6.trades6(None, S, f, gio=False) == 'T' and got == dict(rr=2.0, max_bars=240, one=False, n=2)
+    assert v6.trades6(None, S, f, gio=False) == 'T' and got == dict(rr=2.0, max_bars=240, one=False, n=2, smax=30 - 1e-9)
     assert v6.trades6(None, S) == ('T', dict(cost=.5)) and v6.trades6(None, S, gio=dict(truoc=5)) == ('T', dict(cost=.5, truoc=5))      # mặc định BẬT
 
 
 def test_mac_dinh():
     assert (v6.WICK_CF, v6.G_O, v6.K_MICRO, v6.REF_BACK, v6.M_DIV, v6.D2, v6.W_DIV) == (1 / 3, 3, 2, 1, 1, 2, 60)
     assert v6.MBR_N == 30 and v6.cau_truc.MBR_FLOOR == 1
-    assert (v6.S_CAP, v6.S_MAX, v5.G_TRAP) == (40, 3, 5)
+    assert (v6.S_CAP, v6.CAP_CU, v6.STK_CF, v6.S_MAX, v5.G_TRAP) == (30, 0, True, 3, 5)
 
 
 # ================================================================ dữ liệu thật, CHỈ giai đoạn học
@@ -651,7 +666,7 @@ def test_that_bang_review(real):
     x = S.set_index(['i_sig', 'side']).loc[list(zip(T.i_sig, T.side))]
     for c in ('ctx', 'hop_luu', 'z_id', 'nf', 'ten', 'pb', 'lb_side'):
         assert (x[c].values == T[c].values).all()
-    assert S.ctx.isin(bc.UU_TIEN).all() and (T.moc_cam == '').all() and 0 <= (S.moc_cam == '').sum() - len(T) < 10
+    assert S.ctx.isin(bc.UU_TIEN).all() and (T.moc_cam == '').all() and 0 <= (S.moc_cam == '').sum() - len(T) < 40
     y = v6.ban6(real.D, real.P, real.m, N)
     pd.testing.assert_frame_equal(y, S[S.ctx.isin(bc.VAO) & (S.moc_cam == '')].drop(columns='moc_cam').reset_index(drop=True))
     y5 = v6.ban6(real.D, real.P, real.m, N, nam=True)
@@ -659,7 +674,8 @@ def test_that_bang_review(real):
     assert (y5.ctx == 'pha_ct').sum() == ((S.ctx == 'pha_ct') & (S.moc_cam == '')).sum() > 50
     S0, T0 = v6.bang_review(real.D, real.P, real.m, N, gio=False)            # tắt luật giờ: đúng bảng chấm cũ
     assert (S0.moc_cam == '').all() and 'dong_som' not in T0
-    pd.testing.assert_frame_equal(T0, v6.trap.score(real.D, S0, rr=2.0, max_bars=240, one=False))
+    pd.testing.assert_frame_equal(T0, v6.trap.score(real.D, S0, rr=2.0, max_bars=240, one=False, smax=29.999))
+    assert T.s.max() < 30 and S.s0.max() < 30
     pd.testing.assert_frame_equal(S0.drop(columns='moc_cam'), S.drop(columns='moc_cam'))
     # cắt dữ liệu ngay sau nến xác nhận của một lệnh bản 6: mọi dòng trước đó y hệt, kể cả cột bối cảnh
     k = int(np.random.default_rng(4).choice(y.i_sig.values[y.i_sig.values > 30000])) + 1
@@ -675,12 +691,11 @@ def test_that_bang_review(real):
 
 
 @need_cache
-def test_that_di_kem_chi_them(real):
-    """Bật đếm bằng chứng đi kèm chỉ THÊM lệnh (nhờ luật 40 điểm), và mọi lệnh thêm đều có stop-loss trên 40 điểm."""
+def test_that_di_kem_khong_doi_tap_lenh(real):
+    """Không còn luật 40 điểm: đếm bằng chứng đi kèm không đổi tập lệnh, chỉ đổi nf."""
     a, b = v6.signals6(real.D, real.P, real.m, base=real.B, di_kem=False), real.S
     ka, kb = (set(zip(x.i_sig, x.side)) for x in (a, b))
-    moi = b[[k not in ka for k in zip(b.i_sig, b.side)]]
-    assert ka < kb and (moi.s0 > 40).all() and (moi.nf_kem >= 1).all() and (a.nf_kem == 0).all()
+    assert ka == kb and (b.nf_kem >= 1).any() and (a.nf_kem == 0).all()
 
 
 @need_cache
@@ -692,8 +707,9 @@ def test_that_bat_bien(real):
     assert (sd * (c[j] - o[j]) > 0).all() and (sd * P['dl'][j] > 0).all()
     assert (np.where(sd > 0, h[j] - c[j], c[j] - l[j]) <= (h - l)[j] / 3 + 1e-9).all()
     f = ~S.is_trap.values
-    assert np.where(sd > 0, P['wb'][j], P['ws'][j])[f].all() and not np.where(sd > 0, P['wb'][j], P['ws'][j])[~f].all()
-    assert S.win.values[~f].all() and ((S.nf >= 1) | S.is_stk).all() and ((S.s0 <= 40) | (S.nf >= 2)).all() and (S.s0 <= 3 * S.ar20).all()
+    bg, ch = np.where(sd > 0, P['wb'][j], P['ws'][j]), np.where(sd > 0, P['zB'][j], P['zS'][j])
+    assert (bg | ch)[f].all() and (~bg)[f].any() and not (bg | ch)[~f].all()
+    assert S.win.values[~f].all() and ((S.nf >= 1) | S.is_stk).all() and (S.s0 < 30).all() and (S.s0 <= 3 * S.ar20).all()
     tu = lambda k: v5.has(S, k)                                              # bằng chứng tự ra lệnh
     for k, co, dk in (('DIV', S.is_div1 | S.is_div2, S.kem_div), ('EXH', S.is_exh, S.kem_exh), ('ABS', S.is_abs, S.kem_abs)):
         assert not (tu(k) & dk).any() and ((tu(k) | dk) == co).all() and dk.any()

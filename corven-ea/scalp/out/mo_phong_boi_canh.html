@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng hai bối cảnh sau khi đảo chiều</title>
+<style>
+:root{--bg:#12161c;--card:#1a2029;--ink:#e8ecf1;--mu:#9aa6b4;--ln:#2c3541;--up:#2bb58a;--dn:#e5605e;--ac:#f0b84a;--bl:#6ea8fe}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 16px 48px}h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:0 0 4px}p{margin:0 0 12px;color:var(--mu)}
+section{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-top:18px}
+.ve{overflow-x:auto}svg{display:block;width:100%;min-width:680px;height:auto}
+button{font:inherit;color:var(--ink);background:#26303c;border:1px solid var(--ln);border-radius:7px;padding:6px 14px;cursor:pointer}button:hover{background:#313d4b}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--bl);color:#0c1420;border-color:var(--bl)}button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.nut{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.dem{color:var(--mu);font-variant-numeric:tabular-nums}
+.loi{min-height:52px;margin:10px 0 0;color:var(--ink)}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-top:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:600}
+text{font:13px system-ui,"Segoe UI",sans-serif}
+</style></head><body><main>
+<h1>Hai bối cảnh ngay sau khi đảo chiều</h1>
+<p>Hình vẽ minh hoạ, không phải dữ liệu thật. Cả hai cùng bắt đầu bằng một cú CHoCH; khác nhau ở chỗ giá đã hồi sâu hay chưa. Một nến thường trong hình cao khoảng 10 điểm.</p>
+<div class="nut"><button id="b" aria-pressed="true">Phía buy</button><button id="s" aria-pressed="false">Phía sell</button></div>
+<section id="m3"></section><section id="m5"></section>
+<section><h2>Khác nhau ở đâu</h2><table id="ss"></table></section>
+</main><script>
+let buy=true;
+const T=(a,b)=>buy?a:b,P=p=>buy?p:440-p;
+const C0=[236,228,219,211,203,197,204,211,219,214,205,196,188,180,173,168,176,184,192,189,198,207,214,219,228];
+// nến có râu đặt tay: [thấp, cao]
+const W0={5:[195,204],8:[210,222],12:[186,197],15:[165,174],24:[218,230]};
+const KB={
+m3:{t:'Mục 3. Vừa đảo chiều, nhịp hồi đầu',mo:'CHoCH xong, giá chạy tiếp rồi hồi sâu. Vào lệnh trong nhịp hồi đầu tiên này.',
+ c:[236,244,238,229,221,214,224,231,239,236,246,255,262,268],w:{26:[235,247],29:[217,230],30:[204,222],31:[212,226],38:[261,270]},
+ dinh:26,biet:29,sau:30,trap:30,cf:31,vao:224,sl:203},
+m5:{t:'Mục 5. Vừa phá cấu trúc, chưa hồi',mo:'CHoCH xong, giá chỉ khựng nhẹ. Vào lệnh ngay, không chờ được nhịp hồi sâu.',
+ c:[234,230,227,236,243,251,247,257,266,275],w:{25:[227,236],27:[218,231],28:[225,238],34:[265,277]},
+ dinh:25,sau:27,trap:27,cf:28,vao:236,sl:217}};
+function buoc(k){const n=KB[k],h=n.w[n.dinh][1],l=n.w[n.sau][0],d=h-l,r=n.vao-n.sl;return [
+ [15,T('Xu hướng giảm: đỉnh thấp dần, đáy thấp dần. Đường vàng là đỉnh bảo vệ, tức đỉnh đã sinh ra cú phá đáy gần nhất.','Xu hướng tăng: đáy cao dần, đỉnh cao dần. Đường vàng là đáy bảo vệ, tức đáy đã sinh ra cú phá đỉnh gần nhất.')],
+ [24,T('Một nến đóng cửa trên đỉnh bảo vệ: CHoCH lên. Từ đây chỉ tìm buy. Mốc bảo vệ mới là đáy vừa rồi.','Một nến đóng cửa dưới đáy bảo vệ: CHoCH xuống. Từ đây chỉ tìm sell. Mốc bảo vệ mới là đỉnh vừa rồi.')],
+ [n.trap,k=='m3'?`Giá đi ngược lại ${d} điểm, hơn 3 lần nến thường (30 điểm): đủ sâu để tính là nhịp hồi, và chưa chạm mốc bảo vệ. Cuối nhịp hồi có bóng ${T('sell kẹt ở râu dưới','buy kẹt ở râu trên')}: phe ${T('sell','buy')} thua.`
+  :`Giá chỉ lùi ${d} điểm, chưa tới 3 lần nến thường (30 điểm) nên chưa tính là nhịp hồi. Nhưng đã có bóng ${T('sell kẹt ở râu dưới','buy kẹt ở râu trên')}: phe ${T('sell','buy')} thua.`],
+ [n.cf,T('Nến xác nhận: nến xanh, delta dương, râu trên không quá 1/3 nến, đóng trên thân nến trap. Phe buy thắng.','Nến xác nhận: nến đỏ, delta âm, râu dưới không quá 1/3 nến, đóng dưới thân nến trap. Phe sell thắng.')],
+ [24+n.c.length,`Vào ${T('buy','sell')} market ở giá mở nến kế. SL cách ${r} điểm, ngay ${T('dưới bóng sell','trên bóng buy')} bị kẹt. TP cách ${2*r} điểm.`]]}
+function ve(k,b){const n=KB[k],cs=C0.concat(n.c),w={...W0,...n.w},B=buoc(k),N=B[b][0],W=1040,H=430,xw=23,X=i=>24+i*xw,Y=p=>{p=P(p);const[a,z]=buy?[155,285]:[155,285];return H-20-(p-a)/(z-a)*(H-40)};
+ let s='';const L=(x1,p,x2,c,d='')=>s+=`<line x1="${x1}" x2="${x2}" y1="${Y(p)}" y2="${Y(p)}" stroke="${c}" stroke-width="1.6" stroke-dasharray="${d}"/>`,
+ G=(x,p,t,c='var(--ink)',dy=0,a='middle')=>s+=`<text x="${x}" y="${Y(p)+(buy?dy:-dy)+4}" fill="${c}" text-anchor="${a}" stroke="#1a2029" stroke-width="4" paint-order="stroke">${t}</text>`;
+ if(b<1||N<=24){L(X(8),222,X(Math.min(N,24)),'var(--ac)')}else L(X(8),222,X(24),'var(--ac)');
+ if(b>=1){L(X(15),165,X(N),'var(--ac)');G(X(15)+150,165,T('đáy bảo vệ mới','đỉnh bảo vệ mới'),'var(--ac)',-12)}
+ const tp=n.vao+2*(n.vao-n.sl);
+ if(b==4){const x=X(n.cf+1)-8,e=X(cs.length-1)+10,r=(p,q,c)=>{const y=Math.min(Y(p),Y(q));s+=`<rect x="${x}" width="${e-x}" y="${y}" height="${Math.abs(Y(p)-Y(q))}" fill="${c}" opacity=".16"/>`};r(n.vao,tp,'var(--up)');r(n.vao,n.sl,'var(--dn)');
+  G(e+6,tp,'TP','var(--up)',0,'start');G(e+6,n.vao,'Vào '+T('buy','sell'),'var(--ink)',0,'start');G(e+6,n.sl,'SL','var(--dn)',0,'start')}
+ for(let i=0;i<=N&&i<cs.length;i++){const o=i?cs[i-1]:241,c=cs[i],q=w[i]||[Math.min(o,c)-1.5-i%3,Math.max(o,c)+1.5+(i*2)%3],x=X(i),u=P(c)>P(o),co=u?'var(--up)':'var(--dn)',y=Math.min(Y(o),Y(c));
+  s+=`<line x1="${x}" x2="${x}" y1="${Y(q[0])}" y2="${Y(q[1])}" stroke="${co}" stroke-width="1.5"/><rect x="${x-7}" width="14" y="${y}" height="${Math.max(2,Math.abs(Y(o)-Y(c)))}" fill="${co}" rx="1"/>`}
+ G(X(5),195,T('LL','HH'),'var(--mu)',14);G(X(8),222,T('LH: đỉnh bảo vệ','HL: đáy bảo vệ'),'var(--ac)',-14);G(X(15),165,T('LL','HH'),'var(--mu)',b?16:14);G(X(12)+42,190,T('BOS xuống','BOS lên'),'var(--mu)',0,'start');
+ if(b>=1)G(X(24)-10,232,'CHoCH '+T('lên','xuống'),'var(--bl)',-14,'end');
+ if(b>=2){const h=n.w[n.dinh][1],l=n.w[n.sau][0],x=X(n.dinh)-15;s+=`<path d="M${x-4} ${Y(h)}h8M${x} ${Y(h)}V${Y(l)}M${x-4} ${Y(l)}h8" stroke="var(--bl)" stroke-width="1.6" fill="none"/>`;
+  G(x-4,h,`${k=='m3'?'hồi':'lùi'} ${h-l} điểm`,'var(--bl)',-24,'start');
+  s+=`<circle cx="${X(n.trap)}" cy="${Y(n.sl+2)}" r="6.5" fill="${T('var(--dn)','var(--up)')}" stroke="#fff"/>`;G(X(n.trap)+2,n.sl,'bóng '+T('sell','buy')+' kẹt','var(--ink)',22,'end')}
+ if(b>=3){const q=n.w[n.cf][0],f=buy?1:-1,x=X(n.cf);s+=`<path d="M${x} ${Y(q)+3*f}V${Y(n.sl)+32*f}" stroke="var(--mu)" stroke-dasharray="3 3"/>`;G(x,n.sl,'nến xác nhận','var(--ink)',42)}
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${n.t}">${s}</svg>`}
+const st={m3:4,m5:4};
+function hien(k){const e=document.getElementById(k),n=KB[k],B=buoc(k),b=st[k];e.innerHTML=`<h2>${n.t}</h2><p>${n.mo}</p><div class="ve">${ve(k,b)}</div><div class="loi">${B[b][1]}</div><div class="nut"><button data-d="-1" ${b?'':'disabled'}>Bước trước</button><button data-d="1" ${b<4?'':'disabled'}>Bước sau</button><button data-d="0">Xem từ đầu</button><span class="dem">Bước ${b+1} / 5</span></div>`;
+ e.querySelectorAll('button').forEach(x=>x.onclick=()=>{const d=+x.dataset.d;st[k]=d?b+d:0;hien(k)})}
+function tat(){hien('m3');hien('m5');ss.innerHTML=`<tr><th></th><th>Mục 3</th><th>Mục 5</th></tr><tr><th>Lần phá gần nhất</th><td>CHoCH</td><td>CHoCH hoặc BOS</td></tr><tr><th>Sau cú phá</th><td>Giá đã hồi ít nhất 3 lần nến thường</td><td>Giá chưa hồi đủ 3 lần nến thường</td></tr><tr><th>Mốc bảo vệ</th><td>Nhịp hồi chưa chạm tới</td><td>Giá còn ở xa</td></tr><tr><th>Tín hiệu vào lệnh</th><td colspan="2">Giống nhau: một bên thua, rồi nến xác nhận của bên thắng</td></tr>`;
+ b.setAttribute('aria-pressed',buy);s.setAttribute('aria-pressed',!buy)}
+const b=document.getElementById('b'),s=document.getElementById('s'),ss=document.getElementById('ss');
+b.onclick=()=>{buy=true;tat()};s.onclick=()=>{buy=false;tat()};if(location.hash=='#sell')buy=false;
+tat();
+</script></body></html>

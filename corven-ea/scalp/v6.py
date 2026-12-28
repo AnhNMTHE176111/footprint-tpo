@@ -8,7 +8,8 @@ MỘT LỆNH = bằng chứng một bên thất bại → nến xác nhận → 
   c. Kiệt sức (exh_c)               nến setup như v2.k_exh, khung M1 và M5.
   d. Hấp thụ theo bóng (abs_c)      như v5._ht, nay TỰ ra lệnh.
   e. Test lại chuỗi (stk_c)         các dòng của v5.stk_c; được miễn "một bên thất bại".
-Nến xác nhận của b – e phải đạt cf6: thân + delta thuận, có bóng phe thắng CHẠM THÂN, râu phía đóng cửa ≤ 1/3 biên độ.
+Nến xác nhận của b – e phải đạt cf6: thân + delta thuận, râu phía đóng cửa ≤ 1/3 biên độ, VÀ có bóng phe thắng CHẠM THÂN hoặc chuỗi ≥ 3 hàng
+mất cân bằng của phe thắng (vòng 4). Stop-loss phải DƯỚI 30 điểm, tính cả từ giá đóng nến xác nhận lẫn từ giá vào (vòng 4).
 
     P = v6.prep(D);  S = v6.signals6(D, P, mask);  T = v6.trades6(D, S)      # mọi tín hiệu, chưa có bối cảnh
     S, T = v6.bang_review(D, P, mask)                                        # MỌI tín hiệu + cột bối cảnh (dùng chung với trang review)
@@ -63,12 +64,21 @@ REF_BACK = 1                  # lưới {1, 2}
 M_DIV = 1.0                   # lưới {0.5, 1, 2}
 D2 = 2.0                      # lưới {1, 2, 4}
 W_DIV = 60                    # hai đỉnh cách nhau không quá W_DIV nến
-S_CAP, S_MAX = v5.S_CAP, v5.S_MAX
+S_CAP, S_MAX = 30.0, v5.S_MAX  # stop-loss phải nhỏ hơn S_CAP điểm (0 = không giới hạn)
+CAP_CU = 0.0                  # luật các vòng 1 – 3: stop-loss trên CAP_CU điểm cần nf ≥ 2 (0 = tắt)
+STK_CF = True                 # chuỗi mất cân bằng thay được bóng ở nến xác nhận
 KINDS, iK, has = v5.KINDS, v5.iK, v5.has          # cùng mã bit với bản 5 → v5.has(S, 'TRAPB') dùng được
 FAIL = ('TRAPB', 'DIV', 'EXH', 'ABS')
 FLAG = dict(TRAPB='is_trap', EXH='is_exh', ABS='is_abs', STKR='is_stk')
 NUM = ['tf', 'i_ev', 'i_k0', 'i_sig', 'sl', 'und', 'zlo', 'zhi', 'i_ref', 'n_dot', 'd_type', 'd_px', 'd_ref_px', 'd_cvd', 'd_ref_cvd']
 COLS = ['kind', 'side', 'grp'] + NUM
+
+
+def luat_cu():
+    """Trở về luật các vòng 1 – 3. CHỈ để các script ảnh chụp (r21_tin_hieu, r23_vong1) ra lại đúng số cũ; đổi cả tiến trình."""
+    global S_CAP, CAP_CU, STK_CF
+    S_CAP, CAP_CU, STK_CF = 0.0, 40.0, False
+    giocam.TIN, giocam.LICH = giocam.TIN_CU, ''
 
 
 # ---------------------------------------------------------------- 3.0 bóng chạm thân, mảng dùng chung
@@ -106,13 +116,18 @@ def madl_of(dl):
 
 
 # ---------------------------------------------------------------- 3.1 nến xác nhận
-def cf6(P, wick=WICK_CF, dot=True):
-    """-> (mặt nạ buy, mặt nạ sell): nến j là nến xác nhận có bóng. dot = False: bỏ cửa bóng (chỉ để đo)."""
+def cf6(P, wick=WICK_CF, dot=True, stk=None):
+    """-> (mặt nạ buy, mặt nạ sell): nến j là nến xác nhận có bóng chạm thân hoặc chuỗi mất cân bằng của phe thắng. stk: None = STK_CF, False = chỉ bóng.
+    dot = False: bỏ cả hai cửa đó (chỉ để đo)."""
     o, h, l, c, dl = P['o'], P['h'], P['l'], P['c'], P['dl']
     w = wick * (h - l) + 1e-9
     b = (c > o) & (dl > 0) & (h - c <= w)
     s = (c < o) & (dl < 0) & (c - l <= w)
-    return (b & P['wb'], s & P['ws']) if dot else (b, s)
+    if not dot:
+        return b, s
+    if STK_CF if stk is None else stk:
+        return b & (P['wb'] | P['zB']), s & (P['ws'] | P['zS'])
+    return b & P['wb'], s & P['ws']
 
 
 @njit(cache=True)
@@ -387,10 +402,10 @@ def base6(D, P, frames=None):
     return dict(exh=k_exh(D, P, frames), stk=v5.stk_c(D, P, frames))
 
 
-def cands(D, P, base=None, wick=WICK_CF, dot=True, G=G_O, trap_kw=None, **div):
+def cands(D, P, base=None, wick=WICK_CF, dot=True, stk=None, G=G_O, trap_kw=None, **div):
     """Mọi ứng viên của năm loại bằng chứng, chưa gộp. div → div_state (k_micro, ref_back, m_div, d2). wick áp cho mọi nến xác nhận."""
     B = base6(D, P) if base is None else base
-    cf = cf6(P, wick, dot)
+    cf = cf6(P, wick, dot, stk)
     return pd.concat([trap_c(P, wick, **(trap_kw or {})), div_c(P, cf, G=G, **div), exh_c(P, B['exh'], cf, G), abs_c(P, cf), stk_c(P, B['stk'], cf)],
                      ignore_index=True)
 
@@ -513,17 +528,17 @@ def _ten(r):
     return ' + '.join(q)
 
 
-def signals6(D, P, mask, C=None, cap=S_CAP, s_max=S_MAX, base=None, di_kem=True, **kw):
-    """Lệnh của bản 6 (chưa lọc bối cảnh) có nến xác nhận thuộc `mask`. C = bảng ứng viên cho sẵn; kw → cands. cap = 0 / s_max = 0: tắt luật.
+def signals6(D, P, mask, C=None, cap=None, s_max=S_MAX, base=None, di_kem=True, **kw):
+    """Lệnh của bản 6 (chưa lọc bối cảnh) có nến xác nhận thuộc `mask`. C = bảng ứng viên cho sẵn; kw → cands. cap: None = S_CAP; cap = 0 / s_max = 0: tắt luật.
     di_kem = False: nf chỉ đếm bằng chứng tự ra lệnh; True: thêm bằng chứng đi kèm (cùng tham số kw).
-    Lọc: nf ≥ 1 trừ khi có test lại chuỗi; lệnh có bóng trap phải đạt v2.conds.win; stop-loss đúng phía; ≤ s_max × ar20; trên cap điểm cần nf ≥ 2.
+    Lọc: nf ≥ 1 trừ khi có test lại chuỗi; lệnh có bóng trap phải đạt v2.conds.win; stop-loss đúng phía; ≤ s_max × ar20; < cap điểm.
     Cột ngoài merge(): s0 (khoảng stop-loss từ giá đóng nến xác nhận), ar20, slw (stop-loss qua râu cả cụm, để đối chiếu), gap (số nến từ nến
     trap gần nhất), w_* và win của v2.conds, tr_15 / tr_60 / tr_240 / mod_ny như bản 5, ten (tên tiếng Việt)."""
     if base is None and (C is None or di_kem):
         base = base6(D, P)
     C = cands(D, P, base, **kw) if C is None else C
     S = merge(C[mask[C.i_sig.values.astype(np.int64)]])
-    S = kem(P, S, kem_src(P, base['exh'], **{k: v for k, v in kw.items() if k not in ('wick', 'dot', 'trap_kw')}) if di_kem else None)
+    S = kem(P, S, kem_src(P, base['exh'], **{k: v for k, v in kw.items() if k not in ('wick', 'dot', 'stk', 'trap_kw')}) if di_kem else None)
     j, sd = S.i_sig.values.astype(np.int64), S.side.values.astype(np.int64)
     k1 = np.maximum(S.i_k0.values, np.minimum(S.i_k1.values, j - 1))
     S = pd.concat([S, v2.conds(P, S.assign(i_key=k1))[list(v2.WIN_NAMES) + ['win']]], axis=1)
@@ -537,8 +552,10 @@ def signals6(D, P, mask, C=None, cap=S_CAP, s_max=S_MAX, base=None, di_kem=True,
     ok = ((S.nf.values >= 1) | S.is_stk.values) & (~S.is_trap.values | S.win.values) & (S.s0.values > 0)
     if s_max:
         ok &= S.s0.values <= s_max * S.ar20.values
-    if cap:
-        ok &= (S.s0.values <= cap) | (S.nf.values >= 2)
+    if S_CAP if cap is None else cap:
+        ok &= S.s0.values < (S_CAP if cap is None else cap)
+    if CAP_CU and cap is None:
+        ok &= (S.s0.values <= CAP_CU) | (S.nf.values >= 2)
     S = S[ok].reset_index(drop=True)
     S['ten'] = [_ten(r) for r in S.itertuples()]
     return S
@@ -547,7 +564,8 @@ def signals6(D, P, mask, C=None, cap=S_CAP, s_max=S_MAX, base=None, di_kem=True,
 def trades6(D, S, f=None, gio=True):
     """Chấm lệnh như v5.trades: mỗi tín hiệu một lệnh, đích 2 lần stop-loss, phí 0,5 điểm, thoát sau 240 nến hoặc hết phiên. gio (xem đầu file):
     bỏ lệnh vào trong giờ cấm, đóng sớm lệnh vắt qua mốc; thêm cột dong_som, moc_ten."""
-    T = trap.score(D, S if f is None else S[f], rr=v2.RR, max_bars=v2.MAX_BARS, one=False)
+    smax = S_CAP - 1e-9 if S_CAP else np.inf              # khoảng stop-loss tính từ giá vào cũng phải dưới S_CAP
+    T = trap.score(D, S if f is None else S[f], rr=v2.RR, max_bars=v2.MAX_BARS, one=False, smax=smax)
     return T if gio is False else giocam.ap(D, T, cost=trap.COST, **({} if gio is True else gio))
 
 
@@ -575,7 +593,7 @@ def ban6(D, P, mask, N=None, gio=True, nam=False, **kw):
 def bang_review(D, P, m, N=None, gio=True):
     """-> (S, T): MỌI tín hiệu bản 6 kèm cột bối cảnh (cả 'range', 'khac') và moc_cam (tên mốc giờ cấm, '' = được vào); T = bảng đã chấm, sắp
     theo i_sig, KHÔNG có các lệnh bị giờ cấm, có thêm dong_som (bị đóng trước mốc) và moc_ten (tên mốc đó). Lệnh số x trên trang review là dòng
-    x − 1 của T. Stop-loss tính từ giá vào dưới 2 điểm cũng không vào (trap.score). Danh sách mốc để vẽ vạch dọc: gio.moc_nen(D)."""
+    x − 1 của T. Stop-loss tính từ giá vào dưới 2 điểm hoặc từ S_CAP điểm trở lên cũng không vào. Danh sách mốc để vẽ vạch dọc: gio.moc_nen(D)."""
     S = boi_canh(D, P, signals6(D, P, m), N)
     S['moc_cam'] = _moc_cam(D, S, gio)
     return S, trades6(D, S, gio=gio)

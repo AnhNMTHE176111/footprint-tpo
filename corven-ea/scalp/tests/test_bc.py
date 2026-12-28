@@ -233,10 +233,10 @@ def test_uu_tien(sd, rg, rt, tr, tai, ctx, hl):
 @side
 @pytest.mark.parametrize('close, ok', [(92.5, True), (92.25, False), (91.0, False), (96.0, True)], ids=['đúng giữa zone', 'dưới giữa', 'gần mép dưới', 'trên zone'])
 def test_zone_phai_nam_sau_lung(sd, close, ok):
-    """Zone 90 – 95: buy cần đóng cửa từ 92,5 trở lên. zone_mid = False: chỉ cần tại zone như trước."""
-    x = buy(sd, tai=True, close=close)
+    """Mặc định chỉ cần tại zone. zone_mid = True (vòng 1 – 3): zone 90 – 95, buy cần đóng cửa từ 92,5 trở lên."""
+    x = buy(sd, tai=True, close=close, zone_mid=True)
     assert (x.at_zone, x.z_mid_ok, x.ctx, x.hop_luu) == (True, ok, 'zone' if ok else 'khac', int(ok))
-    y = buy(sd, tai=True, close=close, zone_mid=False)
+    y = buy(sd, tai=True, close=close)
     assert (y.z_mid_ok, y.ctx, y.hop_luu) == (ok, 'zone', 1)
     assert not buy(sd, close=close).z_mid_ok and buy(sd, close=close).z_den == ''
 
@@ -329,8 +329,8 @@ def test_that_bat_bien(real):
     assert not (X.brk_rt & (X.brk_fail | X.brk_fail_ng)).any()
     assert X.brk_age[X.brk_rt].between(0, vung.W_BRK).all() and (X.brk_ext[X.brk_rt] > 0).all()
     assert (X.at_zone == (X.z_id >= 0)).all()
-    assert (X.hop_luu == X.brk_rt_sau.astype(int) + X.ctx_trend + X.ctx_rev + (X.z_mid_ok & X.z_gan)).all()
-    assert not (X.z_mid_ok & ~X.at_zone).any() and (X.at_zone & ~X.z_mid_ok).any() and X.z_mid_ok[X.ctx == 'zone'].all()
+    assert (X.hop_luu == X.brk_rt_sau.astype(int) + X.ctx_trend + X.ctx_rev + X.z_gan).all()
+    assert not (X.z_mid_ok & ~X.at_zone).any() and (X.at_zone & ~X.z_mid_ok).any() and not X.z_mid_ok[X.ctx == 'zone'].all()
     s0 = s * (real.P['c'][S.i_sig.values] - S.sl)
     assert (X.z_gan == (X.at_zone & (X.z_dist <= s0))).all() and X.z_gan[X.ctx == 'zone'].all() and X.z_gan[X.at_zone & X.z_in].all()
     assert (X.z_dist[X.z_in] == 0).all() and (X.z_mid_ok & ~X.z_gan).any()
@@ -363,8 +363,7 @@ def cham(real, r, x, K=3.0, mode='P'):
     trend, rev = pb and T['n_brk'][j] >= 2, pb and T['n_brk'][j] == 1 and T['brk_kind'][j] == 2
     z = bool(((real.G.Z.i_known <= j) & (j <= real.G.Z.i_exp) & ((lo <= real.G.Z.hi) & (c >= real.G.Z.lo) if r.side > 0 else
                                                                 (hi >= real.G.Z.lo) & (c <= real.G.Z.hi))).any())
-    giua = z and (c >= (x.z_lo + x.z_hi) / 2 if r.side > 0 else c <= (x.z_lo + x.z_hi) / 2)          # zone được chọn: test_vung.py kiểm riêng
-    giua = giua and max(c - x.z_hi if r.side > 0 else x.z_lo - c, 0) <= abs(c - r.sl)                # mục 8.1: không xa hơn stop-loss
+    giua = z and max(c - x.z_hi if r.side > 0 else x.z_lo - c, 0) <= abs(c - r.sl)                # mục 8.1: không xa hơn stop-loss
     ctx = ('range' if R['rg_busy'][j] else 'pha_range' if sau else 'xu_huong' if trend else 'dao_chieu' if rev else 'pha_ct' if ct else 'zone' if giua else 'khac')
     return pb, dep, low, rt, sau, trend, rev, z, ctx
 
@@ -437,7 +436,7 @@ def test_that_api(real):
     V = bc.context(D, P, S, N=real.G, zone_gan=False)             # chỉ đổi ở lệnh có zone sau lưng nhưng xa hơn stop-loss
     pd.testing.assert_frame_equal(V.drop(columns=q), real.X.drop(columns=q))
     d = V.hop_luu != real.X.hop_luu
-    assert d.any() and (d == (real.X.z_mid_ok & ~real.X.z_gan)).all() and (V.ctx == real.X.ctx)[~d].all()
+    assert d.any() and (d == (real.X.at_zone & ~real.X.z_gan)).all() and (V.ctx == real.X.ctx)[~d].all()
     assert set(zip(V.ctx[V.ctx != real.X.ctx], real.X.ctx[V.ctx != real.X.ctx])) == {('zone', 'khac')}
     pd.testing.assert_frame_equal(bc.context(D, P, S.drop(columns='s0'), N=real.G), real.X)       # không có s0 thì tính từ sl
     K = S[['side', 'i_k0', 'i_sig']]

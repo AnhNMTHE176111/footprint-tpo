@@ -66,7 +66,7 @@ function apply(keep){const cur=list[pos],f=i=>$(i).value;list=[];R.tr.forEach((r
  if(TRAP){if(q&&(r[17]&q)!=q)return}else if(q==='1'&&!los||q==='2'&&!tr||q==='3'&&!(los&&tr)||q==='4'&&!ng)return;
  const dn=!!rev[i+1];if(f('fR')==='1'&&!dn||f('fR')==='0'&&dn)return;list.push(i)});
  pos=Math.max(0,list.indexOf(keep??cur));show()}
-let truoc=-1;function show(){const n=list.length;if(list[pos]!==truoc){truoc=list[pos];vp=sh=0}$('empty').style.display=n?'none':'grid';$('pos').value=n?pos+1:0;$('tot').textContent='/ '+n.toLocaleString('vi-VN');
+let truoc=-1,sanSang=false;function show(){const n=list.length;if(list[pos]!==truoc){truoc=list[pos];vp=sh=0;if(n&&sanSang)try{history.replaceState(null,'','#'+(list[pos]+1))}catch(e){}}$('empty').style.display=n?'none':'grid';$('pos').value=n?pos+1:0;$('tot').textContent='/ '+n.toLocaleString('vi-VN');
  if(!n){$('info').textContent='';g.clearRect(0,0,cv.width,cv.height);geo=null;return}
  const i=list[pos],r=R.tr[i],w=v=>v>0?'thuận':v<0?'ngược':'chưa rõ',off=r[1]<R.roll?R.off:0,s=r[3];history.replaceState(null,'','#'+(i+1));if(TABS.length){last[tab]=i;try{localStorage.setItem(PK,JSON.stringify(last))}catch(e){}}
  const held=r[2]-r[1],SLp=r[14]??r[4]-12*s,TPp=r[15]??r[4]+24*s,pts=p=>(Math.abs(p-r[4])/4).toLocaleString('vi-VN'),res=r[16]??2;
@@ -186,5 +186,9 @@ $('png').onclick=()=>{if(list.length)cv.toBlob(b=>dl(b,`${R.png||'lenh-thua'}-${
 $('exp').onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';let s='\ufeffso_lenh,gio_vn,phia,'+(TABS.length?(R.tabcol||'kich_ban')+',':'')+'tin_hieu,danh_gia,nhan_xet\n';for(const i of Object.keys(rev).sort((a,b)=>a-b)){const r=R.tr[i-1];if(r)s+=[i,vn(TM[r[1]]).slice(0,16).replace('T',' '),r[3]>0?'buy':'sell',...(TABS.length?[q(`${r[20]+1}. ${TABS[r[20]].t}`)]:[]),q(r[18]||K[r[5]]+' M'+r[6]),q(rev[i].v==null?'':VERD[rev[i].v]),q(rev[i].n||'')].join(',')+'\n'}dl(new Blob([s],{type:'text/csv'}),R.exp||'nhan-xet-lenh-thua.csv')};
 // thu gọn / mở chi tiết setup + entry; mặc định thu gọn, nhớ lựa chọn
 {const k='nq-xem-lenh-chi-tiet';let mo=false;try{mo=localStorage.getItem(k)==='1'}catch(e){}const f=()=>{document.body.classList.toggle('gonct',!mo);$('ct').textContent=mo?'▲ Thu gọn chi tiết':'▼ Xem chi tiết';$('ct').setAttribute('aria-expanded',mo)};f();$('ct').onclick=()=>{mo=!mo;f();try{localStorage.setItem(k,mo?'1':'0')}catch(e){}$('ct').blur()}}
-new ResizeObserver(draw).observe($('wrap'));{const h=(parseInt(location.hash.slice(1))||0)-1,ok=h>=0&&h<R.tr.length;if(TABS.length){tab=ok?R.tr[h][20]:0;drawTabs()}apply(ok?h:TABS.length?last[tab]:0)}
+new ResizeObserver(draw).observe($('wrap'));
+// số lệnh trên địa chỉ (#17) luôn khớp lệnh đang xem: đổi # thì nhảy tới lệnh đó, bấm Trước / Sau thì # đổi theo
+const tuDiaChi=()=>{const h=(parseInt(location.hash.slice(1))||0)-1;return h>=0&&h<R.tr.length?h:-1};
+{const h=tuDiaChi(),ok=h>=0;if(TABS.length){tab=ok?R.tr[h][20]:0;drawTabs()}sanSang=true;apply(ok?h:TABS.length?last[tab]:0)}
+addEventListener('hashchange',()=>{const h=tuDiaChi();if(h<0||h===list[pos])return;if(TABS.length&&tab>=0){tab=R.tr[h][20];drawTabs()}apply(h);if(list[pos]!==h){for(const i of['fK','fQ','fS','fP','fA','fR'])$(i).value='';apply(h)}});
 </script></body></html>

@@ -439,6 +439,21 @@ Bối cảnh, R:R 1:2, hoà vốn 34,7 % (tín hiệu và số thứ tự lệnh
 
 Chưa có lợi thế. Range ít đi nên 499 lệnh trước đây bị chặn vì "đang trong range" nay thành "Thuận cấu trúc". Giai đoạn 2 vẫn chưa mở.
 
+## 4l. Phân kỳ CVD: so đỉnh đáy bằng râu hay bằng thân nến (2026-12-29)
+
+`r24_phan_ky_rau.py` → `out/phan_ky_rau.txt`. Giai đoạn học, 65 phiên. Phân kỳ theo cách tool của tài liệu chọn đỉnh đáy (vượt 10 nến bên trái, chờ 2 nến,
+hai đỉnh cách 3 – 60 nến, cùng phiên); "đúng" = đi đúng 1 lần biên độ nến trung bình trước khi đi sai 1 lần (ngẫu nhiên ≈ 50 %), chưa tính phí:
+
+| Khung | Giá râu, CVD râu | Giá thân, CVD thân | Thân trừ râu (khoảng 90 %) | Mọi đỉnh đáy, không cần phân kỳ |
+|---|---|---|---|---|
+| M1 (không có râu CVD) | 49,7 % (2.012 tín hiệu) | 50,1 % (1.983) | +0,4 (−1,3..+2,3) | 49,5 % |
+| M5 | 50,7 % (393) | 50,0 % (378) | −0,7 (−4,9..+3,2) | 50,7 % |
+| M15 | 46,5 % (116) | 38,0 % (116) | −8,5 (−17,6..−0,1) | 46,3 % |
+
+Ở M15 bản thân kém hơn theo đích 1:1 nhưng lại hơn theo đích 1:2 (+5,2; −3,5..+13,6) với 116 tín hiệu: nhiễu. Phân kỳ của bản 6 trên M1 (đứng riêng, R:R 1:2, có phí,
+stop-loss qua râu): so giá bằng râu 470 lệnh, 7,2 lệnh / ngày, thắng 31,3 %, R −0,089, 9.661 $; so bằng thân 508 lệnh, 7,8 lệnh / ngày, thắng 32,1 %, R −0,068, 9.723 $
+(hoà vốn 34,8 %). Không cách đo nào hơn cách nào, và không cách nào hơn mức ngẫu nhiên. Nến CVD của M5 / M15 dựng từ CVD cuối từng nến M1 nên râu CVD thật có thể dài hơn.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -478,6 +493,7 @@ python r20_cau_truc.py           # số mô tả cấu trúc thị trường -> 
 python r22_ban6.py               # bản 6: tín hiệu + bối cảnh + giờ cấm, giai đoạn học -> out/ban6_do.txt
 python r23_vong1.py              # vòng cải tiến 1 của bản 6 -> out/ban6_vong1.txt
 python ve_v6.py                  # trang xem lệnh bản 6 -> out/xem_lenh_v6.html
+python r24_phan_ky_rau.py        # phân kỳ CVD: so đỉnh đáy bằng râu hay thân nến -> out/phan_ky_rau.txt
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·

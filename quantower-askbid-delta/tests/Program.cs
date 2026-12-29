@@ -158,10 +158,47 @@ static class T
             Check(real * 100.0 / total < 1.0, $"đúng như đã đo: chỉ {real * 100.0 / total:0.00}% nến có râu thật, còn lại phải dựng từ tick");
         }
 
+        ResetNqTests(dir);
         StrengthTests(dir);
 
         Console.WriteLine($"\n=> {ok} OK, {fail} FAIL");
         return fail == 0 ? 0 : 1;
+    }
+
+    // Đặt lại hằng ngày trên NQ thật: mốc 05:00 VN phải rơi đúng nến đầu phiên cả mùa hè (mở 05:00) lẫn mùa đông (mở 06:00)
+    static void ResetNqTests(string dir)
+    {
+        Console.WriteLine("[5b] Đặt lại về 0 mỗi ngày giao dịch trên NQ M1 thật");
+        string f = Path.Combine(dir, "fp_NQ_XCME_Time_20260618-20261215_180d_bars.csv");
+        if (!File.Exists(f)) { Console.WriteLine("  (bỏ qua: không thấy file NQ)"); return; }
+        var lines = File.ReadLines(f); var hdr = lines.First().Split(',');
+        int iD = Array.IndexOf(hdr, "delta"), iV = Array.IndexOf(hdr, "volume"), iDt = Array.IndexOf(hdr, "datetime");
+        var raw = new List<RawBar>();
+        foreach (var ln in lines.Skip(1))
+        {
+            var p = ln.Split(',');
+            double d = double.Parse(p[iD], CultureInfo.InvariantCulture);
+            raw.Add(new RawBar { TimeUtcTicks = DateTime.Parse(p[iDt], CultureInfo.InvariantCulture).Ticks, HasVa = true, Trades = 2,
+                                 Volume = double.Parse(p[iV], CultureInfo.InvariantCulture), Delta = d, QtMax = d, QtMin = d });
+        }
+        var ch = DeltaCore.BuildChain(raw, null, false, true, 7, 300);
+        int resets = 0, noGap = 0, summer = 0, winter = 0, notZero = 0, broken = 0;
+        for (int i = 1; i < ch.Length; i++)
+        {
+            bool newDay = DeltaCore.DayKey(raw[i].TimeUtcTicks, 7, 300) != DeltaCore.DayKey(raw[i - 1].TimeUtcTicks, 7, 300);
+            if (!newDay) { if (ch[i].Open != ch[i - 1].Close) broken++; continue; }
+            resets++;
+            if (ch[i].Open != 0) notZero++;
+            if (raw[i].TimeUtcTicks - raw[i - 1].TimeUtcTicks < 55 * TimeSpan.TicksPerMinute)
+            { noGap++; Console.WriteLine($"  mốc không trùng giờ nghỉ: {new DateTime(raw[i].TimeUtcTicks):yyyy-MM-dd HH:mm} UTC"); }
+            int h = new DateTime(raw[i].TimeUtcTicks).Hour;
+            if (h == 22) summer++; else if (h == 23) winter++;
+        }
+        Console.WriteLine($"  {raw.Count:N0} nến · {resets} lần đặt lại · mở 05:00 VN: {summer} · mở 06:00 VN: {winter}");
+        Check(resets > 100 && notZero == 0, "mọi ngày giao dịch mới đều mở từ 0");
+        Check(broken == 0, "trong cùng ngày: Open = Close nến trước, không đặt lại giữa phiên");
+        Check(noGap == 0, "mốc đặt lại luôn rơi vào nến đầu tiên sau giờ nghỉ CME");
+        Check(summer > 50 && winter > 10, "đúng cả giờ mùa hè lẫn giờ mùa đông");
     }
 
     // nến từng-nến (Open = 0) có sẵn đỉnh/đáy

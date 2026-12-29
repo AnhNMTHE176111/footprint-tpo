@@ -88,7 +88,7 @@ class Nguon:
 
     def rg(self, tf):
         if tf not in self._rg:
-            self._rg[tf] = them_tol(vung.range_ctx(self.D, tf, cache=self.cache))
+            self._rg[tf] = them_tol(vung.range_m1(self.D, cache=self.cache) if tf == 1 else vung.range_ctx(self.D, tf, cache=self.cache))
         return self._rg[tf]
 
     @property

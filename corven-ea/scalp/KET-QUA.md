@@ -414,6 +414,31 @@ chính thức. Mỗi lệnh ghi kèm hồi nông / hồi sâu (mốc: 3 lần bi
 Chưa có lợi thế. Hồi nông hơn hồi sâu 8,4 điểm phần trăm (90 %: +1,0..+15,8), nhưng nhóm này được chú ý sau khi đã xem nhiều dòng số trên cùng 65 phiên.
 Chi tiết: `out/ban6_do.txt`. Trang review: `out/xem_lenh_v6.html`; số thứ tự lệnh giữ như vòng 4. Giai đoạn 2 vẫn chưa mở.
 
+## 4k. Bản 6, vòng 6: chỉ giữ range đẹp (2026-12-29)
+
+Luật ở SPEC-BAN6.md mục 8.5. Giai đoạn học, 65 phiên:
+
+| | Range cũ | Range đẹp |
+|---|---|---|
+| Range mỗi phiên | 24,8 | 6,1 |
+| Thời gian ở trong range | 48 % | 12 % |
+| Bị đóng ngoài trong ≤ 3 nến sau khi vẽ | 51 % | 29 % |
+
+18/06 18:41 → 20:27 không còn range; lệnh 12 chuyển từ "Phá range rồi retest" sang "Thuận cấu trúc". Soi mắt 12 cửa sổ 4 giờ chưa từng xem (trước khi thêm luật không vắt qua
+mở cửa Mỹ): 19 hộp gồm 8 đẹp, 5 hình đẹp nhưng vẽ ≤ 5 nến trước khi phá, 5 tạm, 1 xấu (hộp 26/06 vắt qua mở cửa Mỹ, nay đã hết). Hạn chế: hộp được biết muộn (trung vị 36 nến),
+và range ngang ≥ 30 nến giữa trend vẫn được vẽ.
+
+Bối cảnh, R:R 1:2, hoà vốn 34,7 % (tín hiệu và số thứ tự lệnh không đổi; zone dựng lại theo SessionZones 29/12, riêng việc này thêm 9 lệnh "Tại zone"):
+
+| Nhóm | Lệnh | Mỗi ngày | SL giữa | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
+|---|---|---|---|---|---|---|---|
+| Cả ba bối cảnh | 1.489 | 22,9 | 14,25 | 32,7 % | −0,036 | −0,10..+0,03 | 9.568 |
+| Phá range rồi retest | 38 | 0,6 | 13,0 | 23,7 % | −0,258 | −0,59..+0,05 | 9.921 |
+| Thuận cấu trúc | 1.198 | 18,4 | 14,25 | 32,4 % | −0,049 | −0,13..+0,03 | 9.526 |
+| Tại zone | 253 | 3,9 | 14,75 | 35,6 % | +0,059 | −0,08..+0,21 | 10.121 |
+
+Chưa có lợi thế. Range ít đi nên 499 lệnh trước đây bị chặn vì "đang trong range" nay thành "Thuận cấu trúc". Giai đoạn 2 vẫn chưa mở.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -457,5 +482,5 @@ python ve_v6.py                  # trang xem lệnh bản 6 -> out/xem_lenh_v6.h
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
 `bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review ·
-`cau_truc.py` cấu trúc thị trường · `vung.py` Range Box và zone · `v6.py` tín hiệu bản 6 · `bc.py` bối cảnh · `gio.py` giờ cấm.
+`cau_truc.py` cấu trúc thị trường · `range_dep.py` range đẹp · `vung.py` range và zone · `v6.py` tín hiệu bản 6 · `bc.py` bối cảnh · `gio.py` giờ cấm.
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

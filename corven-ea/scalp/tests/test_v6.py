@@ -607,12 +607,12 @@ def test_mo_sl():
 
 
 def test_luat_cu(sig, monkeypatch):
-    for m, k in ((v6, 'S_CAP'), (v6, 'CAP_CU'), (v6, 'STK_CF'), (v6.giocam, 'TIN'), (v6.giocam, 'LICH'), (v6.vung, 'ZONE')):
+    for m, k in ((v6, 'S_CAP'), (v6, 'CAP_CU'), (v6, 'STK_CF'), (v6.giocam, 'TIN'), (v6.giocam, 'LICH'), (v6.vung, 'ZONE'), (v6.vung, 'RANGE_M1')):
         monkeypatch.setattr(m, k, getattr(m, k))                             # trả lại sau test
     v6.luat_cu()
     n = lambda *a: len(sig(*a))
     assert n([('DIV', 40)]) == 1 and n([('DIV', 40.25)]) == 0 and n([('TRAPB', 41), ('DIV', 41)]) == 1
-    assert v6.giocam.TIN == v6.giocam.TIN_CU and not v6.STK_CF
+    assert v6.giocam.TIN == v6.giocam.TIN_CU and not v6.STK_CF and v6.vung.RANGE_M1 == 'cu'
 
 
 def test_trades6(monkeypatch):

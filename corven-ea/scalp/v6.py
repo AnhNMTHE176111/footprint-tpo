@@ -80,7 +80,7 @@ def luat_cu():
     global S_CAP, CAP_CU, STK_CF
     S_CAP, CAP_CU, STK_CF = 0.0, 40.0, False
     giocam.TIN, giocam.LICH = giocam.TIN_CU, ''
-    vung.ZONE = vung.ZONE_CU
+    vung.ZONE, vung.RANGE_M1 = vung.ZONE_CU, 'cu'
 
 
 # ---------------------------------------------------------------- 3.0 bóng chạm thân, mảng dùng chung

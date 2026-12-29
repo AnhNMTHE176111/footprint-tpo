@@ -395,6 +395,14 @@ Mỹ + tin đỏ USD Forex Factory (`lich_tin.csv`), không còn giờ cố đ�
 Được vào: `pha_range`, `thuan_ct` (= `pb` hoặc `no_pb`), `zone` (`bc.VAO3`, cột `nhom`); `ct_hoi` và `ct_pha` chỉ là nhãn phụ. Cột `ctx` bảy loại giữ lại để đo.
 Zone: `vung.ZONE` dựng bằng `dung_zone.py` từ SessionZones hiện tại; `vung.ZONE_CU` chỉ cho r21 / r23. Số đo: KET-QUA.md mục 4j.
 
+### 8.5 Range đẹp (2026-12-29)
+
+Người học: chỉ vẽ range khi "thực sự là range đẹp và rõ ràng, không bị nhiễu động hay chồng chéo nhau"; 18/06 18:41 → 20:27 là nhịp tăng, không được có range.
+Range M1 của bối cảnh và trang review = `vung.range_m1(D)` = `range_dep.py` (luật đầy đủ ở đầu file): ≥ 30 nến đi ngang, ≥ 5 lượt chạm luân phiên hai cạnh,
+mỗi cạnh ≥ 2 lượt, dài ≥ 12 nến cho mỗi 1 lần biên độ nến trung bình của chiều cao, lần chạm cuối không nới biên, nến xác nhận đóng ở nửa giữa hộp, không vắt qua
+mở cửa phiên Mỹ, mỗi lúc một range. Thay cho Range Box ở mục 2.1 / 4 trên khung M1; Range Box M5 giữ nguyên để đo. `vung.RANGE_M1 = 'cu'` (r21, r23) trả về range cũ.
+Ngưỡng chọn theo hình dáng, không theo lãi lỗ. Số đo: KET-QUA.md mục 4k.
+
 ## 9. Luật của người học (2026-12-28) — nguyên văn rút gọn
 
 1. Trap thì không cần nến xác nhận nổ bóng.

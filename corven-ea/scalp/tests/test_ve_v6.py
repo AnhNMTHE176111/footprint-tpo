@@ -94,7 +94,7 @@ def test_chi_so_nen(tr):
 def test_lop_ve_khop_mang(tr):
     """Trải các đoạn / hộp trong trang ra lại từng nến thì đúng bằng mảng của cau_truc và vung."""
     D, R, A, N = tr['D'], tr['R'], tr['A'], tr['N']
-    G, V = cau_truc.build(D, 3.0, 'P'), vung.range_ctx(D, 1)
+    G, V = cau_truc.build(D, 3.0, 'P'), vung.range_m1(D)
     for k, a, f in (('tr', 'trend', 1), ('so', 'strong', 4), ('wk', 'weak', 4)):
         y = np.full(N - A, np.nan)
         for i, j, v in R['st'][k]:

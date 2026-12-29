@@ -196,6 +196,7 @@ def do(B, T, C, ban=5):
 
 def main(ban=5):
     B = base(); D, P = B.D, B.P
+    vung.RANGE_M1 = 'cu'                                  # ảnh chụp cũ: range trước 29/12
     N = bc.Nguon(D, Z=vung.zones(vung.ZONE_CU))          # ảnh chụp cũ: zone trước 28/12
     T0, C0 = lay_lenh(B, ban), doi_chung(B)
     assert B.m[T0.i_sig.values].all() and B.m[C0.i_sig.values].all()          # chỉ giai đoạn học

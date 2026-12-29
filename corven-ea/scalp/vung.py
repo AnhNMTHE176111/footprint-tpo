@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Range và zone cho bản 6 (SPEC-BAN6.md mục 2). Chỉ NQ. Không chấm lệnh.
 
+RANGE M1 HIỆN HÀNH là range_m1(D): range đẹp của range_dep.py, cùng dạng kết quả với range_ctx. range_ctx giữ cho khung M5 và các ảnh chụp cũ.
+
 A. RANGE — range_ctx(D, tf=1 | 5): chạy NGUYÊN máy trạng thái quantower-range/research/range_proto.py (RangeEngine, Params() mặc định,
    tick 0,25) trên nến khung tf, mỗi đoạn D.seg một engine mới, rồi trải kết quả ra nến M1. Trả dict:
 
@@ -59,6 +61,8 @@ for _p in (os.path.join(HERE, '..', 'engine'), os.path.join(HERE, '..', '..', 'q
         sys.path.append(_p)
 import data              # noqa: E402
 import range_proto as rp  # noqa: E402
+import gio               # noqa: E402
+import range_dep         # noqa: E402
 
 W_BRK = 60               # số nến M1 giữ lần phá gần nhất sau nến xác nhận
 TICK = 0.25
@@ -181,18 +185,50 @@ def range_ctx(D, tf=1, p=None, cache=True):
     """Range trên khung tf phút (1 hoặc 5) trải ra nến M1 — xem docstring đầu file. Bộ đệm ở data.out_dir('NQ'); tên file mang khung,
     tham số và dấu vân tay của dữ liệu + mã nguồn engine, nên đổi một trong các thứ đó thì tự dựng lại."""
     p = p or rp.Params()
+    return _dem(_key(D, tf, p), lambda: _build(D, tf, p), cache)
+
+
+def _dem(ten, dung, cache):
     if not cache:
-        return _build(D, tf, p)
-    f = os.path.join(data.out_dir('NQ'), _key(D, tf, p))
+        return dung()
+    f = os.path.join(data.out_dir('NQ'), ten)
     if os.path.exists(f):
         with open(f, 'rb') as fh:
             return pickle.load(fh)
-    R = _build(D, tf, p)
+    R = dung()
     tmp = '%s.%d.tmp' % (f, os.getpid())
     with open(tmp, 'wb') as fh:
         pickle.dump(R, fh, protocol=4)
     os.replace(tmp, f)
     return R
+
+
+RANGE_M1 = 'dep'         # range M1 hiện hành: 'dep' = range_dep.py (từ 2026-12-29); 'cu' = Range Box gốc (các ảnh chụp r21, r23)
+
+
+def range_m1(D, cache=True, p=None):
+    """Range M1 dùng cho bối cảnh và trang review, cùng dạng kết quả với range_ctx(D, 1) (bảng ranges có abr thay mbr)."""
+    if RANGE_M1 == 'cu':
+        return range_ctx(D, 1, cache=cache)
+    p = p or range_dep.Params()
+    M = gio.moc_nen(D, tin=False)
+    moc = M.bar.to_numpy(np.int64)
+    h = hashlib.blake2b(digest_size=8)
+    for x in (D.t, D.o, D.h, D.l, D.c, D.seg, D.sess, moc):
+        h.update(np.ascontiguousarray(x).tobytes())
+    h.update((inspect.getsource(range_dep) + inspect.getsource(_dep) + inspect.getsource(_last_break) + repr((W_BRK, p))).encode('utf-8'))
+    return _dem('scalp_range_dep_%s.pkl' % h.hexdigest(), lambda: _dep(D, p, moc), cache)
+
+
+def _dep(D, p, moc):
+    F, I, evs, rgs = range_dep.run(D, p, moc)
+    R = {'rg_' + q: F[:, u] for u, q in enumerate(RG_F)}
+    R.update({'rg_' + q: I[:, u] for u, q in enumerate(RG_I)})
+    R['rg_busy'] = np.isin(R['rg_state'], (range_dep.ACTIVE, range_dep.PENDING))
+    ev = pd.DataFrame(evs, columns=EV_COLS).astype({q: np.int64 for q in ('j', 'side', 'start', 'ref', 'rid', 'seg', 'bar')})
+    R['rg_pos'] = (D.c - R['rg_bot']) / (R['rg_top'] - R['rg_bot'])
+    R.update(_last_break(D.c, np.asarray(D.seg), ev))
+    return dict(R, events=ev, ranges=rgs)
 
 
 # ================================================================ B. zone

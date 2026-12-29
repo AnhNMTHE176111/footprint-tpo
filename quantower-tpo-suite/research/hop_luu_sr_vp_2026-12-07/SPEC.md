@@ -119,6 +119,11 @@ duyệt, giữ vùng z nếu với mọi vùng k đã giữ `max(z.lo, k.lo) −
 
 Kết quả = mọi vùng đã giữ, sắp theo `lo`. **Không còn trần số vùng.** Mỗi vùng có `kind` = `hl` | `hvn`.
 
+> **2026-12-29 — hộp chờ không bị quên khi sang tuần mới:** HVN ngày của mọi phiên đã đóng thuộc các tuần cũ (`HlFreshDays` = 99 ⇒ cả cửa sổ 30 ngày) được phát
+> thêm với cờ `fresh_only` / `FreshOnly`: chỉ xét hộp chờ, không vào `hits` của cụm nào ⇒ vùng hợp lưu không đổi. Luật rời đi ≥ 2 U, quay lại, HVN "đẹp" giữ nguyên.
+> Trước đó HVN ngày chỉ lấy hôm qua + tuần này nên vùng giá chưa quay lại biến mất vào thứ Hai / thứ Ba (ca người dùng: HVN + POC ngày 24/12 ở ~28.351, xem ngày 29/12).
+> Đo NQZ26: số hộp chờ TB 0,28 → 1,88 (tối đa 4); chỉ 5 phiên: 0,59.
+
 ### 0.8 Nhãn và cách vẽ
 
 **Nhãn vùng hợp lưu**: `"{Kháng cự|Hỗ trợ} · {n} lần · {thành phần}"`. Thành phần: **mỗi kỳ một cụm từ**, các loại trong kỳ nối bằng `/`, rồi tới tên kỳ;

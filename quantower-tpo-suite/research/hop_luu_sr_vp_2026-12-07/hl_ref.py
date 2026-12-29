@@ -39,6 +39,7 @@ P = dict(
     HlDayHvn=1,       # LẦN 3: số phiên đã đóng gần nhất lấy HVN ngày (1 = chỉ hôm qua; trước là 5)
     HlDayWeek=1,      # 2026-12-15: thêm HVN ngày của MỌI phiên đã đóng trong tuần này (thứ 4 ⇒ thứ 3 + thứ 2); tuần cũ dùng HVN tuần
     HlAway=2.0,       # LẦN 3 — hộp HVN "chưa quay lại": sau khi profile chốt, giá từng cách MÉP hộp ≥ 2 U (= HvnAway đang có)
+    HlFreshDays=99,   # 2026-12-29 — HVN ngày của các phiên TUẦN CŨ chỉ dùng làm hộp chờ 'chưa quay lại': xét tối đa bấy nhiêu phiên đã đóng (99 = cả cửa sổ); 0 = tắt
     HlFreshBoth=1,    # LẦN 3 — hộp "đẹp" = đạt CẢ HAI điều kiện của HvnClusters (Lon và Noi); 0 = đạt một trong hai là đủ
     HlWC=0.35,        # 2026-12-15: bề rộng gom điểm quay đầu của vùng hợp lưu (×U); WC 0,30 của vùng mạnh giữ nguyên
     HlWMax=0.30,      # bề rộng vùng tối đa (×U), tính từ mép xa
@@ -268,7 +269,7 @@ def day_levels(S, d, p=P, cache=None):
         for nm in ('poc', 'vah', 'val', 'vwap'):
             out.append(dict(name=nm + '_' + ky, lo=st[nm], hi=st[nm], band=False))
 
-    def add_hvn(a, b, ky, mass):
+    def add_hvn(a, b, ky, mass, fresh_only=False):
         def fn():
             tk, tv = S.ticks_over(a, b)
             if len(tk) < 1: return []
@@ -277,7 +278,7 @@ def day_levels(S, d, p=P, cache=None):
             up /= (b - a + 1)
             return [(S.price(lo), S.price(hi), ms, bool(lon), bool(noi)) for lo, hi, pk, ms, lon, noi in hvn_clusters(tk, tv, S.tick, up, b - a + 1, mass, p)]
         for lo, hi, ms, lon, noi in memo('hvn', a, b, fn):
-            out.append(dict(name='hvn_' + ky, lo=lo, hi=hi, band=True, end=b, mass=ms, lon=lon, noi=noi))
+            out.append(dict(name='hvn_' + ky, lo=lo, hi=hi, band=True, end=b, mass=ms, lon=lon, noi=noi, **(dict(fresh_only=True) if fresh_only else {})))
 
     # --- tuần
     w = int(S.week_of[a0])
@@ -315,6 +316,14 @@ def day_levels(S, d, p=P, cache=None):
             out.append(dict(name='val_' + ky, lo=st['val'], hi=st['val'], band=False, near=True))
         for lo, hi, sg, x in memo('dl', a, b, lambda: delta_levels(S, a, b, st['vah'], st['val'], p)):
             out.append(dict(name=('dsell_' if sg < 0 else 'dbuy_') + ky, lo=lo, hi=hi, band=False, near=True, x=x))
+    # --- 2026-12-29: phiên của các tuần cũ — HVN ngày chỉ để xét hộp chờ (giá rời đi rồi mà chưa quay lại thì không được quên khi sang tuần mới)
+    while y >= 1 and k < p['HlFreshDays']:
+        a, b = S.days[y]
+        if b - a + 1 >= p['MinDayBars']:
+            k += 1; ky = 'd%d' % k
+            ky_ten[ky] = 'ngày ' + vn_date(S, a, p)
+            add_hvn(a, b, ky, p['HvnMassDay'], True)
+        y -= 1
     return out, ky_ten
 
 
@@ -413,7 +422,7 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
     for L in levels:
         if L.get('near'): continue
         hit = False
-        for c in cls:
+        for c in ([] if L.get('fresh_only') else cls):       # HVN ngày tuần cũ: không tạo / không đổi tên vùng hợp lưu, chỉ xét hộp chờ
             if touches(L, c['pmin'], c['pmax'], u, p): c['hits'].append(L); hit = True
         if hit or not L['band']: continue
         if p['HlFreshBoth'] and not (L['lon'] and L['noi']): continue
@@ -440,7 +449,7 @@ def structure(S, p=P, j=None, piv=None, levels=None, keep_all=False, cache=None)
                 if len(g) < p['HlNearMin']: continue
                 pts = [actn[ix] for ix in g]
                 pmin = min(q[3] for q in pts); pmax = max(q[3] for q in pts)
-                hits = [L for L in levels if touches(L, pmin, pmax, u, p)]
+                hits = [L for L in levels if not L.get('fresh_only') and touches(L, pmin, pmax, u, p)]
                 if not any(near_ok(L) for L in hits): continue
                 res['near'].append(dict(
                     pmin=pmin, pmax=pmax, n=len(pts), nhigh=sum(1 for q in pts if q[2] > 0), newest=max(q[0] for q in pts),

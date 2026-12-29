@@ -81,7 +81,7 @@ def main():
         fx = lambda i: int(i + st)
         out['cases'].append(dict(
             when_utc=when, note=note, last=int(last), start=int(st), j=fx(r['j']), now=r['now'], u=r['u'], ky_ten=r['ky_ten'],
-            levels=[dict(name=x['name'], lo=x['lo'], hi=x['hi'], band=x['band'], near=bool(x.get('near', False)), **(dict(x=x['x']) if 'x' in x else {}),
+            levels=[dict(name=x['name'], lo=x['lo'], hi=x['hi'], band=x['band'], near=bool(x.get('near', False)), fresh_only=bool(x.get('fresh_only', False)), **(dict(x=x['x']) if 'x' in x else {}),
                          **(dict(end=fx(x['end']), mass=x['mass'], lon=x['lon'], noi=x['noi']) if x['band'] else {})) for x in r['levels']],
             fresh=[dict(name=x['name'], lo=x['lo'], hi=x['hi'], end=fx(x['end']), state=x['state'], dir=x['dir'], away=fx(x['away']), touch=fx(x['touch']) if x['touch'] >= 0 else -1) for x in r['fresh']],
             clusters=[dict(pmin=x['pmin'], pmax=x['pmax'], n=x['n'], nhigh=x['nhigh'], newest=fx(x['newest']), oldest=fx(x['oldest']),

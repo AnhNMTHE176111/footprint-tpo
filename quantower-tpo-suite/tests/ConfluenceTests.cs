@@ -140,7 +140,7 @@ static partial class Tests
         int ok = 0, n = 0, nz = 0, nf = 0, nzNear = 0, nzHvn = 0, nNearCl = 0, nNearLv = 0, nX = 0, n0 = 0;
         var errs0 = new List<string>();
         var pj = f.Exp.RootElement.GetProperty("params");
-        Check(pj.GetProperty("HlNearDays").GetInt32() == p.HlNearDays && pj.GetProperty("HlNearMin").GetInt32() == p.HlNearMin
+        Check(pj.GetProperty("HlNearDays").GetInt32() == p.HlNearDays && pj.GetProperty("HlFreshDays").GetInt32() == p.HlFreshDays && pj.GetProperty("HlNearMin").GetInt32() == p.HlNearMin
               && pj.GetProperty("DltRowTicks").GetInt32() == p.DltRowTicks && Near(pj.GetProperty("DltMult").GetDouble(), p.DltMult, 1e-12)
               && pj.GetProperty("DltMinRows").GetInt32() == p.DltMinRows && Near(pj.GetProperty("HlWC").GetDouble(), p.HlWC, 1e-12)
               && pj.GetProperty("NMin").GetInt32() == p.HlNMin,
@@ -163,9 +163,9 @@ static partial class Tests
             var kc = r.KyTen.Select(x => x.Key + "=" + x.Value).OrderBy(x => x, StringComparer.Ordinal);
             if (!kt.SequenceEqual(kc)) errs.Add($"ky_ten C#={string.Join(",", kc)} PY={string.Join(",", kt)}");
             // levels: so theo tập (khoá chuỗi gồm cả cờ near); x của delta level so riêng với sai số 1e-9
-            string LvE(JsonElement x) => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.000000}|{x.GetProperty("hi").GetDouble():0.000000}|{x.GetProperty("band").GetBoolean()}|near={x.GetProperty("near").GetBoolean()}|x={x.TryGetProperty("x", out _)}"
+            string LvE(JsonElement x) => $"{x.GetProperty("name").GetString()}|{x.GetProperty("lo").GetDouble():0.000000}|{x.GetProperty("hi").GetDouble():0.000000}|{x.GetProperty("band").GetBoolean()}|near={x.GetProperty("near").GetBoolean()}|cho={x.GetProperty("fresh_only").GetBoolean()}|x={x.TryGetProperty("x", out _)}"
                 + (x.GetProperty("band").GetBoolean() ? $"|{x.GetProperty("end").GetInt32()}|{x.GetProperty("lon").GetBoolean()}|{x.GetProperty("noi").GetBoolean()}|{x.GetProperty("mass").GetDouble():0.000000000}" : "");
-            string LvC(SzLevel x) => $"{x.Name}|{x.Lo:0.000000}|{x.Hi:0.000000}|{x.IsHvn}|near={x.NearOnly}|x={!double.IsNaN(x.X)}" + (x.IsHvn ? $"|{x.End + start}|{x.Lon}|{x.Noi}|{x.Mass:0.000000000}" : "");
+            string LvC(SzLevel x) => $"{x.Name}|{x.Lo:0.000000}|{x.Hi:0.000000}|{x.IsHvn}|near={x.NearOnly}|cho={x.FreshOnly}|x={!double.IsNaN(x.X)}" + (x.IsHvn ? $"|{x.End + start}|{x.Lon}|{x.Noi}|{x.Mass:0.000000000}" : "");
             var lvE = cs.GetProperty("levels").EnumerateArray().Select(x => (k: LvE(x), x: x.TryGetProperty("x", out var xv) ? xv.GetDouble() : double.NaN))
                         .OrderBy(q => q.k, StringComparer.Ordinal).ToList();
             var lvC = r.Levels.Select(x => (k: LvC(x), x: x.X)).OrderBy(q => q.k, StringComparer.Ordinal).ToList();

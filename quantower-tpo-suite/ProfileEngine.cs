@@ -1320,6 +1320,7 @@ namespace TpoSuite
         public double HlWC = 0.35;        // bề rộng gom điểm quay đầu của vùng hợp lưu (×U), 2026-12-15 (vùng mạnh vẫn WC 0,30)
         public bool HlDayWeek = true;     // + HVN ngày của mọi phiên đã đóng trong tuần này (2026-12-15)
         public double HlAway = 2.0;       // hộp HVN chờ: giá đã rời mép hộp ≥ 2 U
+        public int HlFreshDays = 99;      // 2026-12-29: HVN ngày của phiên TUẦN CŨ chỉ để xét hộp chờ "chưa quay lại": tối đa bấy nhiêu phiên đã đóng (99 = cả cửa sổ); 0 = tắt
         public bool HlFreshBoth = true;   // hộp HVN "đẹp" = đạt cả Lon và Noi của HvnClusters
         public int VnOffsetHours = 7;     // ngày ghi trong nhãn tuần = ngày giờ VN của nến đầu tuần
         public int HlMaxNames = 3;        // nhãn: tối đa 3 cụm từ thành phần, còn lại "+n"
@@ -1352,6 +1353,7 @@ namespace TpoSuite
         public double BufLo = double.NaN, BufHi = double.NaN;   // HVN: mép ngoài vùng đệm (§14.3); mức khác: NaN ⇒ coi như = Lo/Hi
         public bool Lon, Noi;                                    // HVN: qua nhờ tỉ trọng khối lượng / nổi bật tại chỗ (vùng hợp lưu: hộp "đẹp")
         // Vùng hợp lưu, lớp gần (SPEC §0c.3): mức CHỈ dành cho lớp gần (VAH/VAL kỳ gần, delta level) — lớp 30 ngày và hộp HVN chờ bỏ qua.
+        public bool FreshOnly;          // HVN ngày của tuần cũ: chỉ xét hộp chờ, không tạo / không đổi tên vùng hợp lưu (2026-12-29)
         public bool NearOnly;
         public double X = double.NaN;                            // delta level: |delta| / trung vị |delta| các hàng
     }
@@ -2474,7 +2476,7 @@ namespace TpoSuite
                 void Add(string nm, double v) { if (!double.IsNaN(v)) outp.Add(new SzLevel { Name = nm + "_" + ky, Lo = v, Hi = v }); }
                 Add("poc", st.Poc); Add("vah", st.Vah); Add("val", st.Val); Add("vwap", st.Vwap);
             }
-            void AddHvn(int a, int b, string ky, double mass)
+            void AddHvn(int a, int b, string ky, double mass, bool freshOnly = false)
             {
                 var (tk, tv) = s.TicksOver(a, b);
                 if (tk.Length < 1) { apx = true; return; }      // thiếu khối lượng theo giá ⇒ không có hộp
@@ -2482,7 +2484,7 @@ namespace TpoSuite
                 up /= (b - a + 1);
                 foreach (var c in StrongZones.HvnClusters(tk, tv, s.Tick, up, b - a + 1, mass, p))
                     outp.Add(new SzLevel { Name = "hvn_" + ky, Lo = c.Lo, Hi = c.Hi, IsHvn = true, Peak = c.Peak, Mass = c.Mass, End = b,
-                                           Lon = c.Lon, Noi = c.Noi, BufLo = c.BufLo, BufHi = c.BufHi });
+                                           Lon = c.Lon, Noi = c.Noi, BufLo = c.BufLo, BufHi = c.BufHi, FreshOnly = freshOnly });
             }
 
             // kỳ gần (lớp gần, SPEC §0c.3): đúng các kỳ được dựng hvn_w0 / HVN ngày, cùng đoạn nến
@@ -2507,6 +2509,7 @@ namespace TpoSuite
                 AddHvn(a, b, ky, p.HvnMassWeek);
             }
             // --- ngày
+            int kd = 0, yd = d - 1;
             {
                 int k = 0, y = d - 1;
                 while (y >= 1)                                      // Days[0] = phiên đầu cửa sổ ⇒ bỏ
@@ -2526,6 +2529,7 @@ namespace TpoSuite
                     }
                     y--;
                 }
+                kd = k; yd = y;
             }
             if (!ten.ContainsKey("d1")) ten["d1"] = "hôm qua";
             // --- lớp gần (2026-12-24): SAU mọi mức cũ, mỗi kỳ gần (w0, d1, d2, …): VAH / VAL (trừ d1 — đã có ở trên) rồi các delta level.
@@ -2542,6 +2546,15 @@ namespace TpoSuite
                 }
                 foreach (var (lo, hi, sg, x) in StrongZones.DeltaLevels(s, a, b, st.Vah, st.Val, p))
                     outp.Add(new SzLevel { Name = (sg < 0 ? "dsell_" : "dbuy_") + ky, Lo = lo, Hi = hi, NearOnly = true, X = x });
+            }
+            // --- 2026-12-29: phiên của các tuần cũ — HVN ngày chỉ để xét hộp chờ (giá rời đi mà chưa quay lại thì không được quên khi sang tuần mới)
+            for (; yd >= 1 && kd < p.HlFreshDays; yd--)
+            {
+                var (a, b) = s.Days[yd];
+                if (b - a + 1 < p.MinDayBars) continue;
+                kd++; string ky = "d" + kd;
+                ten[ky] = "ngày " + VnDate(s.T[a], p);
+                if (a >= lastSp) AddHvn(a, b, ky, p.HvnMassDay, true);      // phiên trước chỗ nối hợp đồng ⇒ bỏ
             }
             approx = apx; kyTen = ten;
             return outp;
@@ -2607,7 +2620,7 @@ namespace TpoSuite
             {
                 if (L.NearOnly) continue;                       // mức chỉ dành cho lớp gần: không vào hits 30 ngày, không thành hộp chờ
                 bool hit = false;
-                foreach (var c in cls) if (Touches(L, c.pmin, c.pmax, u, p)) { c.hits.Add(L); hit = true; }
+                if (!L.FreshOnly) foreach (var c in cls) if (Touches(L, c.pmin, c.pmax, u, p)) { c.hits.Add(L); hit = true; }
                 if (hit || !L.IsHvn) continue;
                 if (p.HlFreshBoth ? !(L.Lon && L.Noi) : !(L.Lon || L.Noi)) continue;
                 var fs = FreshState(s, L, j, u, a0, p);
@@ -2644,7 +2657,7 @@ namespace TpoSuite
                         if (g.Count < p.HlNearMin) continue;
                         var pts = g.Select(ix => actn[ix]).ToList();
                         double pmin = pts.Min(q => q.Price), pmax = pts.Max(q => q.Price);
-                        var hits = levels.Where(L => Touches(L, pmin, pmax, u, p)).ToList();
+                        var hits = levels.Where(L => !L.FreshOnly && Touches(L, pmin, pmax, u, p)).ToList();
                         if (!hits.Any(NearOk)) continue;
                         res.NearClusters.Add(new HlCluster
                         {

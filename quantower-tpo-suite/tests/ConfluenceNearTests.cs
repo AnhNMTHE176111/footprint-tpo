@@ -81,7 +81,7 @@ static partial class Tests
     static SzLevel CopyLv(SzLevel x) => new SzLevel
     {
         Name = x.Name, Lo = x.Lo, Hi = x.Hi, IsHvn = x.IsHvn, Peak = x.Peak, Mass = x.Mass, End = x.End, Src = x.Src,
-        BufLo = x.BufLo, BufHi = x.BufHi, Lon = x.Lon, Noi = x.Noi, NearOnly = x.NearOnly, X = x.X,
+        BufLo = x.BufLo, BufHi = x.BufHi, Lon = x.Lon, Noi = x.Noi, NearOnly = x.NearOnly, FreshOnly = x.FreshOnly, X = x.X,
     };
 
     static void ConfluenceNearHandCases(Fx f)
@@ -123,6 +123,26 @@ static partial class Tests
             var c = rx.NearClusters.FirstOrDefault(q => q.Pmin == nc.Pmin && q.Pmax == nc.Pmax);
             Check(c != null && c.NearLayer && c.Names.Contains("poc_w1") && c.Names.Contains(extra.Name),
                   $"them {what} -> thanh cum lop gan, ten gom ca muc di kem (POC tuan truoc...)", c == null ? "khong co" : string.Join("+", c.Names));
+        }
+        // (2b) HVN ngày của tuần cũ (FreshOnly): không biến cụm yếu thành vùng, nhưng giá đã rời đi và chưa quay lại thì thành hộp chờ
+        {
+            var fo = r.Levels.Where(x => x.FreshOnly).ToList();
+            Check(fo.Count > 0 && fo.All(x => x.IsHvn && !x.NearOnly && x.Name.StartsWith("hvn_d")), "co HVN ngay cua phien tuan cu, chi danh cho hop cho", $"{fo.Count}");
+            var e = Ln("hvn_d9", false, true); e.FreshOnly = true;
+            var lv = weak.Select(CopyLv).ToList(); lv.Add(e);
+            Check(!HasNc(ComputeWithLevels(f, start, last, p, lv)), "HVN ngay tuan cu khong bien cum yeu thanh vung hop luu");
+            var pOff = p.Clone(); pOff.HlFreshDays = 0; int more = 0, bad = 0;
+            foreach (var c1 in cases)
+            {
+                int la = c1.GetProperty("last").GetInt32(), sa = c1.GetProperty("start").GetInt32(); double nw = c1.GetProperty("now").GetDouble();
+                var on = Confluence.Compute(Series(f, sa, la, p), p); var off = Confluence.Compute(Series(f, sa, la, pOff), pOff);
+                string Hl(HlResult q, StrongZoneParams pp) => string.Join(";", Confluence.Display(q, nw, f.Tick, pp).Where(z => z.Kind == "hl").Select(z => $"{z.Lo:R}-{z.Hi:R} {z.Label}"));
+                if (Hl(on, p) != Hl(off, pOff)) bad++;
+                more += on.Fresh.Count - off.Fresh.Count;
+                foreach (var q in on.Fresh)        // hộp "chưa quay lại": từ lúc rời đi tới nến đã đóng cuối không nến nào chạm hộp
+                    if (q.State == "moi") for (int i = q.Away + 1; i <= on.J; i++) if (f.H[sa + i] >= q.Lo && f.L[sa + i] <= q.Hi) { bad++; break; }
+            }
+            Check(bad == 0 && more > 0, "28 ca: them hop cho cua tuan cu, vung hop luu khong doi, hop 'chua quay lai' that su chua bi cham", $"them {more} hop, {bad} loi");
         }
         // HlNearMin = 0 ⇒ không có cụm lớp gần
         var p0 = p.Clone(); p0.HlNearMin = 0;

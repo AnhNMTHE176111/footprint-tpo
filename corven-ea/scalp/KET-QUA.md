@@ -454,6 +454,24 @@ hai đỉnh cách 3 – 60 nến, cùng phiên); "đúng" = đi đúng 1 lần b
 stop-loss qua râu): so giá bằng râu 470 lệnh, 7,2 lệnh / ngày, thắng 31,3 %, R −0,089, 9.661 $; so bằng thân 508 lệnh, 7,8 lệnh / ngày, thắng 32,1 %, R −0,068, 9.723 $
 (hoà vốn 34,8 %). Không cách đo nào hơn cách nào, và không cách nào hơn mức ngẫu nhiên. Nến CVD của M5 / M15 dựng từ CVD cuối từng nến M1 nên râu CVD thật có thể dài hơn.
 
+## 4m. Chỉ đánh đảo chiều tại zone, R:R 1:3 (2026-12-29)
+
+`r25_zone_dao_chieu.py` → `out/zone_dao_chieu.txt`. Giai đoạn học, 65 phiên. Lệnh = tín hiệu bản 6 tại zone (cụm nến chạm zone, giá đóng cách mép zone không xa hơn stop-loss),
+vào market ở giá mở nến kế nến xác nhận, phí 0,5 điểm, giờ cấm như bản 6. "Đảo chiều" = lệnh ngược hướng giá đi tới zone (20 nến trước cụm); "chuẩn" = thêm điều kiện cụm nến
+tạo đáy / đỉnh mới của 20 nến (dòng chính, định nghĩa viết trước khi xem số). Hoà vốn: 26,0 % ở 1:3, 34,7 % ở 1:2.
+
+| Nhóm | Lệnh | Mỗi ngày | Thắng 1:3 | R mỗi lệnh 1:3 (90 %) | 10.000 $ sau 1 tháng, 1:3 | Thắng 1:2 | 10.000 $, 1:2 |
+|---|---|---|---|---|---|---|---|
+| Đảo chiều chuẩn (dòng chính) | 169 | 2,6 | 24,3 % | −0,02 (−0,21..+0,19) | 9.973 | 34,3 % | 9.998 |
+| Đảo chiều rộng | 287 | 4,4 | 27,5 % | +0,10 (−0,04..+0,27) | 10.240 | 35,5 % | 10.103 |
+| – có bóng trap | 209 | 3,2 | 29,7 % | +0,20 (+0,02..+0,37) | 10.332 | 37,3 % | 10.177 |
+| – phần không tạo cực trị mới | 118 | 1,8 | 32,2 % | +0,28 (−0,04..+0,62) | 10.267 | 37,3 % | 10.105 |
+| Tại zone nhưng đi tiếp (đã phá qua zone) | 240 | 3,7 | 23,8 % | −0,04 (−0,22..+0,15) | 9.928 | 31,7 % | 9.919 |
+| Không tại zone | 2.498 | 38,4 | 24,1 % | −0,03 (−0,08..+0,03) | 9.465 | 33,1 % | 9.483 |
+
+Dòng chính không có lợi thế. Đảo chiều rộng có bóng trap là dòng khá nhất nhưng nửa sau dữ liệu chỉ thắng 26,0 % (bằng hoà vốn; nửa đầu 35,4 %), và là một trong khoảng 20 dòng đã xem.
+Trái với dự đoán, phần "không tạo cực trị mới" lại hơn phần "chuẩn": mới là giả thuyết. Lệnh đảo chiều chuẩn: 50,9 % đi được ≥ 1R, 32,5 % ≥ 2R, 24,3 % chạm 3R.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -494,6 +512,7 @@ python r22_ban6.py               # bản 6: tín hiệu + bối cảnh + giờ c
 python r23_vong1.py              # vòng cải tiến 1 của bản 6 -> out/ban6_vong1.txt
 python ve_v6.py                  # trang xem lệnh bản 6 -> out/xem_lenh_v6.html
 python r24_phan_ky_rau.py        # phân kỳ CVD: so đỉnh đáy bằng râu hay thân nến -> out/phan_ky_rau.txt
+python r25_zone_dao_chieu.py     # chỉ đánh đảo chiều tại zone, R:R 1:3 và 1:2 -> out/zone_dao_chieu.txt
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·

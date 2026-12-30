@@ -577,6 +577,8 @@ Quy tắc vẽ:
     Lần tính đầu sau khi nạp indicator chỉ ghi trạng thái, không gửi.
   - Chỉ gửi khi dữ liệu là live: `UtcNow − TimeLeft(nến M30 cuối) ≤ 35 phút`.
   - Khoá chống trùng: `{symbol}|HL|{side}|{round(mép xa / tick)}|{Ticks của nến đầu phiên d}` ⇒ mỗi vùng, mỗi vai, mỗi phiên tối đa một tin.
+  - **2026-12-30 — thay khoá trên** (người dùng chốt): vùng vừa báo thì im tới khi giá chạm một vùng khác (khi đó được báo lại) hoặc vùng đổi vai;
+    phiên mới thì sổ trống; hộp HVN chờ theo cùng luật. Vai trong tin = phía giá đi vào. Sổ: `%LOCALAPPDATA%\TpoSuite\touchlog_<mã>.txt` (`HlAlertLog`).
   - Nội dung (mẫu cũ của người dùng): `NQZ26: giá chạm vùng kháng cự 27532–27560 – 4 lần + VAH hôm qua, canh sell`
     (hỗ trợ ⇒ `canh buy`; phần sau "lần + " là đúng chuỗi thành phần của nhãn).
 - **Dòng tóm tắt** trong tin định kỳ: `Vùng hợp lưu: R 27532–27560 · S 27022–27049` (gần giá trước, tối đa 4). Bỏ dòng vùng cụm vol, vùng mạnh.

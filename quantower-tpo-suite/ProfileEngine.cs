@@ -845,7 +845,7 @@ namespace TpoSuite
     // ---- Telegram (dùng chung cho DailyTpoBias + SessionZones) — 2026-11-26 -----------------------------------
     //  Bỏ 3 tin tổng hợp (sáng / chiều / trước phiên Mỹ). Chỉ còn:
     //    • TIN BUỔI SÁNG (07:00–11:00 VN, thứ Hai–thứ Sáu): hôm nay có tin không, tin lúc mấy giờ (NewsCalendar.MorningLines).
-    //    • BÁO CHẠM VÙNG (SendOnce, gọi từ SessionZones).
+    //    • BÁO CHẠM VÙNG (SendTouch, gọi từ SessionZones).
     //  Chống gửi trùng bằng FILE KHOÁ tạo NGUYÊN TỬ (FileMode.CreateNew) → nhiều chart / 2 indicator cùng cầm token cũng chỉ
     //  1 tin. HTTP chạy nền (Task).
     internal sealed class TeleReport
@@ -902,22 +902,20 @@ namespace TpoSuite
             SendAsync(text, null);
         }
 
-        // Gửi 1 tin MỘT LẦN DUY NHẤT theo khoá (vd báo chạm vùng): khoá = FILE tạo nguyên tử (CreateNew) trong thư mục chung
-        // ⇒ nhiều tab / mở lại chart cũng không gửi lại. Chỉ instance được phép gửi (IsSender). Trả true nếu đã gửi.
-        public bool SendOnce(string key, string text)
+        // Báo chạm vùng theo luật HlAlertLog. Sổ các lần đã báo trong phiên = file chung mở độc quyền
+        // ⇒ nhiều tab / mở lại chart cũng không gửi trùng. Trả 0 = không gửi; n ≥ 1 = đã gửi, lần báo thứ n của vùng này trong phiên.
+        public int SendTouch(string symbol, HlZone z, DateTime dayStart, Func<int, string> text)
         {
-            if (!Enabled || !IsSender || string.IsNullOrEmpty(key)) return false;
-            if (string.IsNullOrWhiteSpace(BotToken) || string.IsNullOrWhiteSpace(ChatId)) return false;
-            try
-            {
-                string path = Path.Combine(Dir(), "touch_" + Safe(key) + ".lock");
-                using (new FileStream(path, FileMode.CreateNew, FileAccess.Write)) { }
-            }
-            catch (IOException) { return false; }          // đã có khoá ⇒ đã gửi
-            catch (Exception ex) { Log("LỖI khoá chạm: " + ex.Message); return false; }
-            Log("Báo chạm vùng: " + key);
-            SendAsync(text, null);
-            return true;
+            if (!Enabled || !IsSender || z == null) return 0;
+            if (string.IsNullOrWhiteSpace(BotToken) || string.IsNullOrWhiteSpace(ChatId)) return 0;
+            int nth;
+            try { nth = HlAlertLog.Register(Path.Combine(Dir(), "touchlog_" + Safe(symbol) + ".txt"), z, dayStart); }
+            catch (Exception ex) { Log("LỖI sổ báo chạm: " + ex.Message); return 0; }
+            string id = $"{symbol} {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {z.Lo}–{z.Hi}";
+            if (nth == 0) { Log("Chạm lại, không báo (chưa chạm vùng khác): " + id); return 0; }
+            Log($"Báo chạm vùng (lần {nth} trong phiên): {id}");
+            SendAsync(text(nth), null);
+            return nth;
         }
 
         // Nút "gửi thử" bản THÔ: gửi đúng testText của indicator gọi (không dùng Compose TPO).
@@ -2433,6 +2431,7 @@ namespace TpoSuite
         public string Label = "", Comp = "";   // Comp = phần thành phần của nhãn ("HVN/POC tuần trước + VAL hôm qua")
         public DateTime OldestT;               // vùng hợp lưu: lần quay đầu cũ nhất; hộp chờ: nến sau lúc profile chốt
         public DateTime EndT;                  // hộp chờ: giờ nến cuối profile nguồn (khoá Telegram)
+        public HlZone WithSide(int side) { var z = (HlZone)MemberwiseClone(); z.Side = side; return z; }
         public double Far => Side < 0 ? Hi : Lo;          // mép xa giá
         public bool FarWidened => Side < 0 ? Math.Abs(Hi - Pmax) > 1e-9 : Math.Abs(Lo - Pmin) > 1e-9;    // mép xa đã nới quá điểm quay đầu ngoài cùng ⇒ nét đứt
         public double Near => Side < 0 ? Lo : Hi;         // mép gần giá
@@ -2804,18 +2803,10 @@ namespace TpoSuite
                        .Select(z => (z.Kind == "hvn" ? "HVN " : z.Side > 0 ? "S " : "R ") + fmt(z.Lo) + "–" + fmt(z.Hi)));
         }
 
-        // Khoá trạng thái: vùng hợp lưu = mép xa + phía (biên đổi khi đổi vai); hộp chờ = biên hộp + nến cuối profile nguồn.
-        public static string StateKey(string symbol, HlZone z, double tick)
+        // nth = lần báo thứ mấy của vùng trong phiên; hộp chờ chỉ ghi "lần đầu" ở lần 1.
+        public static string AlertText(string symbol, HlZone z, Func<double, string> fmt, int nth = 1)
             => z.Kind == "hvn"
-                ? (symbol ?? "") + "|HVN|" + (long)Math.Round(z.Lo / tick) + "|" + (long)Math.Round(z.Hi / tick) + "|" + z.EndT.Ticks
-                : (symbol ?? "") + "|HL|" + z.Side + "|" + (long)Math.Round(z.Far / tick);
-        // Khoá file: vùng hợp lưu thêm phiên (mỗi vùng, mỗi vai, mỗi phiên 1 tin); hộp chờ chỉ báo một lần (lần quay lại đầu tiên).
-        public static string AlertKey(string symbol, HlZone z, double tick, DateTime dayStart)
-            => z.Kind == "hvn" ? StateKey(symbol, z, tick) : StateKey(symbol, z, tick) + "|" + dayStart.Ticks;
-
-        public static string AlertText(string symbol, HlZone z, Func<double, string> fmt)
-            => z.Kind == "hvn"
-                ? $"{symbol}: giá quay lại lần đầu hộp {z.Label.Split('·')[0].Trim()} {fmt(z.Lo)}–{fmt(z.Hi)}"
+                ? $"{symbol}: giá {(nth <= 1 ? "quay lại lần đầu" : "chạm lại")} hộp {z.Label.Split('·')[0].Trim()} {fmt(z.Lo)}–{fmt(z.Hi)}"
                 : $"{symbol}: giá chạm vùng {(z.Side > 0 ? "hỗ trợ" : "kháng cự")} {fmt(z.Lo)}–{fmt(z.Hi)} – {z.N} lần + {z.Comp}, canh {(z.Side > 0 ? "buy" : "sell")}";
 
         // Lời đọc khi gọi điện (sym = mã đã rút gọn, vd "NQ"): ngắn, không ký hiệu.
@@ -2834,26 +2825,75 @@ namespace TpoSuite
 
     // "Vùng được vẽ chuyển từ ngoài vào trong" giữa hai lần tính liên tiếp. Lần đầu sau khi nạp chỉ ghi trạng thái;
     // vùng mới xuất hiện mà giá đã ở trong thì không tính (chưa từng thấy nó ở ngoài).
+    // Cùng một vùng = hai khoảng giá chồng nhau (biên có thể nhích khi có nến M30 mới). Vai lấy theo PHÍA GIÁ ĐI VÀO:
+    // vai của Display dựa trên nến M30 đã đóng nên còn vai cũ khi giá vừa phá qua rồi quay lại trong cùng một nến M30.
     public sealed class HlTouchTracker
     {
-        private Dictionary<string, bool> _in = new Dictionary<string, bool>();
-        private bool _primed;
+        private List<HlZone> _prev;
 
-        public List<HlZone> Step(IList<HlZone> shown, string symbol, double tick)
+        public List<HlZone> Step(IList<HlZone> shown)
         {
+            var cur = (shown ?? new List<HlZone>()).ToList();
             var hits = new List<HlZone>();
-            var next = new Dictionary<string, bool>();
-            foreach (var z in shown ?? new List<HlZone>())
-            {
-                string k = Confluence.StateKey(symbol, z, tick);
-                if (_primed && z.Inside && _in.TryGetValue(k, out var was) && !was) hits.Add(z);
-                next[k] = z.Inside;
-            }
-            _in = next; _primed = true;
+            if (_prev != null)
+                foreach (var z in cur.Where(z => z.Inside))
+                {
+                    var was = _prev.Where(k => HlAlertLog.Same(k.Lo, k.Hi, z.Lo, z.Hi)).ToList();
+                    if (was.Count > 0 && was.All(k => !k.Inside)) hits.Add(z.WithSide(was.OrderBy(k => k.Dist).First().Side));
+                }
+            _prev = cur;
             return hits;
         }
 
-        public void Reset() { _in.Clear(); _primed = false; }
+        public void Reset() { _prev = null; }
+    }
+
+    // Luật báo chạm (2026-12-30, người dùng chốt): vùng vừa báo thì im cho tới khi giá chạm một vùng KHÁC (khi đó vùng cũ được báo lại,
+    // để fade hai cạnh khi giá đi ngang giữa hai vùng) hoặc vùng ĐỔI VAI (mỗi vai một lần). Phiên mới ⇒ sổ trống. Hộp HVN chờ theo cùng luật.
+    public static class HlAlertLog
+    {
+        public static bool Same(double lo1, double hi1, double lo2, double hi2) => Math.Max(lo1, lo2) <= Math.Min(hi1, hi2);
+
+        // log = các lần đã báo trong phiên, cũ → mới. 0 = không báo; n ≥ 1 = báo, lần thứ n của vùng này trong phiên.
+        public static int Decide(IList<(double lo, double hi, int side)> log, double lo, double hi, int side)
+        {
+            for (int i = log.Count - 1; i >= 0 && Same(log[i].lo, log[i].hi, lo, hi); i--)
+                if (log[i].side == side) return 0;
+            return 1 + log.Count(e => Same(e.lo, e.hi, lo, hi));
+        }
+
+        // Đọc sổ, quyết định và ghi trong một lần mở độc quyền. Dòng 1 = Ticks đầu phiên, mỗi dòng sau "lo|hi|side".
+        public static int Register(string file, HlZone z, DateTime dayStart)
+        {
+            var ic = System.Globalization.CultureInfo.InvariantCulture;
+            for (int tries = 0; ; tries++)
+            {
+                try
+                {
+                    using var fs = new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                    var lines = new StreamReader(fs).ReadToEnd().Split('\n');
+                    var log = new List<(double lo, double hi, int side)>();
+                    long day = dayStart.Ticks;
+                    if (long.TryParse(lines[0].Trim(), out long d) && d >= day)      // d > day: tab này chưa kịp sang phiên mới ⇒ dùng sổ mới
+                    {
+                        day = d;
+                        foreach (var ln in lines.Skip(1))
+                        {
+                            var a = ln.Trim().Split('|');
+                            if (a.Length == 3 && double.TryParse(a[0], System.Globalization.NumberStyles.Float, ic, out double lo)
+                                && double.TryParse(a[1], System.Globalization.NumberStyles.Float, ic, out double hi) && int.TryParse(a[2], out int sd)) log.Add((lo, hi, sd));
+                        }
+                    }
+                    int nth = Decide(log, z.Lo, z.Hi, z.Side);
+                    if (nth == 0) return 0;
+                    log.Add((z.Lo, z.Hi, z.Side));
+                    var b = Encoding.ASCII.GetBytes(day + "\n" + string.Join("\n", log.Select(e => e.lo.ToString("R", ic) + "|" + e.hi.ToString("R", ic) + "|" + e.side)) + "\n");
+                    fs.SetLength(0); fs.Position = 0; fs.Write(b, 0, b.Length);
+                    return nth;
+                }
+                catch (IOException) when (tries < 20) { System.Threading.Thread.Sleep(10); }   // tab khác đang giữ sổ
+            }
+        }
     }
 
     // Bộ đệm: cấu trúc chỉ tính lại khi có nến M30 mới.

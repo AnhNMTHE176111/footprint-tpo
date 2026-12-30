@@ -79,6 +79,7 @@ namespace SessionZonesNs
         public bool TeleTestNow { get; set; } = false;
         [InputParameter("Báo lịch tin buổi sáng (Forex Factory, giờ VN)", 45)]
         public bool TeleShowNews { get; set; } = true;
+        // Tên ô giữ nguyên để không mất giá trị đã lưu; luật thật từ 2026-12-30: báo lại khi giá đã chạm vùng khác hoặc vùng đổi vai (HlAlertLog).
         [InputParameter("Báo Telegram khi giá chạm vùng hợp lưu (1 tin mỗi vùng mỗi phiên)", 46)]
         public bool TeleTouchAlert { get; set; } = true;
 
@@ -370,15 +371,15 @@ namespace SessionZonesNs
                 if (hlLine != null) tele.Add(hlLine);
                 ConfigTele();
                 _tele.Run(hd, Symbol?.Name, "zone", tele);
-                // Báo chạm vùng hợp lưu: vùng đang vẽ vừa chuyển từ ngoài vào trong ⇒ 1 tin; khoá file theo mép xa + phía + phiên
-                //  ⇒ mỗi vùng, mỗi vai, mỗi phiên tối đa 1 tin, nhiều tab không gửi trùng. Chỉ gửi khi dữ liệu live.
+                // Báo chạm vùng hợp lưu: vùng đang vẽ vừa chuyển từ ngoài vào trong ⇒ 1 tin. Vùng vừa báo thì im tới khi giá chạm vùng khác
+                //  hoặc vùng đổi vai (HlAlertLog); sổ file chung ⇒ nhiều tab không gửi trùng. Chỉ gửi khi dữ liệu live.
                 if (hl != null)
                 {
-                    var touched = _hlTouch.Step(hl, Symbol?.Name, tick);
+                    var touched = _hlTouch.Step(hl);
                     var lastBar = hd[n - 1, SeekOriginHistory.Begin] as HistoryItemBar;
                     if (TeleOn && TeleTouchAlert && lastBar != null && Confluence.IsLive(lastBar.TimeLeft, DateTime.UtcNow))
                         foreach (var z in touched)
-                            if (_tele.SendOnce(Confluence.AlertKey(Symbol?.Name, z, tick, hlr.DayStart), Confluence.AlertText(Symbol?.Name, z, Fmt)))
+                            if (_tele.SendTouch(Symbol?.Name, z, hlr.DayStart, nth => Confluence.AlertText(Symbol?.Name, z, Fmt, nth)) > 0)
                                 ZoneCaller.Call(Confluence.SpeechText(VlCall.SpeakSym(Symbol?.Name), z, Fmt));   // kèm cuộc gọi (call.txt)
                 }
             }

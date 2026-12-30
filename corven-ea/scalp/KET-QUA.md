@@ -472,6 +472,25 @@ tạo đáy / đỉnh mới của 20 nến (dòng chính, định nghĩa viết 
 Dòng chính không có lợi thế. Đảo chiều rộng có bóng trap là dòng khá nhất nhưng nửa sau dữ liệu chỉ thắng 26,0 % (bằng hoà vốn; nửa đầu 35,4 %), và là một trong khoảng 20 dòng đã xem.
 Trái với dự đoán, phần "không tạo cực trị mới" lại hơn phần "chuẩn": mới là giả thuyết. Lệnh đảo chiều chuẩn: 50,9 % đi được ≥ 1R, 32,5 % ≥ 2R, 24,3 % chạm 3R.
 
+## 4n. Ngoài zone, nến xác nhận bắt buộc có bóng hoặc chuỗi mất cân bằng (2026-12-30)
+
+`r26_bong_ngoai_zone.py` → `out/bong_ngoai_zone.txt`. Giai đoạn học, 65 phiên, R:R 1:2, hoà vốn 34,7 %. Luật người học: lệnh không tại zone thì bên thắng, ngoài delta thuận và
+nến đóng mạnh, phải có bóng phe thắng chạm thân hoặc chuỗi mất cân bằng; tại zone giữ nguyên. Lệnh không bóng trap vốn đã cần điều này nên luật chỉ bỏ lệnh bóng trap ngoài zone.
+Máy đo không có file footprint NQ ⇒ đo bằng cách LỌC 1.489 lệnh bản 6 đọc lại từ `out/xem_lenh_v6.html` (số đọc lại khớp mục 4k); chưa đo biến thể "nến xác nhận thiếu bóng thì
+chờ nến kế tiếp có bóng". "Tại zone" = cụm nến chạm zone và zone không xa hơn stop-loss, kể cả lệnh đang xếp ở mục khác:
+
+| Nhóm | Lệnh cũ | Thắng cũ | Lệnh mới | Thắng mới | R mỗi lệnh cũ → mới | Phần bị loại |
+|---|---|---|---|---|---|---|
+| Cả ba bối cảnh | 1.489 | 32,7 % | 969 | 33,2 % | −0,036 → −0,015 | 520 lệnh, thắng 31,7 %, R −0,075 |
+| Phá range rồi retest | 38 | 23,7 % | 18 | 22,2 % | −0,258 → −0,222 | 20 lệnh, thắng 25,0 % |
+| Thuận cấu trúc | 1.198 | 32,4 % | 698 | 32,7 % | −0,049 → −0,036 | 500 lệnh, thắng 32,0 % |
+| Tại zone | 253 | 35,6 % | 253 | 35,6 % | +0,059 | không lệnh nào |
+
+Chưa cải thiện: phần giữ lại chỉ hơn phần bị loại 1,5 điểm phần trăm (90 %: −2,7..+5,6) và bản mới vẫn dưới hoà vốn (34,6 %). Nếu chỉ miễn cho mục "Tại zone" thì còn 866 lệnh,
+thắng 32,4 %. Riêng lệnh bóng trap ngoài zone: nến xác nhận có bóng / chuỗi 237 lệnh, thắng 35,9 %, R +0,064 (90 %: −0,11..+0,24; hai nửa 33,1 / 40,0 %); không có 520 lệnh, thắng
+31,7 %; hiệu +4,1 (−2,2..+10,5). Đối chứng ở nơi luật không áp: tại zone thì lệnh CÓ bóng / chuỗi lại kém hơn (30,3 % so với 38,0 %; hiệu −7,7; −15,0..−0,4); trên mọi tín hiệu bóng
+trap là 34,8 % so với 34,0 %. Bóng / chuỗi ở nến xác nhận chưa tách được lệnh thắng với lệnh thua; mức +4,1 ngoài zone nằm trong nhiễu.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -513,6 +532,7 @@ python r23_vong1.py              # vòng cải tiến 1 của bản 6 -> out/ban
 python ve_v6.py                  # trang xem lệnh bản 6 -> out/xem_lenh_v6.html
 python r24_phan_ky_rau.py        # phân kỳ CVD: so đỉnh đáy bằng râu hay thân nến -> out/phan_ky_rau.txt
 python r25_zone_dao_chieu.py     # chỉ đánh đảo chiều tại zone, R:R 1:3 và 1:2 -> out/zone_dao_chieu.txt
+python r26_bong_ngoai_zone.py     # ngoài zone bắt buộc bóng / chuỗi ở nến xác nhận -> out/bong_ngoai_zone.txt (đọc out/xem_lenh_v6.html, không cần bộ đệm)
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·

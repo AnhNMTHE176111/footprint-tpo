@@ -1,0 +1,39 @@
+﻿so_lenh,gio_vn,phia,boi_canh,tin_hieu,danh_gia,nhan_xet
+1,2026-06-18 14:08,sell,"5. Không vào: không có bối cảnh","Bóng trap + Phân kỳ CVD (đi kèm; giá phá đỉnh cũ, CVD không phá)","Vào sớm / muộn","entry từ nến 14h06"
+5,2026-06-18 15:14,sell,"5. Không vào: không có bối cảnh","Bóng trap","Vào đúng",""
+6,2026-06-18 16:03,buy,"5. Không vào: không có bối cảnh","Bóng trap","Vào đúng",""
+496,2026-06-30 19:31,sell,"3. Tại zone","Bóng trap","","oke, lệnh vào đúng đấy. Đa phần tôi canh ở zone thì vẫn ưu tiên canh setup để đánh đảo chiều, vậy nên may mắn là TP ngắn và chạm được, chứ ko cũng rất dễ bị SL."
+497,2026-06-30 20:26,buy,"4. Không vào: đang trong range","Hấp thụ","","1. xác định rất tốt. Entry chuẩn xác
+2. Lệnh này là của zone nhé chứ ko phải lệnh trong range gì cả"
+556,2026-07-02 05:10,sell,"2. Thuận cấu trúc","Bóng trap + Phân kỳ CVD (lực buy mạnh hơn mà giá không qua đỉnh cũ)","","Setup đúng, chuẩn.
+Nhưng lệnh này là của zone nhé
+Bóng ở 390093, thì SL ở 390094 hoặc 390095 chứ sao lại 30095,75 thế"
+557,2026-07-02 06:02,buy,"2. Thuận cấu trúc","Test lại chuỗi mất cân bằng M1","","lệnh đang ở zone thì canh lệnh để đánh đảo chiều để winrate cao hơn nhé.
+Lệnh bỏ lỡ ở entry 6h:
+- CVD phân kì ở 2 đỉnh 5h36 với 5h58
+- Có trap ở 5h36 luôn, dù hơi xa nhưng vẫn có buy bị trap
+- Nến entry cf có bóng nổ ở giữa thân nến, đóng rất mạnh
+- Giá đang ở zone, bias đảo chiều, tín hiệu rõ ràng"
+558,2026-07-02 06:14,sell,"3. Tại zone","Bóng trap","","1. vào chính xác, đến zone thì cứ canh lệnh để đánh đảo chiều thôi.
+2."
+561,2026-07-02 08:00,buy,"3. Tại zone","Bóng trap + Hấp thụ (đi kèm)","","1. Vào lệnh chính xác
+2. Ở zone 2, có trap tại 7h44 và entry được ở cây 7h46. Bỏ sót lệnh nhé"
+566,2026-07-02 09:50,sell,"3. Tại zone","Bóng trap","","1. oke lệnh chính xác
+2. lệnh bỏ lỡ, trap tại 9h15 và entry được ở 9h16
+3. 2 entry 563, 564 ở trong zone, ko khuyến khích entry vì đnag canh đảo chiều. Cả 2 lệnh đều SL"
+567,2026-07-02 10:02,sell,"3. Tại zone","Bóng trap","Vào đúng",""
+573,2026-07-02 11:38,sell,"3. Tại zone","Bóng trap + Hấp thụ + Test lại chuỗi mất cân bằng M1","","1. Lệnh này ko khuyến khích, đang canh đảo chiều, việc TP rất thấp
+2. Lệnh bỏ lỡ ở 11h49 có trao và entry tại cây ngay sau 11h50 hoặc 11h51 đóng mạnh. Các lệnh này vẫn được tính là ở zone nhé"
+574,2026-07-02 11:42,sell,"3. Tại zone","Bóng trap + Hấp thụ (đi kèm)","Sai hướng",""
+576,2026-07-02 12:01,sell,"3. Tại zone","Phân kỳ CVD (giá phá đỉnh cũ, CVD không phá)","Sai hướng","1. Giá giảm đến zone, delta đầy xuống nhưng kết quả lại đi lên => phe sell thất bại
+2. Tại nến 12h01 có trap sell + nến đóng mạnh => có thể entry buy ở đây đánh đảo chiều"
+588,2026-07-02 16:06,sell,"3. Tại zone","Bóng trap","Vào sớm / muộn","1. Vào muộn quá, có trap15h58 và entry tại 16h"
+592,2026-07-02 16:46,sell,"3. Tại zone","Bóng trap","Vào đúng",""
+598,2026-07-02 18:04,sell,"3. Tại zone","Hấp thụ","Vào đúng",""
+600,2026-07-02 18:29,sell,"3. Tại zone","Bóng trap","Vào đúng","1. lệnh vào đúng
+2. Lệnh bỏ lỡ, khi phá mạnh qua zone khá xa, sau đó quay lại test 19h02 thì có thể entry, cái này thuộc nhóm phá hồi retest ấy"
+601,2026-07-02 18:35,sell,"3. Tại zone","Bóng trap","Vào đúng",""
+608,2026-07-03 05:19,sell,"3. Tại zone","Bóng trap","Vào đúng",""
+611,2026-07-03 06:33,buy,"3. Tại zone","Bóng trap","Sai hướng",""
+620,2026-07-03 09:20,sell,"3. Tại zone","Phân kỳ CVD (lực buy mạnh hơn mà giá không qua đỉnh cũ)","Vào đúng",""
+1027,2026-08-17 06:49,buy,"3. Tại zone","Test lại chuỗi mất cân bằng M1","Sai hướng",""

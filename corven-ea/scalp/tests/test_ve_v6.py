@@ -13,8 +13,10 @@ import v6
 import ve_v6
 import vung
 from trap import data
+from test_trap import need_cache as _nc
 
-need_cache = pytest.mark.skipif(not os.path.exists(os.path.join(data.CACHE_IN['NQ'], 'levels_C.pkl')), reason='không có bộ đệm NQ')
+# trang lấy zone từ vung.ZONE (dung_zone.py), không còn đọc levels_C.pkl
+need_cache = pytest.mark.skipif(_nc.args[0] or not os.path.exists(vung.ZONE), reason='không có bộ đệm NQ hoặc chưa chạy dung_zone.py')
 
 
 def test_doan():

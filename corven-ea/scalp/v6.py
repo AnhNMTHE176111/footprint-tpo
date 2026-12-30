@@ -65,6 +65,7 @@ REF_BACK = 1                  # lưới {1, 2}
 M_DIV = 1.0                   # lưới {0.5, 1, 2}
 D2 = 2.0                      # lưới {1, 2, 4}
 W_DIV = 60                    # hai đỉnh cách nhau không quá W_DIV nến
+CV_BACK = 1                   # CVD tại một đỉnh: lấy từ CV_BACK nến trước đỉnh tới 1 nến sau đỉnh (tham số để bản 7 nới; bản 6 giữ 1)
 S_CAP, S_MAX = 30.0, v5.S_MAX  # stop-loss phải nhỏ hơn S_CAP điểm (0 = không giới hạn)
 CAP_CU = 0.0                  # luật các vòng 1 – 3: stop-loss trên CAP_CU điểm cần nf ≥ 2 (0 = tắt)
 STK_CF = True                 # chuỗi mất cân bằng thay được bóng ở nến xác nhận
@@ -197,10 +198,10 @@ def trap_c(P, wick=WICK_CF, G=v5.G_TRAP, clv=v2.CLV, kill=1, both='long', buf=BU
 
 # ---------------------------------------------------------------- 3.2b phân kỳ CVD trên đỉnh đáy nhỏ
 @njit(cache=True)
-def _cv(cvd, sess, p, j, g):
-    """g · CVD lớn nhất (theo dấu g) lúc mở và lúc đóng của các nến p − 1 .. p + 1, không vượt quá j, cùng phiên với p."""
+def _cv(cvd, sess, p, j, g, back):
+    """g · CVD lớn nhất (theo dấu g) lúc mở và lúc đóng của các nến p − back .. p + 1, không vượt quá j, cùng phiên với p (bản 6: back = 1)."""
     v = -1e18
-    for i in range(max(p - 1, 0), min(p + 1, j) + 1):
+    for i in range(max(p - back, 0), min(p + 1, j) + 1):
         if sess[i] != sess[p]:
             continue
         op = cvd[i - 1] if i > 0 and sess[i - 1] == sess[i] else 0.0
@@ -209,9 +210,10 @@ def _cv(cvd, sess, p, j, g):
 
 
 @njit(cache=True)
-def _div_state(h, l, cvd, sess, seg, kind, bar, ck, cb, mbr, madl, G, back, m_div, d2, W):
+def _div_state(h, l, cvd, sess, seg, kind, bar, ck, cb, mbr, madl, G, back, m_div, d2, W, cvb):
     """Với mỗi nến j và phía (cột 0 = buy, nhìn đáy; cột 1 = sell, nhìn đỉnh): đỉnh hiện tại E, đỉnh trước R, kiểu phân kỳ T (0 = không),
-    CVD tại hai đỉnh V. T = 0 mà R ≥ 0: R, V là của đỉnh liền trước (để soi vì sao không phải phân kỳ)."""
+    CVD tại hai đỉnh V. T = 0 mà R ≥ 0: R, V là của đỉnh liền trước (để soi vì sao không phải phân kỳ). cvb: CVD tại một đỉnh lấy từ cvb nến
+    trước đỉnh tới 1 nến sau đỉnh (bản 6: 1; bản 7: 3 — xem v7.CV_BACK)."""
     n = len(h)
     E, R, T = np.full((n, 2), -1, np.int64), np.full((n, 2), -1, np.int64), np.zeros((n, 2), np.int64)
     V = np.full((n, 2, 2), np.nan)
@@ -238,7 +240,7 @@ def _div_state(h, l, cvd, sess, seg, kind, bar, ck, cb, mbr, madl, G, back, m_di
                 p = last[u, f + b]
                 if p < 0 or sess[p] != sess[e] or e - p > W:
                     break
-                ce, cp = _cv(cvd, sess, e, j, g), _cv(cvd, sess, p, j, g)
+                ce, cp = _cv(cvd, sess, e, j, g, cvb), _cv(cvd, sess, p, j, g, cvb)
                 up, need, t = g * (x[e] - x[p]), m_div * madl[j], 0
                 if j - e <= G and sess[e] == sess[j]:
                     if up > 0 and ce <= cp - need:
@@ -261,13 +263,14 @@ def mbr_micro(P, n=MBR_N):
     return x
 
 
-def div_state(P, k_micro=K_MICRO, ref_back=REF_BACK, m_div=M_DIV, d2=D2, G=G_O, W=W_DIV, mbr_n=MBR_N, mb=None):
-    """Trạng thái phân kỳ tại mọi nến (xem _div_state). mb: mảng đơn vị biên độ cho sẵn (để test); None thì mbr_micro(P, mbr_n)."""
+def div_state(P, k_micro=K_MICRO, ref_back=REF_BACK, m_div=M_DIV, d2=D2, G=G_O, W=W_DIV, mbr_n=MBR_N, mb=None, cv_back=CV_BACK):
+    """Trạng thái phân kỳ tại mọi nến (xem _div_state). mb: mảng đơn vị biên độ cho sẵn (để test); None thì mbr_micro(P, mbr_n).
+    cv_back: số nến trước đỉnh được tính vào CVD của đỉnh (mặc định 1 = bản 6)."""
     mb = mbr_micro(P, mbr_n) if mb is None else mb
     if ref_back not in (1, 2):
         raise ValueError('ref_back phải là 1 hoặc 2')
     S = cau_truc._swings(P['o'], P['h'], P['l'], P['c'], mb, P['seg'], float(k_micro))
-    return _div_state(P['h'], P['l'], P['cvd'], P['sess'], P['seg'], *S, mb, P['madl'], int(G), int(ref_back), float(m_div), float(d2), int(W))
+    return _div_state(P['h'], P['l'], P['cvd'], P['sess'], P['seg'], *S, mb, P['madl'], int(G), int(ref_back), float(m_div), float(d2), int(W), int(cv_back))
 
 
 @njit(cache=True)

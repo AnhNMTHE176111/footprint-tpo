@@ -19,6 +19,8 @@ TICK = 0.25
 ROLL_T = '2026-09-14 22:00:00'          # nến đầu tiên của NQZ26 trong mã liên tục
 ROLL_WIN = ('2026-09-13 22:00:00', '2026-09-14 20:59:00')
 CUT_T = '2026-12-12 00:00:00'           # bỏ mọi nến từ mốc này (nối NQZ26 -> NQH27)
+ROLL_OFFSET_DA_DO = 294.0               # đã đo từ file NQZ26 (DATA-CHECK.md: trung vị 1380 nến khớp phút); dùng khi máy thiếu file đó
+JUMP_ADJ_DA_DO = 0.75                   # bước nhảy tại chỗ nối sau khi bù (DATA-CHECK.md) — để soát lại khi dùng số đã đo
 SEG_GAP = 4 * 86400
 SESS_GAP = 75 * 60                       # đo trên giờ mở nến M30 (xem build())
 WEEK_GAP = 30 * 3600
@@ -80,14 +82,22 @@ def build():
     say(f'cắt bỏ {ncut} nến từ {CUT_T} UTC; còn {len(bars)}')
 
     # ---------- ROLL_OFFSET
-    z = pd.read_csv(SRC_Z26, usecols=['datetime', 'close'])
-    z['t'] = to_sec(z['datetime'])
+    co_z26 = os.path.exists(SRC_Z26)
+    if co_z26:
+        z = pd.read_csv(SRC_Z26, usecols=['datetime', 'close'])
+        z['t'] = to_sec(z['datetime'])
+    else:                                # không có file NQZ26 riêng: không đo lại được, dùng số đã đo và soát bằng bước nhảy sau bù
+        say(f'CẢNH BÁO: thiếu {os.path.basename(SRC_Z26)} -> dùng ROLL_OFFSET đã đo = {ROLL_OFFSET_DA_DO} (DATA-CHECK.md)')
+        z = pd.DataFrame(dict(t=np.zeros(0, np.int64), close=np.zeros(0)))
     w0, w1 = ts(ROLL_WIN[0]), ts(ROLL_WIN[1])
     m = bars[(bars.t >= w0) & (bars.t <= w1)][['t', 'close']].merge(z[['t', 'close']], on='t', suffixes=('_nq', '_z'))
     diff = (m.close_z - m.close_nq).values
-    offset = float(np.round(np.median(diff) / TICK) * TICK)
-    say(f'ROLL_OFFSET = {offset} (n={len(diff)} nến khớp phút, khác biệt min/trung vị/max = '
-        f'{diff.min()}/{np.median(diff)}/{diff.max()})')
+    if co_z26:
+        offset = float(np.round(np.median(diff) / TICK) * TICK)
+        say(f'ROLL_OFFSET = {offset} (n={len(diff)} nến khớp phút, khác biệt min/trung vị/max = '
+            f'{diff.min()}/{np.median(diff)}/{diff.max()})')
+    else:
+        offset = ROLL_OFFSET_DA_DO
     # sau mốc nối: mã liên tục phải trùng NQZ26
     rt = ts(ROLL_T)
     m2 = bars[(bars.t >= rt) & (bars.t < rt + 86400 * 5)][['t', 'close']].merge(z[['t', 'close']], on='t', suffixes=('_nq', '_z'))
@@ -108,6 +118,7 @@ def build():
         bars.loc[pre, k] = bars.loc[pre, k] + offset
     jump_adj = bars.open.values[i_first] - bars.close.values[i_last]
     say(f'bước nhảy tại nối: trước bù {jump_raw:+.2f}, sau bù {jump_adj:+.2f}')
+    assert co_z26 or abs(jump_adj - JUMP_ADJ_DA_DO) < 1e-9, 'bước nhảy sau bù khác số đã đo: file nguồn không còn là file cũ'
 
     t = bars.t.values.astype(np.int64); n = len(t)
     o, h, l, c = (bars[k].values.astype(np.float64) for k in ('open', 'high', 'low', 'close'))

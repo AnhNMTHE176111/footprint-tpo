@@ -54,6 +54,16 @@ Export mới ghi **UTC** (`Lệch giờ ghi vào CSV = 0`). Kiểm chứng: gi�
 rơi đúng **21:00 → 22:00** trong file. Các indicator C# lại chạy `TzOffset = 7` (UTC+7) —
 khi đối chiếu Python ↔ C# phải cộng bù, đừng so thẳng chuỗi giờ.
 
+## Footprint NQ trong git (nén gzip)
+
+Trong `data-footprint/`, mỗi bộ gồm `.csv.gz` và `_bars.csv.gz`; CSV thô không commit (GitHub chặn file > 100 MB):
+
+- `fp_NQ_XCME_Time_20260618-20261215_180d`: nguồn chuẩn M1
+- `fp_NQ_XCME_Time_20260925-20261224_89d23h`: có các ngày mới nhất
+- `fp_NQH27_XCME_Time_20261116-20261216_30d5h`: riêng hợp đồng H27
+
+Giải nén: `gunzip -k data-footprint/fp_NQ*.csv.gz`
+
 ## 📥 Export dày 2 năm — ĐÃ CÓ
 
 `fp_GC_XCEC_Time_20240801-20260819_748d9h.csv.gz` (60 MB nén / 557 MB thô) +

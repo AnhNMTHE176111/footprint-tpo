@@ -1,0 +1,28 @@
+﻿so_lenh,gio_vn,phia,boi_canh,tin_hieu,danh_gia,nhan_xet
+666,2026-06-30 20:26,buy,"1. Tại zone (đảo chiều)","Hấp thụ","Vào đúng",""
+736,2026-07-01 19:56,buy,"1. Tại zone (đảo chiều)","Retest zone đã phá","Vào đúng",""
+740,2026-07-01 20:57,sell,"1. Tại zone (đảo chiều)","Bóng trap","Không nên vào","tại đây biên độ đang rất mạnh
+Và nến cf có delta chỉ là -3 gần bằng 0
+trong khi xung quanh delta rất lớn, còn delta này -3 mà còn râu quét nhiều nữa"
+742,2026-07-01 21:38,buy,"1. Tại zone (đảo chiều)","Bóng trap + Retest zone đã phá","Vào sớm / muộn","entry ngay nến 21h36 vừa xong bóng trap thì nến cf có nổ bóng trong thân nến + đóng mạnh + delta đẹp. Sl đặt dưới bóng trap"
+743,2026-07-01 22:07,sell,"1. Tại zone (đảo chiều)","Bóng trap","Sai hướng","giá phá quá zone nhưng chưa tạo thành move đi quá hẳn zone.
+Giá vẫn đang loanh quanh zone thôi.
+Bạn có thấy 2 đáy 21h46 và 21h58 có phân kì CVD, tuy nhiên biên độ để entry tại 21h59 đang khá lớn, sau đó giá bứt qua range tại 22h04, rồi vào range test + trap tại 22h09, khi đó có 1 entry #744, hướng buy
+
+Vậy nên entry này đang bị sai bias, sai hướng."
+744,2026-07-01 22:11,buy,"4. Không vào: tại zone nhưng đi tiếp","Bóng trap","Vào sớm / muộn",""
+746,2026-07-01 22:57,buy,"1. Tại zone (đảo chiều)","Retest zone đã phá","Vào đúng",""
+748,2026-07-01 23:13,buy,"1. Tại zone (đảo chiều)","Bóng trap + Phân kỳ CVD (đi kèm; giá phá đáy cũ, CVD không phá)","","tại đây thì bạn phải xác định rằng, VAL hôm qua đã trở thành 1 vùng giá trị, vì giá đã đấu giá tại đây thành HVN rồi, giá sẽ loanh quanh, quét qua quét lại, vậy nên zone ở đây sẽ ko hợp lệ nữa.
+
+Zone chỉ mạnh khi nó đi xa tới và chạm lại vài lần, còn nếu zone bị quét qua quét lại và tại thành nhiều range, giá ở đây lâu thì nó đã thành 1 vùng giá trị.
+
+Sau đó tất cả các lệnh bạn có thể nhìn thấy rằng nó bị SL hoàn toàn, vậy nên ở zone này tôi sẽ ko review nữa mà bạn phải loại bỏ các entry tại đây kể cả đảo chiều (1) hoặc zone đi tiếp (4)"
+758,2026-07-02 03:38,buy,"1. Tại zone (đảo chiều)","Bóng trap","","đấy, khi sang zone mới chạm lại thì nó lại có hiệu lực ngay."
+759,2026-07-02 05:10,sell,"1. Tại zone (đảo chiều)","Bóng trap + Phân kỳ CVD (lực buy mạnh hơn mà giá không qua đỉnh cũ)","","tiếc nhỉ, lệnh sắp TP rồi bị BE.
+Tôi nghĩ chút nữa khởi động lại lệnh, thì bạn sẽ đo đạc xem, ở các lệnh có trap thế này mà ở zone ấy, khi mà đặt SL ngay ở bóng trap thì tỉ lệ có xấu đi hay tốt lên, nhớ báo cáo cái đấy cho tôi nhé để tôi xem xét. Nếu tốt nên thì có thể đặt SL ở ngay đó, nếu xấu đi thì để như cũ., NHưng cũng hãy báo cáo cho tôi cụ thể.
+
+Tiếp theo là lệnh bỏ lỡ tại trap 5h36 và entry tại 5h44, lệnh vẫn đnag ở zone và thuận bias"
+760,2026-07-02 06:01,sell,"1. Tại zone (đảo chiều)","Phân kỳ CVD (giá phá đỉnh cũ, CVD không phá)","","rất tốt"
+762,2026-07-02 06:12,sell,"1. Tại zone (đảo chiều)","Bóng trap","Vào sớm / muộn","entry tại nến trap luôn nhé"
+766,2026-07-02 07:19,sell,"1. Tại zone (đảo chiều)","Retest zone đã phá","","sao có setup buồn cười vậy, nến chạm zone thì sao, làm gì có tín hiệu phe nào thất bại đâu, làm gì có hấp thụ phân kì trap hay gì của phe buy thất bại đâu."
+768,2026-07-02 07:47,buy,"1. Tại zone (đảo chiều)","Retest zone đã phá","","tín hiệu là trap sell ở 7h44 nhé"

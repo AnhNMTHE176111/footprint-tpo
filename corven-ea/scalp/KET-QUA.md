@@ -553,6 +553,66 @@ mỗi hướng một vị thế (1.784 lệnh, thắng 31,2 %, R −0,090).
 Hạn chế: tám lệnh bỏ lỡ được chỉ ra sau khi đã thấy kết quả (cả tám đều thắng) và bảy lệnh nằm trong một ngày (02/07); zone chỉ có từ 30/06 nên 8 phiên đầu không có lệnh tại zone.
 Bản 7 là bản khớp cách đọc của người học, chưa phải bản có lợi thế. Giai đoạn 2 vẫn chưa mở.
 
+## 4p. Bản 8: sửa theo nhận xét trên trang bản 7 — một mục "Tại zone", tám thay đổi ở tín hiệu (2026-12-31)
+
+`r28_ban8.py` → `out/ban8_do.txt`; luật, phần mổ từng nhận xét, phương án đã cân nhắc: SPEC-BAN8.md. Giai đoạn học, 65 phiên, R:R 1:2, hoà vốn 34,9 %.
+Nguồn: nhận xét của người học trên 14 lệnh của trang bản 7 (`nhan-xet-lenh-v7-vong1.csv`), một lệnh bỏ lỡ, và lời dặn gộp mọi lệnh tại zone vào một mục.
+Tham số chọn để tái hiện nhận xét, không chọn theo tỉ lệ thắng.
+
+Khớp nhận xét: 14 / 15 ca kiểm (ca chưa đạt: lệnh 748 — zone chỉ hết hiệu lực từ 23:17, năm phút sau nến xác nhận của lệnh); 8 / 8 lệnh bỏ lỡ của vòng 4 còn nguyên;
+25 / 25 lệnh tại zone đã được chấm đúng ở hai vòng nằm ở mục Tại zone.
+
+| Nhóm | Lệnh | Mỗi ngày | SL giữa | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
+|---|---|---|---|---|---|---|---|
+| Bản 7 | 2.162 | 33,3 | 12,75 | 32,2 % | −0,059 | −0,11..−0,01 | 8.964 |
+| Bản 7, tại zone cả hai hướng | 1.061 | 16,3 | 13,0 | 33,4 % | −0,022 | −0,10..+0,05 | 9.812 |
+| **Bản 8** | 2.374 | 36,5 | 12,5 | 33,4 % | −0,028 | −0,08..+0,03 | 9.461 |
+| – Tại zone (một mục) | 754 | 11,6 | 12,5 | 35,8 % | +0,048 | −0,04..+0,14 | 10.294 |
+| – Phá range rồi retest | 42 | 0,6 | 12,6 | 26,2 % | −0,232 | −0,59..+0,11 | 9.921 |
+| – Thuận cấu trúc | 1.578 | 24,3 | 12,5 | 32,4 % | −0,059 | −0,12..+0,01 | 9.246 |
+| Không vào: zone đã thành vùng giá trị | 283 | 4,4 | 12,75 | 30,0 % | −0,113 | −0,23..+0,01 | 9.741 |
+| Không vào: đang trong range | 518 | 8,0 | 12,5 | 33,2 % | −0,024 | −0,12..+0,08 | 9.900 |
+| Không vào: không có bối cảnh | 1.707 | 26,3 | 12,5 | 32,5 % | −0,059 | −0,12..−0,00 | 9.189 |
+| Bản 8, một vị thế một lúc | 1.811 | 27,9 | 12,75 | 33,0 % | −0,038 | −0,09..+0,02 | 9.449 |
+
+Bản 8 trừ bản 7: thắng +1,2 điểm phần trăm (90 %: −0,1..+2,4), R +0,031 (−0,01..+0,07). Tại zone bản 8 trừ tại zone bản 7 (cả hai hướng): +2,4 điểm phần trăm (+0,7..+4,2),
+R +0,070 (+0,02..+0,12). Mục Tại zone thắng trên hoà vốn ở cả hai nửa (36,6 % và 35,3 %) nhưng cận dưới khoảng 90 % của R còn dưới 0: chưa đạt "có dấu hiệu".
+
+**Tám thay đổi ở tín hiệu** (số trong ngoặc = lệnh sinh ra thay đổi): 1 cửa delta của nến xác nhận, |delta| ≥ 5 % trung bình 20 nến (740) · 2 biên độ trung bình 20 nến từ 30 điểm thì
+đứng ngoài (740) · 3 nến xác nhận mạnh không cần đóng vượt thân nến trap (742) · 4 stop-loss luôn sau bóng trap (742) · 5 nến trap tự xác nhận khi có bóng phe thắng chạm thân (762) ·
+6 chờ nến xác nhận tới 8 nến, nến chưa đạt "bên thắng" thì tìm tiếp (lệnh bỏ lỡ 05:44) · 7 luật huỷ nến trap nới 1 điểm (768) · 8 retest zone đã phá phải có bóng phe thua bị kẹt (766).
+Bỏ riêng từng thay đổi khỏi bản 8: R các lệnh được vào từ −0,024 tới −0,044 — không thay đổi nào tách được khỏi nhiễu. Lệnh có thêm nhờ thay đổi 5 (199 lệnh, thắng 32,2 %, R −0,116),
+6b (189 lệnh, 31,2 %, −0,083) và 7 (84 lệnh, 27,4 %, −0,202) nằm dưới hoà vốn.
+
+**Trong mục Tại zone** (để phân tích, bản 8 không lọc theo): ngược hướng giá tới 443 lệnh, thắng 36,8 %, R +0,068; cùng hướng 311 lệnh, 34,4 %, +0,020; chênh +2,4 điểm phần trăm
+(−4,9..+9,1) — không tách được. Ba dòng có cận dưới khoảng 90 % trên 0: nến xác nhận đóng còn ở phía giá tới (249 lệnh, 41,0 %, +0,209, +0,07..+0,35); zone chưa bị giá đóng cửa
+xuyên qua lần nào (204 lệnh, 39,2 %, +0,151, +0,00..+0,30); chỉ có retest zone đã phá kèm bóng phe thua bị kẹt (47 lệnh, 48,9 %, +0,460, +0,11..+0,79). Ba dòng trong hơn chục dòng
+soi cùng lúc trên dữ liệu đã dùng để viết luật — ghi lại để theo dõi, không phải kết quả kiểm định.
+
+**Zone đã thành vùng giá trị** (luật tạm từ lệnh 748: giá đóng cửa đổi bên qua zone ≥ 4 lần VÀ đã có range đẹp M1 được xác nhận đè lên zone): 81 / 627 zone hết hiệu lực trước hạn;
+283 lệnh bị loại ở 37 zone, 26 phiên. Zone còn hiệu lực trừ zone đã hết hiệu lực: thắng +5,8 điểm phần trăm (+1,0..+10,5), R +0,162 (+0,02..+0,29). Bỏ điều kiện range thì lệnh 748 bị
+loại nhưng 9 / 25 lệnh đã chấm đúng bị loại theo.
+
+**Stop-loss ngay tại bóng trap** (câu hỏi ở nhận xét lệnh 759). Giữ nguyên từng lệnh, chỉ dời stop-loss, đích = 2 lần stop-loss; 562 lệnh tại zone có bóng trap chấm được ở mọi cách đặt:
+
+| Stop-loss | SL giữa | Thắng | R mỗi lệnh | 10.000 $ sau 1 tháng | R so với đang dùng (90 %) |
+|---|---|---|---|---|---|
+| qua râu xa nhất + 1 điểm | 14,0 | 35,1 % | +0,048 | 10.219 | −0,005 (−0,05..+0,05) |
+| mép ngoài của bóng + 2 điểm | 12,75 | 35,1 % | +0,030 | 10.137 | −0,023 (−0,05..+0,01) |
+| **mép ngoài của bóng + 1 điểm (đang dùng)** | 11,75 | 35,9 % | +0,053 | 10.240 | |
+| mép ngoài + 0,5 điểm | 11,25 | 35,9 % | +0,047 | 10.215 | −0,005 (−0,04..+0,02) |
+| mép ngoài + 1 tick | 11,0 | 35,1 % | +0,019 | 10.087 | −0,034 (−0,08..+0,01) |
+| ngay mép ngoài của bóng | 10,75 | 35,4 % | +0,028 | 10.129 | −0,024 (−0,08..+0,02) |
+| giữa hàng của bóng | 10,0 | 35,6 % | +0,020 | 10.092 | −0,033 (−0,09..+0,02) |
+| mép trong của bóng | 9,0 | 35,2 % | −0,005 | 9.976 | −0,058 (−0,13..+0,01) |
+
+Tại zone: kéo stop-loss sát bóng không tốt lên, hơi xấu đi trong vùng nhiễu. Nhóm rộng xấu đi rõ: mọi lệnh bóng trap được vào (1.831 lệnh) + 1 tick R −0,023 (−0,04..−0,00), mép trong
+−0,050 (−0,09..−0,02); mọi tín hiệu bóng trap (3.701 lệnh) + 1 tick −0,022 (−0,03..−0,01), ngay mép ngoài −0,017 (−0,03..−0,00), mép trong −0,035 (−0,06..−0,01). Riêng lệnh 759 thì
+đệm từ 0,5 điểm trở xuống sẽ thắng. Kết luận: giữ mép ngoài của bóng + 1 điểm.
+
+Hạn chế: mọi ca kiểm nằm trong ba ngày (30/06 – 02/07) và được chấm sau khi đã thấy giá chạy; lệnh 748, 744, 743 còn chờ người học nói rõ (SPEC-BAN8.md mục 8); lệnh 496 và 561 của
+bản 6 (đã chấm đúng, từng thắng) nay thua vì stop-loss luôn sau bóng. Bản 8 là bản khớp cách đọc của người học, chưa phải bản có lợi thế. Giai đoạn 2 vẫn chưa mở.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -570,7 +630,7 @@ Cho thuật toán tổng thể (mục 4e): thêm dữ liệu M1 cùng loại s�
 
 ```
 cd corven-ea/scalp
-python -m pytest tests -q        # 2.212 test: bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, v7.py, bc7.py, phần đo r24 – r27, trang review
+python -m pytest tests -q        # 2.662 test: bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, v7.py, bc7.py, v8.py, bc8.py, phần đo r24 – r28, trang review
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
@@ -597,10 +657,12 @@ python r25_zone_dao_chieu.py     # chỉ đánh đảo chiều tại zone, R:R 1
 python r26_bong_ngoai_zone.py     # ngoài zone bắt buộc bóng / chuỗi ở nến xác nhận -> out/bong_ngoai_zone.txt (đọc out/xem_lenh_v6.html, không cần bộ đệm)
 python r27_ban7.py               # bản 7: sửa theo nhận xét vòng 4 (zone đứng trước, bóng trap nới), giai đoạn học -> out/ban7_do.txt
 python ve_v7.py                  # trang xem lệnh bản 7 -> out/xem_lenh_v7.html
+python r28_ban8.py               # bản 8: sửa theo nhận xét trên trang bản 7 (một mục Tại zone, tám thay đổi tín hiệu, stop-loss tại bóng trap), giai đoạn học -> out/ban8_do.txt
+python ve_v8.py                  # trang xem lệnh bản 8 -> out/xem_lenh_v8.html
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
 `bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review ·
 `cau_truc.py` cấu trúc thị trường · `range_dep.py` range đẹp · `vung.py` range và zone · `v6.py` tín hiệu bản 6 · `bc.py` bối cảnh · `gio.py` giờ cấm ·
-`v7.py` tín hiệu bản 7 · `bc7.py` bối cảnh bản 7 (ghé zone).
+`v7.py` tín hiệu bản 7 · `bc7.py` bối cảnh bản 7 (ghé zone) · `v8.py` tín hiệu bản 8 · `bc8.py` bối cảnh bản 8 (một mục Tại zone, zone đã thành vùng giá trị).
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

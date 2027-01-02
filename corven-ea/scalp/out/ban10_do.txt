@@ -1,0 +1,248 @@
+BẢN 10 = BẢN 9 SỬA THEO 39 DÒNG NHẬN XÉT TRÊN TRANG BẢN 9. NQ, giai đoạn học: 65 phiên, chỉ lệnh đảo chiều tại zone. R:R 1:2, phí 0.5 điểm, mỗi tín hiệu một lệnh (trừ dòng ghi khác).
+wr_lo = tỉ lệ thắng kịch bản xấu; hoa_von = mức thắng cần để hoà vốn; R_lo = R mỗi lệnh sau phí; R_90 = khoảng 90 % (bốc lại theo phiên); thang_10000 = tài khoản 10.000 $ sau 21 phiên, 25 $ mỗi lệnh.
+dat = ba dấu: thắng trên hoà vốn ở nửa đầu / ở nửa sau / cận dưới khoảng 90 % của R trên 0 (x = đạt).
+Ngày đã nhận xét = 21 phiên trước 18/08/2026 (người học đã chấm lệnh tại zone ở 5 phiên trong đó); ngày chưa nhận xét = 44 phiên từ 18/08/2026. Mốc của mọi luật chọn theo ca đã chấm nên số đo ở ngày đã nhận xét đẹp lên là đương nhiên; chỉ cột ngày chưa nhận xét mới cho biết luật có ích ở chỗ khác hay không. Chưa có gì là kiểm định.
+
+1. BẢN 10 (381 lệnh trên trang)
+                  nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+                BẢN 10 381    5.862   11.5  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+    một vị thế một lúc 336    5.169   11.5  0.390    0.351 0.126 138: 0.464 R+0.35 198: 0.338 R-0.03 -0.01..+0.27        10342 x..
+                 BẢN 9 479    7.369   12.5  0.370    0.350 0.073 185: 0.384 R+0.11 294: 0.361 R+0.05 -0.03..+0.18        10281 xx.
+    một vị thế một lúc 417    6.415   12.0  0.369    0.350 0.074 159: 0.390 R+0.13 258: 0.357 R+0.04 -0.03..+0.17        10248 xx.
+  Bản 10 trừ bản 9: thắng +3.5 điểm phần trăm (90 %: +0.1..+6.8); R +0.096 (90 %: -0.01..+0.20)
+  NGÀY CHƯA NHẬN XÉT:
+  nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+bản 10 329    7.477  11.00  0.374    0.352 0.071 111: 0.423 R+0.21 218: 0.349 R+0.00 -0.05..+0.19        10280 x..
+ bản 9 426    9.682  12.25  0.366    0.350 0.059 132: 0.379 R+0.09 294: 0.361 R+0.05 -0.03..+0.16        10302 xx.
+  Bản 10 trừ bản 9: thắng +0.8 điểm phần trăm (90 %: -2.0..+3.5); R +0.012 (90 %: -0.07..+0.10)
+  NGÀY ĐÃ NHẬN XÉT:
+  nhom  n  per_day  sl_tv  wr_lo  hoa_von  R_lo          nua_dau nua_sau         R_90  thang_10000 dat
+bản 10 52    2.476 16.625  0.596    0.347 0.781 52: 0.596 R+0.78         +0.35..+1.04        11015 x.x
+ bản 9 53    2.524 14.750  0.396    0.348 0.179 53: 0.396 R+0.18         -0.45..+0.73        10237 x..
+  Chuỗi thua liên tiếp dài nhất: bản 10 11 lệnh, bản 9 12 lệnh. Lùi sâu nhất từ đỉnh: bản 10 17.7R, bản 9 20.9R.
+
+  Chia nhỏ bản 10 và những gì bị bỏ:
+                                       nhom   n  per_day  sl_tv  wr_lo  hoa_von   R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+                               có bóng trap 307    4.723 10.750  0.397    0.353  0.141 137: 0.460 R+0.32 170: 0.347 R-0.01 +0.00..+0.28        10349 x.x
+                            không bóng trap  50    0.769 15.125  0.380    0.346  0.137  19: 0.474 R+0.48  31: 0.323 R-0.07 -0.21..+0.46        10055 x..
+                  chỉ có retest zone đã phá  24    0.369 15.000  0.542    0.347  0.584   7: 0.857 R+1.54  17: 0.412 R+0.19 +0.11..+1.07        10113 xxx
+                                   lệnh buy 161    2.477 12.750  0.422    0.351  0.226  65: 0.492 R+0.45  96: 0.375 R+0.07 +0.03..+0.41        10294 xxx
+                                  lệnh sell 220    3.385 10.750  0.391    0.352  0.126  98: 0.469 R+0.35 122: 0.328 R-0.06 -0.07..+0.32        10223 x..
+stop-loss từ 30 điểm (trần mở theo biên độ)   8    0.123 36.250  0.375    0.338  0.111   4: 0.250 R-0.26   4: 0.500 R+0.49   +nan..+nan        10007 .x.
+                      lệnh mới so với bản 9  45    0.692 17.500  0.378    0.346  0.095  22: 0.500 R+0.46  23: 0.261 R-0.26 -0.21..+0.38        10034 x..
+                       lệnh bản 9 không còn 143    2.200 12.250  0.301    0.351 -0.135  44: 0.159 R-0.58  99: 0.364 R+0.07 -0.34..+0.09         9844 .x.
+      BỎ: zone đã có ba lệnh thua liên tiếp  69    1.062 11.500  0.362    0.350  0.038  24: 0.250 R-0.31  45: 0.422 R+0.22 -0.32..+0.34        10021 .x.
+  BỎ: cùng một lần thất bại với lệnh đã vào  12    0.185 17.875  0.167    0.344 -0.532   6: 0.000 R-1.03   6: 0.333 R-0.03   +nan..+nan         9948 ...
+                  BỎ: giá đã ở zone quá lâu  44    0.677  8.875  0.273    0.358 -0.255   8: 0.000 R-1.09  36: 0.333 R-0.07 -0.62..+0.12         9909 ...
+         BỎ: momentum đi tới zone đang mạnh   8    0.123 11.375  0.375    0.352  0.070   1: 0.000 R-1.04   7: 0.429 R+0.23   +nan..+nan        10005 .x.
+
+2. TỪNG LỆNH NGƯỜI HỌC ĐÃ NHẬN XÉT TRÊN TRANG BẢN 9 → BẢN 10 (nến xác nhận, giờ VN; giá in theo trang)
+  #1  06-30 20:25 buy  Vào đúng        bản 9: stop-loss 29.00 điểm, hết giờ +0.74R   → bản 10: lệnh số    2 · Hấp thụ                                      · vào 30025.00, stop-loss 29996.00 (29.00 điểm) · hết giờ +0.74R
+  #2  07-01 19:55 buy  Vào đúng        bản 9: stop-loss 20.25 điểm, thắng +1.98R     → bản 10: lệnh số    3 · Retest zone đã phá                           · vào 30252.50, stop-loss 30232.25 (20.25 điểm) · thắng +1.98R
+  #3  07-01 21:36 buy  Vào đúng        bản 9: stop-loss 16.50 điểm, thắng +1.97R     → bản 10: lệnh số    4 · Bóng trap                                    · vào 30228.50, stop-loss 30213.50 (15.00 điểm) · thắng +1.97R
+  #4  07-01 22:56 buy  Vào đúng        bản 9: stop-loss 16.50 điểm, thắng +1.97R     → bản 10: lệnh số    6 · Retest zone đã phá                           · vào 30243.50, stop-loss 30227.00 (16.50 điểm) · thắng +1.97R
+  #5  07-01 23:12 buy  Vào đúng        bản 9: stop-loss 25.00 điểm, thua -1.02R      → bản 10: lệnh số    7 · Bóng trap + Phân kỳ CVD (đi kèm; giá phá đáy · vào 30257.00, stop-loss 30234.00 (23.00 điểm) · thua -1.02R
+  #6  07-02 03:37 buy  Vào đúng        bản 9: stop-loss 14.50 điểm, thắng +1.97R     → bản 10: lệnh số    8 · Bóng trap                                    · vào 30038.50, stop-loss 30024.75 (13.75 điểm) · thắng +1.96R
+  #7  07-02 05:09 sell Vào đúng        bản 9: stop-loss 15.00 điểm, thua -1.03R      → bản 10: lệnh số   10 · Bóng trap + Phân kỳ CVD (lực buy mạnh hơn mà · vào 30080.75, stop-loss 30095.00 (14.25 điểm) · thắng +1.96R
+  #8  07-02 05:44 sell Vào đúng        bản 9: stop-loss  9.25 điểm, thắng +1.95R     → bản 10: lệnh số   12 · Bóng trap                                    · vào 30104.75, stop-loss 30113.25 (8.50 điểm) · thắng +1.94R
+  #9  07-02 06:00 sell Vào đúng        bản 9: stop-loss 24.00 điểm, thắng +1.98R     → bản 10: lệnh số   13 · Phân kỳ CVD (giá phá đỉnh cũ, CVD không phá) · vào 30095.00, stop-loss 30119.00 (24.00 điểm) · thắng +1.98R
+  #10 07-02 06:09 sell Vào đúng        bản 9: stop-loss 12.00 điểm, thắng +1.96R     → bản 10: lệnh số   14 · Bóng trap                                    · vào 30081.75, stop-loss 30091.50 (9.75 điểm) · thắng +1.95R
+  #11 07-02 07:46 buy  Vào đúng        bản 9: stop-loss 19.75 điểm, thắng +1.97R     → bản 10: lệnh số   17 · Bóng trap + Retest zone đã phá               · vào 30029.75, stop-loss 30012.00 (17.75 điểm) · thắng +1.97R
+  #12 07-02 07:58 sell (chỉ ghi chú)   bản 9: stop-loss 15.25 điểm, thua -1.03R      → bản 10: không có lệnh (momentum đi tới zone đang mạnh)
+  #13 07-02 08:38 sell Vào đúng        bản 9: stop-loss 12.00 điểm, thua -1.04R      → bản 10: lệnh số   18 · Bóng trap                                    · vào 30209.75, stop-loss 30219.50 (9.75 điểm) · thua -1.05R
+  #14 07-02 09:16 sell Vào đúng        bản 9: stop-loss  9.25 điểm, thắng +1.95R     → bản 10: lệnh số   19 · Bóng trap                                    · vào 30230.50, stop-loss 30238.25 (7.75 điểm) · thắng +1.94R
+  #15 07-02 09:49 sell Vào đúng        bản 9: stop-loss 25.00 điểm, thắng +1.98R     → bản 10: lệnh số   21 · Bóng trap                                    · vào 30204.75, stop-loss 30227.75 (23.00 điểm) · thắng +1.98R
+  #16 07-02 10:01 sell Vào đúng        bản 9: stop-loss 12.25 điểm, thắng +1.96R     → bản 10: lệnh số   22 · Bóng trap                                    · vào 30203.25, stop-loss 30213.25 (10.00 điểm) · thắng +1.95R
+  #17 07-02 11:45 buy  Vào đúng        bản 9: stop-loss  7.00 điểm, thắng +1.93R     → bản 10: lệnh số   23 · Bóng trap                                    · vào 30073.00, stop-loss 30068.00 (5.00 điểm) · thắng +1.90R
+  #18 07-02 11:50 buy  Vào đúng        bản 9: stop-loss 23.25 điểm, thắng +1.98R     → bản 10: lệnh số   24 · Bóng trap                                    · vào 30079.25, stop-loss 30058.00 (21.25 điểm) · thắng +1.98R
+  #19 07-02 12:01 buy  Vào đúng        bản 9: stop-loss 18.00 điểm, thắng +1.97R     → bản 10: lệnh số   25 · Bóng trap                                    · vào 30112.00, stop-loss 30094.75 (17.25 điểm) · thắng +1.97R
+  #20 07-02 12:04 buy  Vào sớm / muộn  bản 9: stop-loss 25.50 điểm, thua -1.02R      → bản 10: không có lệnh (không có tín hiệu)
+  #21 07-02 13:06 buy  Vào đúng        bản 9: stop-loss 18.50 điểm, thua -1.03R      → bản 10: lệnh số   27 · Bóng trap                                    · vào 30026.50, stop-loss 30009.75 (16.75 điểm) · thua -1.03R
+  #22 07-02 16:00 sell Vào đúng        bản 9: stop-loss 27.75 điểm, thắng +1.98R     → bản 10: lệnh số   28 · Bóng trap                                    · vào 30008.00, stop-loss 30034.00 (26.00 điểm) · thắng +1.98R
+  #23 07-02 16:05 sell Vào đúng        bản 9: stop-loss 27.50 điểm, thua -1.02R      → bản 10: lệnh số   29 · Bóng trap                                    · vào 29979.00, stop-loss 30005.50 (26.50 điểm) · thua -1.02R
+  #24 07-02 16:45 sell Vào đúng        bản 9: stop-loss 27.50 điểm, thắng +1.98R     → bản 10: lệnh số   30 · Bóng trap                                    · vào 29980.25, stop-loss 30005.50 (25.25 điểm) · thắng +1.98R
+  #25 07-02 17:44 sell Vào sớm / muộn  bản 9: stop-loss 22.50 điểm, thua -1.02R      → bản 10: không có lệnh (không có tín hiệu)
+  #26 07-02 18:03 sell Vào đúng        bản 9: stop-loss 27.00 điểm, thua -1.02R      → bản 10: lệnh số   32 · Bóng trap + Hấp thụ                          · vào 29994.75, stop-loss 30020.25 (25.50 điểm) · thua -1.02R
+  #39 07-03 09:30 sell (chỉ ghi chú)   bản 9: stop-loss 10.75 điểm, thua -1.05R      → bản 10: không có lệnh (zone đã có ba lệnh thua liên tiếp)
+  #40 08-17 05:55 sell SL đặt sai chỗ  bản 9: stop-loss  4.25 điểm, thắng +1.88R     → bản 10: lệnh số   48 · Bóng trap + Hấp thụ (đi kèm)                 · vào 30207.50, stop-loss 30210.00 (2.50 điểm) · thắng +1.80R
+  #41 08-17 06:15 sell (chỉ ghi chú)   bản 9: stop-loss  8.25 điểm, thua -1.06R      → bản 10: không có lệnh (không có tín hiệu)
+  #42 08-17 07:06 sell Vào đúng        bản 9: stop-loss 12.50 điểm, thắng +1.96R     → bản 10: lệnh số   49 · Bóng trap                                    · vào 30213.25, stop-loss 30225.00 (11.75 điểm) · thua -1.04R
+  #43 08-17 07:29 sell SL đặt sai chỗ  bản 9: stop-loss  6.25 điểm, thua -1.08R      → bản 10: lệnh số   50 · Bóng trap                                    · vào 30195.50, stop-loss 30200.50 (5.00 điểm) · thắng +1.90R
+  #44 08-17 08:10 sell (chỉ ghi chú)   bản 9: stop-loss 11.00 điểm, thua -1.05R      → bản 10: lệnh số   51 · Bóng trap                                    · vào 30218.75, stop-loss 30228.50 (9.75 điểm) · thua -1.05R
+  #45 08-17 08:24 sell Vào đúng        bản 9: stop-loss  8.75 điểm, thắng +1.94R     → bản 10: lệnh số   52 · Bóng trap                                    · vào 30229.00, stop-loss 30236.75 (7.75 điểm) · thắng +1.94R
+  #47 08-17 09:19 sell (chỉ ghi chú)   bản 9: stop-loss  4.25 điểm, thua -1.12R      → bản 10: không có lệnh (giá đã ở zone quá lâu)
+  #48 08-17 09:53 sell (chỉ ghi chú)   bản 9: stop-loss  6.25 điểm, thua -1.08R      → bản 10: không có lệnh (giá đã ở zone quá lâu)
+  #49 08-17 10:11 sell (chỉ ghi chú)   bản 9: stop-loss 10.50 điểm, thua -1.05R      → bản 10: không có lệnh (giá đã ở zone quá lâu)
+  #50 08-17 10:44 sell (chỉ ghi chú)   bản 9: stop-loss  6.50 điểm, thua -1.08R      → bản 10: không có lệnh (giá đã ở zone quá lâu)
+  #51 08-17 11:01 sell (chỉ ghi chú)   bản 9: stop-loss  5.25 điểm, thua -1.10R      → bản 10: không có lệnh (giá đã ở zone quá lâu)
+  #52 08-17 11:06 sell (chỉ ghi chú)   bản 9: stop-loss  5.00 điểm, thua -1.10R      → bản 10: không có lệnh (giá đã ở zone quá lâu)
+
+3. ĐỐI CHIẾU VỚI MỌI NHẬN XÉT TẠI ZONE Ở BỐN VÒNG: bản 10 đạt 63 / 64; bản 9 chấm theo cùng bảng đạt 43 / 64
+  06-30 19:30 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 496 bản 6: "ở zone thì vẫn ưu tiên canh setup để đánh đảo chiều, vậy nên may mắn là TP ngắn và chạm được"
+  06-30 20:25 buy  ĐẠT      (phải có lệnh) · lệnh số    2 · Hấp thụ                                      · vào 30025.00, stop-loss 29996.00 (29.00 điểm) · hết giờ +0.74R   ← lệnh 497 bản 6 = 666 bản 7: "Entry chuẩn xác… Lệnh này là của zone"; "Vào đúng"
+  07-02 05:09 sell ĐẠT      (phải có lệnh) · lệnh số   10 · Bóng trap + Phân kỳ CVD (lực buy mạnh hơn mà · vào 30080.75, stop-loss 30095.00 (14.25 điểm) · thắng +1.96R   ← lệnh 556 bản 6 = 759 bản 7: "Setup đúng, chuẩn. Nhưng lệnh này là của zone"
+  07-02 06:00 sell ĐẠT      (phải có lệnh) · lệnh số   13 · Phân kỳ CVD (giá phá đỉnh cũ, CVD không phá) · vào 30095.00, stop-loss 30119.00 (24.00 điểm) · thắng +1.98R   ← lệnh bỏ lỡ (nhận xét 557) = 760 bản 7: "Giá đang ở zone, bias đảo chiều, tín hiệu rõ ràng"; "rất tốt"
+  07-02 06:01 buy  ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 557 bản 6: "lệnh đang ở zone thì canh lệnh để đánh đảo chiều để winrate cao hơn"
+  07-02 06:09 sell ĐẠT      (phải có lệnh) · lệnh số   14 · Bóng trap                                    · vào 30081.75, stop-loss 30091.50 (9.75 điểm) · thắng +1.95R   ← lệnh 558 bản 6 = 762 bản 7: "vào chính xác, đến zone thì cứ canh lệnh để đánh đảo chiều thôi"; "entry tại nến trap luôn nhé"
+  07-02 06:11 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (không có tín hiệu)   ← lệnh 762 bản 7 (xác nhận muộn): phải được thay bằng lệnh 06:09
+  07-02 07:46 buy  ĐẠT      (phải có lệnh) · lệnh số   17 · Bóng trap + Retest zone đã phá               · vào 30029.75, stop-loss 30012.00 (17.75 điểm) · thắng +1.97R   ← lệnh bỏ lỡ (nhận xét 561) = 768 bản 7: "có trap tại 7h44 và entry được ở cây 7h46"; "tín hiệu là trap sell ở 7h44"
+  07-02 07:59 buy  CHƯA ĐẠT (phải có lệnh; bản 9 chưa đạt) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 561 bản 6: "Vào lệnh chính xác"
+  07-02 08:39 buy  ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 563 bản 6: "ko khuyến khích entry vì đang canh đảo chiều. Cả 2 lệnh đều SL"
+  07-02 08:43 buy  ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 564 bản 6: "ko khuyến khích entry vì đang canh đảo chiều. Cả 2 lệnh đều SL"
+  07-02 09:16 sell ĐẠT      (phải có lệnh) · lệnh số   19 · Bóng trap                                    · vào 30230.50, stop-loss 30238.25 (7.75 điểm) · thắng +1.94R   ← lệnh bỏ lỡ (nhận xét 566): "trap tại 9h15 và entry được ở 9h16"
+  07-02 09:49 sell ĐẠT      (phải có lệnh) · lệnh số   21 · Bóng trap                                    · vào 30204.75, stop-loss 30227.75 (23.00 điểm) · thắng +1.98R   ← lệnh 566 bản 6: "oke lệnh chính xác"
+  07-02 10:01 sell ĐẠT      (phải có lệnh) · lệnh số   22 · Bóng trap                                    · vào 30203.25, stop-loss 30213.25 (10.00 điểm) · thắng +1.95R   ← lệnh 567 bản 6: "Vào đúng"
+  07-02 11:37 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 573 bản 6: "Lệnh này ko khuyến khích, đang canh đảo chiều"
+  07-02 11:41 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 574 bản 6: "Sai hướng"
+  07-02 11:50 buy  ĐẠT      (phải có lệnh) · lệnh số   24 · Bóng trap                                    · vào 30079.25, stop-loss 30058.00 (21.25 điểm) · thắng +1.98R   ← lệnh bỏ lỡ (nhận xét 573): "11h49 có trap và entry tại cây ngay sau 11h50 hoặc 11h51… vẫn được tính là ở zone"
+  07-02 12:00 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 576 bản 6: "Sai hướng": "Giá giảm đến zone, delta đầy xuống nhưng kết quả lại đi lên => phe sell thất bại"
+  07-02 12:01 buy  ĐẠT      (phải có lệnh) · lệnh số   25 · Bóng trap                                    · vào 30112.00, stop-loss 30094.75 (17.25 điểm) · thắng +1.97R   ← lệnh bỏ lỡ (nhận xét 576): "nến 12h01 có trap sell + nến đóng mạnh => có thể entry buy ở đây đánh đảo chiều"
+  07-02 16:00 sell ĐẠT      (phải có lệnh) · lệnh số   28 · Bóng trap                                    · vào 30008.00, stop-loss 30034.00 (26.00 điểm) · thắng +1.98R   ← lệnh bỏ lỡ (nhận xét 588): "có trap 15h58 và entry tại 16h"
+  07-02 16:05 sell ĐẠT      (phải có lệnh) · lệnh số   29 · Bóng trap                                    · vào 29979.00, stop-loss 30005.50 (26.50 điểm) · thua -1.02R   ← lệnh 588 bản 6 = 23 bản 9: vòng trước: "Vào muộn quá"; vòng này chấm "Vào đúng" → lấy nhận xét mới
+  07-02 16:45 sell ĐẠT      (phải có lệnh) · lệnh số   30 · Bóng trap                                    · vào 29980.25, stop-loss 30005.50 (25.25 điểm) · thắng +1.98R   ← lệnh 592 bản 6: "Vào đúng"
+  07-02 18:03 sell ĐẠT      (phải có lệnh) · lệnh số   32 · Bóng trap + Hấp thụ                          · vào 29994.75, stop-loss 30020.25 (25.50 điểm) · thua -1.02R   ← lệnh 598 bản 6: "Vào đúng"
+  07-02 18:28 sell ĐẠT      (phải có lệnh) · lệnh số   33 · Bóng trap                                    · vào 30006.00, stop-loss 30013.25 (7.25 điểm) · thắng +1.93R   ← lệnh 600 bản 6: "lệnh vào đúng"
+  07-02 18:34 sell ĐẠT      (phải có lệnh) · lệnh số   34 · Bóng trap                                    · vào 29993.50, stop-loss 30008.25 (14.75 điểm) · thua -1.03R   ← lệnh 601 bản 6: "Vào đúng"
+  07-02 19:02 buy  ĐẠT      (phải có lệnh) · lệnh số   35 · Retest zone đã phá                           · vào 30043.25, stop-loss 30021.25 (22.00 điểm) · thắng +1.98R   ← lệnh bỏ lỡ (nhận xét 600): "phá mạnh qua zone khá xa, sau đó quay lại test 19h02 thì có thể entry"
+  07-03 05:18 sell ĐẠT      (phải có lệnh) · lệnh số   36 · Bóng trap + Phân kỳ CVD (giá phá đỉnh cũ, CV · vào 29587.00, stop-loss 29593.25 (6.25 điểm) · thua -1.08R   ← lệnh 608 bản 6: "Vào đúng"
+  07-03 06:32 buy  ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 611 bản 6: "Sai hướng"
+  07-03 09:19 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (zone đã có ba lệnh thua liên tiếp)   ← lệnh 620 bản 6 = 38 bản 9: vòng trước: "Vào đúng"; nhận xét 39 bản 9: "ở 1 zone mà có 3 lệnh thua liên tiếp thì dừng, bỏ zone đó" → lấy nhận xét mới
+  08-17 06:48 buy  ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 1027 bản 6: "Sai hướng"
+  07-01 19:55 buy  ĐẠT      (phải có lệnh) · lệnh số    3 · Retest zone đã phá                           · vào 30252.50, stop-loss 30232.25 (20.25 điểm) · thắng +1.98R   ← lệnh 736 bản 7: "Vào đúng"
+  07-01 20:56 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (không có tín hiệu)   ← lệnh 740 bản 7: "Không nên vào": "biên độ đang rất mạnh… nến cf có delta chỉ là -3 gần bằng 0"
+  07-01 21:36 buy  ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số    4 · Bóng trap                                    · vào 30228.50, stop-loss 30213.50 (15.00 điểm) · thắng +1.97R   ← lệnh 742 bản 7 = 3 bản 9: "entry ngay nến 21h36… Sl đặt dưới bóng trap"; "Vào đúng"; stop-loss nay sát giá chấm bóng (30213,75)
+  07-01 21:37 buy  ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (không có tín hiệu)   ← lệnh 742 bản 7 (xác nhận muộn): phải được thay bằng lệnh 21:36
+  07-01 22:06 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: không ở zone nào)   ← lệnh 743 bản 7: "Sai hướng": "giá phá quá zone nhưng chưa tạo thành move đi quá hẳn zone. Giá vẫn đang loanh quanh zone thôi… sai bias"
+  07-01 22:12 buy  ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số    5 · Bóng trap                                    · vào 30249.25, stop-loss 30207.75 (41.50 điểm) · thắng +1.99R   ← lệnh 744 bản 7 = lệnh bỏ lỡ (nhận xét 3 bản 9): "1 lệnh bỏ lỡ tại trap 22h09 và entry tại 22h12"
+  07-01 22:56 buy  ĐẠT      (phải có lệnh) · lệnh số    6 · Retest zone đã phá                           · vào 30243.50, stop-loss 30227.00 (16.50 điểm) · thắng +1.97R   ← lệnh 746 bản 7: "Vào đúng"
+  07-01 23:12 buy  ĐẠT      (phải có lệnh) · lệnh số    7 · Bóng trap + Phân kỳ CVD (đi kèm; giá phá đáy · vào 30257.00, stop-loss 30234.00 (23.00 điểm) · thua -1.02R   ← lệnh 748 bản 7 = 5 bản 9: vòng trước: "phải loại bỏ các entry tại đây"; vòng này chấm "Vào đúng" → lấy nhận xét mới
+  07-02 03:37 buy  ĐẠT      (phải có lệnh) · lệnh số    8 · Bóng trap                                    · vào 30038.50, stop-loss 30024.75 (13.75 điểm) · thắng +1.96R   ← lệnh 758 bản 7: "khi sang zone mới chạm lại thì nó lại có hiệu lực ngay"
+  07-02 05:44 sell ĐẠT      (phải có lệnh) · lệnh số   12 · Bóng trap                                    · vào 30104.75, stop-loss 30113.25 (8.50 điểm) · thắng +1.94R   ← lệnh bỏ lỡ (nhận xét 759): "trap 5h36 và entry tại 5h44, lệnh vẫn đang ở zone và thuận bias"
+  07-02 07:18 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (không có tín hiệu)   ← lệnh 766 bản 7: "làm gì có tín hiệu phe nào thất bại đâu"
+  06-30 20:26 sell ĐẠT      (phải KHÔNG có lệnh) · không có lệnh (tín hiệu bị tắt: lệnh cùng hướng giá đã đi tới zone)   ← lệnh 699 bản 8 (ảnh): "tại sao ở zone mà vẫn có những entry ngược hướng thế này"
+  07-02 07:58 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (momentum đi tới zone đang mạnh)   ← lệnh 12 bản 9: "momen tăng đang mạnh. Vậy nên cần cấu trúc đảo chiều để giảm chứ ko thể cần 1 tín hiệu nhỏ (trap)"
+  07-02 08:38 sell ĐẠT      (phải có lệnh) · lệnh số   18 · Bóng trap                                    · vào 30209.75, stop-loss 30219.50 (9.75 điểm) · thua -1.05R   ← lệnh 13 bản 9: "Vào đúng"
+  07-02 11:45 buy  ĐẠT      (phải có lệnh) · lệnh số   23 · Bóng trap                                    · vào 30073.00, stop-loss 30068.00 (5.00 điểm) · thắng +1.90R   ← lệnh 17 bản 9: "Vào đúng"
+  07-02 12:03 buy  ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số   26 · Hấp thụ (đi kèm) + Test lại chuỗi mất cân bằ · vào 30120.75, stop-loss 30101.00 (19.75 điểm) · thua -1.03R   ← lệnh 20 bản 9 (vào sớm hơn): "vào từ cây 12h03 nhé. Khi test stack imbl xong và nến đóng mạnh hẳn lên trên như thế cũng vào được"
+  07-02 12:04 buy  ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (không có tín hiệu)   ← lệnh 20 bản 9 (xác nhận muộn): phải được thay bằng lệnh 12:03
+  07-02 13:06 buy  ĐẠT      (phải có lệnh) · lệnh số   27 · Bóng trap                                    · vào 30026.50, stop-loss 30009.75 (16.75 điểm) · thua -1.03R   ← lệnh 21 bản 9: "Vào đúng"
+  07-02 17:40 sell ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số   31 · Bóng trap                                    · vào 29993.50, stop-loss 30001.00 (7.50 điểm) · thắng +1.93R   ← lệnh 25 bản 9 (vào sớm hơn): "Vào từ cây 17h40 chứ"
+  07-02 17:44 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (không có tín hiệu)   ← lệnh 25 bản 9 (xác nhận muộn): phải được thay bằng lệnh 17:40
+  07-03 09:12 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (zone đã có ba lệnh thua liên tiếp)   ← lệnh 37 bản 9: nhận xét 39: "ở 1 zone mà có 3 lệnh thua liên tiếp thì dừng, bỏ zone đó và đợi zone khác"
+  07-03 09:30 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (zone đã có ba lệnh thua liên tiếp)   ← lệnh 39 bản 9: "ở 1 zone mà có 3 lệnh thua liên tiếp thì dừng, bỏ zone đó và đợi zone khác"
+  08-17 05:55 sell ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số   48 · Bóng trap + Hấp thụ (đi kèm)                 · vào 30207.50, stop-loss 30210.00 (2.50 điểm) · thắng +1.80R   ← lệnh 40 bản 9: "SL đặt trên bóng trap chứ"
+  08-17 06:15 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (không có tín hiệu)   ← lệnh 41 bản 9: "nến chạm zone có tín hiệu gì cho bên thua mà bạn vẫn giữ lại"
+  08-17 07:06 sell ĐẠT      (phải có lệnh) · lệnh số   49 · Bóng trap                                    · vào 30213.25, stop-loss 30225.00 (11.75 điểm) · thua -1.04R   ← lệnh 42 bản 9: "Vào đúng"
+  08-17 07:29 sell ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số   50 · Bóng trap                                    · vào 30195.50, stop-loss 30200.50 (5.00 điểm) · thắng +1.90R   ← lệnh 43 bản 9: "SL đặt trên bóng trap xuất hiện chứ, đặt dài quá khó TP"
+  08-17 08:10 sell ĐẠT      (phải có lệnh; bản 9 chưa đạt) · lệnh số   51 · Bóng trap                                    · vào 30218.75, stop-loss 30228.50 (9.75 điểm) · thua -1.05R   ← lệnh 44 bản 9: "lệnh này cũng đặt SL ngay trên nơi bóng trap xuất hiện"
+  08-17 08:24 sell ĐẠT      (phải có lệnh) · lệnh số   52 · Bóng trap                                    · vào 30229.00, stop-loss 30236.75 (7.75 điểm) · thắng +1.94R   ← lệnh 45 bản 9: "Vào đúng"
+  08-17 09:19 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (giá đã ở zone quá lâu)   ← lệnh 47 bản 9: "giá đã sideway, ở lâu và va chạm quá nhiều ở vùng này rồi nên vùng ko còn có ý nghĩa để đánh quay đầu nữa"
+  08-17 09:53 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (giá đã ở zone quá lâu)   ← lệnh 48 bản 9: "rất nhiễu và ko còn giá trị nên SL sẽ bị nhiều lên"
+  08-17 10:11 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (giá đã ở zone quá lâu)   ← lệnh 49 bản 9: như lệnh 48
+  08-17 10:44 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (giá đã ở zone quá lâu)   ← lệnh 50 bản 9: như lệnh 48
+  08-17 11:01 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (giá đã ở zone quá lâu)   ← lệnh 51 bản 9: như lệnh 48
+  08-17 11:06 sell ĐẠT      (phải KHÔNG có lệnh; bản 9 chưa đạt) · không có lệnh (giá đã ở zone quá lâu)   ← lệnh 52 bản 9: như lệnh 48
+
+4. TỪNG THAY ĐỔI BẬT MỘT MÌNH TRÊN NỀN BẢN 9
+  Cả giai đoạn học:
+                              nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+                             bản 9 479    7.369 12.500  0.370    0.350 0.073 185: 0.384 R+0.11 294: 0.361 R+0.05 -0.03..+0.18        10281 xx.
+  stop-loss sát giá chấm bóng trap 477    7.338 11.250  0.379    0.352 0.096 184: 0.402 R+0.16 293: 0.365 R+0.06 -0.02..+0.22        10368 xx.
+      nến xác nhận bằng delta mạnh 491    7.554 12.250  0.375    0.350 0.083 190: 0.395 R+0.14 301: 0.362 R+0.04 -0.02..+0.19        10328 xx.
+ test xong chuỗi rồi đóng mạnh hẳn 496    7.631 12.500  0.373    0.349 0.083 191: 0.387 R+0.12 305: 0.364 R+0.06 -0.02..+0.20        10333 xx.
+       trần stop-loss theo biên độ 489    7.523 12.500  0.370    0.349 0.075 190: 0.384 R+0.11 299: 0.361 R+0.05 -0.02..+0.18        10296 xx.
+      retest phải thấy rõ bên thua 474    7.292 12.375  0.369    0.350 0.072 184: 0.386 R+0.12 290: 0.359 R+0.04 -0.03..+0.18        10274 xx.
+          bỏ zone giá đã ở quá lâu 436    6.708 12.500  0.383    0.349 0.115 177: 0.401 R+0.17 259: 0.371 R+0.08 +0.01..+0.23        10406 xxx
+momentum mạnh thì không đánh ngược 472    7.262 12.500  0.369    0.350 0.070 184: 0.386 R+0.12 288: 0.358 R+0.04 -0.04..+0.18        10267 xx.
+ba lệnh thua liên tiếp thì bỏ zone 398    6.123 12.500  0.377    0.349 0.097 157: 0.408 R+0.19 241: 0.357 R+0.04 -0.02..+0.21        10313 xx.
+         một lần thất bại một lệnh 468    7.200 12.250  0.372    0.350 0.079 182: 0.390 R+0.13 286: 0.360 R+0.05 -0.02..+0.19        10299 xx.
+  Chỉ ngày chưa nhận xét:
+                              nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+                             bản 9 426    9.682 12.250  0.366    0.350 0.059 132: 0.379 R+0.09 294: 0.361 R+0.05 -0.03..+0.16        10302 xx.
+  stop-loss sát giá chấm bóng trap 422    9.591 11.250  0.372    0.352 0.070 129: 0.388 R+0.11 293: 0.365 R+0.06 -0.03..+0.18        10355 xx.
+      nến xác nhận bằng delta mạnh 436    9.909 12.000  0.369    0.350 0.062 135: 0.385 R+0.10 301: 0.362 R+0.04 -0.03..+0.16        10325 xx.
+ test xong chuỗi rồi đóng mạnh hẳn 439    9.977 12.500  0.369    0.350 0.068 134: 0.381 R+0.09 305: 0.364 R+0.06 -0.03..+0.17        10356 xx.
+       trần stop-loss theo biên độ 433    9.841 12.500  0.367    0.350 0.063 134: 0.381 R+0.09 299: 0.361 R+0.05 -0.03..+0.16        10324 xx.
+      retest phải thấy rõ bên thua 422    9.591 12.125  0.365    0.350 0.055 132: 0.379 R+0.09 290: 0.359 R+0.04 -0.03..+0.15        10279 xx.
+          bỏ zone giá đã ở quá lâu 391    8.886 12.500  0.373    0.350 0.082 132: 0.379 R+0.09 259: 0.371 R+0.08 -0.01..+0.18        10384 xx.
+momentum mạnh thì không đánh ngược 420    9.545 12.250  0.364    0.350 0.054 132: 0.379 R+0.09 288: 0.358 R+0.04 -0.04..+0.15        10270 xx.
+ba lệnh thua liên tiếp thì bỏ zone 354    8.045 12.250  0.367    0.350 0.064 113: 0.389 R+0.12 241: 0.357 R+0.04 -0.05..+0.18        10271 xx.
+         một lần thất bại một lệnh 415    9.432 12.000  0.369    0.350 0.066 129: 0.388 R+0.11 286: 0.360 R+0.05 -0.02..+0.16        10329 xx.
+
+5. LƯỚI MỐC (các luật khác giữ như bản 10). "đối chiếu" = số dòng của mục 3 đạt; mốc chọn theo cột đó, không theo bảng số.
+  stop-loss cách giá chấm bóng:
+             nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+                0 382    5.877  11.50  0.408    0.352 0.174 163: 0.485 R+0.41 219: 0.352 R-0.00 +0.03..+0.32        10538 x.x
+0.25  ← đang dùng 381    5.862  11.50  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+              0.5 383    5.892  11.75  0.410    0.351 0.186 162: 0.488 R+0.42 221: 0.353 R+0.01 +0.04..+0.34        10576 xxx
+             0.75 379    5.831  11.75  0.396    0.351 0.145 157: 0.452 R+0.32 222: 0.356 R+0.02 +0.02..+0.27        10442 xxx
+                1 381    5.862  12.00  0.407    0.351 0.178 157: 0.459 R+0.34 224: 0.371 R+0.07 +0.06..+0.30        10549 xxx
+    0                  đối chiếu 59 / 64 · trượt: 07-02 07:59 buy, 07-01 21:36 buy, 08-17 05:55 sell, 08-17 07:29 sell, 08-17 08:10 sell
+    0.25  ← đang dùng  đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    0.5                đối chiếu 59 / 64 · trượt: 07-02 07:59 buy, 07-01 21:36 buy, 08-17 05:55 sell, 08-17 07:29 sell, 08-17 08:10 sell
+    0.75               đối chiếu 55 / 64 · trượt: 07-02 06:00 sell, 07-02 06:09 sell, 07-02 07:59 buy, 07-02 19:02 buy, 07-01 21:36 buy, 07-02 05:44 sell, 08-17 05:55 sell, 08-17 07:29 sell, 08-17 08:10 sell
+    1                  đối chiếu 55 / 64 · trượt: 07-02 06:00 sell, 07-02 06:09 sell, 07-02 07:59 buy, 07-02 19:02 buy, 07-01 21:36 buy, 07-02 05:44 sell, 08-17 05:55 sell, 08-17 07:29 sell, 08-17 08:10 sell
+  delta mạnh từ … lần trung bình:
+          nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+          0.75 384    5.908  11.50  0.404    0.351 0.166 164: 0.482 R+0.40 220: 0.345 R-0.01 +0.02..+0.32        10515 x.x
+1  ← đang dùng 381    5.862  11.50  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+          1.25 381    5.862  11.75  0.402    0.351 0.167 163: 0.472 R+0.38 218: 0.349 R+0.01 +0.03..+0.31        10515 x.x
+           1.5 378    5.815  11.75  0.402    0.351 0.169 161: 0.472 R+0.37 217: 0.350 R+0.02 +0.03..+0.32        10516 x.x
+    0.75               đối chiếu 62 / 64 · trượt: 07-02 07:59 buy, 08-17 08:24 sell
+    1  ← đang dùng     đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    1.25               đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    1.5                đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+  trần stop-loss … lần biên độ:
+            nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+             1.5 378    5.815  11.50  0.405    0.351 0.170 160: 0.481 R+0.40 218: 0.349 R+0.00 +0.03..+0.32        10518 x.x
+1.6  ← đang dùng 381    5.862  11.50  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+            1.75 381    5.862  11.50  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+               2 384    5.908  11.75  0.406    0.351 0.175 165: 0.479 R+0.39 219: 0.352 R+0.01 +0.03..+0.33        10541 xxx
+    1.5                đối chiếu 62 / 64 · trượt: 07-02 07:59 buy, 07-01 22:12 buy
+    1.6  ← đang dùng   đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    1.75               đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    2                  đối chiếu 62 / 64 · trượt: 07-02 07:59 buy, 07-01 21:37 buy
+  zone bị chạm quá … nến:
+            nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+              90 362    5.569   11.5  0.401    0.352 0.157 152: 0.480 R+0.40 210: 0.343 R-0.02 +0.02..+0.31        10459 x.x
+             110 378    5.815   11.5  0.402    0.351 0.162 161: 0.478 R+0.39 217: 0.346 R-0.01 +0.02..+0.31        10494 x.x
+120  ← đang dùng 381    5.862   11.5  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+             130 383    5.892   11.5  0.402    0.351 0.162 164: 0.476 R+0.38 219: 0.347 R-0.01 +0.02..+0.31        10500 x.x
+             150 391    6.015   11.5  0.407    0.352 0.175 165: 0.473 R+0.38 226: 0.358 R+0.03 +0.03..+0.32        10551 xxx
+             200 397    6.108   11.5  0.403    0.352 0.163 166: 0.470 R+0.37 231: 0.355 R+0.02 +0.03..+0.31        10524 xxx
+    90                 đối chiếu 57 / 64 · trượt: 07-02 07:59 buy, 07-02 18:03 sell, 07-02 18:28 sell, 07-02 18:34 sell, 07-02 19:02 buy, 08-17 08:10 sell, 08-17 08:24 sell
+    110                đối chiếu 61 / 64 · trượt: 07-02 07:59 buy, 07-02 18:34 sell, 07-02 19:02 buy
+    120  ← đang dùng   đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    130                đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    150                đối chiếu 62 / 64 · trượt: 07-02 07:59 buy, 08-17 09:19 sell
+    200                đối chiếu 61 / 64 · trượt: 07-02 07:59 buy, 08-17 09:19 sell, 08-17 09:53 sell
+  momentum từ … lần biên độ:
+          nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+             4 374    5.754 11.375  0.409    0.351 0.183 157: 0.484 R+0.41 217: 0.355 R+0.02 +0.04..+0.34        10553 xxx
+           4.5 376    5.785 11.625  0.402    0.351 0.161 160: 0.481 R+0.40 216: 0.343 R-0.02 +0.02..+0.31        10489 x.x
+5  ← đang dùng 381    5.862 11.500  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+           5.5 385    5.923 11.500  0.405    0.351 0.171 163: 0.479 R+0.39 222: 0.351 R+0.01 +0.03..+0.32        10532 x.x
+    4                  đối chiếu 62 / 64 · trượt: 07-02 07:59 buy, 07-02 18:03 sell
+    4.5                đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    5  ← đang dùng     đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    5.5                đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+  số lệnh thua liên tiếp thì bỏ zone:
+          nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+             2 317    4.877 11.250  0.397    0.352 0.148 137: 0.460 R+0.34 180: 0.350 R+0.00 -0.00..+0.30        10379 x..
+3  ← đang dùng 381    5.862 11.500  0.404    0.351 0.168 163: 0.479 R+0.39 218: 0.349 R+0.00 +0.03..+0.32        10517 x.x
+             4 414    6.369 11.500  0.396    0.351 0.144 173: 0.468 R+0.36 241: 0.344 R-0.01 +0.01..+0.29        10480 x.x
+             5 438    6.738 11.625  0.402    0.351 0.161 181: 0.464 R+0.35 257: 0.358 R+0.03 +0.04..+0.29        10569 xxx
+    2                  đối chiếu 59 / 64 · trượt: 07-02 06:00 sell, 07-02 06:09 sell, 07-02 07:59 buy, 07-02 19:02 buy, 07-02 05:44 sell
+    3  ← đang dùng     đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    4                  đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+    5                  đối chiếu 63 / 64 · trượt: 07-02 07:59 buy
+
+6. CÙNG MỘT TẬP 359 TÍN HIỆU BÓNG TRAP TẠI ZONE, CHỈ KHÁC CHỖ ĐẶT STOP-LOSS (chưa áp luật bỏ zone sau ba lệnh thua)
+                               nhom   n  per_day  sl_tv  wr_lo  hoa_von  R_lo           nua_dau           nua_sau         R_90  thang_10000 dat
+             giá chấm bóng + 0 điểm 359    5.523  10.50  0.396    0.353 0.127 155: 0.432 R+0.24 204: 0.368 R+0.04 +0.00..+0.26        10369 xxx
+          giá chấm bóng + 0.25 điểm 359    5.523  10.75  0.396    0.352 0.135 155: 0.426 R+0.22 204: 0.373 R+0.07 +0.01..+0.26        10392 xxx
+           giá chấm bóng + 0.5 điểm 359    5.523  11.00  0.398    0.352 0.145 155: 0.432 R+0.24 204: 0.373 R+0.07 +0.02..+0.27        10422 xxx
+          giá chấm bóng + 0.75 điểm 359    5.523  11.25  0.393    0.351 0.131 155: 0.413 R+0.19 204: 0.377 R+0.09 +0.01..+0.25        10379 xxx
+             giá chấm bóng + 1 điểm 359    5.523  11.50  0.401    0.350 0.158 155: 0.419 R+0.21 204: 0.387 R+0.12 +0.04..+0.28        10457 xxx
+mép ngoài của hàng + 1 điểm (bản 9) 359    5.523  12.50  0.396    0.349 0.146 155: 0.419 R+0.21 204: 0.377 R+0.09 +0.04..+0.26        10423 xxx
+  Đang dùng trừ cách của bản 9: thắng +0.0 điểm phần trăm (90 %: -2.1..+2.0); R -0.010 (90 %: -0.07..+0.05)

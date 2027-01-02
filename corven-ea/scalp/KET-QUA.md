@@ -649,6 +649,27 @@ Lát cắt trong 479 lệnh (soi sau, để biết chỗ cần review, không ph
 Hạn chế: mọi nhận xét nằm trong bốn ngày và được chấm sau khi đã thấy giá chạy; bằng chứng "retest zone đã phá" trong tín hiệu bản 8 vẫn tính zone bị phá theo luật một nến
 (sửa thì mất lệnh 746 đã chấm "Vào đúng"); giai đoạn 2 vẫn chưa mở.
 
+## 4r. Bản 10: sửa theo 39 lệnh nhận xét trên trang bản 9 (2027-01-02)
+
+`r31_ban10.py` → `out/ban10_do.txt`; luật, bảng mổ từng lệnh, hệ quả: SPEC-BAN10.md. Giai đoạn học, 65 phiên, R:R 1:2 (người học chốt), hoà vốn 35,1 %, chỉ lệnh đảo chiều tại zone.
+
+**Chín luật mới:** stop-loss ngay trên giá chấm bóng trap (+1 tick) · nến xác nhận nhận thêm nhờ delta mạnh · test xong chuỗi mất cân bằng rồi đóng mạnh hẳn thì vào · retest zone đã phá
+phải chỉ ra bóng của bên thua ("nến chạm zone" tự nó không phải tín hiệu) · trần stop-loss 1,6 lần biên độ trung bình khi biên độ lớn · ba lệnh thua liên tiếp thì bỏ zone · một lần thất bại
+một lệnh · zone bị chạm quá 120 nến M1 thì bỏ · momentum đi tới zone đang mạnh thì không đánh ngược. Mốc chọn theo ca đã chấm: khớp 63 / 64 nhận xét của bốn vòng (bản 9: 43 / 64).
+
+| | Lệnh | Mỗi ngày | SL giữa | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
+|---|---|---|---|---|---|---|---|
+| **Bản 10** | 381 | 5,9 | 11,5 | 40,4 % | +0,168 | +0,03..+0,32 | 10.517 |
+| Bản 9 | 479 | 7,4 | 12,5 | 37,0 % | +0,073 | −0,03..+0,18 | 10.281 |
+| **Ngày chưa nhận xét** (44 phiên): bản 10 | 329 | 7,5 | 11,0 | 37,4 % | +0,071 | −0,05..+0,19 | 10.280 |
+| – bản 9 | 426 | 9,7 | 12,25 | 36,6 % | +0,059 | −0,03..+0,16 | 10.302 |
+| Ngày đã nhận xét (21 phiên): bản 10 | 52 | 2,5 | 16,6 | 59,6 % | +0,781 | +0,35..+1,04 | 11.015 |
+| – bản 9 | 53 | 2,5 | 14,75 | 39,6 % | +0,179 | −0,45..+0,73 | 10.237 |
+
+**Mức tăng nằm gần hết ở những ngày đã nhận xét**, tức là những ngày dùng để viết luật. Ở ngày chưa nhận xét: bản 10 trừ bản 9 +0,8 điểm phần trăm (90 %: −2,0..+3,5), không tách được khỏi 0.
+Ba lệnh thua thì bỏ zone: 69 lệnh bị bỏ thắng 36,2 %, không tệ hơn lệnh được giữ — luật giữ vốn, không phải luật tăng lãi. Stop-loss sát bóng: cùng 359 tín hiệu, 39,6 % ở cả hai cách đặt.
+Chưa có gì được kiểm định; giai đoạn 2 chưa mở.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -666,7 +687,7 @@ Cho thuật toán tổng thể (mục 4e): thêm dữ liệu M1 cùng loại s�
 
 ```
 cd corven-ea/scalp
-python -m pytest tests -q        # 2.848 test: bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, v7.py, bc7.py, v8.py, bc8.py, v9.py, bc9.py, phần đo r24 – r29, trang review
+python -m pytest tests -q        # 2.923 test (chưa kể sổ M5): bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, v7.py, bc7.py, v8.py, bc8.py, v9.py, bc9.py, v10.py, bc10.py, phần đo r24 – r29 và r31, trang review
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
@@ -697,11 +718,14 @@ python r28_ban8.py               # bản 8: sửa theo nhận xét trên trang b
 python ve_v8.py                  # trang xem lệnh bản 8 -> out/xem_lenh_v8.html
 python r29_ban9.py               # bản 9: chỉ lệnh tại zone, chỉ đảo chiều; đối chiếu mọi lệnh tại zone đã nhận xét, giai đoạn học -> out/ban9_do.txt
 python ve_v9.py                  # trang xem lệnh bản 9 (một mục Tại zone) -> out/xem_lenh_v9.html
+python r31_ban10.py              # bản 10: sửa theo nhận xét trên trang bản 9; mổ từng lệnh, tách ngày đã / chưa nhận xét, giai đoạn học -> out/ban10_do.txt
+python ve_v10.py                 # trang xem lệnh bản 10 -> out/xem_lenh_v10.html
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
 `bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review ·
 `cau_truc.py` cấu trúc thị trường · `range_dep.py` range đẹp · `vung.py` range và zone · `v6.py` tín hiệu bản 6 · `bc.py` bối cảnh · `gio.py` giờ cấm ·
 `v7.py` tín hiệu bản 7 · `bc7.py` bối cảnh bản 7 (ghé zone) · `v8.py` tín hiệu bản 8 · `bc8.py` bối cảnh bản 8 (một mục Tại zone, zone đã thành vùng giá trị) ·
-`bc9.py` bối cảnh bản 9 (chỉ tại zone, chỉ đảo chiều, ghé zone với 3 nến liên tiếp) · `v9.py` bảng lệnh bản 9.
+`bc9.py` bối cảnh bản 9 (chỉ tại zone, chỉ đảo chiều, ghé zone với 3 nến liên tiếp) · `v9.py` bảng lệnh bản 9 ·
+`v10.py` tín hiệu bản 10 và hai luật theo thứ tự thời gian · `bc10.py` bối cảnh bản 10 (thêm: giá ở zone quá lâu, momentum mạnh).
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

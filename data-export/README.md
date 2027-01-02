@@ -58,6 +58,7 @@ khi đối chiếu Python ↔ C# phải cộng bù, đừng so thẳng chuỗi g
 
 Trong `data-footprint/`, mỗi bộ gồm `.csv.gz` và `_bars.csv.gz`; CSV thô không commit (GitHub chặn file > 100 MB):
 
+- `fp_NQ_M1_bu_gia_20260806-20261231`: M1 liền mạch, 105 phiên 06/08 → 31/12/2026, **đã bù giá** hai chỗ nối về thang NQH27 (trước 15/09: +567,5; 15/09 → trước 14/12: +273,5). Muốn ra giá gốc trên chart /NQ thì trừ lại. Dựng bằng `data-export/cat_bu_gia_nq.py`
 - `fp_NQ_XCME_Time_20260618-20261215_180d`: nguồn chuẩn M1
 - `fp_NQ_XCME_Time_20260925-20261224_89d23h`: có các ngày mới nhất
 - `fp_NQH27_XCME_Time_20261116-20261216_30d5h`: riêng hợp đồng H27

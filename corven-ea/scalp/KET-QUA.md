@@ -613,6 +613,42 @@ Tại zone: kéo stop-loss sát bóng không tốt lên, hơi xấu đi trong v�
 Hạn chế: mọi ca kiểm nằm trong ba ngày (30/06 – 02/07) và được chấm sau khi đã thấy giá chạy; lệnh 748, 744, 743 còn chờ người học nói rõ (SPEC-BAN8.md mục 8); lệnh 496 và 561 của
 bản 6 (đã chấm đúng, từng thắng) nay thua vì stop-loss luôn sau bóng. Bản 8 là bản khớp cách đọc của người học, chưa phải bản có lợi thế. Giai đoạn 2 vẫn chưa mở.
 
+## 4q. Bản 9: chỉ lệnh tại zone, tại zone chỉ vào lệnh đảo chiều (2027-01-02)
+
+`r29_ban9.py` → `out/ban9_do.txt`; luật, sổ luật gom từ toàn bộ nhận xét, bảng đối chiếu: SPEC-BAN9.md. Giai đoạn học, 65 phiên, R:R 1:2, hoà vốn 35,0 %.
+Nguồn: ảnh lệnh 699 của trang bản 8 (sell tại zone hỗ trợ, liền sau lệnh buy đã được chấm đúng) và lời dặn: đọc lại toàn bộ nhận xét, đối chiếu từng lệnh tại zone,
+tắt hết lệnh không ở zone và không báo cáo gì về chúng. Từ mục này trở đi KET-QUA.md chỉ ghi số đo của lệnh tại zone.
+
+**Bản 8 sai ở đâu:** lời dặn "gom chung lại tại zone" chỉ nói về cách chia mục trên trang; bản 8 hiểu thành lệnh đi tiếp qua zone cũng được vào, nên 11 lệnh người học đã chấm
+sai hướng / không khuyến khích lại nằm ở mục Tại zone. Bản 9: tín hiệu giữ nguyên của bản 8; được vào = tại zone còn hiệu lực + lệnh ngược hướng giá đã đi tới zone (từ trên → buy,
+từ dưới → sell).
+
+**Sửa cách tính "giá tới từ phía nào":** giá chỉ được coi là đã rời zone khi có 3 nến liên tiếp đóng cửa xa zone hơn một lần chiều cao zone (bản 7, 8: một nến). Sinh ra từ lệnh 743
+("giá phá quá zone nhưng chưa tạo thành move đi quá hẳn zone"): hai nến 21:45 và 21:58 ngày 01/07 mỗi nến đóng dưới ngưỡng vài điểm rồi giá bật lên, làm bản 7, 8 đảo nhầm hướng.
+Chọn 3 nến theo 37 lần người học chấm hướng tại zone: 2 – 10 nến đều tái hiện 36 / 37 (một nến: 34 / 37), không chọn theo tỉ lệ thắng.
+
+**Đối chiếu mọi lệnh tại zone đã nhận xét** (42 dòng của ba vòng, 41 dòng được chấm): trang bản 8 đạt 28 / 41, trang bản 9 đạt 38 / 41. Ba dòng chưa đạt: lệnh 561 bản 6
+(buy 07:59 ngày 02/07, "vào lệnh chính xác" nhưng là lệnh đi tiếp → đã tắt); lệnh 744 bản 7 (hướng buy nay đúng luật, nhưng nến 22:10 delta +2 và nến 22:12 thì stop-loss 42,75 điểm);
+lệnh 748 bản 7 (zone chỉ hết hiệu lực từ 23:17, lệnh ở 23:12).
+
+| Nhóm | Lệnh | Mỗi ngày | SL giữa | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
+|---|---|---|---|---|---|---|---|
+| **Bản 9: tại zone, lệnh đảo chiều** | 479 | 7,4 | 12,5 | 37,0 % | +0,073 | −0,03..+0,18 | 10.281 |
+| – một vị thế một lúc | 417 | 6,4 | 12,0 | 36,9 % | +0,074 | −0,03..+0,17 | 10.248 |
+| Đã tắt: tại zone, lệnh cùng hướng giá đã đi tới | 348 | 5,4 | 13,0 | 34,5 % | +0,027 | −0,13..+0,19 | 10.076 |
+| Đã tắt: zone đã thành vùng giá trị | 323 | 5,0 | 13,0 | 29,4 % | −0,126 | −0,23..−0,02 | 9.671 |
+| Để đối chiếu: mục Tại zone của trang bản 8 | 754 | 11,6 | 12,5 | 35,8 % | +0,048 | −0,04..+0,14 | 10.294 |
+
+Lệnh đảo chiều trừ lệnh cùng hướng: thắng +2,5 điểm phần trăm (90 %: −4,2..+9,0), R +0,046 (−0,16..+0,24) — không tách được khỏi nhiễu; bản 9 làm theo cách đọc của người học,
+số đo không chứng minh luật này. Bản 9 thắng trên hoà vốn ở cả hai nửa (38,4 % và 36,1 %) nhưng cận dưới khoảng 90 % của R còn dưới 0: chưa đạt "có dấu hiệu".
+
+Lát cắt trong 479 lệnh (soi sau, để biết chỗ cần review, không phải kết quả kiểm định): nến xác nhận đóng đã xuyên qua zone 63 lệnh, 22,2 %, R −0,39 (−0,65..−0,12); không bóng trap
+52 lệnh, 25,0 %, −0,26; zone đã bị xuyên từ 4 lần 111 lệnh, 31,5 %, −0,10; nến xác nhận đóng còn ở phía giá tới 230 lệnh, 40,9 %, +0,20 (+0,04..+0,37); zone chưa bị xuyên lần nào
+134 lệnh, 42,5 %, +0,24 (+0,04..+0,44).
+
+Hạn chế: mọi nhận xét nằm trong bốn ngày và được chấm sau khi đã thấy giá chạy; bằng chứng "retest zone đã phá" trong tín hiệu bản 8 vẫn tính zone bị phá theo luật một nến
+(sửa thì mất lệnh 746 đã chấm "Vào đúng"); giai đoạn 2 vẫn chưa mở.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -630,7 +666,7 @@ Cho thuật toán tổng thể (mục 4e): thêm dữ liệu M1 cùng loại s�
 
 ```
 cd corven-ea/scalp
-python -m pytest tests -q        # 2.662 test: bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, v7.py, bc7.py, v8.py, bc8.py, phần đo r24 – r28, trang review
+python -m pytest tests -q        # 2.848 test: bộ chấm sim.py, trap.py, v2.py, v5.py, cau_truc.py, vung.py, v6.py, bc.py, gio.py, v7.py, bc7.py, v8.py, bc8.py, v9.py, bc9.py, phần đo r24 – r29, trang review
 python r0_ceiling.py 3.0         # trần của vào market         python r1_mo_sl.py 3.0   # mổ lệnh thua bản gốc
 python r2_pha.py                 # họ luật phá cực trị          python r3_mo_sl_pha.py   # mổ lệnh thua luật lệnh stop
 python r6_mo_sl_b.py             # mổ lệnh thua luật B          python r5_kiem.py DEV    # hai giai đoạn: DEV | LOCK
@@ -659,10 +695,13 @@ python r27_ban7.py               # bản 7: sửa theo nhận xét vòng 4 (zone
 python ve_v7.py                  # trang xem lệnh bản 7 -> out/xem_lenh_v7.html
 python r28_ban8.py               # bản 8: sửa theo nhận xét trên trang bản 7 (một mục Tại zone, tám thay đổi tín hiệu, stop-loss tại bóng trap), giai đoạn học -> out/ban8_do.txt
 python ve_v8.py                  # trang xem lệnh bản 8 -> out/xem_lenh_v8.html
+python r29_ban9.py               # bản 9: chỉ lệnh tại zone, chỉ đảo chiều; đối chiếu mọi lệnh tại zone đã nhận xét, giai đoạn học -> out/ban9_do.txt
+python ve_v9.py                  # trang xem lệnh bản 9 (một mục Tại zone) -> out/xem_lenh_v9.html
 ```
 
 `sim.py` chấm lệnh market / limit / stop hai kịch bản · `feat.py` bối cảnh lúc vào lệnh · `pha.py`, `luat.py` luật phá cực trị ·
 `bong.py` bóng · `trap.py`, `luat_trap.py` luật trap · `v2.py` thuật toán tổng thể bản 3 và bản 4 · `v5.py` bản 5 · `rv.py` khung đo của các vòng review ·
 `cau_truc.py` cấu trúc thị trường · `range_dep.py` range đẹp · `vung.py` range và zone · `v6.py` tín hiệu bản 6 · `bc.py` bối cảnh · `gio.py` giờ cấm ·
-`v7.py` tín hiệu bản 7 · `bc7.py` bối cảnh bản 7 (ghé zone) · `v8.py` tín hiệu bản 8 · `bc8.py` bối cảnh bản 8 (một mục Tại zone, zone đã thành vùng giá trị).
+`v7.py` tín hiệu bản 7 · `bc7.py` bối cảnh bản 7 (ghé zone) · `v8.py` tín hiệu bản 8 · `bc8.py` bối cảnh bản 8 (một mục Tại zone, zone đã thành vùng giá trị) ·
+`bc9.py` bối cảnh bản 9 (chỉ tại zone, chỉ đảo chiều, ghé zone với 3 nến liên tiếp) · `v9.py` bảng lệnh bản 9.
 Cần bộ đệm của `corven-ea/engine` (`ctx.py NQ`, `trig.py NQ`) và bộ đệm M1 của `quantower-tpo-suite/research/vung_manh_m5_2026-12-15`.

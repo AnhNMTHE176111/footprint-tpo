@@ -105,7 +105,13 @@ def lenh_8(D, m, A, N=None):
     Tín hiệu + bối cảnh lấy NGUYÊN từ v8.bang_review(D, P, m) → (S, T): số thứ tự lệnh trên trang = số dòng của T + 1."""
     N = ve_v6.nguon(D) if N is None else N
     P = v8.prep(D); T = v8.bang_review(D, P, m, N)[1].reset_index(drop=True)
-    assert (np.diff(T.i_sig.values) >= 0).all(), 'bảng của v8.bang_review phải sắp theo i_sig'
+    return (P, T) + chu_lenh(D, P, T, A, N)
+
+
+def chu_lenh(D, P, T, A, N):
+    """Ba phần sau của lenh_8 cho một bảng lệnh T có sẵn (các cột của v8.signals8 + v8.trades8, sắp theo i_sig): danh sách dict theo từng lệnh, ma
+    trận bằng chứng, cờ stop-loss đã bị chạm qua. Trang bản 9 (ve_v9.py) dùng lại hàm này với bảng chỉ gồm lệnh tại zone."""
+    assert (np.diff(T.i_sig.values) >= 0).all(), 'bảng lệnh phải sắp theo i_sig'
     cham = sl_cham(P, T)
     iK, out, ev = v6.iK, [], []
     for x, w in enumerate(T.itertuples()):
@@ -135,7 +141,7 @@ def lenh_8(D, m, A, N=None):
         if (d1 or d2 or kem['DIV']) and w.k_DIV >= A and w.d_ref >= A:
             div = (int(w.d_ref), int(w.k_DIV), [int(round(w.d_ref_cvd)), int(round(w.d_cvd))] if np.isfinite(w.d_cvd + w.d_ref_cvd) else None)
         out.append(dict(kind=kind, tf=max(tf, 1), key=key if key >= A else j, mark=mark, div=div, tag=w.ten, chu=[', '.join(why), ben_thang8(w), sl_text8(D, w, cham[x])]))
-    return P, T, out, np.array(ev, bool), cham
+    return out, np.array(ev, bool).reshape(len(T), 6), cham
 
 
 # ---------------------------------------------------------------- chữ bối cảnh

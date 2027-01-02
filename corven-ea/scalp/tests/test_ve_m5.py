@@ -25,7 +25,7 @@ from trap import data
 from test_trap import need_cache as _nc
 
 need_cache = pytest.mark.skipif(_nc.args[0] or not os.path.exists(vung.ZONE), reason='không có bộ đệm NQ hoặc chưa chạy dung_zone.py')
-TRANG = os.path.join(ve_m5.HERE, 'out', 'xem_lenh_m5.html')
+TRANG = os.path.join(ve_m5.HERE, 'out', 'xem_lenh_m5_vong2.html')
 NS = types.SimpleNamespace
 F = ve_m5.FILTERS
 
@@ -39,10 +39,10 @@ def doc_khuon():
 def test_muc_va_bo_loc():
     assert ve_m5.CTX == list(m5.MUC5) and [t for _, t, _ in ve_m5.MUC] == [m5.TEN5[k] for k in m5.MUC5] and set(ve_m5.MO_TA) == set(m5.MUC5)
     assert [k for k, t, _ in ve_m5.MUC if not t.startswith('Không vào')] == list(m5.VAO5)            # khuôn nhận ra mục không vào bằng chữ này
-    assert len(F) == len(set(F)) == 15 <= 30 and F[:5] == ve_v8.FILTERS[:5]
+    assert len(F) == len(set(F)) == 19 <= 30 and F[:5] == ve_v8.FILTERS[:5]
     mo = ve_m5.MO_TA
-    assert 'nhịp hồi rõ' in mo['thuan_ct'] and 'phải đợi nhịp hồi rõ ràng' in mo['chua_hoi'] and 'cẩn thận đợi nến sau' in mo['tu_xn'] and '60 nến M5' in mo['pha_range']
-    assert not any('M1' in x for x in mo.values()) and 'từ 30 điểm' in ve_m5.SL_INFO and 'từ 64 điểm' in ve_m5.SL_INFO
+    assert 'nhịp hồi rõ' in mo['thuan_ct'] and 'phải đợi nhịp hồi rõ ràng' in mo['chua_hoi'] and 'chuỗi mất cân bằng phe thắng' in mo['thieu_ung'] and '60 nến M5' in mo['pha_range']
+    assert not any('M1' in x for x in mo.values()) and 'trên 40 điểm' in ve_m5.SL_INFO and 'từ 64 điểm' in ve_m5.SL_INFO
     assert (vung.W_BRK, m5.K_T) == (60, 3.0)                                                          # hai con số viết trong mô tả
 
 
@@ -129,15 +129,15 @@ def tr():
 @need_cache
 def test_so_lenh_tung_muc(tr):
     R, T = tr['R'], tr['T']
-    assert len(R['tr']) == len(T) == len(R['hm']) == 455 and [t['t'] for t in R['tabs']] == [m5.TEN5[k] for k in m5.MUC5]
+    assert len(R['tr']) == len(T) == len(R['hm']) == 509 and [t['t'] for t in R['tabs']] == [m5.TEN5[k] for k in m5.MUC5]
     assert [r[20] for r in R['tr']] == [m5.MUC5.index(k) for k in T.nhom5]
-    assert np.bincount([r[20] for r in R['tr']]).tolist() == [8, 111, 30, 23, 49, 63, 171]
+    assert np.bincount([r[20] for r in R['tr']]).tolist() == [6, 89, 38, 105, 47, 51, 173]
     assert not (T.nhom5 == 'zone').any()
 
 
 @need_cache
 def test_chi_so_nen_va_gia(tr):
-    """Nến: chỉ số M5 trong trang, nến vào = nến tín hiệu + 1, đúng giờ với nến M1. Giá: khớp T, đích = 2 lần stop-loss, stop-loss dưới 30 điểm."""
+    """Nến: chỉ số M5 trong trang, nến vào = nến tín hiệu + 1, đúng giờ với nến M1. Giá: khớp T, đích = 2 lần stop-loss, stop-loss tới 40 điểm."""
     R, D, t = tr['R'], tr['D'], tr['t']
     assert R['n'] == len(t) == tr['N'] - tr['A']
     for r, hm, w in zip(R['tr'], R['hm'], tr['T'].itertuples()):
@@ -147,7 +147,7 @@ def test_chi_so_nen_va_gia(tr):
         assert hm == (D.t[w.i_exit_p] - D.t[w.i_fill]) / 60 and 5 * (r[2] - r[1]) <= hm + 4 and isinstance(hm, int)
         assert r[4] == round(w.fill * 4) and D.o[w.i_fill] == w.fill
         d = (r[4] - r[14]) * w.side
-        assert 0 < d < 120 and d == round(w.s * 4) and (r[15] - r[4]) * w.side == 2 * d
+        assert 0 < d <= 160 and d == round(w.s * 4) and (r[15] - r[4]) * w.side == 2 * d
         assert r[16] == w.res_p and (len(r) == 24) == bool(w.dong_som) == r[12].startswith('Đóng trước')
     assert max(R['hm']) > 60
 
@@ -168,10 +168,11 @@ def test_thang_thua_dung_tren_nen_m5(tr):
 
 @need_cache
 def test_co_loc_khop_bang(tr):
-    R, T = tr['R'], tr['T']
+    R, T, P = tr['R'], tr['T'], tr['P5']
+    ben = lambda a, b: pd.Series(np.where(T.side > 0, P[a][T.j5], P[b][T.j5]))
     assert R['fo'] == [[1 << i, t] for i, t in enumerate(F)]
     dung = [T.is_trap, T.is_div1 | T.is_div2 | T.kem_div, T.is_exh | T.kem_exh, T.is_abs | T.kem_abs, T.is_stk, T.is_trap & (T.j5 - T.k_TRAPB == 1),
-            T.is_trap & (T.j5 - T.k_TRAPB >= 3), None, T.big > 0, T.big < 0, T.brk_fail, T.ct_pha == 'CHoCH', T.ct_pha == 'BOS', T.s < 15, T.s >= 15]
+            T.is_trap & (T.j5 - T.k_TRAPB >= 3), T.tu_xn, ben('wb', 'ws'), ben('zB', 'zS'), None, T.big > 0, T.big < 0, T.brk_fail, T.ct_pha == 'CHoCH', T.ct_pha == 'BOS', T.s < 15, T.s >= 15, T.s >= 30]
     fl = np.array([r[17] for r in R['tr']])
     for i, d in enumerate(dung):
         if d is not None:
@@ -202,7 +203,7 @@ def test_nen_danh_dau(tr):
         if e[0] is not None:
             assert [e[0], e[1]] == [w.d_ref - A, w.k_DIV - A] and e[0] < e[1]
         assert (e[4] is not None) == bool(w.is_stk) and (not w.is_stk or e[6] == w.z_ref - A)
-    assert co_trap == 392
+    assert co_trap == tr['T'].is_trap.sum() == 410
 
 
 @need_cache
@@ -215,8 +216,10 @@ def test_chu_tung_lenh(tr):
         assert s[4] == {1: 'thuận', -1: 'ngược', 0: 'chưa rõ'}[w.big]
         if w.nhom5 in ('thuan_ct', 'chua_hoi'):
             assert s[0].endswith(f'(sau {w.ct_pha})') and w.ct_pha in ('BOS', 'CHoCH') and (('đã hồi' in s[1]) == (w.nhom5 == 'thuan_ct'))
-        if w.nhom5 == 'tu_xn':
-            assert '(bối cảnh: ' in s[0] and any(m5.TEN5[k] in s[0] for k in m5.VAO5) and r[13][2] == r[0]
+        if w.nhom5 == 'thieu_ung':
+            assert '(bối cảnh: ' in s[0] and any(m5.TEN5[k] in s[0] for k in m5.VAO5)
+        if w.tu_xn:
+            assert r[13][2] == r[0]
         if w.nhom5 != 'zone_gt':
             assert r[22] == -1 and s[3] == 'không ghé zone nào'
             continue
@@ -266,20 +269,20 @@ def test_nen_bong_gio_trong_trang(tr):
 def test_luu_y_va_khoa(tr):
     R = tr['R']
     assert (R['tfm'], R['mode'], R['hide0'], R['ot'], R['tabcol']) == (5, 'trap', 1, 1, 'boi_canh') and R['K'] == ve_v7.K7 and R['KL'] == ve_v7.KL7 and R['wl'] == ve_v6.WL
-    assert (R['key'], R['exp'], R['png']) == ('nq-m5-vong1-review', 'nhan-xet-lenh-m5-vong1.csv', 'lenh-m5-vong1')
-    assert R['title'] == 'Sổ M5 ngoài zone: setup trên nến M5 — NQ, giai đoạn học'
+    assert (R['key'], R['exp'], R['png']) == ('nq-m5-vong2-review', 'nhan-xet-lenh-m5-vong2.csv', 'lenh-m5-vong2')
+    assert R['title'] == 'Sổ M5 ngoài zone, vòng 2: setup trên nến M5 — NQ, giai đoạn học'
     a = dict(R['all'])
-    assert '119 lệnh' in a['Lưu ý'] and 'thắng 38,7 %' in a['Lưu ý'] and '181 lệnh' in a['Lưu ý'] and 'thắng 31,5 %' in a['Lưu ý'] and 'CHƯA có lợi thế nào được kiểm định' in a['Lưu ý']
-    assert a['Không có trên trang'].startswith('111 tín hiệu M5') and a['Số đo hai mục được vào'].startswith('119 lệnh') and a['Số đo mọi tín hiệu'].startswith('455 lệnh')
+    assert '95 lệnh' in a['Lưu ý'] and 'thắng 33,7 %' in a['Lưu ý'] and '119 lệnh' in a['Lưu ý'] and 'thắng 38,7 %' in a['Lưu ý'] and 'CHƯA có lợi thế nào được kiểm định' in a['Lưu ý']
+    assert a['Không có trên trang'].startswith('79 tín hiệu M5') and a['Số đo hai mục được vào'].startswith('95 lệnh') and a['Số đo mọi tín hiệu'].startswith('509 lệnh')
     for (k, _, mo), t in zip(ve_m5.MUC, R['tabs']):
         assert [x[0] for x in t['a']] == ['Bối cảnh', 'SL', 'Giờ tin', 'Số đo'] and t['a'][0][1] == mo and t['a'][3][1].startswith(f'{(tr["T"].nhom5 == k).sum()} lệnh')
 
 
 @need_cache
 def test_trang_da_dung_la_trang_cua_ma_hien_tai(tr):
-    """out/xem_lenh_m5.html = khuôn đã vá + đúng dữ liệu mà ve_m5.build() vừa dựng."""
+    """out/xem_lenh_m5_vong2.html = khuôn đã vá + đúng dữ liệu mà ve_m5.build() vừa dựng."""
     if not os.path.exists(TRANG):
-        pytest.skip('chưa dựng out/xem_lenh_m5.html')
+        pytest.skip('chưa dựng out/xem_lenh_m5_vong2.html')
     with open(TRANG, encoding='utf-8') as f:
         s = f.read()
     i = s.index('const R=') + 8

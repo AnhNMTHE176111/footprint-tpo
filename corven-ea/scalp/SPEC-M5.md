@@ -7,9 +7,15 @@ zone đã thành vùng giá trị 283, đang trong range 518, không có bối c
 > muốn sẽ đẩy setup lên m5, ko chạy lệnh ở M1 nữa vì lệnh nhiễu quá. Thì bạn hãy đẩy lên M5 nhé. Sau đó thì lấy file nhận xét của tôi ở các vòng
 > mà có liên quan đến các lệnh (có ở zone và ko ở zone) để lấy quan điểm nhận xét để entry vào lệnh đúng và chính xác hơn. Cải thiện thuật toán nhé.
 
-Một câu: ngoài zone, setup nay được tìm trên nến M5 bằng đúng bộ luật tín hiệu của bản 8 cộng hai luật rút từ nhận xét (nến trap phải được một
-nến sau xác nhận; thuận cấu trúc phải có nhịp hồi rõ) — 119 lệnh trong 65 phiên (1,8 lệnh/ngày, trên M1 là 24,9), thắng 38,7 % (hoà vốn 34,3 %),
-R mỗi lệnh +0,165 với khoảng 90 % từ −0,09 tới +0,40: còn chứa số 0, CHƯA có gì được kiểm định (mục 6, 7).
+**Vòng 2 (cùng ngày) — lời dặn sau khi người học hỏi lại các setup:**
+
+> Bên M5 xác nhận phải có bóng nổ ủng hộ hoặc stack imbl chứ, sao chỉ cần mỗi đóng mạnh + delta thuận hướng được. Bên cạnh đấy thì nến trap mà có
+> confirm được ở cùng nến thì vẫn xác nhận được. Entry SL có thể nới lên 40 điểm max.
+
+Một câu: ngoài zone, setup được tìm trên nến M5 bằng bộ luật tín hiệu của bản 8, nến xác nhận phải có bóng hoặc chuỗi mất cân bằng ủng hộ, thuận cấu
+trúc phải có nhịp hồi rõ, stop-loss tối đa 40 điểm — 95 lệnh trong 65 phiên (1,5 lệnh/ngày), thắng 33,7 % (hoà vốn 34,3 %): ngang hoà vốn, chưa kiểm định.
+
+**Mục 3 và 5 là ghi chép lúc thiết kế vòng 1; số đo ở đó thuộc vòng 1.** Mục 4, 6, 7, 8 là luật và số hiện hành.
 
 ## 0. Quy ước
 
@@ -47,7 +53,7 @@ Mỗi nến M5 gộp từ 1 – 5 nến M1 cùng xô 5 phút (tách ở chỗ đ
 Kiểm chứng lớp dựng: đặt khung = 1 phút thì cả chuỗi (nến, footprint, bóng, tín hiệu, bối cảnh, kết quả chấm) ra lại đúng bản 8 trên M1 ở mọi
 tín hiệu (`tests/test_m5d.py`, `tests/test_m5.py`).
 
-## 3. Quan điểm rút từ nhận xét → luật trên M5
+## 3. Quan điểm rút từ nhận xét → luật trên M5 (vòng 1; dòng 2, 4, 6 đã đổi ở vòng 2, xem mục 4)
 
 Đọc lại năm file `nhan-xet-lenh-thua.csv`, `-v4`, `-v5`, `-v6-vong4`, `-v7-vong1`. Cột cuối là số đo trên M5 (giai đoạn học).
 
@@ -68,8 +74,18 @@ Luật 4 và 5 là hai chỗ sổ M5 KHÁC bản 8. Cả hai có công tắc tro
 
 ## 4. Luật của sổ M5 — `m5.py`
 
-**Tín hiệu** = `v8.signals8` chạy trên nến M5, bỏ bằng chứng "retest zone đã phá" (chỉ có nghĩa ở zone), không cho nến trap tự xác nhận.
-Bằng chứng kiệt sức và test lại chuỗi chỉ đọc ở chính khung M5.
+**Tín hiệu** = `v8.signals8` chạy trên nến M5, bỏ bằng chứng "retest zone đã phá" (chỉ có nghĩa ở zone). Bằng chứng kiệt sức và test lại chuỗi chỉ đọc
+ở chính khung M5.
+
+**Nến xác nhận** (vòng 2) phải có ĐỦ, với mọi loại bằng chứng:
+
+1. đóng mạnh về phía lệnh, delta thuận hướng và không gần 0;
+2. **có bóng phe thắng chạm thân nến (chấm đặc hoặc vòng lệnh lớn), HOẶC chuỗi mất cân bằng từ 3 hàng của phe thắng.**
+
+Trước vòng 2, phân kỳ CVD, kiệt sức, hấp thụ và test lại chuỗi đã đòi điều 2; riêng bóng trap thì không — đó là chỗ hở người học chỉ ra. Nến không đủ thì
+chờ nến sau, tối đa 8 nến. Chuỗi được tính ngang với bóng ở mọi chỗ bản 8 hỏi "có bóng phe thắng".
+
+**Nến trap tự xác nhận** (vòng 2): được vào ngay khi chính nến trap đạt đủ hai điều trên và râu phía đóng cửa ≤ 1/3 biên độ.
 
 **Bối cảnh**, xét theo thứ tự, lấy mục đầu tiên đúng:
 
@@ -83,12 +99,12 @@ Bằng chứng kiệt sức và test lại chuỗi chỉ đọc ở chính khung
 | Chưa có nhịp hồi rõ | thuận cấu trúc nhưng giá chưa lùi đủ | không |
 | Không có bối cảnh | còn lại | không |
 
-Thêm mục "nến trap tự xác nhận" (không vào): tín hiệu chỉ có khi cho vào ngay tại nến trap, bối cảnh thuộc hai mục được vào — để người học soi.
+Thêm mục "nến xác nhận không có bóng, không có chuỗi" (không vào): bối cảnh thuộc hai mục được vào, chỉ thiếu điều 2 — để người học soi.
 
-**Stop-loss**: sau bóng trap xa nhất + 1 điểm; không có bóng trap thì sau mép chuỗi hoặc sau râu xa nhất của cụm nến. Bỏ lệnh có stop-loss từ
-30 điểm. **Chấm**: trên nến M1, mỗi tín hiệu một lệnh.
+**Stop-loss**: sau bóng trap xa nhất + 1 điểm; không có bóng trap thì sau mép chuỗi hoặc sau râu xa nhất của cụm nến. Tối đa 40 điểm (đúng 40 vẫn vào),
+tính cả từ giá đóng nến xác nhận lẫn từ giá vào. **Chấm**: trên nến M1, mỗi tín hiệu một lệnh.
 
-## 5. Phương án đã cân nhắc và bỏ
+## 5. Phương án đã cân nhắc và bỏ (số của vòng 1)
 
 - **Râu nến trap phải dài** (quan điểm 10). Trong 20 lệnh bóng trap M1 người học đã chấm đúng, 5 lệnh có râu ngắn hơn 1/4 biên độ nến trap
   (nến 21:36 ngày 01/07 của lệnh 742: 0,19), trong khi chỉ 12 % tín hiệu trap M1 có râu ngắn vậy. Luật theo số đo sẽ loại chính các lệnh
@@ -106,45 +122,18 @@ Thêm mục "nến trap tự xác nhận" (không vào): tín hiệu chỉ có k
   soi sau, và người học từng nhận nến xác nhận cách nến trap tới 5 nến trên M1 → chưa thành luật; trang có bộ lọc riêng để soi 17 lệnh này.
 - **Dời stop-loss khi mức đó đã bị chạm qua trước lúc vào**: nhóm này (60 lệnh) thắng 40,0 %, nhóm còn lại 37,3 % → không đổi.
 
-## 6. Kết quả đo (giai đoạn học; bảng đầy đủ: `out/m5_do.txt`, KET-QUA-M5.md)
+## 6. Kết quả đo
 
-| Nhóm | Lệnh | Mỗi ngày | SL giữa | Thắng | R mỗi lệnh | 90 % của R | 10.000 $ sau 1 tháng |
-|---|---|---|---|---|---|---|---|
-| Mốc M1: hai mục được vào ngoài zone của trang bản 8 | 1.620 | 24,9 | 12,5 | 32,2 % | −0,064 | −0,12..−0,00 | 9.168 |
-| Bê nguyên bản 8 lên nến M5 | 181 | 2,8 | 19,5 | 31,5 % | −0,063 | −0,26..+0,13 | 9.908 |
-| – chỉ thêm luật 4 (nến sau xác nhận) | 149 | 2,3 | 20,5 | 34,2 % | +0,029 | −0,19..+0,24 | 10.035 |
-| – chỉ thêm luật 5 (nhịp hồi rõ) | 138 | 2,1 | 18,5 | 34,8 % | +0,038 | −0,20..+0,25 | 10.043 |
-| **Sổ M5: cả hai luật** | 119 | 1,8 | 19,25 | 38,7 % | +0,165 | −0,09..+0,40 | 10.159 |
-| – mỗi lúc chỉ giữ một lệnh | 109 | 1,7 | 19,25 | 36,7 % | +0,109 | −0,15..+0,34 | 10.096 |
-
-Hoà vốn 34,3 %. "10.000 $ sau 1 tháng" = 21 phiên, 25 $ mỗi lệnh. Sổ M5 theo mục: phá range rồi retest 8 lệnh (37,5 %), thuận cấu trúc 111 (38,7 %).
-
-- **Lên M5 tự nó không làm tỉ lệ thắng cao hơn**: bê nguyên luật thì 31,5 %, vẫn dưới hoà vốn. Cái đổi chắc chắn là số lệnh: 24,9 → 2,8 lệnh/ngày.
-- Hai luật mới loại 67 lệnh của cách bê nguyên: nhóm này thắng 16,4 %, R −0,51 (−0,71..−0,30). Sổ còn lại trên hoà vốn ở cả hai nửa giai
-  đoạn (38,2 % và 39,5 %), nhưng hai luật được chọn SAU KHI xem số trên chính 65 phiên này và cận dưới khoảng 90 % của sổ còn dưới 0: chưa
-  đạt "có dấu hiệu".
-- Kết quả đổi nhiều khi xê dịch tham số: ngưỡng nhịp hồi 2 / 3 / 4 lần biên độ cho R +0,02 / +0,165 / +0,25; trần stop-loss 20 / 25 / 30 điểm
-  cho +0,24 / +0,06 / +0,165. Con số +0,165 vì vậy không nên đọc là lợi thế.
-- Trần 30 điểm quyết định số lệnh: bỏ trần thì có 288 lệnh (stop-loss trung vị 32,5 điểm), trần giữ lại 119. Tháng 6 biến động mạnh nhất (một
-  nến M5 thường rộng 31 điểm; tháng 8 – 10: 18 – 21 điểm) nên trần chỉ giữ 9 trên 45 setup trong 9 phiên; tháng 8 giữ 57 trên 115 trong 19 phiên
-  — gần nửa số lệnh của sổ nằm trong riêng tháng 8.
-- Lát cắt trong 119 lệnh (soi sau, chỉ để biết chỗ cần review): thuận cấu trúc lớn 82 lệnh, thắng 43,9 %, R +0,33 (+0,04..+0,61); ngược cấu
-  trúc lớn 32 lệnh, 31,2 %, −0,08; phiên Á (05:00 – 14:00 giờ VN) 47 lệnh, 46,8 %; phiên Âu (14:00 – 20:30) 56 lệnh, 28,6 %.
-- **Đối chiếu với lệnh người học đã chấm đúng:** 23 setup M1 ngày 18 – 19/06 được khen hoặc chỉ ra là bỏ lỡ — trên M5 có tín hiệu cùng phía
-  ở 6 setup khi bỏ trần stop-loss (stop-loss 32 – 124 điểm) và 0 setup khi giữ trần 30 điểm. Sổ M5 bắt các setup KHÁC, cỡ lớn hơn; nó không
-  thay được các lệnh M1 người học thấy đẹp.
+Xem KET-QUA-M5.md (bảng gọn) và `out/m5_do.txt` (đầy đủ).
 
 ## 7. Hạn chế và điều cần người học quyết
 
-1. Chưa có nhận xét nào của người học trên nến M5: mọi quan điểm ở mục 3 được viết khi xem chart M1. Trang `out/xem_lenh_m5.html` là vòng
-   review đầu tiên của sổ này.
-2. Luật 5 (nhịp hồi rõ) KHÁC quyết định vòng 5 của trang bản 6 trên M1 (hồi nông hay sâu đều tính là thuận cấu trúc). Nếu người học muốn giữ
-   cách cũ: tắt công tắc `hoi` — sổ thành 149 lệnh, thắng 34,2 %.
-3. Luật 4 bỏ cách "vào ngay tại nến trap" mà người học cho phép. 23 lệnh đó nằm ở mục riêng trên trang để soi lại.
-4. Bóng M5 là luật của indicator áp lên footprint M5 gộp từ M1; chưa so với chart M5 thật trên Quantower. Nếu bóng trên chart M5 của người
-   học khác trang này thì phải sửa lớp dựng trước khi bàn luật.
-5. Mọi con số đo trên chính giai đoạn dùng để chọn luật. Kiểm định cần NQ có footprint sau 11/12/2026, ít nhất 30 phiên (khoảng 55 lệnh).
-6. Lệnh vào ở giá mở nến sau nến M5 xác nhận; sổ này chưa thử vào bằng limit hay tinh chỉnh điểm vào trên M1.
+1. **Vào ngay tại nến trap**: 27 lệnh, thắng 14,8 %, R −0,55 (90 %: −0,85..−0,17); 68 lệnh còn lại thắng 41,2 %. Luật đang theo đúng lời dặn; cần người
+   học soi 27 lệnh này (bộ lọc "Nến trap tự xác nhận" trong mục Thuận cấu trúc) xem nến nào đáng vào, nến nào không.
+2. Luật nhịp hồi rõ khác quyết định vòng 5 trên M1 (hồi nông hay sâu đều tính); tắt đi (`hoi`) thì sổ có 133 lệnh, thắng 29,3 %.
+3. Bóng M5 là luật của indicator áp lên footprint M5 gộp từ M1; chưa so với chart M5 thật trên Quantower.
+4. Mọi con số đo trên giai đoạn học. Kiểm định cần NQ có footprint sau 11/12/2026, ít nhất 30 phiên.
+5. Vào ở giá mở nến sau nến M5 xác nhận; chưa thử vào bằng limit.
 
 ## 8. File, test, chạy lại
 
@@ -152,7 +141,7 @@ Hoà vốn 34,3 %. "10.000 $ sau 1 tháng" = 21 phiên, 25 $ mỗi lệnh. Sổ 
 cd corven-ea/scalp
 python m5d.py           # dựng / kiểm bộ đệm nến M5 (lần đầu khoảng 25 giây)
 python r30_m5.py        # đo -> out/m5_do.txt
-python ve_m5.py         # trang -> out/xem_lenh_m5.html (455 lệnh, 7 mục)
+python ve_m5.py         # trang -> out/xem_lenh_m5_vong2.html (509 lệnh, 7 mục)
 python -m pytest tests/test_m5d.py tests/test_m5.py tests/test_r30_m5.py tests/test_ve_m5.py -q
 ```
 
@@ -163,11 +152,11 @@ python -m pytest tests/test_m5d.py tests/test_m5.py tests/test_r30_m5.py tests/t
 | `r30_m5.py` | Đo và ghi `out/m5_do.txt`; có chốt chặn không cho đọc dữ liệu sau 16/10/2026. |
 | `ve_m5.py` | Dựng trang xem lệnh từ khuôn chung `ve_sl.template.html` (không sửa khuôn, chỉ vá chữ lúc dựng). |
 
-Test mới: **105 test** (toàn bộ thư mục `tests/`: 2.953 test, đều qua).
+**108 test** cho sổ M5.
 
 | File test | Số test | Kiểm gì |
 |---|---|---|
 | `tests/test_m5d.py` | 36 | Gộp mức giá đúng từng hợp đồng (ca tính tay + so với bản viết thẳng); khung 1 phút cho đúng bóng của `ve_sl.big_trades`; khung 5 phút so với bản đối chiếu độc lập; cắt cụt dữ liệu thì kết quả phía trước không đổi (không nhìn trước); bộ đệm hỏng giữa chừng thì dựng lại. |
-| `tests/test_m5.py` | 24 | Chạy ở khung 1 phút thì trùng bản 8 từng cột (tín hiệu, chấm điểm, nhóm bối cảnh); lọc zone đúng là hàm `bc9.nhom9` của sổ zone; mô phỏng lại độc lập cả 455 lệnh khớp kết quả, nến thoát và R; 13 tín hiệu không chấm đều có lý do; cố ý làm hỏng chỉ số / mức stop-loss thì test phải đỏ. |
+| `tests/test_m5.py` | 27 | Mọi lệnh của sổ có bóng hoặc chuỗi ở nến xác nhận (kiểm từ dữ liệu gốc); luật tìm nến xác nhận viết lại độc lập khớp trên mọi nến trap; chạy ở khung 1 phút thì trùng bản 8 từng cột (tín hiệu, chấm điểm, nhóm bối cảnh); lọc zone đúng là hàm `bc9.nhom9` của sổ zone; mô phỏng lại độc lập mọi lệnh khớp kết quả, nến thoát và R; 19 tín hiệu không chấm đều có lý do; cố ý làm hỏng chỉ số / mức stop-loss thì test phải đỏ. |
 | `tests/test_r30_m5.py` | 18 | Từng hàm đo trên ca tính tay; chặn giai đoạn 2; các lát cắt phủ kín không trùng; nhóm mà trần stop-loss loại ra và bảng theo tháng cộng lại đủ; `out/m5_do.txt` đang nằm trong repo đúng là kết quả của mã hiện tại. |
 | `tests/test_ve_m5.py` | 27 | Chỉ số nến và giá trên trang là nến M5; thắng / thua rơi đúng nến; số lệnh từng mục và từng bộ lọc khớp bảng; khuôn thiếu một chuỗi cần vá thì báo lỗi; trang đang nằm trong repo đúng là trang của mã hiện tại. |

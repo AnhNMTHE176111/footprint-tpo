@@ -42,6 +42,7 @@ CA = (('2026-06-18 14:06', -1, 'trap 14:05, nến −25'), ('2026-06-18 14:18', 
       ('2026-06-18 22:47', 1, 'trap sell 22:46 + phân kỳ, xác nhận 22:47'), ('2026-06-18 23:44', -1, 'bản 5 lệnh 46, vào từ 23:44'),
       ('2026-06-19 02:27', -1, 'bản 5 lệnh 51, vào từ 02:27'), ('2026-06-19 02:35', 1, 'bản 5 lệnh 53, vào đúng'), ('2026-06-19 03:33', -1, 'bản 5 lệnh 57, vào đúng'),
       ('2026-06-19 05:44', 1, 'bản 5 lệnh 61, vào luôn 05:44'), ('2026-06-19 06:51', -1, 'bản 5 lệnh 68, vào đúng'))
+V1 = dict(tu=False, ung=False, cap=29.75)                 # luật vòng 1: không tự xác nhận, không bắt buộc bóng / chuỗi, stop-loss dưới 30 điểm
 MOC_M1 = dict(pha_range=42, thuan_ct=1578, zone_gt=283, range=518, khac=1707)          # số lệnh từng mục ngoài zone trên trang bản 8 (ảnh người học gửi)
 TEN_M1 = dict(pha_range='Phá range rồi retest', thuan_ct='Thuận cấu trúc', zone_gt='Không vào: zone đã thành vùng giá trị', range='Không vào: đang trong range',
               khac='Không vào: không có bối cảnh')
@@ -155,9 +156,10 @@ def muc_moc_m1(K):
 
 # ================================================================ 3, 4. bảng chính và hiệu ứng từng thay đổi
 def muc_bang_chinh(K):
-    """-> danh sách (tên, bảng lệnh được vào) của bốn tổ hợp công tắc."""
-    return [(ten, m5.ban_m5(K.chay(tu=tu, hoi=hoi)[1])) for ten, tu, hoi in (
-        ('(a) bê nguyên bản 8 lên M5', True, False), ('(b) chỉ bỏ nến trap tự xác nhận', False, False), ('(c) chỉ thêm luật nhịp hồi', True, True), ('(d) cả hai = SỔ M5', False, True))]
+    """-> danh sách (tên, bảng lệnh được vào): luật vòng 1 rồi thêm dần ba điều người học dặn ngày 02/01/2027."""
+    return [(ten, m5.ban_m5(K.chay(**dict(V1, **kw))[1])) for ten, kw in (
+        ('vòng 1 (119 lệnh)', {}), ('+ nến xác nhận phải có bóng / chuỗi', dict(ung=True)), ('+ nến trap được tự xác nhận', dict(ung=True, tu=True)),
+        ('+ stop-loss tới 40 điểm = SỔ M5', dict(ung=True, tu=True, cap=m5.S_CAP5)))]
 
 
 def theo_thang(D, T):
@@ -200,11 +202,12 @@ def tru(A, B):
 
 
 def muc_hieu_ung(K, bon):
-    """bon = muc_bang_chinh(K). -> danh sách (tên, bảng lệnh) bị từng công tắc loại ra, thêm vào, và dòng nlt = 1."""
+    """bon = muc_bang_chinh(K). -> danh sách (tên, bảng lệnh) mà từng thay đổi loại ra / thêm vào, hai nửa của sổ theo cách xác nhận, và nlt = 1."""
     a, b, c, d = (T for _, T in bon)
-    nlt1 = m5.ban_m5(K.chay(nlt=1)[1])
-    return [('bỏ nến trap tự xác nhận: lệnh mất đi, từ (a) sang (b)', tru(a, b)), ('bỏ nến trap tự xác nhận: lệnh mới có, từ (a) sang (b)', tru(b, a)),
-            ('luật nhịp hồi: lệnh bị loại, từ (a) sang (c)', tru(a, c)), ('cả hai: lệnh mất đi, từ (a) sang (d)', tru(a, d)),
+    nlt1 = m5.ban_m5(K.chay(nlt=1)[1]); tu = d.tu_xn.to_numpy(bool)
+    return [('bắt buộc bóng / chuỗi: lệnh mất đi', tru(a, b)), ('bắt buộc bóng / chuỗi: lệnh mới (chờ được nến sau)', tru(b, a)),
+            ('cho tự xác nhận: lệnh mất đi', tru(b, c)), ('cho tự xác nhận: lệnh mới', tru(c, b)), ('stop-loss tới 40 điểm: lệnh mất đi', tru(c, d)), ('stop-loss tới 40 điểm: lệnh mới', tru(d, c)),
+            ('trong sổ: vào ngay tại nến trap', d[tu]), ('trong sổ: có nến sau xác nhận', d[~tu]),
             ('luật zone 1 nến (bản 7, 8) thay cho 3 nến: cả sổ', nlt1), ('    lệnh chỉ có với luật 1 nến', tru(nlt1, d)), ('    lệnh chỉ có với luật 3 nến', tru(d, nlt1))]
 
 
@@ -221,7 +224,7 @@ def muc_do_nhay(K):
             out.append((f'hệ số cấu trúc {x}{dau(x, 3)}', vao()))
     S = K.S[(K.S.nhom5 != 'zone').values]
     out += [(f'giữ tối đa {x} nến M1{dau(x, m5.MAX_BARS5)}', m5.ban_m5(m5.cham5(K.D, K.D5, S, max_bars=x))) for x in (240, 600, 1200)]
-    out += [('nến trap tự xác nhận không cần bóng (tu_dot = False)', vao(trap_kw=dict(tu_dot=False))), ('bỏ nến xác nhận mạnh (manh = False)', vao(trap_kw=dict(manh=False))),
+    out += [('thuận cấu trúc không đòi nhịp hồi (hoi = False)', vao(hoi=False)), ('râu phía đóng cửa nến xác nhận ≤ 1/3 cả ở bóng trap', vao(trap_kw=dict(wick=1 / 3))), ('bỏ nến xác nhận mạnh (manh = False)', vao(trap_kw=dict(manh=False))),
             ('stop-loss sau râu như bản 7 (slb = False)', vao(trap_kw=dict(slb=False)))]
     out += [(f'chờ nến xác nhận tối đa {x} nến M5{dau(x, v8.G_TRAP)}', vao(trap_kw=dict(G=x))) for x in (2, 3, 5, 8)]
     out += [(f'rời zone: {x} nến M1 đóng xa{dau(x, m5.N_XA5)}', vao(nlt=x)) for x in (1, 3)]
@@ -230,9 +233,9 @@ def muc_do_nhay(K):
 
 def muc_tran_sl(K):
     """Bỏ trần stop-loss (cap = 0), giữ mọi thứ khác -> (T0 = bảng lệnh được vào, bo = các lệnh của T0 không có trong sổ M5 = lệnh mà trần loại ra,
-    q = mặt nạ trên T0: stop-loss lúc vào từ m5.S_CAP5 điểm). Trần xét khoảng cách từ giá ĐÓNG nến xác nhận nên bo rộng hơn q một chút."""
+    q = mặt nạ trên T0: stop-loss lúc vào trên m5.S_CAP5 điểm). Trần xét khoảng cách từ giá ĐÓNG nến xác nhận nên bo rộng hơn q một chút."""
     T0 = m5.ban_m5(K.chay(cap=0)[1])
-    return T0, tru(T0, m5.ban_m5(K.T)), T0.s.to_numpy(float) >= m5.S_CAP5
+    return T0, tru(T0, m5.ban_m5(K.T)), T0.s.to_numpy(float) > m5.S_CAP5
 
 
 # ================================================================ 6. lát cắt
@@ -256,10 +259,10 @@ def muc_lat_cat(K, A):
              ('phân kỳ CVD: lực mạnh hơn mà giá không qua đỉnh / đáy cũ', c('is_div2')), ('kiệt sức', c('is_exh')), ('hấp thụ', c('is_abs')), ('test lại chuỗi mất cân bằng', c('is_stk'))]),
             ('lần phá cấu trúc gần nhất', True, [('sau CHoCH', A.ct_pha.values == 'CHoCH'), ('sau BOS', A.ct_pha.values == 'BOS'),
              ('không thuận cấu trúc (chỉ có phá range)', A.ct_pha.values == '')]),
-            ('cỡ stop-loss (điểm)', True, [(f'{a:g} – {b:g}', q) for a, b, q in chia(A.s, (0, 10, 20, 30))]),
+            ('cỡ stop-loss (điểm)', True, [(f'{a:g} – {min(b, m5.S_CAP5):g}', q) for a, b, q in chia(A.s, (0, 10, 20, 30, 40.01))]),
             ('phiên của nến vào', True, [(ten, (u >= a) & (u < b)) for ten, a, b in PHIEN]),
             ('stop-loss đã bị chạm qua trước khi vào', True, [('đã bị chạm', cham), ('chưa bị chạm', ~cham)]),
-            ('nến xác nhận đến sau nến có bóng trap mấy nến M5', True, [('liền sau (1 nến)', tr & (kc == 1)), ('cách 2 nến', tr & (kc == 2)), ('cách từ 3 nến', tr & (kc >= 3)),
+            ('nến xác nhận đến sau nến có bóng trap mấy nến M5', True, [('ngay tại nến trap', tr & (kc == 0)), ('liền sau (1 nến)', tr & (kc == 1)), ('cách 2 nến', tr & (kc == 2)), ('cách từ 3 nến', tr & (kc >= 3)),
              ('lệnh không có bóng trap', ~tr)]),
             ('độ sâu nhịp hồi (0 = ở đỉnh / đáy nhịp, 1 = chạm mốc bảo vệ)', True, [(f'{a:g} – {min(b, 1):g}', q) for a, b, q in chia(A.pb_depth, (0, .382, .618, .8, 1.01))]
              + [('chưa có nhịp hồi (chỉ vào nhờ phá range)', ~np.isfinite(A.pb_depth.values.astype(float)))])]
@@ -286,8 +289,7 @@ def muc_doi_chieu(K):
     """-> danh sách (tên bộ tín hiệu, S, kết quả doi_chieu_ca). Tín hiệu chưa xét bối cảnh."""
     f = lambda **kw: m5.signals5(K.D5, K.P5, K.m, base=K.base, **kw)
     bo = dict(cap=0, ar_cap=0, s_max=0)
-    ds = [('bỏ mọi cửa stop-loss và biên độ, cho nến trap tự xác nhận', f(tu=True, **bo)), ('bỏ mọi cửa stop-loss và biên độ', f(**bo)),
-          ('giữ cửa 30 điểm, cho nến trap tự xác nhận', f(tu=True)), ('giữ cửa 30 điểm (tín hiệu của sổ M5)', f())]
+    ds = [('bỏ cửa stop-loss, cửa biên độ và điều kiện bóng / chuỗi', f(ung=False, **bo)), ('bỏ cửa stop-loss và cửa biên độ', f(**bo)), ('tín hiệu của sổ M5', f())]
     return [(ten, S, doi_chieu_ca(K.D, K.D5, S)) for ten, S in ds]
 
 
@@ -346,22 +348,22 @@ def bao_cao(K=None):
     giu = mot_lenh(A)
     T0, bo, q = muc_tran_sl(K)
     out += ['\n3. BẢNG CHÍNH',
-            '   Bốn tổ hợp của hai công tắc (chỉ tính lệnh được vào: phá range rồi retest + thuận cấu trúc), rồi sổ M5 theo từng mục. Mục ghi "Không vào" chỉ để soi, không phải lệnh.',
+            '   Luật vòng 1 rồi thêm dần ba điều người học dặn ngày 02/01/2027 (chỉ tính lệnh được vào: phá range rồi retest + thuận cấu trúc), rồi sổ M5 theo từng mục. Mục ghi "Không vào" chỉ để soi, không phải lệnh.',
             bang(K, bon + [('    ' + m5.TEN5[k], T[(T.nhom5 == k).values]) for k in m5.MUC5] + [('SỔ M5, mỗi lúc chỉ giữ một lệnh', A[giu])]),
             '   Sổ M5 theo từng tháng (giờ VN; phien = số phiên của tháng; nen_m5_tv = biên độ trung vị một nến M5, điểm; bo_tran = số lệnh nếu bỏ trần stop-loss; n = số lệnh của sổ; '
             'cham_tp = số lệnh thắng; R_tong = tổng R của tháng):', bang_thang(K, A, T0).round(3).to_string(index=False)]
 
     ns = S.nhom5.value_counts()
     out += ['\n4. HIỆU ỨNG TỪNG THAY ĐỔI',
-            '   Nhóm lệnh mà mỗi công tắc loại ra khỏi cách làm (a): R âm nghĩa là bỏ nhóm đó làm sổ tốt lên trên chính dữ liệu này.', bang(K, muc_hieu_ung(K, bon)),
+            '   Mỗi thay đổi bỏ đi và thêm vào những lệnh nào, thêm dần theo thứ tự của bảng chính.', bang(K, muc_hieu_ung(K, bon)),
             f'   Tín hiệu M5 đang ở một zone còn hiệu lực, nhường cho sổ zone trên M1 (không chấm ở đây): {ns["zone"]} trên {len(S)} tín hiệu.']
 
     out += ['\n5. ĐỘ NHẠY — mỗi lần đổi MỘT tham số',
-            '   Xem kết quả có phụ thuộc vào một con số chọn khéo hay không; không dùng bảng này để chọn lại tham số. Dòng tu_dot phải trùng sổ M5: công tắc đó chỉ tác động tới nến trap tự xác nhận, mà sổ đã bỏ loại này.',
+            '   Xem kết quả có phụ thuộc vào một con số chọn khéo hay không; không dùng bảng này để chọn lại tham số.',
             in_bang([ngan(K, ten, x) for ten, x in muc_do_nhay(K)]),
-            f'   Trần stop-loss {m5.S_CAP5:g} điểm loại những lệnh nào: bỏ trần thì có {len(T0)} lệnh, stop-loss trung vị {np.median(T0.s):.2f} điểm, {100 * q.mean():.1f} % số lệnh có stop-loss lúc vào từ '
+            f'   Trần stop-loss {m5.S_CAP5:g} điểm loại những lệnh nào: bỏ trần thì có {len(T0)} lệnh, stop-loss trung vị {np.median(T0.s):.2f} điểm, {100 * q.mean():.1f} % số lệnh có stop-loss lúc vào trên '
             f'{m5.S_CAP5:g} điểm.',
-            in_bang([ngan(K, ten, x) for ten, x in (('lệnh mà trần loại ra (có khi bỏ trần, không có trong sổ)', bo), (f'    trong đó stop-loss lúc vào từ {m5.S_CAP5:g} điểm', T0[q]))])]
+            in_bang([ngan(K, ten, x) for ten, x in (('lệnh mà trần loại ra (có khi bỏ trần, không có trong sổ)', bo), (f'    trong đó stop-loss lúc vào trên {m5.S_CAP5:g} điểm', T0[q]))])]
 
     out += [f'\n6. LÁT CẮT CỦA SỔ M5 ({len(A)} lệnh)', '   CHỈ ĐỂ THEO DÕI, KHÔNG PHẢI LUẬT: chia nhỏ thì mỗi ô vài chục lệnh, chênh lệch giữa các ô phần lớn là ngẫu nhiên.']
     for ten, _, ds in muc_lat_cat(K, A):
@@ -376,7 +378,7 @@ def bao_cao(K=None):
         w = S0.iloc[x] if x >= 0 else None
         out.append(f'       {s[5:]} {"buy " if sd > 0 else "sell"} {ghi:42s} ' + ('—' if w is None else
                    f'nến M5 {pd.Timestamp(int(D5.t[int(w.i_sig)]) + 7 * 3600, unit="s"):%H:%M} · {w.ten} · stop-loss {w.s0:.2f} điểm'))
-    out.append('       Nghĩa là sổ M5 KHÔNG thay được các setup M1 này: phần lớn không thành tín hiệu trên nến M5, phần còn lại có stop-loss quá 30 điểm.' if not any(x >= 0 for x in dc[-1][2])
+    out.append('       Nghĩa là sổ M5 KHÔNG thay được các setup M1 này: phần lớn không thành tín hiệu trên nến M5, phần còn lại có stop-loss quá mức tối đa.' if not any(x >= 0 for x in dc[-1][2])
                else '       Một phần setup M1 có tín hiệu M5 tương ứng.')
     R, bo, ti_le = muc_rau(K)
     ngan_ = int((R.rau_tren_bien_do < .25).sum())
@@ -386,7 +388,7 @@ def bao_cao(K=None):
 
     lo, hi = rv.boot(D, A)
     out += ['\n8. GHI CHÚ',
-            f'   · Hai thay đổi (bỏ nến trap tự xác nhận, đòi nhịp hồi rõ) được chọn SAU KHI đã xem số trên chính {K.B.days} phiên này nên bảng chính thiên về phía đẹp.',
+            f'   · Luật nhịp hồi rõ được chọn SAU KHI đã xem số trên chính {K.B.days} phiên này; ba điều thêm ở vòng 2 là lời dặn của người học, không chọn theo số.',
             f'   · Khoảng 90 % của R mỗi lệnh của sổ M5 là {lo:+.2f}..{hi:+.2f}' + (', còn chứa 0: chưa phân biệt được với ngẫu nhiên.' if lo <= 0 <= hi else '.'),
             '   · Giai đoạn 2 (từ 19/10/2026) chưa mở với sổ này; file này không chấm, không in tín hiệu nào của giai đoạn đó.',
             '   · Muốn kiểm định cần dữ liệu NQ mới sau ngày 11/12/2026.']

@@ -16,14 +16,17 @@ CÁCH LÀM
     hiệu lực thì sổ này bỏ qua.
   · CHẤM trên nến M1: vào lệnh market ở giá mở nến M1 ngay sau nến M5 xác nhận, stop-loss và đích 2R dò từng phút, phí 0,5 điểm, giờ cấm như bản 6.
 
-HAI ĐIỂM KHÁC BẢN 8, rút từ nhận xét của người học (SPEC-M5.md mục 3; đều có công tắc để đo riêng):
-  1. KHÔNG DÙNG NẾN TRAP TỰ XÁC NHẬN (tu = False): nến có bóng trap phải được MỘT NẾN SAU xác nhận. Người học nêu hai cách ("có thể entry vào
-     ngay nến đấy hoặc cẩn thận đợi đến nến 21h26 đóng rất mạnh" — lệnh thua số 9); luật vào ngay tại nến trap của bản 7, 8 sinh ra từ hai
-     lệnh TẠI ZONE (576, 762). Ngoài zone, trên M5, sổ này chọn cách cẩn thận.
-  2. THUẬN CẤU TRÚC PHẢI CÓ NHỊP HỒI RÕ: chỉ 'thuan_ct' khi cấu trúc M5 đã ghi nhận nhịp hồi (bc.loi: pb); vừa phá cấu trúc mà giá chưa lùi đủ
-     (no_pb) → 'chua_hoi', không vào ("giá đang tăng như này thì phải đợi nhịp hồi rõ ràng thì mới entry đẹp được" — lệnh thua số 6, 7; lệnh 13
-     bản 4). KHÁC quyết định vòng 5 trên M1 (hồi nông hay sâu đều tính) → cần người học xác nhận; công tắc hoi = False trả về cách gộp cũ.
-Cả hai được chọn SAU KHI đã xem số trên chính 65 phiên của giai đoạn học: chưa có gì ở đây là luật đã kiểm định.
+BỐN ĐIỂM KHÁC BẢN 8 (SPEC-M5.md mục 3, 4; đều có công tắc / tham số để đo riêng):
+  1. NẾN XÁC NHẬN PHẢI CÓ BÓNG HOẶC CHUỖI ỦNG HỘ (ung; người học, 02/01/2027: "bên M5 xác nhận phải có bóng nổ ủng hộ hoặc stack imbl chứ, sao
+     chỉ cần mỗi đóng mạnh + delta thuận hướng được"): bóng phe thắng chạm thân, hoặc chuỗi mất cân bằng phe thắng, ngay ở nến xác nhận. Trước
+     đó bốn loại bằng chứng kia đã đòi (v6.cf6), riêng bóng trap thì đóng mạnh là đủ. Nến không đạt thì chờ nến sau (tối đa 8 nến).
+  2. STOP-LOSS TỐI ĐA 40 ĐIỂM (người học, 02/01/2027; bản 8 và vòng 1: dưới 30).
+  3. THUẬN CẤU TRÚC PHẢI CÓ NHỊP HỒI RÕ (hoi): chỉ 'thuan_ct' khi cấu trúc M5 đã ghi nhận nhịp hồi (bc.loi: pb); vừa phá cấu trúc mà giá chưa lùi
+     đủ (no_pb) → 'chua_hoi', không vào ("giá đang tăng như này thì phải đợi nhịp hồi rõ ràng thì mới entry đẹp được" — lệnh thua số 6, 7; lệnh
+     13 bản 4). Tự chọn sau khi xem số của giai đoạn học; khác quyết định vòng 5 trên M1 → cần người học xác nhận.
+  4. Mốc biên độ đứng ngoài đổi theo độ hiếm (AR_CAP5).
+Nến trap TỰ XÁC NHẬN được, như bản 8 (người học, 02/01/2027: "nến trap mà có confirm được ở cùng nến thì vẫn xác nhận được"), miễn đạt điểm 1;
+vòng 1 của sổ này đã bỏ cách đó (tu = False). Chưa có gì ở đây là luật đã kiểm định.
 
 CHỈ SỐ NẾN: bảng tín hiệu S dùng chỉ số nến M5 ở mọi cột. Bảng đã chấm T: i_sig, i_k0, i_fill, i_exit_p, i_exit_o là chỉ số nến M1 (i_sig = nến
 M1 cuối của nến M5 xác nhận); j5, k0_5 và mọi cột k_* / d_ref / z_ref / strong_bar / weak_bar / lb_conf còn lại là chỉ số nến M5.
@@ -44,20 +47,22 @@ import v6
 import v8
 from trap import data
 
-S_CAP5 = v8.S_CAP                      # stop-loss tối đa: vẫn 30 điểm (mốc rủi ro của người học, không đổi theo khung)
+S_CAP5 = 40.0                          # stop-loss tối đa 40 điểm, đúng 40 vẫn được (người học, 02/01/2027; vòng 1: dưới 30)
+EPS = 0.01                             # v8 / trap so "nhỏ hơn cap"; cộng EPS để "đúng bằng mức tối đa" vẫn được vào (bước giá 0,25)
 AR_CAP5 = 64.0                         # biên độ trung bình 20 nến M5 từ 64 điểm thì đứng ngoài: cùng độ hiếm với mốc 30 điểm của M1 (3 % số nến)
 MAX_BARS5 = v2.MAX_BARS * m5d.PHUT     # giữ lệnh tối đa 240 nến M5 = 1.200 nến M1 (hoặc hết phiên)
-TU_XN5 = False                         # nến trap tự xác nhận: không dùng
+TU_XN5 = True                          # nến trap được tự xác nhận (người học, 02/01/2027; vòng 1: không)
+UNG5 = True                            # nến xác nhận phải có bóng phe thắng chạm thân hoặc chuỗi mất cân bằng phe thắng (người học, 02/01/2027)
 HOI5 = True                            # thuận cấu trúc phải có nhịp hồi rõ
 K_T, K_BIG = 3.0, 6.0                  # cấu trúc giao dịch / cấu trúc lớn, như bc.context
 N_XA5 = bc9.N_XA                       # luật rời zone của sổ zone hiện hành (bản 9): 3 nến M1 liên tiếp đóng xa zone; 1 = luật của bản 7, 8
 
-NHOM5 = ('zone', 'zone_gt', 'range', 'pha_range', 'thuan_ct', 'chua_hoi', 'khac')       # thứ tự xét; 'tu_xn' gán sau (xem bang_review5)
+NHOM5 = ('zone', 'zone_gt', 'range', 'pha_range', 'thuan_ct', 'chua_hoi', 'khac')       # thứ tự xét; 'thieu_ung' gán sau (xem bang_review5)
 VAO5 = ('pha_range', 'thuan_ct')                                                       # bối cảnh được vào
 TEN5 = dict(pha_range='Phá range rồi retest', thuan_ct='Thuận cấu trúc', chua_hoi='Không vào: chưa có nhịp hồi rõ',
-            tu_xn='Không vào: nến trap tự xác nhận', zone_gt='Không vào: zone đã thành vùng giá trị', range='Không vào: đang trong range',
+            thieu_ung='Không vào: nến xác nhận không có bóng, không có chuỗi', zone_gt='Không vào: zone đã thành vùng giá trị', range='Không vào: đang trong range',
             khac='Không vào: không có bối cảnh', zone='Tại zone còn hiệu lực (sổ zone M1 lo)')
-MUC5 = ('pha_range', 'thuan_ct', 'chua_hoi', 'tu_xn', 'zone_gt', 'range', 'khac')      # thứ tự mục trên trang và trong báo cáo
+MUC5 = ('pha_range', 'thuan_ct', 'chua_hoi', 'thieu_ung', 'zone_gt', 'range', 'khac')      # thứ tự mục trên trang và trong báo cáo
 
 
 # ---------------------------------------------------------------- tín hiệu
@@ -82,13 +87,36 @@ def base5(D5, P5):
         return v6.base6(D5, P5)
 
 
-def signals5(D5, P5, mask, base=None, tu=TU_XN5, cap=S_CAP5, ar_cap=AR_CAP5, trap_kw=None, **kw):
+def co_ung(P):
+    """-> (buy, sell): nến j có bóng phe thắng chạm thân hoặc chuỗi mất cân bằng (≥ 3 hàng) của phe thắng."""
+    return np.asarray(P['wb'], bool) | np.asarray(P['zB'], bool), np.asarray(P['ws'], bool) | np.asarray(P['zS'], bool)
+
+
+def p_ung(P):
+    """Bảng nến để TÌM NẾN XÁC NHẬN của bóng trap khi bắt buộc có bóng / chuỗi ủng hộ. v8._xn8 đòi delta thuận lệnh ở mọi nến xác nhận (kể cả nến
+    trap tự xác nhận) và chỉ dùng delta vào việc đó, nên xoá delta ở nến không có gì ủng hộ phía của delta = thêm đúng một điều kiện, và nến
+    không đạt thì bộ máy tìm tiếp nến sau. Chuỗi mất cân bằng được coi ngang với bóng ở mọi chỗ v8 hỏi "có bóng phe thắng"."""
+    b, s = co_ung(P)
+    return dict(P, dl=np.where(np.where(P['dl'] > 0, b, s), P['dl'], 0), wb=b, ws=s, bb=b.astype(np.int64), bs=s.astype(np.int64))
+
+
+def ung_vien(D5, P5, base, trap_kw, ung, **kw):
+    """Mọi ứng viên như v8.cands8; ung: nến xác nhận của bóng trap tìm trên p_ung (bốn loại bằng chứng kia vốn đã đòi bóng / chuỗi — v6.cf6)."""
+    C = v8.cands8(D5, P5, base, trap_kw=trap_kw, **kw)
+    if not ung:
+        return C
+    B = v8.trap_c8(p_ung(P5), **trap_kw)
+    return pd.concat([B, C[(C.kind != v8.iK('TRAPB')).to_numpy()]], ignore_index=True)
+
+
+def signals5(D5, P5, mask, base=None, tu=TU_XN5, cap=S_CAP5, ar_cap=AR_CAP5, trap_kw=None, ung=UNG5, **kw):
     """Mọi tín hiệu M5 (chưa có bối cảnh) có nến xác nhận thuộc mask. Cột như v8.signals8, chỉ số nến là nến M5; tên bằng chứng ghi "M5".
-    tu: cho nến trap tự xác nhận hay không; cap: stop-loss tối đa (0 = bỏ cửa); ar_cap: mốc biên độ (0 = bỏ cửa); trap_kw, kw → v8.signals8."""
+    tu: cho nến trap tự xác nhận hay không; ung: nến xác nhận phải có bóng / chuỗi ủng hộ; cap: stop-loss tối đa (0 = bỏ cửa); ar_cap: mốc biên độ (0 = bỏ cửa); trap_kw, kw → v8.signals8."""
     tk = dict(dict(tu=bool(tu)), **(trap_kw or {}))
     with khung_goc():
         base = v6.base6(D5, P5) if base is None else base
-        S = v8.signals8(D5, P5, mask, base=base, rtz=False, cap=cap, ar_cap=ar_cap, trap_kw=tk, **kw)
+        C = ung_vien(D5, P5, base, tk, ung, **{k: kw[k] for k in ('cv_back', 'kdl') if k in kw})
+        S = v8.signals8(D5, P5, mask, C=C, base=base, rtz=False, cap=cap + EPS if cap else 0, ar_cap=ar_cap, **kw)
     assert not len(S) or (int(S.exh_tf.max()) <= 1 and int(S.stk_tf.max()) <= 1)
     S['ten'] = [t.replace(' M1', ' M5') for t in S.ten]
     return S
@@ -153,34 +181,34 @@ def cham5(D, D5, S5, cap=S_CAP5, max_bars=MAX_BARS5, gio_=True):
     hoặc hết phiên; stop-loss tính từ giá vào phải dưới cap. gio_: bỏ lệnh vào trong giờ cấm, đóng sớm lệnh vắt qua mốc (gio.ap)."""
     with warnings.catch_warnings():                       # trap.score thêm từng cột vào bảng rộng: pandas chỉ cảnh báo về tốc độ
         warnings.simplefilter('ignore', pd.errors.PerformanceWarning)
-        T = trap.score(D, sang_m1(D5, S5), rr=v2.RR, max_bars=max_bars, one=False, smax=(cap - 1e-9) if cap else np.inf).copy()
+        T = trap.score(D, sang_m1(D5, S5), rr=v2.RR, max_bars=max_bars, one=False, smax=(cap + EPS) if cap else np.inf).copy()
     return T if gio_ is False else gio.ap(D, T, cost=trap.COST, **({} if gio_ is True else gio_))
 
 
-def bang_review5(D, D5, P5=None, mask=None, N5=None, N1=None, gio_=True, tu=TU_XN5, hoi=HOI5, nlt=N_XA5, base=None, **kw):
+def bang_review5(D, D5, P5=None, mask=None, N5=None, N1=None, gio_=True, tu=TU_XN5, ung=UNG5, hoi=HOI5, nlt=N_XA5, base=None, **kw):
     """-> (S, T).
     S: MỌI tín hiệu M5 có nến xác nhận thuộc mask (mặc định: giai đoạn học) kèm bối cảnh, kể cả tín hiệu tại zone còn hiệu lực (nhom5 = 'zone').
-       Khi tu = False, thêm các tín hiệu nến trap tự xác nhận (chỉ có nếu bật tu) mà bối cảnh thuộc VAO5: nhom5 = 'tu_xn' (không vào; để người học
-       soi). Vài tín hiệu khác cũng chỉ có khi bật tu (tắt tu thì nến trap ấy được một nến sau xác nhận, làm stop-loss của tín hiệu cùng nến
-       xa hơn mức tối đa) — chúng không thuộc sổ này và không được thêm vào.
+       Khi ung = True, thêm các tín hiệu chỉ có nếu bỏ điều kiện đó (nến xác nhận không có bóng lẫn chuỗi ủng hộ) mà bối cảnh thuộc VAO5:
+       nhom5 = 'thieu_ung' (không vào; để người học soi).
     T: bảng đã chấm trên M1 của mọi dòng S có nhom5 khác 'zone', sắp theo (i_sig, side); lệnh số x trên trang là dòng x − 1 của T.
-    tu, hoi: hai công tắc ở đầu file; nlt → zone_m1; kw → signals5."""
+    tu, ung, hoi: ba công tắc ở đầu file; nlt → zone_m1; kw → signals5."""
     P5 = prep(D5) if P5 is None else P5
     mask = data.split_mask(D5, 'DEV') if mask is None else mask
     N5 = bc.Nguon(D5) if N5 is None else N5
     N1 = bc.Nguon(D) if N1 is None else N1
     base = base5(D5, P5) if base is None else base
 
-    def mot(tu_):
-        S = signals5(D5, P5, mask, base=base, tu=tu_, **kw)
+    def mot(ung_):
+        S = signals5(D5, P5, mask, base=base, tu=tu, ung=ung_, **kw)
         return pd.concat([S, boi_canh5(D, D5, P5, S, N5, N1, hoi, nlt)], axis=1)
-    S = mot(tu)
-    if not tu:
-        A = mot(True)
+    S = mot(ung)
+    if ung:
+        A = mot(False)
         co = set(zip(S.i_sig.tolist(), S.side.tolist()))
         moi = np.array([k not in co for k in zip(A.i_sig.tolist(), A.side.tolist())], bool)
-        A = A[moi & A.tu_xn.to_numpy(bool) & A.nhom5.isin(VAO5).to_numpy()].copy()
-        A['nhom5'] = 'tu_xn'; A['nhom5_ten'] = TEN5['tu_xn']
+        b, s_ = co_ung(P5); j = A.i_sig.to_numpy(np.int64)
+        A = A[moi & ~np.where(A.side.values > 0, b[j], s_[j]) & A.nhom5.isin(VAO5).to_numpy()].copy()
+        A['nhom5'] = 'thieu_ung'; A['nhom5_ten'] = TEN5['thieu_ung']
         S = pd.concat([S, A], ignore_index=True)
     S = S.sort_values(['i_sig', 'side'], kind='stable', ignore_index=True)
     T = cham5(D, D5, S[S.nhom5.values != 'zone'], gio_=gio_, **({'cap': kw['cap']} if 'cap' in kw else {}))

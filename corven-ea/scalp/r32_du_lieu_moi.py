@@ -10,7 +10,8 @@ lên bội của 8 tick để hàng 8 tick của chấm bóng trùng với hàng
 Đoạn từ 19/10/2026 trước đây để dành; người học cho phép chấm ngày 2027-01-02 ⇒ từ nay KHÔNG còn là dữ liệu mù của bản 10."""
 import os, sys, tempfile
 GOC_TAM = os.environ.get('NQ_MOI_GOC') or tempfile.gettempdir()
-TAM = os.path.join(GOC_TAM, 'nq_moi'); os.makedirs(TAM, exist_ok=True)
+BO = os.environ.get('NQ_BO', 'nq_moi')                     # 'nq_full' = thêm đoạn 18/06 → 05/08 của file cũ (trang ve_v10_tat_ca.py)
+TAM = os.path.join(GOC_TAM, BO); os.makedirs(TAM, exist_ok=True)
 os.environ.update(NQ_MOI_GOC=GOC_TAM, TEMP=TAM, TMP=TAM, TMPDIR=TAM, VM5_CACHE=os.path.join(TAM, 'vm5_nq')); tempfile.tempdir = TAM
 import types, warnings
 import numpy as np, pandas as pd
@@ -18,6 +19,7 @@ warnings.simplefilter('ignore')
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 FP = os.path.join(ROOT, 'data-export', 'data-footprint')
 NGUON = os.path.join(FP, 'fp_NQ_M1_bu_gia_20260806-20261231')
+CU = os.path.join(FP, 'fp_NQ_XCME_Time_20260618-20261215_180d')
 THO = os.path.join(TAM, 'nq_tho')
 NOI1, NOI2 = '2026-09-14 22:00:00', '2026-12-13 23:00:00'
 MOC = (('06/08 → 17/08 (đã nhận xét)', '2026-08-06', '2026-08-18'), ('18/08 → 16/10 (đã dùng để đo khi viết luật)', '2026-08-18', '2026-10-19'),
@@ -32,6 +34,9 @@ def tho():
         tru = np.where(t < NOI1, 567.5, np.where(t < NOI2, 273.5, 274.0))
         for c in cot:
             x[c] = x[c].values - tru
+        if BO == 'nq_full':                                  # giá file cũ vốn là giá gốc
+            y = pd.concat([k[k.datetime < '2026-08-05 22:00:00'] for k in pd.read_csv(CU + duoi, chunksize=2_000_000)])
+            x = pd.concat([y, x.assign(bar_idx=x.bar_idx + y.bar_idx.max() + 1)], ignore_index=True)
         x.to_csv(THO + duoi, index=False)
 
 

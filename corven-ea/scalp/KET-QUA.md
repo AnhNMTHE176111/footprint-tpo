@@ -685,6 +685,10 @@ Trên đoạn chưa từng chấm, bản 10 chỉ hoà vốn: **không thấy l�
 Đối chiếu bộ đệm cũ ở đoạn trùng: 323 lệnh trùng (cũ 329, mới 326), cả 323 cùng stop-loss và cùng kết quả. Lịch tin đỏ chỉ có từ 18/10.
 Giai đoạn từ 19/10 đã mở với bản 10, không còn là dữ liệu mù; kiểm mù tiếp theo cần NQ từ 2027-01-03.
 
+**Trang review toàn bộ** (`ve_v10_tat_ca.py`, 18/06 → 31/12/2026, 830 lệnh; 381 lệnh giai đoạn học trùng khít trang bản 10 cũ): ngày chưa nhận xét lên đầu, mới nhất trước; thêm mục "Chuỗi thua".
+Có 48 chuỗi từ 4 lệnh thua, gồm 290 lệnh, dài nhất 13. Xáo ngẫu nhiên thứ tự 830 lệnh cho 41 – 54 chuỗi (trung vị 47), dài nhất 10 – 18: số chuỗi và độ dài không khác may rủi.
+47 / 48 chuỗi trải qua nhiều zone; 39 / 48 có một zone thua từ 3 lệnh. Luật bỏ zone đếm lệnh đã đóng nên lệnh đang mở cùng lúc vẫn lọt (chuỗi 22: 5 lệnh một zone).
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -735,6 +739,7 @@ python r29_ban9.py               # bản 9: chỉ lệnh tại zone, chỉ đả
 python ve_v9.py                  # trang xem lệnh bản 9 (một mục Tại zone) -> out/xem_lenh_v9.html
 python r31_ban10.py              # bản 10: sửa theo nhận xét trên trang bản 9; mổ từng lệnh, tách ngày đã / chưa nhận xét, giai đoạn học -> out/ban10_do.txt
 python r32_du_lieu_moi.py dung   # bộ đệm riêng cho dữ liệu 06/08 → 31/12/2026; chạy lại không có "dung" để chấm bản 10
+python ve_v10_tat_ca.py --dung  # bộ đệm 18/06 → 31/12/2026; chạy lại không có "--dung" để ra out/xem_lenh_v10_tat_ca.html
 python ve_v10.py                 # trang xem lệnh bản 10 -> out/xem_lenh_v10.html
 ```
 

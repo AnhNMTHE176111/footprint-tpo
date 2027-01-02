@@ -670,6 +670,21 @@ một lệnh · zone bị chạm quá 120 nến M1 thì bỏ · momentum đi t�
 Ba lệnh thua thì bỏ zone: 69 lệnh bị bỏ thắng 36,2 %, không tệ hơn lệnh được giữ — luật giữ vốn, không phải luật tăng lãi. Stop-loss sát bóng: cùng 359 tín hiệu, 39,6 % ở cả hai cách đặt.
 Chưa có gì được kiểm định; giai đoạn 2 chưa mở.
 
+## 4s. Bản 10 trên dữ liệu mới 06/08 → 31/12/2026 (2027-01-02)
+
+Luật giữ nguyên; `r32_du_lieu_moi.py` → `out/ban10_du_lieu_moi.txt`. R:R 1:2, 25 $ mỗi lệnh, tài khoản 10.000 $, tháng = 21 phiên.
+
+| Đoạn | Phiên | Lệnh | Lệnh/ngày | Thắng | Hoà vốn | R mỗi lệnh | 90 % của R | Sau 1 tháng |
+|---|---|---|---|---|---|---|---|---|
+| Toàn bộ | 105 | 775 | 7,4 | 35,4 % | 34,9 % | +0,024 | −0,05..+0,10 | 10.093 |
+| 06/08 → 17/08 | 8 | 0 | – | – | – | – | – | chưa đủ phiên trước để có zone |
+| 18/08 → 16/10 (đã dùng để đo khi viết luật) | 44 | 326 | 7,4 | 37,1 % | 35,2 % | +0,063 | −0,06..+0,19 | 10.245 |
+| **19/10 → 31/12 (chưa từng chấm)** | 53 | 449 | 8,5 | **34,1 %** | 34,6 % | −0,004 | −0,10..+0,08 | 9.980 |
+
+Trên đoạn chưa từng chấm, bản 10 chỉ hoà vốn: **không thấy lợi thế**. Cả giai đoạn: chuỗi thua dài nhất 13 lệnh, lùi sâu nhất 35,9R.
+Đối chiếu bộ đệm cũ ở đoạn trùng: 323 lệnh trùng (cũ 329, mới 326), cả 323 cùng stop-loss và cùng kết quả. Lịch tin đỏ chỉ có từ 18/10.
+Giai đoạn từ 19/10 đã mở với bản 10, không còn là dữ liệu mù; kiểm mù tiếp theo cần NQ từ 2027-01-03.
+
 ## 5. Thiếu gì để đi tiếp
 
 Dữ liệu NQ mịn hơn 1 phút. Mở chart NQ khung **5 giây** (hoặc 10 giây) trên Quantower, nạp càng nhiều ngày càng tốt (ít nhất
@@ -719,6 +734,7 @@ python ve_v8.py                  # trang xem lệnh bản 8 -> out/xem_lenh_v8.h
 python r29_ban9.py               # bản 9: chỉ lệnh tại zone, chỉ đảo chiều; đối chiếu mọi lệnh tại zone đã nhận xét, giai đoạn học -> out/ban9_do.txt
 python ve_v9.py                  # trang xem lệnh bản 9 (một mục Tại zone) -> out/xem_lenh_v9.html
 python r31_ban10.py              # bản 10: sửa theo nhận xét trên trang bản 9; mổ từng lệnh, tách ngày đã / chưa nhận xét, giai đoạn học -> out/ban10_do.txt
+python r32_du_lieu_moi.py dung   # bộ đệm riêng cho dữ liệu 06/08 → 31/12/2026; chạy lại không có "dung" để chấm bản 10
 python ve_v10.py                 # trang xem lệnh bản 10 -> out/xem_lenh_v10.html
 ```
 

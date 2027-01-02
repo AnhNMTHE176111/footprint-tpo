@@ -130,17 +130,17 @@ def test_that_du_lieu_va_moc_m1(K):
 @need_cache
 def test_that_bang_chinh_va_hieu_ung(K):
     T = K.T
-    assert (len(K.S), len(T)) == (607, 509) and sum((T.nhom5 == k).sum() for k in m5.MUC5) == len(T)
+    assert (len(K.S), len(T)) == (331, 271) and sum((T.nhom5 == k).sum() for k in m5.MUC5) == len(T)
     bon = r30.muc_bang_chinh(K)
-    a, b, c, d = (x for _, x in bon)
-    assert [len(x) for x in (a, b, c, d)] == [119, 47, 61, 95] and r30.khoa(d) == r30.khoa(m5.ban_m5(T))
-    assert not b.tu_xn.any() and c.tu_xn.any() and max(a.s.max(), b.s.max(), c.s.max()) < 30 < d.s.max() <= 40
+    a, d, tu, c40, v2_ = (x for _, x in bon)
+    assert [len(x) for x in (a, d, tu, c40, v2_)] == [119, 47, 61, 85, 95] and r30.khoa(d) == r30.khoa(m5.ban_m5(T))
+    assert not d.tu_xn.any() and tu.tu_xn.any() and max(a.s.max(), d.s.max(), tu.s.max()) < 30 < c40.s.max() <= 40
     n = [len(x) for _, x in r30.muc_hieu_ung(K, bon)]
-    for x, (p, q) in enumerate(((a, b), (b, c), (c, d))):
+    for x, (p, q) in enumerate(((a, d), (d, tu), (d, c40))):
         assert len(p) - n[2 * x] + n[2 * x + 1] == len(q)
-    assert n[6] + n[7] == len(d) and n[6] == d.tu_xn.sum() == 27 and n[8] - n[9] + n[10] == len(d)
+    assert n[6] - n[7] + n[8] == len(d)
     giu = r30.mot_lenh(d); g = d[giu]
-    assert (g.i_fill.values[1:] > g.i_exit_p.values[:-1]).all() and giu.sum() == 87
+    assert (g.i_fill.values[1:] > g.i_exit_p.values[:-1]).all() and giu.sum() == 45
     for w in d[~giu].itertuples():                                             # lệnh bị bỏ nào cũng đang có một lệnh khác được giữ
         assert ((g.i_fill <= w.i_fill) & (g.i_exit_p >= w.i_fill)).any()
     X = r30.theo_thang(K.D, d)
@@ -170,19 +170,19 @@ def test_that_tran_sl_va_thang(K):
     lát cắt khoảng cách nến trap → nến xác nhận đúng số đã ghi trong SPEC-M5.md."""
     A = m5.ban_m5(K.T)
     T0, bo, q = r30.muc_tran_sl(K)
-    assert len(T0) == 167 and len(T0) - len(bo) == len(A) == 95 and 0 < q.sum() <= len(bo)
+    assert len(T0) == 156 and len(T0) - len(bo) == len(A) == 47 and 0 < q.sum() <= len(bo)
     assert set(r30.khoa(A)) <= set(r30.khoa(T0)) and set(r30.khoa(T0[q])) <= set(r30.khoa(bo)) and not set(r30.khoa(bo)) & set(r30.khoa(A))
-    assert A.s.max() <= m5.S_CAP5 < T0.s[q].min() and (bo.s0 > m5.S_CAP5).sum() >= len(bo) - 2
+    assert A.s.max() < m5.S_CAP5 <= T0.s[q].min() and (bo.s0 >= m5.S_CAP5).sum() >= len(bo) - 2
     X = r30.bang_thang(K, A, T0)
     assert X.columns.tolist() == ['thang', 'phien', 'nen_m5_tv', 'bo_tran', 'n', 'cham_tp', 'wr_lo', 'R_lo', 'R_tong']
     assert X.phien.sum() == K.B.days and X.bo_tran.sum() == len(T0) and X.n.sum() == len(A) and (X.n <= X.bo_tran).all() and (X.nen_m5_tv > 0).all()
-    assert X.thang.tolist() == ['06/2026', '07/2026', '08/2026', '09/2026', '10/2026'] and X.n.tolist() == [10, 7, 50, 17, 11]
+    assert X.thang.tolist() == ['06/2026', '07/2026', '08/2026', '09/2026', '10/2026'] and X.n.tolist() == [5, 2, 28, 7, 5]
     assert X.nen_m5_tv.idxmax() == 0 and X.bo_tran.tolist()[0] >= 3 * X.n.tolist()[0]          # tháng 6 nến rộng nhất, trần loại phần lớn setup của tháng
     Y = r30.muc_du_lieu(K)
     assert (Y['M1']['ar_moc'], Y['M5']['ar_moc']) == (30, 64) and abs(Y['M1']['ar_hiem'] - Y['M5']['ar_hiem']) < .5 and 2 < Y['M5']['ar_hiem'] < 4
     assert Y['M5']['ar_30'] > 5 * Y['M5']['ar_hiem'] and Y['M5']['rong_tv'] > Y['M1']['rong_tv'] > 0
     kc = next(ds for ten, _, ds in r30.muc_lat_cat(K, A) if 'bóng trap mấy nến' in ten)
-    assert [int(x.sum()) for _, x in kc] == [27, 21, 13, 8, 26]
+    assert [int(x.sum()) for _, x in kc] == [18, 11, 2, 16]
 
 
 @need_cache
@@ -193,14 +193,14 @@ def test_that_do_nhay(K):
     dung = [T for ten, T in X if '←' in ten]
     assert len(dung) == 6 and all(r30.khoa(T) == so for T in dung) and len(X) == 27 and m5.K_T == 3.0
     n = {ten: len(T) for ten, T in X}
-    assert n['stop-loss tối đa 20'] < n['stop-loss tối đa 25'] < n['stop-loss tối đa 30'] < 95 < n['stop-loss tối đa 50'] < n['stop-loss tối đa bỏ']
-    assert len(so) == 95 and n['rời zone: 1 nến M1 đóng xa'] == 105
+    assert n['stop-loss dưới 20'] < n['stop-loss dưới 25'] < 47 < n['stop-loss dưới 40'] < n['stop-loss dưới 50'] < n['stop-loss dưới bỏ']
+    assert len(so) == 47 and n['rời zone: 1 nến M1 đóng xa'] == 53
 
 
 @need_cache
 def test_that_doi_chieu_nhan_xet(K):
     ds = r30.muc_doi_chieu(K)
-    assert [sum(x >= 0 for x in kq) for *_, kq in ds] == [6, 5, 2]
+    assert [sum(x >= 0 for x in kq) for *_, kq in ds] == [6, 5, 0]
     _, S, kq = ds[0]
     for (s, sd, _), x in zip(r30.CA, kq):
         if x >= 0:
@@ -221,7 +221,7 @@ def test_file_da_ghi_la_ket_qua_cua_ma_hien_tai(K):
         khac = [i for i, (x, y) in enumerate(zip(a, b)) if x != y][:3]
         pytest.fail(f'out/m5_do.txt đã cũ: {len(a)} dòng so với {len(b)} dòng; dòng lệch đầu tiên {khac}: ' + ' | '.join(f'{a[i]!r} → {b[i]!r}' for i in khac[:1]))
     so = lambda ten: re.search(re.escape(ten) + r'\s+(\d+)\s+[\d.]+\s+[\d.]+\s+([\d.]+)\s+[\d.]+\s+(-?[\d.]+)\s', cu).groups()      # n, tỉ lệ thắng, R mỗi lệnh
-    assert so('= SỔ M5') == ('95', '0.337', '0.019') and so('vòng 1 (119 lệnh)') == ('119', '0.387', '0.165')
+    assert so('= SỔ M5') == ('47', '0.404', '0.208') and so('vòng 1 (119 lệnh)') == ('119', '0.387', '0.165')
     assert so('Phá range rồi retest')[0] == '42' and 'nan' not in cu.lower()
     assert all(f'\n{k}. ' in cu for k in range(1, 9)) and 'còn chứa 0' in cu and 'KHÔNG PHẢI LUẬT' in cu and 'chưa có gì ở đây là kiểm định' in cu
     assert 'GC' not in cu and 'lợi thế' not in cu

@@ -19,134 +19,131 @@ Mọi con số đo trên chính giai đoạn đã dùng để chọn luật: ch�
              Không vào: không có bối cảnh 1707   26.262 12.500  0.325    0.349 -0.059 974: 0.310 R-0.10 733: 0.344 R-0.00 -0.12..-0.00         9189
 
 3. BẢNG CHÍNH
-   Luật vòng 1 rồi thêm dần ba điều người học dặn ngày 02/01/2027 (chỉ tính lệnh được vào: phá range rồi retest + thuận cấu trúc), rồi sổ M5 theo từng mục. Mục ghi "Không vào" chỉ để soi, không phải lệnh.
-                                                     nhom   n  per_day  sl_tv  wr_lo  hoa_von   R_lo           nua_dau          nua_sau         R_90  thang_10000
-                                        vòng 1 (119 lệnh) 119    1.831  19.25  0.387    0.343  0.165  76: 0.382 R+0.15 43: 0.395 R+0.19 -0.09..+0.40        10159
-                      + nến xác nhận phải có bóng / chuỗi  47    0.723  19.25  0.404    0.344  0.208  36: 0.389 R+0.17 11: 0.455 R+0.34 -0.16..+0.51        10079
-                              + nến trap được tự xác nhận  61    0.938  17.25  0.361    0.345  0.067  48: 0.354 R+0.05 13: 0.385 R+0.13 -0.31..+0.46        10033
-                          + stop-loss tới 40 điểm = SỔ M5  95    1.462  23.25  0.337    0.343  0.019  68: 0.338 R+0.02 27: 0.333 R+0.02 -0.27..+0.30        10015
-                                     Phá range rồi retest   6    0.092  30.25  0.667    0.340  0.979   5: 0.600 R+0.78  1: 1.000 R+1.98                     10047
-                                           Thuận cấu trúc  89    1.369  22.50  0.315    0.343 -0.045  63: 0.317 R-0.04 26: 0.308 R-0.06 -0.34..+0.25         9967
-                           Không vào: chưa có nhịp hồi rõ  38    0.585  25.00  0.184    0.341 -0.411  17: 0.118 R-0.57 21: 0.238 R-0.29 -0.70..-0.08         9874
-    Không vào: nến xác nhận không có bóng, không có chuỗi 105    1.615  22.25  0.267    0.342 -0.175  58: 0.259 R-0.22 47: 0.277 R-0.12 -0.41..+0.04         9852
-                    Không vào: zone đã thành vùng giá trị  47    0.723  28.25  0.170    0.342 -0.343  16: 0.125 R-0.47 31: 0.194 R-0.28 -0.55..-0.12         9870
-                              Không vào: đang trong range  51    0.785  22.25  0.353    0.342  0.078  31: 0.290 R-0.13 20: 0.450 R+0.40 -0.24..+0.46        10032
-                             Không vào: không có bối cảnh 173    2.662  25.50  0.306    0.342 -0.009 104: 0.260 R-0.14 69: 0.377 R+0.19 -0.21..+0.19         9987
-                          SỔ M5, mỗi lúc chỉ giữ một lệnh  87    1.338  23.25  0.322    0.343 -0.022  62: 0.339 R+0.02 25: 0.280 R-0.14 -0.30..+0.26         9984
+   Luật vòng 1, sổ hiện hành, các cách đã thử rồi bỏ (chỉ tính lệnh được vào: phá range rồi retest + thuận cấu trúc), rồi sổ M5 theo từng mục. Mục ghi "Không vào" chỉ để soi, không phải lệnh.
+                                                     nhom   n  per_day  sl_tv  wr_lo  hoa_von   R_lo          nua_dau          nua_sau         R_90  thang_10000
+                                        vòng 1 (119 lệnh) 119    1.831 19.250  0.387    0.343  0.165 76: 0.382 R+0.15 43: 0.395 R+0.19 -0.09..+0.40        10159
+              + nến xác nhận phải có bóng / chuỗi = SỔ M5  47    0.723 19.250  0.404    0.344  0.208 36: 0.389 R+0.17 11: 0.455 R+0.34 -0.16..+0.51        10079
+                          đã bỏ: cho nến trap tự xác nhận  61    0.938 17.250  0.361    0.345  0.067 48: 0.354 R+0.05 13: 0.385 R+0.13 -0.31..+0.46        10033
+                             đã bỏ: stop-loss tới 40 điểm  85    1.308 28.500  0.353    0.341  0.088 61: 0.344 R+0.06 24: 0.375 R+0.15 -0.17..+0.33        10060
+                                   đã bỏ: cả hai (vòng 2)  95    1.462 23.250  0.337    0.343  0.019 68: 0.338 R+0.02 27: 0.333 R+0.02 -0.27..+0.30        10015
+                                     Phá range rồi retest   2    0.031 19.875  1.000    0.344  1.969  2: 1.000 R+1.97                                      10032
+                                           Thuận cấu trúc  45    0.692 19.250  0.378    0.344  0.130 34: 0.353 R+0.06 11: 0.455 R+0.34 -0.25..+0.45        10047
+                           Không vào: chưa có nhịp hồi rõ  18    0.277 25.000  0.167    0.341 -0.499  8: 0.000 R-1.03 10: 0.300 R-0.08                      9928
+    Không vào: nến xác nhận không có bóng, không có chuỗi  74    1.138 18.625  0.338    0.343  0.024 42: 0.333 R+0.01 32: 0.344 R+0.04 -0.27..+0.30        10014
+                    Không vào: zone đã thành vùng giá trị  19    0.292 18.500  0.158    0.344 -0.510  5: 0.200 R-0.42 14: 0.143 R-0.54                      9922
+                              Không vào: đang trong range  32    0.492 21.000  0.344    0.343  0.047 22: 0.227 R-0.31 10: 0.600 R+0.84 -0.34..+0.52        10012
+                             Không vào: không có bối cảnh  81    1.246 22.750  0.333    0.342  0.064 45: 0.267 R-0.14 36: 0.417 R+0.32 -0.21..+0.35        10042
+                          SỔ M5, mỗi lúc chỉ giữ một lệnh  45    0.692 19.250  0.378    0.344  0.130 35: 0.371 R+0.12 10: 0.400 R+0.17 -0.21..+0.43        10047
    Sổ M5 theo từng tháng (giờ VN; phien = số phiên của tháng; nen_m5_tv = biên độ trung vị một nến M5, điểm; bo_tran = số lệnh nếu bỏ trần stop-loss; n = số lệnh của sổ; cham_tp = số lệnh thắng; R_tong = tổng R của tháng):
   thang  phien  nen_m5_tv  bo_tran  n  cham_tp  wr_lo   R_lo  R_tong
-06/2026      9     31.000       34 10        3  0.300 -0.134  -1.338
-07/2026      3     24.000        9  7        2  0.286 -0.165  -1.153
-08/2026     19     19.750       70 50       17  0.340  0.037   1.847
-09/2026     22     18.375       30 17        6  0.353  0.037   0.633
-10/2026     12     21.000       24 11        4  0.364  0.167   1.840
+06/2026      9     31.000       31  5        2  0.400  0.170   0.850
+07/2026      3     24.000        8  2        0  0.000 -1.036  -2.072
+08/2026     19     19.750       66 28       11  0.393  0.190   5.325
+09/2026     22     18.375       29  7        4  0.571  0.684   4.789
+10/2026     12     21.000       22  5        2  0.400  0.179   0.894
 
 4. HIỆU ỨNG TỪNG THAY ĐỔI
-   Mỗi thay đổi bỏ đi và thêm vào những lệnh nào, thêm dần theo thứ tự của bảng chính.
-                                              nhom   n  per_day  sl_tv  wr_lo  hoa_von   R_lo          nua_dau          nua_sau         R_90  thang_10000
-                bắt buộc bóng / chuỗi: lệnh mất đi  76    1.169 19.000  0.355    0.343  0.075 43: 0.349 R+0.06 33: 0.364 R+0.10 -0.24..+0.36      10046.0
-bắt buộc bóng / chuỗi: lệnh mới (chờ được nến sau)   4    0.062 18.500  0.000    0.345 -1.034  3: 0.000 R-1.03  1: 0.000 R-1.03                    9967.0
-                      cho tự xác nhận: lệnh mất đi   1    0.015 26.250  0.000    0.340 -1.019  1: 0.000 R-1.02                                     9992.0
-                         cho tự xác nhận: lệnh mới  15    0.231 12.500  0.133    0.349 -0.646 13: 0.154 R-0.59  2: 0.000 R-1.02                    9922.0
-                stop-loss tới 40 điểm: lệnh mất đi   0
-                   stop-loss tới 40 điểm: lệnh mới  34    0.523 33.125  0.294    0.338 -0.066 20: 0.300 R-0.05 14: 0.286 R-0.08 -0.47..+0.35       9982.0
-                   trong sổ: vào ngay tại nến trap  27    0.415 15.250  0.148    0.346 -0.547 21: 0.190 R-0.46  6: 0.000 R-0.85 -0.85..-0.17       9881.0
-                     trong sổ: có nến sau xác nhận  68    1.046 28.500  0.412    0.341  0.244 47: 0.404 R+0.23 21: 0.429 R+0.27 -0.08..+0.55      10134.0
-  luật zone 1 nến (bản 7, 8) thay cho 3 nến: cả sổ 105    1.615 22.750  0.314    0.343 -0.052 70: 0.329 R-0.01 35: 0.286 R-0.13 -0.29..+0.20       9956.0
-                        lệnh chỉ có với luật 1 nến  10    0.154 21.875  0.100    0.342 -0.727  2: 0.000 R-1.02  8: 0.125 R-0.65                    9941.0
-                        lệnh chỉ có với luật 3 nến   0
-   Tín hiệu M5 đang ở một zone còn hiệu lực, nhường cho sổ zone trên M1 (không chấm ở đây): 79 trên 607 tín hiệu.
+   Mỗi thay đổi bỏ đi và thêm vào những lệnh nào.
+                                              nhom  n  per_day  sl_tv  wr_lo  hoa_von   R_lo          nua_dau          nua_sau         R_90  thang_10000
+                bắt buộc bóng / chuỗi: lệnh mất đi 76    1.169  19.00  0.355    0.343  0.075 43: 0.349 R+0.06 33: 0.364 R+0.10 -0.24..+0.36      10046.0
+bắt buộc bóng / chuỗi: lệnh mới (chờ được nến sau)  4    0.062  18.50  0.000    0.345 -1.034  3: 0.000 R-1.03  1: 0.000 R-1.03                    9967.0
+                  nếu cho tự xác nhận: lệnh mất đi  1    0.015  26.25  0.000    0.340 -1.019  1: 0.000 R-1.02                                     9992.0
+                     nếu cho tự xác nhận: lệnh mới 15    0.231  12.50  0.133    0.349 -0.646 13: 0.154 R-0.59  2: 0.000 R-1.02                    9922.0
+            nếu stop-loss tới 40 điểm: lệnh mất đi  0
+               nếu stop-loss tới 40 điểm: lệnh mới 38    0.585  33.00  0.289    0.338 -0.061 25: 0.280 R-0.09 13: 0.308 R-0.01 -0.46..+0.28       9981.0
+  luật zone 1 nến (bản 7, 8) thay cho 3 nến: cả sổ 53    0.815  19.25  0.377    0.344  0.125 37: 0.378 R+0.14 16: 0.375 R+0.10 -0.23..+0.44      10054.0
+                        lệnh chỉ có với luật 1 nến  6    0.092  19.75  0.167    0.342 -0.526  1: 0.000 R-1.03  5: 0.200 R-0.43                    9974.0
+                        lệnh chỉ có với luật 3 nến  0
+   Tín hiệu M5 đang ở một zone còn hiệu lực, nhường cho sổ zone trên M1 (không chấm ở đây): 48 trên 331 tín hiệu.
 
 5. ĐỘ NHẠY — mỗi lần đổi MỘT tham số
    Xem kết quả có phụ thuộc vào một con số chọn khéo hay không; không dùng bảng này để chọn lại tham số.
                                                nhom   n  per_day  wr_lo   R_lo         R_90
-                                stop-loss tối đa 20  36    0.554  0.389  0.120 -0.28..+0.54
-                                stop-loss tối đa 25  50    0.769  0.320 -0.060 -0.42..+0.30
-                                stop-loss tối đa 30  63    0.969  0.365  0.096 -0.26..+0.48
-                   stop-loss tối đa 40  ← đang dùng  95    1.462  0.337  0.019 -0.27..+0.30
-                                stop-loss tối đa 50 117    1.800  0.308 -0.039 -0.27..+0.19
-                                stop-loss tối đa bỏ 167    2.569  0.269 -0.106 -0.28..+0.06
-                           mốc biên độ 20 nến M5 30  80    1.231  0.312 -0.051 -0.31..+0.22
-                           mốc biên độ 20 nến M5 48  93    1.431  0.333  0.009 -0.27..+0.30
-              mốc biên độ 20 nến M5 64  ← đang dùng  95    1.462  0.337  0.019 -0.27..+0.30
-                           mốc biên độ 20 nến M5 80  95    1.462  0.337  0.019 -0.27..+0.30
-                           mốc biên độ 20 nến M5 bỏ  96    1.477  0.344  0.040 -0.24..+0.33
-                                   hệ số cấu trúc 2  90    1.385  0.311 -0.041 -0.35..+0.25
-                      hệ số cấu trúc 3  ← đang dùng  95    1.462  0.337  0.019 -0.27..+0.30
-                                   hệ số cấu trúc 4  90    1.385  0.389  0.164 -0.11..+0.46
-                              giữ tối đa 240 nến M1  95    1.462  0.326 -0.001 -0.29..+0.30
-                              giữ tối đa 600 nến M1  95    1.462  0.337  0.019 -0.27..+0.30
-                giữ tối đa 1200 nến M1  ← đang dùng  95    1.462  0.337  0.019 -0.27..+0.30
-    thuận cấu trúc không đòi nhịp hồi (hoi = False) 133    2.046  0.293 -0.104 -0.34..+0.14
-râu phía đóng cửa nến xác nhận ≤ 1/3 cả ở bóng trap  94    1.446  0.340  0.031 -0.25..+0.33
-                bỏ nến xác nhận mạnh (manh = False)  90    1.385  0.311 -0.055 -0.33..+0.21
-          stop-loss sau râu như bản 7 (slb = False) 101    1.554  0.317 -0.064 -0.32..+0.21
-                   chờ nến xác nhận tối đa 2 nến M5  95    1.462  0.347  0.040 -0.22..+0.31
-                   chờ nến xác nhận tối đa 3 nến M5 100    1.538  0.330  0.026 -0.24..+0.31
-                   chờ nến xác nhận tối đa 5 nến M5  97    1.492  0.330 -0.002 -0.28..+0.28
-      chờ nến xác nhận tối đa 8 nến M5  ← đang dùng  95    1.462  0.337  0.019 -0.27..+0.30
-                         rời zone: 1 nến M1 đóng xa 105    1.615  0.314 -0.052 -0.29..+0.20
-            rời zone: 3 nến M1 đóng xa  ← đang dùng  95    1.462  0.337  0.019 -0.27..+0.30
-   Trần stop-loss 40 điểm loại những lệnh nào: bỏ trần thì có 167 lệnh, stop-loss trung vị 34.75 điểm, 42.5 % số lệnh có stop-loss lúc vào trên 40 điểm.
-                                                    nhom  n  per_day  wr_lo   R_lo         R_90
-lệnh mà trần loại ra (có khi bỏ trần, không có trong sổ) 72    1.108  0.181 -0.271 -0.47..-0.05
-                 trong đó stop-loss lúc vào trên 40 điểm 71    1.092  0.183 -0.261 -0.47..-0.03
+                                  stop-loss dưới 20  24    0.369  0.458  0.334 -0.17..+0.79
+                                  stop-loss dưới 25  37    0.569  0.351  0.047 -0.34..+0.40
+                     stop-loss dưới 30  ← đang dùng  47    0.723  0.404  0.208 -0.16..+0.51
+                                  stop-loss dưới 40  85    1.308  0.353  0.088 -0.17..+0.33
+                                  stop-loss dưới 50 105    1.615  0.314 -0.004 -0.21..+0.19
+                                  stop-loss dưới bỏ 156    2.400  0.276 -0.079 -0.25..+0.08
+                           mốc biên độ 20 nến M5 30  42    0.646  0.357  0.069 -0.27..+0.37
+                           mốc biên độ 20 nến M5 48  47    0.723  0.404  0.208 -0.16..+0.51
+              mốc biên độ 20 nến M5 64  ← đang dùng  47    0.723  0.404  0.208 -0.16..+0.51
+                           mốc biên độ 20 nến M5 80  47    0.723  0.404  0.208 -0.16..+0.51
+                           mốc biên độ 20 nến M5 bỏ  47    0.723  0.404  0.208 -0.16..+0.51
+                                   hệ số cấu trúc 2  41    0.631  0.317 -0.062 -0.47..+0.30
+                      hệ số cấu trúc 3  ← đang dùng  47    0.723  0.404  0.208 -0.16..+0.51
+                                   hệ số cấu trúc 4  46    0.708  0.457  0.367 -0.00..+0.72
+                              giữ tối đa 240 nến M1  47    0.723  0.404  0.208 -0.16..+0.51
+                              giữ tối đa 600 nến M1  47    0.723  0.404  0.208 -0.16..+0.51
+                giữ tối đa 1200 nến M1  ← đang dùng  47    0.723  0.404  0.208 -0.16..+0.51
+    thuận cấu trúc không đòi nhịp hồi (hoi = False)  65    1.000  0.338  0.012 -0.31..+0.30
+râu phía đóng cửa nến xác nhận ≤ 1/3 cả ở bóng trap  46    0.708  0.413  0.236 -0.12..+0.56
+                bỏ nến xác nhận mạnh (manh = False)  43    0.662  0.349  0.045 -0.28..+0.36
+          stop-loss sau râu như bản 7 (slb = False)  59    0.908  0.356  0.075 -0.24..+0.41
+                   chờ nến xác nhận tối đa 2 nến M5  51    0.785  0.431  0.288 -0.08..+0.61
+                   chờ nến xác nhận tối đa 3 nến M5  51    0.785  0.412  0.229 -0.14..+0.56
+                   chờ nến xác nhận tối đa 5 nến M5  49    0.754  0.408  0.219 -0.15..+0.55
+      chờ nến xác nhận tối đa 8 nến M5  ← đang dùng  47    0.723  0.404  0.208 -0.16..+0.51
+                         rời zone: 1 nến M1 đóng xa  53    0.815  0.377  0.125 -0.23..+0.44
+            rời zone: 3 nến M1 đóng xa  ← đang dùng  47    0.723  0.404  0.208 -0.16..+0.51
+   Trần stop-loss 30 điểm loại những lệnh nào: bỏ trần thì có 156 lệnh, stop-loss trung vị 36.50 điểm, 66.0 % số lệnh có stop-loss lúc vào từ 30 điểm.
+                                                    nhom   n  per_day  wr_lo   R_lo         R_90
+lệnh mà trần loại ra (có khi bỏ trần, không có trong sổ) 109    1.677  0.220 -0.202 -0.39..+0.00
+                   trong đó stop-loss lúc vào từ 30 điểm 103    1.585  0.214 -0.222 -0.41..-0.02
 
-6. LÁT CẮT CỦA SỔ M5 (95 lệnh)
+6. LÁT CẮT CỦA SỔ M5 (47 lệnh)
    CHỈ ĐỂ THEO DÕI, KHÔNG PHẢI LUẬT: chia nhỏ thì mỗi ô vài chục lệnh, chênh lệch giữa các ô phần lớn là ngẫu nhiên.
    cấu trúc lớn:
    nhom  n  per_day  wr_lo   R_lo         R_90
-  thuận 65    1.000  0.400  0.215 -0.14..+0.58
-  ngược 27    0.415  0.222 -0.335 -0.68..+0.17
-chưa rõ  3    0.046  0.000 -1.029
+  thuận 34    0.523  0.471  0.403 -0.06..+0.78
+  ngược 11    0.169  0.273 -0.168
+chưa rõ  2    0.031  0.000 -1.027
    bằng chứng (một lệnh có thể có nhiều loại):
                                                     nhom  n  per_day  wr_lo   R_lo         R_90
-                                               bóng trap 69    1.062  0.319 -0.022 -0.38..+0.34
-       phân kỳ CVD: giá phá đỉnh / đáy cũ, CVD không phá  8    0.123  0.250 -0.213
-phân kỳ CVD: lực mạnh hơn mà giá không qua đỉnh / đáy cũ 13    0.200  0.538  0.592
-                                                kiệt sức  5    0.077  0.200 -0.425
-                                                 hấp thụ 15    0.231  0.333 -0.014
-                             test lại chuỗi mất cân bằng 15    0.231  0.400  0.173
+                                               bóng trap 31    0.477  0.387  0.171 -0.27..+0.59
+       phân kỳ CVD: giá phá đỉnh / đáy cũ, CVD không phá  5    0.077  0.200 -0.321
+phân kỳ CVD: lực mạnh hơn mà giá không qua đỉnh / đáy cũ  7    0.108  0.571  0.683
+                                                kiệt sức  3    0.046  0.333 -0.023
+                                                 hấp thụ  5    0.077  0.400  0.173
+                             test lại chuỗi mất cân bằng  9    0.138  0.444  0.300
    lần phá cấu trúc gần nhất:
                                    nhom  n  per_day  wr_lo   R_lo         R_90
-                              sau CHoCH 27    0.415  0.407  0.234 -0.28..+0.72
-                                sau BOS 64    0.985  0.281 -0.147 -0.49..+0.22
-không thuận cấu trúc (chỉ có phá range)  4    0.062  0.750  1.227
+                              sau CHoCH 12    0.185  0.500  0.551
+                                sau BOS 33    0.508  0.333 -0.023 -0.56..+0.39
+không thuận cấu trúc (chỉ có phá range)  2    0.031  1.000  1.969
    cỡ stop-loss (điểm):
    nhom  n  per_day  wr_lo   R_lo         R_90
- 0 – 10  9    0.138  0.333 -0.076
-10 – 20 27    0.415  0.407  0.186 -0.26..+0.66
-20 – 30 29    0.446  0.345  0.057 -0.43..+0.55
-30 – 40 30    0.462  0.267 -0.139 -0.57..+0.30
+ 0 – 10  4    0.062  0.250 -0.318
+10 – 20 20    0.308  0.500  0.464 +0.01..+0.91
+20 – 30 23    0.354  0.348  0.077 -0.52..+0.65
    phiên của nến vào:
                                                     nhom  n  per_day  wr_lo   R_lo         R_90
- phiên Á (18:00 – 03:00 New York = 05:00 – 14:00 giờ VN) 42    0.646  0.405  0.184 -0.21..+0.60
-phiên Âu (03:00 – 09:30 New York = 14:00 – 20:30 giờ VN) 36    0.554  0.278 -0.153 -0.54..+0.28
-phiên Mỹ (09:30 – 17:00 New York = 20:30 – 04:00 giờ VN) 17    0.262  0.294 -0.023
+ phiên Á (18:00 – 03:00 New York = 05:00 – 14:00 giờ VN) 18    0.277  0.556  0.633
+phiên Âu (03:00 – 09:30 New York = 14:00 – 20:30 giờ VN) 23    0.354  0.261 -0.191 -0.60..+0.28
+phiên Mỹ (09:30 – 17:00 New York = 20:30 – 04:00 giờ VN)  6    0.092  0.500  0.466
    stop-loss đã bị chạm qua trước khi vào:
-        nhom  n  per_day  wr_lo   R_lo         R_90
-  đã bị chạm 28    0.431  0.429  0.352 -0.12..+0.76
-chưa bị chạm 67    1.031  0.299 -0.120 -0.40..+0.18
+        nhom  n  per_day  wr_lo  R_lo         R_90
+  đã bị chạm 17    0.262  0.471 0.411
+chưa bị chạm 30    0.462  0.367 0.093 -0.33..+0.51
    nến xác nhận đến sau nến có bóng trap mấy nến M5:
-                   nhom  n  per_day  wr_lo   R_lo         R_90
-      ngay tại nến trap 27    0.415  0.148 -0.547 -0.85..-0.17
-       liền sau (1 nến) 21    0.323  0.429  0.256 -0.31..+0.82
-             cách 2 nến 13    0.200  0.462  0.459
-          cách từ 3 nến  8    0.123  0.375  0.236
-lệnh không có bóng trap 26    0.400  0.385  0.129 -0.36..+0.60
+                   nhom  n  per_day  wr_lo   R_lo       R_90
+       liền sau (1 nến) 18    0.277  0.389  0.132
+             cách 2 nến 11    0.169  0.455  0.452
+          cách từ 3 nến  2    0.031  0.000 -1.020
+lệnh không có bóng trap 16    0.246  0.438  0.280
    độ sâu nhịp hồi (0 = ở đỉnh / đáy nhịp, 1 = chạm mốc bảo vệ):
-                                    nhom  n  per_day  wr_lo   R_lo         R_90
-                               0 – 0.382 30    0.462  0.400  0.221 -0.25..+0.65
-                           0.382 – 0.618 29    0.446  0.310 -0.081 -0.56..+0.41
-                             0.618 – 0.8 19    0.292  0.263 -0.159
-                                 0.8 – 1 11    0.169  0.182 -0.481
-chưa có nhịp hồi (chỉ vào nhờ phá range)  6    0.092  0.667  0.979
+                                    nhom  n  per_day  wr_lo   R_lo       R_90
+                               0 – 0.382 13    0.200  0.462  0.390
+                           0.382 – 0.618 18    0.277  0.333 -0.016
+                             0.618 – 0.8  9    0.138  0.444  0.352
+                                 0.8 – 1  5    0.077  0.200 -0.423
+chưa có nhịp hồi (chỉ vào nhờ phá range)  2    0.031  1.000  1.969
 
 7. ĐỐI CHIẾU VỚI NHẬN XÉT CỦA NGƯỜI HỌC
    (i) 23 setup M1 ngày 18 – 19/06 người học đã chấm đúng hoặc chỉ ra: bộ máy M5 có tín hiệu cùng phía ở nến M5 chứa phút đó hoặc nến M5 kế tiếp không (chưa xét bối cảnh).
        bỏ cửa stop-loss, cửa biên độ và điều kiện bóng / chuỗi: 6 / 23
        bỏ cửa stop-loss và cửa biên độ: 5 / 23
-       tín hiệu của sổ M5: 2 / 23
+       tín hiệu của sổ M5: 0 / 23
        06-18 14:06 sell trap 14:05, nến −25                        —
        06-18 14:18 buy  bản 4 lệnh 2, vào đúng                     —
        06-18 15:05 buy  trap sell 15:02, xác nhận 15:05            —
@@ -170,7 +167,7 @@ chưa có nhịp hồi (chỉ vào nhờ phá range)  6    0.092  0.667  0.979
        06-19 03:33 sell bản 5 lệnh 57, vào đúng                    —
        06-19 05:44 buy  bản 5 lệnh 61, vào luôn 05:44              —
        06-19 06:51 sell bản 5 lệnh 68, vào đúng                    —
-       Một phần setup M1 có tín hiệu M5 tương ứng.
+       Nghĩa là sổ M5 KHÔNG thay được các setup M1 này: phần lớn không thành tín hiệu trên nến M5, phần còn lại có stop-loss quá mức tối đa.
    (ii) Râu của nến trap ở các lệnh bóng trap M1 người học đã chấm đúng hoặc chỉ ra là lệnh bỏ lỡ (rau, bien_do tính bằng điểm):
        lenh phia   rau  bien_do  rau_tren_bien_do  rau_tren_ar20  tu_xn
 07-01 21:36  buy  6.50    34.25              0.19           0.25  False
@@ -197,7 +194,7 @@ chưa có nhịp hồi (chỉ vào nhờ phá range)  6    0.092  0.667  0.979
        5 / 20 lệnh có râu ngắn hơn 1/4 biên độ nến (trong mọi tín hiệu bóng trap M1: 12.1 %) → KHÔNG thêm luật "râu phải dài".
 
 8. GHI CHÚ
-   · Luật nhịp hồi rõ được chọn SAU KHI đã xem số trên chính 65 phiên này; ba điều thêm ở vòng 2 là lời dặn của người học, không chọn theo số.
-   · Khoảng 90 % của R mỗi lệnh của sổ M5 là -0.27..+0.30, còn chứa 0: chưa phân biệt được với ngẫu nhiên.
+   · Luật nhịp hồi rõ được chọn SAU KHI đã xem số trên chính 65 phiên này; điều kiện bóng / chuỗi là lời dặn của người học. Việc bỏ tự xác nhận và trở lại stop-loss dưới 30 điểm được chốt sau khi xem số.
+   · Khoảng 90 % của R mỗi lệnh của sổ M5 là -0.16..+0.51, còn chứa 0: chưa phân biệt được với ngẫu nhiên.
    · Giai đoạn 2 (từ 19/10/2026) chưa mở với sổ này; file này không chấm, không in tín hiệu nào của giai đoạn đó.
    · Muốn kiểm định cần dữ liệu NQ mới sau ngày 11/12/2026.

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Dựng trang xem từng lệnh của SỔ M5 NGOÀI ZONE (m5.py + m5d.py) — CHỈ NQ, CHỈ giai đoạn học (tới 16/10/2026).
 
-    python ve_m5.py              # bảng m5.bang_review5  -> out/xem_lenh_m5_vong2.html (trang vòng 1, out/xem_lenh_m5.html, giữ nguyên)
+    python ve_m5.py              # bảng m5.bang_review5  -> out/xem_lenh_m5_vong3.html (trang vòng 1 và 2 giữ nguyên)
     --out <file>                 # ghi ra chỗ khác
 
 Dùng chung khuôn ve_sl.template.html, các lớp vẽ của ve_v6.py, hàm phụ của ve_v7.py và phần chữ từng lệnh của ve_v8.py (chu_lenh).
@@ -42,10 +42,10 @@ MO_TA = dict(
 MUC = [(k, m5.TEN5[k], MO_TA[k]) for k in m5.MUC5]
 CTX = list(m5.MUC5)
 SL_INFO = (f'lệnh có bóng trap: sau bóng trap xa nhất của nến M5 (mép ngoài của hàng 8 tick chứa bóng, không vượt râu nến), cách 1 điểm; không có bóng trap thì sau mép xa của chuỗi, '
-           f'còn lại sau râu xa nhất của cụm nến, cách 1 điểm; bỏ lệnh có stop-loss trên {m5.S_CAP5:g} điểm; biên độ trung bình 20 nến M5 từ {m5.AR_CAP5:g} điểm thì đứng ngoài')
+           f'còn lại sau râu xa nhất của cụm nến, cách 1 điểm; bỏ lệnh có stop-loss từ {m5.S_CAP5:g} điểm; biên độ trung bình 20 nến M5 từ {m5.AR_CAP5:g} điểm thì đứng ngoài')
 FILTERS = ['Có bóng trap', 'Có phân kỳ CVD', 'Có kiệt sức', 'Có hấp thụ', 'Có test lại chuỗi', 'Nến xác nhận liền sau nến trap', 'Nến xác nhận cách nến trap từ 3 nến',
-           'Nến trap tự xác nhận', 'Nến xác nhận có bóng chạm thân', 'Nến xác nhận có chuỗi mất cân bằng', 'SL đã bị chạm qua trước khi vào lệnh',
-           'Thuận cấu trúc lớn', 'Ngược cấu trúc lớn', 'Phá range thất bại', 'Sau CHoCH', 'Sau BOS', 'Stop-loss dưới 15 điểm', 'Stop-loss từ 15 điểm', 'Stop-loss từ 30 điểm']
+           'Nến xác nhận có bóng chạm thân', 'Nến xác nhận có chuỗi mất cân bằng', 'SL đã bị chạm qua trước khi vào lệnh',
+           'Thuận cấu trúc lớn', 'Ngược cấu trúc lớn', 'Phá range thất bại', 'Sau CHoCH', 'Sau BOS', 'Stop-loss dưới 15 điểm', 'Stop-loss từ 15 điểm']
 
 # ---------------------------------------------------------------- khuôn: các chỗ ngầm coi 1 nến = 1 phút (chuỗi cũ, chuỗi mới)
 VA = [('const held=r[2]-r[1],', 'const held=R.hm?R.hm[i]:r[2]-r[1],'),                                          # thời gian giữ lệnh
@@ -141,7 +141,7 @@ def so_gon(B, X):
 def luu_y(B, T, T1):
     """Dòng "Lưu ý", tính từ chính bảng lệnh. T1 = bảng theo luật vòng 1."""
     return (f'đây là sổ lệnh NGOÀI ZONE, tìm setup trên nến M5. Hai mục được vào: {so_gon(B, m5.ban_m5(T))}. Luật vòng 1 ra {so_gon(B, m5.ban_m5(T1))}. '
-            'Vòng 2 sửa theo ba lời dặn: nến xác nhận phải có bóng hoặc chuỗi mất cân bằng ủng hộ; nến trap được tự xác nhận; stop-loss tới 40 điểm. CHƯA có lợi thế nào được kiểm định: '
+            'Luật hiện hành: nến xác nhận phải có bóng hoặc chuỗi mất cân bằng ủng hộ; nến trap phải được một nến sau xác nhận; stop-loss dưới 30 điểm. CHƯA có lợi thế nào được kiểm định: '
             'trang này để soi từng lệnh, chưa phải luật để vào tiền thật')
 
 
@@ -162,8 +162,8 @@ def co_loc(T5, ev, cham, P5):
     trap, cach = T5.is_trap.values.astype(bool), T5.i_sig.values - T5.k_TRAPB.values              # số nến M5 từ nến trap gần nhất tới nến xác nhận
     j, mua = T5.i_sig.to_numpy(np.int64), T5.side.values > 0
     bong_, chuoi = np.where(mua, P5['wb'][j], P5['ws'][j]), np.where(mua, P5['zB'][j], P5['zS'][j])
-    co = [ev[:, :5], trap & (cach == 1), trap & (cach >= 3), trap & (cach == 0), bong_, chuoi, cham, T5.big.values > 0, T5.big.values < 0, T5.brk_fail.values,
-          T5.ct_pha.values == 'CHoCH', T5.ct_pha.values == 'BOS', T5.s.values < 15, T5.s.values >= 15, T5.s.values >= 30]
+    co = [ev[:, :5], trap & (cach == 1), trap & (cach >= 3), bong_, chuoi, cham, T5.big.values > 0, T5.big.values < 0, T5.brk_fail.values,
+          T5.ct_pha.values == 'CHoCH', T5.ct_pha.values == 'BOS', T5.s.values < 15, T5.s.values >= 15]
     co = np.column_stack(co).astype(np.int64)
     assert co.shape[1] == len(FILTERS) <= 30
     return co
@@ -178,7 +178,7 @@ def build(D=None):
     P5, N5, N1 = m5.prep(D5), bc.Nguon(D5), ve_v6.nguon(D)
     base = m5.base5(D5, P5)
     S, T = m5.bang_review5(D, D5, P5, N5=N5, N1=N1, base=base)
-    T1 = m5.bang_review5(D, D5, P5, N5=N5, N1=N1, tu=False, ung=False, cap=29.75, base=base)[1]
+    T1 = m5.bang_review5(D, D5, P5, N5=N5, N1=N1, tu=False, ung=False, cap=30.0, base=base)[1]
     T5 = bang_trang(D, D5, T)
     assert T5.columns.is_unique and set(T.nhom5) <= set(CTX) and ((T.zv_id.values >= 0) == (T.nhom5.values == 'zone_gt')).all()
     assert A <= T5.i_sig.min() and T5.i_exit_p.max() < N
@@ -226,8 +226,8 @@ def build(D=None):
     out.update(tr=tr, hm=hm, tfm=m5d.PHUT, mode='trap', K=K7, KL=KL7, hide0=1, before=70, after=30, st=ve_v6.lop_cau_truc(st, A, N), rg=rg, re=sk, ot=1, moc=moc, mn=mn,
                all=tat_ca, wl=WL, w=list(bang), tabcol='boi_canh', fo=[[1 << i, t] for i, t in enumerate(FILTERS)], tabs=tabs,
                verd=['Không nên vào', 'Vào đúng', 'Sai hướng', 'Vào sớm / muộn', 'SL đặt sai chỗ'],
-               title='Sổ M5 ngoài zone, vòng 2: setup trên nến M5 — NQ, giai đoạn học', key='nq-m5-vong2-review', exp='nhan-xet-lenh-m5-vong2.csv',
-               png='lenh-m5-vong2')      # số thứ tự lệnh đổi thì đổi khoá
+               title='Sổ M5 ngoài zone, vòng 3: setup trên nến M5 — NQ, giai đoạn học', key='nq-m5-vong3-review', exp='nhan-xet-lenh-m5-vong3.csv',
+               png='lenh-m5-vong3')      # số thứ tự lệnh đổi thì đổi khoá
     return out, T
 
 
@@ -236,7 +236,7 @@ def main():
     a.add_argument('--out')
     a = a.parse_args()
     out, _ = build()
-    path = a.out or os.path.join(HERE, 'out', 'xem_lenh_m5_vong2.html')
+    path = a.out or os.path.join(HERE, 'out', 'xem_lenh_m5_vong3.html')
     ghi5(out, path)
     print(f'{len(out["tr"])} lệnh, {out["n"]} nến M5 -> {path} ({os.path.getsize(path) / 1e6:.1f} MB)')
     kb, fl = np.array([r[20] for r in out['tr']]), np.array([r[17] for r in out['tr']])

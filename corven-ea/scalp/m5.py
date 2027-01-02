@@ -20,13 +20,13 @@ BỐN ĐIỂM KHÁC BẢN 8 (SPEC-M5.md mục 3, 4; đều có công tắc / tha
   1. NẾN XÁC NHẬN PHẢI CÓ BÓNG HOẶC CHUỖI ỦNG HỘ (ung; người học, 02/01/2027: "bên M5 xác nhận phải có bóng nổ ủng hộ hoặc stack imbl chứ, sao
      chỉ cần mỗi đóng mạnh + delta thuận hướng được"): bóng phe thắng chạm thân, hoặc chuỗi mất cân bằng phe thắng, ngay ở nến xác nhận. Trước
      đó bốn loại bằng chứng kia đã đòi (v6.cf6), riêng bóng trap thì đóng mạnh là đủ. Nến không đạt thì chờ nến sau (tối đa 8 nến).
-  2. STOP-LOSS TỐI ĐA 40 ĐIỂM (người học, 02/01/2027; bản 8 và vòng 1: dưới 30).
+  2. KHÔNG DÙNG NẾN TRAP TỰ XÁC NHẬN (tu = False): nến có bóng trap phải được một nến M5 sau xác nhận. Vòng 2 đã thử cho phép; người học xem số rồi
+     chốt bỏ. Stop-loss cũng trở lại dưới 30 điểm như bản 8 (vòng 2 thử tới 40).
   3. THUẬN CẤU TRÚC PHẢI CÓ NHỊP HỒI RÕ (hoi): chỉ 'thuan_ct' khi cấu trúc M5 đã ghi nhận nhịp hồi (bc.loi: pb); vừa phá cấu trúc mà giá chưa lùi
      đủ (no_pb) → 'chua_hoi', không vào ("giá đang tăng như này thì phải đợi nhịp hồi rõ ràng thì mới entry đẹp được" — lệnh thua số 6, 7; lệnh
      13 bản 4). Tự chọn sau khi xem số của giai đoạn học; khác quyết định vòng 5 trên M1 → cần người học xác nhận.
   4. Mốc biên độ đứng ngoài đổi theo độ hiếm (AR_CAP5).
-Nến trap TỰ XÁC NHẬN được, như bản 8 (người học, 02/01/2027: "nến trap mà có confirm được ở cùng nến thì vẫn xác nhận được"), miễn đạt điểm 1;
-vòng 1 của sổ này đã bỏ cách đó (tu = False). Chưa có gì ở đây là luật đã kiểm định.
+Chưa có gì ở đây là luật đã kiểm định.
 
 CHỈ SỐ NẾN: bảng tín hiệu S dùng chỉ số nến M5 ở mọi cột. Bảng đã chấm T: i_sig, i_k0, i_fill, i_exit_p, i_exit_o là chỉ số nến M1 (i_sig = nến
 M1 cuối của nến M5 xác nhận); j5, k0_5 và mọi cột k_* / d_ref / z_ref / strong_bar / weak_bar / lb_conf còn lại là chỉ số nến M5.
@@ -47,11 +47,10 @@ import v6
 import v8
 from trap import data
 
-S_CAP5 = 40.0                          # stop-loss tối đa 40 điểm, đúng 40 vẫn được (người học, 02/01/2027; vòng 1: dưới 30)
-EPS = 0.01                             # v8 / trap so "nhỏ hơn cap"; cộng EPS để "đúng bằng mức tối đa" vẫn được vào (bước giá 0,25)
+S_CAP5 = v8.S_CAP                      # stop-loss phải DƯỚI 30 điểm (người học chốt 02/01/2027, sau khi thử mức 40 ở vòng 2)
 AR_CAP5 = 64.0                         # biên độ trung bình 20 nến M5 từ 64 điểm thì đứng ngoài: cùng độ hiếm với mốc 30 điểm của M1 (3 % số nến)
 MAX_BARS5 = v2.MAX_BARS * m5d.PHUT     # giữ lệnh tối đa 240 nến M5 = 1.200 nến M1 (hoặc hết phiên)
-TU_XN5 = True                          # nến trap được tự xác nhận (người học, 02/01/2027; vòng 1: không)
+TU_XN5 = False                         # nến trap không tự xác nhận (người học chốt 02/01/2027, sau khi thử cho phép ở vòng 2)
 UNG5 = True                            # nến xác nhận phải có bóng phe thắng chạm thân hoặc chuỗi mất cân bằng phe thắng (người học, 02/01/2027)
 HOI5 = True                            # thuận cấu trúc phải có nhịp hồi rõ
 K_T, K_BIG = 3.0, 6.0                  # cấu trúc giao dịch / cấu trúc lớn, như bc.context
@@ -116,7 +115,7 @@ def signals5(D5, P5, mask, base=None, tu=TU_XN5, cap=S_CAP5, ar_cap=AR_CAP5, tra
     with khung_goc():
         base = v6.base6(D5, P5) if base is None else base
         C = ung_vien(D5, P5, base, tk, ung, **{k: kw[k] for k in ('cv_back', 'kdl') if k in kw})
-        S = v8.signals8(D5, P5, mask, C=C, base=base, rtz=False, cap=cap + EPS if cap else 0, ar_cap=ar_cap, **kw)
+        S = v8.signals8(D5, P5, mask, C=C, base=base, rtz=False, cap=cap, ar_cap=ar_cap, **kw)
     assert not len(S) or (int(S.exh_tf.max()) <= 1 and int(S.stk_tf.max()) <= 1)
     S['ten'] = [t.replace(' M1', ' M5') for t in S.ten]
     return S
@@ -181,7 +180,7 @@ def cham5(D, D5, S5, cap=S_CAP5, max_bars=MAX_BARS5, gio_=True):
     hoặc hết phiên; stop-loss tính từ giá vào phải dưới cap. gio_: bỏ lệnh vào trong giờ cấm, đóng sớm lệnh vắt qua mốc (gio.ap)."""
     with warnings.catch_warnings():                       # trap.score thêm từng cột vào bảng rộng: pandas chỉ cảnh báo về tốc độ
         warnings.simplefilter('ignore', pd.errors.PerformanceWarning)
-        T = trap.score(D, sang_m1(D5, S5), rr=v2.RR, max_bars=max_bars, one=False, smax=(cap + EPS) if cap else np.inf).copy()
+        T = trap.score(D, sang_m1(D5, S5), rr=v2.RR, max_bars=max_bars, one=False, smax=(cap - 1e-9) if cap else np.inf).copy()
     return T if gio_ is False else gio.ap(D, T, cost=trap.COST, **({} if gio_ is True else gio_))
 
 

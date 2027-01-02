@@ -89,7 +89,7 @@ def test_nhom_cua_du_bang_chan_tri(hoi):
 
 
 def test_hang_so():
-    assert (m5.S_CAP5, m5.AR_CAP5, m5.MAX_BARS5, m5.TU_XN5, m5.UNG5, m5.HOI5, m5.K_T, m5.K_BIG, m5.N_XA5) == (40, 64.0, 1200, True, True, True, 3.0, 6.0, 3)
+    assert (m5.S_CAP5, m5.AR_CAP5, m5.MAX_BARS5, m5.TU_XN5, m5.UNG5, m5.HOI5, m5.K_T, m5.K_BIG, m5.N_XA5) == (30, 64.0, 1200, False, True, True, 3.0, 6.0, 3)
     assert m5.VAO5 == ('pha_range', 'thuan_ct') and set(m5.TEN5) == set(m5.NHOM5) | {'thieu_ung'} == set(m5.MUC5) | {'zone'}
 
 
@@ -147,7 +147,7 @@ def mot_phut(real):
     P, P1, m = v8.prep(D), m5.prep(D1), data.split_mask(D, 'DEV')
     with m5.khung_goc():
         S8 = v8.signals8(D, P, m, rtz=False)
-    return NS(D1=D1, P=P, P1=P1, S8=S8, S=m5.signals5(D1, P1, data.split_mask(D1, 'DEV'), tu=True, ung=False, cap=29.75, ar_cap=v8.AR_CAP))
+    return NS(D1=D1, P=P, P1=P1, S8=S8, S=m5.signals5(D1, P1, data.split_mask(D1, 'DEV'), tu=True, ung=False, cap=30.0, ar_cap=v8.AR_CAP))
 
 
 @need_cache
@@ -164,7 +164,7 @@ def test_ngang_bang_cham_ban_8(real, mot_phut):
     """Chấm với mức giữ 240 nến: cham5 = v8.trades8 = v6.trades6 trên cùng tín hiệu (có và không có giờ cấm)."""
     S = mot_phut.S
     for gio_ in (True, False):
-        T = m5.cham5(real.D, mot_phut.D1, S, cap=29.75, max_bars=v2.MAX_BARS, gio_=gio_)
+        T = m5.cham5(real.D, mot_phut.D1, S, cap=30.0, max_bars=v2.MAX_BARS, gio_=gio_)
         T8 = v8.trades8(real.D, S, gio=gio_)
         assert (T.j5 == T.i_sig).all() and (T.k0_5 == T.i_k0).all() and len(T) == len(T8) > 2500
         pd.testing.assert_frame_equal(T[T8.columns], T8)
@@ -208,13 +208,14 @@ def test_chay_m5_khong_dung_toi_ban_m1(real, mot_phut):
 def test_so_nen(real):
     """Số nền của giai đoạn học (65 phiên)."""
     S, T = real.S, real.T
-    assert len(np.unique(real.D5.sess[real.m])) == 65 and (len(S), len(T)) == (607, 509)
-    assert S.nhom5.value_counts().to_dict() == dict(khac=178, thieu_ung=106, thuan_ct=93, zone=79, range=52, zone_gt=49, chua_hoi=44, pha_range=6)
+    assert len(np.unique(real.D5.sess[real.m])) == 65 and (len(S), len(T)) == (331, 271)
+    assert S.nhom5.value_counts().to_dict() == dict(khac=86, thieu_ung=74, zone=48, thuan_ct=48, range=33, chua_hoi=20, zone_gt=19, pha_range=3)
     so = lambda x: (len(x), round(100 * float((x.res_p == 1).mean()), 1), round(float(x.R_p.mean()), 3))
-    assert {k: so(T[T.nhom5 == k]) for k in m5.MUC5} == dict(pha_range=(6, 66.7, .979), thuan_ct=(89, 31.5, -.045), chua_hoi=(38, 18.4, -.411),
-                                                              thieu_ung=(105, 26.7, -.175), zone_gt=(47, 17.0, -.343), range=(51, 35.3, .078), khac=(173, 30.6, -.009))
-    assert so(m5.ban_m5(T)) == (95, 33.7, .019)
-    cu = dict(ung=False, cap=29.75)                                             # ba công tắc trả về đúng sổ vòng 1 và cách bê nguyên bản 8
+    assert {k: so(T[T.nhom5 == k]) for k in m5.MUC5} == dict(pha_range=(2, 100.0, 1.969), thuan_ct=(45, 37.8, .13), chua_hoi=(18, 16.7, -.499),
+                                                              thieu_ung=(74, 33.8, .024), zone_gt=(19, 15.8, -.51), range=(32, 34.4, .047), khac=(81, 33.3, .064))
+    assert so(m5.ban_m5(T)) == (47, 40.4, .208) and not S.tu_xn.any()
+    assert so(m5.ban_m5(real.chay(tu=True, cap=40.25)[1])) == (95, 33.7, .019)      # vòng 2
+    cu = dict(ung=False, cap=30.0)                                             # ba công tắc trả về đúng sổ vòng 1 và cách bê nguyên bản 8
     assert so(m5.ban_m5(real.chay(tu=False, **cu)[1])) == (119, 38.7, .165)
     assert so(m5.ban_m5(real.chay(tu=True, hoi=False, **cu)[1])) == (181, 31.5, -.063)
 
@@ -231,7 +232,7 @@ def test_bang_review5_bat_bien(real):
     assert set(S.nhom5) == set(m5.NHOM5) | {'thieu_ung'} and set(T.nhom5) == set(m5.MUC5) and (S.nhom5_ten == S.nhom5.map(m5.TEN5)).all()
     assert set(zip(T.j5, T.side)) <= set(zip(S.i_sig[S.nhom5 != 'zone'], S.side[S.nhom5 != 'zone']))
     assert not S.is_rtz.any() and S.exh_tf.max() == 1 and S.stk_tf.max() == 1 and not S.ten.str.contains(' M1').any() and S.ten.str.contains(' M5').any()
-    assert (S.s0 <= 40).all() and (S.ar20 < 64).all() and (T.s <= 40).all() and (T.s > 30).any() and (T.s >= 2).all()
+    assert (S.s0 < 30).all() and (S.ar20 < 64).all() and (T.s < 30).all() and (T.s >= 2).all()
     S2, T2 = m5.bang_review5(real.D, real.D5)                                    # chạy lại từ đầu, không đưa sẵn gì
     pd.testing.assert_frame_equal(S, S2); pd.testing.assert_frame_equal(T, T2)
 
@@ -248,7 +249,7 @@ def test_nhom_thieu_ung(real):
     b, s = m5.co_ung(real.P5); j = S.i_sig.to_numpy()
     assert (np.where(S.side > 0, b[j], s[j]) == ~q).all()                       # MỌI tín hiệu còn lại đều có bóng hoặc chuỗi ở nến xác nhận
     B = real.chay(ung=False)[0]
-    assert khoa(S[q]) <= khoa(B[B.nhom5.isin(m5.VAO5)]) and S.tu_xn[~q].any()
+    assert khoa(S[q]) <= khoa(B[B.nhom5.isin(m5.VAO5)]) and not S.tu_xn.any()
 
 
 @need_cache
@@ -266,7 +267,7 @@ def test_nen_xac_nhan_co_bong_hoac_chuoi(real):
         assert co or ch
         assert w.side * (D5.c[j] - D5.o[j]) > 0 and w.side * D5.delta[j] > 0     # vẫn phải đóng đúng hướng, delta thuận
         n_bong += co; n_chuoi += ch
-    assert n_bong > 50 and n_chuoi > 5
+    assert n_bong > 25 and n_chuoi > 0
 
 
 def test_p_ung_ca_tay():
@@ -278,7 +279,8 @@ def test_p_ung_ca_tay():
 
 
 @need_cache
-def test_bong_trap_co_ung_hai_cach(real):
+@pytest.mark.parametrize('tu', [False, True])
+def test_bong_trap_co_ung_hai_cach(real, tu):
     """Ứng viên bóng trap: viết lại thẳng luật tìm nến xác nhận (nến trap tự xác nhận, hoặc nến ĐẦU TIÊN trong 8 nến sau có đủ điều kiện kể cả bóng /
     chuỗi) rồi so với cách của m5.ung_vien trên mọi nến trap của giai đoạn học."""
     P = real.P5; o, h, l, c, dl, md, se = (P[k] for k in ('o', 'h', 'l', 'c', 'dl', 'madl', 'sess')); ub, us = m5.co_ung(P)
@@ -288,7 +290,7 @@ def test_bong_trap_co_ung_hai_cach(real):
         i, s = w.i_key, w.side; u = ub if s > 0 else us
         rau = lambda j: h[j] - c[j] if s > 0 else c[j] - l[j]
         nen = lambda j: h[j] > l[j] and s * (c[j] - o[j]) > 0 and s * dl[j] > 0 and abs(dl[j]) >= .05 * md[j] and u[j]
-        if not w.yeu and nen(i) and rau(i) <= (h[i] - l[i]) / 3 + 1e-9:
+        if tu and not w.yeu and nen(i) and rau(i) <= (h[i] - l[i]) / 3 + 1e-9:
             ref.add((i, i, s)); continue
         xa, gan = (max(o[i], c[i]), min(o[i], c[i])) if s > 0 else (min(o[i], c[i]), max(o[i], c[i]))
         duoi = l[i] if s > 0 else h[i]; qua = False
@@ -304,9 +306,9 @@ def test_bong_trap_co_ung_hai_cach(real):
             qua |= s * ((l[j] if s > 0 else h[j]) - duoi) < 0
             if s * (c[j] - duoi) < -1:
                 break
-    B = v8.trap_c8(m5.p_ung(P), tu=True); B = B[real.m[B.i_k0]]
+    B = v8.trap_c8(m5.p_ung(P), tu=tu); B = B[real.m[B.i_k0]]
     got = set(zip(B.i_k0, B.i_sig, B.side))
-    assert got == ref and len(ref) > 800 and sum(a == b for a, b, _ in ref) > 100
+    assert got == ref and len(ref) > 800 and (sum(a == b for a, b, _ in ref) > 100) == tu
 
 
 @need_cache
@@ -381,15 +383,15 @@ def test_cham_anh_xa_va_mo_phong_lai(real):
 
 @need_cache
 def test_tin_hieu_vang_mat_co_ly_do(real):
-    """Tín hiệu ngoài zone mà không có trong T: chỉ vì giờ cấm, stop-loss tính từ giá vào ngoài [2, 40] điểm, hoặc nến kế khác phiên / cách quá 5 phút."""
+    """Tín hiệu ngoài zone mà không có trong T: chỉ vì giờ cấm, stop-loss tính từ giá vào ngoài [2, 30) điểm, hoặc nến kế khác phiên / cách quá 5 phút."""
     D, D5 = real.D, real.D5
     S = real.S[real.S.nhom5 != 'zone']
     co = set(zip(real.T.j5, real.T.side)); u = phut_phien(D.t); dem = 0
     for w in S.itertuples():
         i = int(D5.b[w.i_sig]); e = i + 1; s = w.side * (D.o[e] - w.sl)
-        bo = 930 <= u[e] < 945 or not 2 <= s <= 40 or D.sess[e] != D.sess[i] or D.t[e] - D.t[i] > 300
+        bo = 930 <= u[e] < 945 or not 2 <= s < 30 or D.sess[e] != D.sess[i] or D.t[e] - D.t[i] > 300
         assert bo == ((w.i_sig, w.side) not in co); dem += bo
-    assert dem == len(S) - len(real.T) == 19
+    assert dem == len(S) - len(real.T) == 12
 
 
 @need_cache
@@ -398,7 +400,7 @@ def test_cham_tuy_chon(real):
     D, D5 = real.D, real.D5
     S = m5.signals5(D5, real.P5, real.m, base=real.base, cap=0, ar_cap=0, s_max=0)
     T = m5.cham5(D, D5, S, cap=0)
-    assert T.s.max() > 60 and len(m5.cham5(D, D5, S)) < len(T) and m5.cham5(D, D5, S).s.max() <= 40
+    assert T.s.max() > 60 and len(m5.cham5(D, D5, S)) < len(T) and m5.cham5(D, D5, S).s.max() < 30
     T = m5.cham5(D, D5, real.S, max_bars=10)
     assert (T.i_exit_p - T.i_fill).max() == 9 and (T.res_p == 4).any()
     u = phut_phien(D.t)[m5.cham5(D, D5, real.S, gio_=False).i_fill.values]
@@ -420,11 +422,11 @@ def test_cat_cut_ca_chuoi(real, monkeypatch):
             N1 = bc.Nguon(d, Z=Z.assign(i_exp=Z.i_exp.clip(upper=K - 1)), cache=False)
             S, T = m5.bang_review5(d, X, m5.prep(X), N5=bc.Nguon(X, cache=False), N1=N1)
             a, b = real.S[real.S.i_sig < n], S[S.i_sig < n]
-            assert len(a) > 80 and a.tai_zone.sum() > 10 and (a.nhom5 == 'thieu_ung').any() and a.tu_xn.any()
+            assert len(a) > 40 and a.tai_zone.sum() > 3 and (a.nhom5 == 'thieu_ung').any()
             pd.testing.assert_frame_equal(b.reset_index(drop=True), a.reset_index(drop=True), check_dtype=False)
             xong = lambda T: T[np.maximum(T.i_exit_p, T.i_exit_o) < K - 1].reset_index(drop=True)
             a, b = xong(real.T), xong(T)
-            assert len(a) > 80
+            assert len(a) > 30
             pd.testing.assert_frame_equal(b, a, check_dtype=False)
     finally:
         xoa(MA_CAT)
